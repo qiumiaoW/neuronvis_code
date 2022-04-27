@@ -17,11 +17,11 @@ neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo)
 
 Usage
 =====
-
-import Render
-ren=Render.Render()
-ren.show()
-ren
+.. code:: python
+import Render  
+ren=Render.Render()  
+ren.show()  
+ren  
 
 
 Authors
