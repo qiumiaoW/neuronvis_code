@@ -15,8 +15,6 @@
 neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo).
 
 
-Usage
-=====
 
 .. code:: bash
 import Render  
