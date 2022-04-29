@@ -13,4 +13,5 @@
 /source/pycontrol/.spyproject
 /.ipynb_checkpoints
 /__pycache__
+/.spyproject
 *.nrrd

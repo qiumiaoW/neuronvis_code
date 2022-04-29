@@ -1,10 +1,29 @@
 import numpy as np
 import glm
+from IPython import get_ipython
 from vispy import app, gloo, visuals,io
+
 from vispy.gloo import gl,Program, VertexBuffer, IndexBuffer
 from vispy.util.transforms import perspective, translate, rotate,scale,frustum,perspective,ortho
 from vispy.geometry import create_cube,MeshData
 
+
+# app.use_app('jupyter_rfb')
+# print(vispy.sys_info())
+
+def type_of_script():
+    try:
+        ipy_str = str(type(get_ipython()))
+        if 'zmqshell' in ipy_str:
+            return 'jupyter'
+        if 'terminal' in ipy_str:
+            return 'ipython'
+    except:
+        return 'terminal'
+if type_of_script()=='jupyter':
+	app.use_app('jupyter_rfb')
+else:
+	app.use_app('pyqt5')
 class Render(app.Canvas):
 
 
@@ -22,7 +41,7 @@ class Render(app.Canvas):
 					void main()
 					{
 						vec4 pos_in_camera = view*model * vec4(position, 1.0);
-					    v_color =vec4(1.0,1.0,1.0,0.5);
+					    v_color =vec4(color,0.5);
 					    gl_Position =projection*pos_in_camera;
 					    tnorm = normalize((view*model*vec4(normal.xyz, 0.0)).xyz);
 						view_direction = normalize(pos_in_camera.xyz);
@@ -49,48 +68,49 @@ class Render(app.Canvas):
 
 		app.Canvas.__init__(self, size=(800, 600), title='Colored cube',
 				keys='interactive')
+		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
+
 		self.phi =0
 		self.theta =0
 		self.scale=1;
-		# vertex =np.array([[1, 1, 1], [-1, 1, 1], [-1, -1, 1], [1, -1, 1],[1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, -1]])*1000
-		# face=[[0,1,2],[2,3,0],[0,3,4],[0,4,5],[2,7,4],[3,2,4],[1,0,5],[1,5,6],[4,7,6],[4,6,5],[1,6,7],[2,1,7]]
-		# vertexcolor= [[1, 1, 1], [-1, 1, 1], [-1, -1, 1], [1, -1, 1],
-		# 	[1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, -1]]
-		# self.mesh = MeshData(vertex,face,None,vertexcolor)
-		self.mesh = self.loadGeometry("../allobj/997.obj")
 
-		bounds=self.mesh.get_bounds()
+		self.rootMesh = self.loadGeometry("./resource/allobj/997.obj")
+
+		bounds=self.rootMesh.get_bounds()
 		self.center = glm.vec3(bounds[0][1]+bounds[0][0],bounds[1][1]+bounds[1][0],bounds[2][1]+bounds[2][0])/2.0
+		self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000.0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0)))
 
-		view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000.0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0)))
-		# Add colorbar
-		self.programcb = Program(self.vertShader, self.fragShder)
+		self.regions={}
+		program=  Program(self.vertShader, self.fragShder)
 		self.model = translate(-self.center)
-		self.programcb['model'] = self.model
-		self.programcb['view'] = view    
-		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
-		
+		program['model'] = self.model
+		program['view'] = self.view
+		program['position'] =  self.rootMesh.get_vertices().tolist()
+		program['normal'] =   self.rootMesh.get_vertex_normals().tolist()
+		program['color'] =   [1.0,1.0,1.0]
+		self.rootindex = IndexBuffer(self.rootMesh.get_faces())
+		self.regions['root']=[program,self.rootindex]
 
-		self.programcb['position'] =  self.mesh.get_vertices().tolist()
-		# self.programcb['position']=V
-
-		self.programcb['normal'] =   self.mesh.get_vertex_normals().tolist()
-		self.indicescb = IndexBuffer(self.mesh.get_faces())
-		# self.indicescb = IndexBuffer(I)
-
-		# gl.glEnable(gl.GL_MULTISAMPLE)
-		# gloo.set_state(line_smooth=True)
 		gloo.set_state(clear_color=(0.0, 0.0, 0.0, 1.00),blend=True,sample_coverage=0.0, blend_func=('src_alpha', 'one_minus_src_alpha'),  depth_test=False)
 		self.activate_zoom()
-		# self.timer = app.Timer('auto', self.on_timer, start=True)
-
 		self.prepos=[0,0]
 		self.show()
 		pass
+	def setBackgroundColor(self,color):
+		gloo.set_state(clear_color=color)
 
-	def addGeometry(self,geometry):
+	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
+		program=  Program(self.vertShader, self.fragShder)
+		program['model'] = self.model
+		program['view'] = self.view
+		program['position'] =  geometry[1].get_vertices().tolist()
+		program['normal'] =   geometry[1].get_vertex_normals().tolist()
+		program['color'] =   color
+		program['projection'] = self.projection
+		index = IndexBuffer(geometry[1].get_faces())
+		self.regions[geometry[0]]=[program,index]
 
-		pass
+		
 	def loadGeometry(self,filename):
 		V, I, normals, nothing = io.read_mesh(filename)
 		# print(normals)
@@ -100,18 +120,20 @@ class Render(app.Canvas):
 	def on_draw(self, event):
 
 		gloo.clear(color=True, depth=True)
-		self.programcb.draw('triangles', self.indicescb) # draw the colorbar
+		for name,value in self.regions.items():
+			value[0].draw('triangles', value[1]) # draw the colorbar
 
 	def on_resize(self, event):
-
 		self.activate_zoom()
 		self.update()
 
 	def activate_zoom(self):
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
 		self.projection = perspective(60.0, self.size[0] / float(self.size[1]),1.0, 150000.0)
-		self.programcb['projection'] = self.projection
-		
+
+		for name,region in self.regions.items():
+			region[0]['projection'] = self.projection
+			
 	def on_mouse_move(self, event):
 		if event.button==1:
 			self.phi += -self.prepos[0]+event.pos[0]
@@ -123,14 +145,16 @@ class Render(app.Canvas):
 
 			scalemat = scale((self.scale,self.scale,self.scale))
 			self.model = np.dot(np.dot(translatemat2,rotatey),scalemat)
-			self.programcb['model'] = self.model
+
+			for name,region in self.regions.items():
+				region[0]['model'] = self.model
 			self.update()
 		self.prepos=event.pos
 
 		pass
 
 	def on_mouse_wheel(self,event):
-		print(event._delta)
+		# print(event._delta)
 
 		rotatex = rotate(self.theta/1.0, (1, 0, 0))
 		rotatey = np.dot(rotate(self.phi/1.0, (0, 1, 0)),rotatex)
@@ -141,12 +165,14 @@ class Render(app.Canvas):
 			self.scale=self.scale*0.9
 		scalemat = scale((self.scale,self.scale,self.scale))
 		self.model = np.dot(np.dot(translatemat2,rotatey),scalemat)
-		self.programcb['model'] = self.model
+		for name,region in self.regions.items():
+			region[0]['model'] = self.model
 		self.update()
 		pass
 
 if __name__=="__main__":
 	win = Render()
-	win.show()
-	win    
-	pass
+	# win.show()
+	# win
+	app.run()
+	# pass
