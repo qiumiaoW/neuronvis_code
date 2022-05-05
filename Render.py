@@ -24,6 +24,29 @@ if type_of_script()=='jupyter':
 	app.use_app('jupyter_rfb')
 else:
 	app.use_app('pyqt5')
+
+neuronVertShader = """
+uniform mat4 model;
+uniform mat4 view;
+uniform mat4 projection;
+attribute vec3 position;
+attribute vec3 color;
+varying vec4 v_color;
+void main (void) {
+	v_color =vec4(color,0.5);
+    gl_Position = projection * view * model * vec4(position,1.0);
+}
+"""
+
+neuronFragShader = """
+varying vec4 v_color;
+void main()
+{
+
+        gl_FragColor = v_color;
+}
+"""
+
 class Render(app.Canvas):
 
 
@@ -81,6 +104,7 @@ class Render(app.Canvas):
 		self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000.0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0)))
 
 		self.regions={}
+		self.neurons={}
 		program=  Program(self.vertShader, self.fragShder)
 		self.model = translate(-self.center)
 		program['model'] = self.model
@@ -92,6 +116,7 @@ class Render(app.Canvas):
 		self.regions['root']=[program,self.rootindex]
 
 		gloo.set_state(clear_color=(0.0, 0.0, 0.0, 1.00),blend=True,sample_coverage=0.0, blend_func=('src_alpha', 'one_minus_src_alpha'),  depth_test=False)
+		gloo.set_line_width(1.0)
 		self.activate_zoom()
 		self.prepos=[0,0]
 		self.show()
@@ -110,10 +135,18 @@ class Render(app.Canvas):
 		index = IndexBuffer(geometry[1].get_faces())
 		self.regions[geometry[0]]=[program,index]
 
-		
+	def addLines(self,lines,color=[1.0,1.0,1.0]):
+		program=  Program(neuronVertShader, neuronFragShader)
+		program['model'] = self.model
+		program['view'] = self.view
+		program['projection'] = self.projection
+		program['position'] =  lines[1].xyz
+		program['color'] =   color
+		self.neurons[lines[0]]=[program,IndexBuffer(lines[1].index)]
+
 	def loadGeometry(self,filename):
 		V, I, normals, nothing = io.read_mesh(filename)
-		# print(normals)
+
 		return MeshData(V,I,None)
 
 
@@ -122,6 +155,8 @@ class Render(app.Canvas):
 		gloo.clear(color=True, depth=True)
 		for name,value in self.regions.items():
 			value[0].draw('triangles', value[1]) # draw the colorbar
+		for name,value in self.neurons.items():
+			value[0].draw('lines',value[1]) # draw the colorbar
 
 	def on_resize(self, event):
 		self.activate_zoom()
@@ -133,7 +168,8 @@ class Render(app.Canvas):
 
 		for name,region in self.regions.items():
 			region[0]['projection'] = self.projection
-			
+		for name,neuron in self.neurons.items():
+			neuron[0]['projection'] = self.projection
 	def on_mouse_move(self, event):
 		if event.button==1:
 			self.phi += -self.prepos[0]+event.pos[0]
@@ -148,6 +184,8 @@ class Render(app.Canvas):
 
 			for name,region in self.regions.items():
 				region[0]['model'] = self.model
+			for name,neuron in self.neurons.items():
+				neuron[0]['model'] = self.model
 			self.update()
 		self.prepos=event.pos
 
@@ -167,6 +205,8 @@ class Render(app.Canvas):
 		self.model = np.dot(np.dot(translatemat2,rotatey),scalemat)
 		for name,region in self.regions.items():
 			region[0]['model'] = self.model
+		for name,neuron in self.neurons.items():
+			neuron[0]['model'] = self.model
 		self.update()
 		pass
 

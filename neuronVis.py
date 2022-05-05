@@ -1,14 +1,19 @@
 import Render
 from vispy import app
+import swcloader
+import GeometryAdapter as GA
 class neuronVis:
     def __init__(self):
         self.render = Render.Render()
         self.regionID2Name={}
         self.regionName2ID={}
         self.Region()
-        self.render.setBackgroundColor((1.0,0.0,0.0,0.0))
-        # self.addRegion('CA1')
 
+    def addNeuron(self,name,color=[1.0,1.0,1.0]):
+
+        geo = GA.GeometryAdapter(name)
+        self.render.addLines([name,geo],color)
+        pass
     def addRegion(self,name,color=[1.0,1.0,1.0]):
         regionFileName = './resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
         self.render.addGeometry([name,self.render.loadGeometry(regionFileName)],color)
@@ -40,7 +45,8 @@ if __name__=="__main__":
     import neuronVis as nv
     neuronvis = nv.neuronVis()
     neuronvis.addRegion('CA2',[0.5,1.0,0.5])
-
+    neuronvis.addNeuron('./resource/033.swc')
+    neuronvis.addNeuron('./resource/192092-012.swc',[1.0,1.0,0.0])
     neuronvis.render
     nv.app.run()
     pass

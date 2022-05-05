@@ -3,7 +3,7 @@
 ################################################################################
 
 /build
-/allobj
+/resource
 /source/pycontrol/__pycache__
 /source/pycontrol/build/MainWindow
 /source/pycontrol/dist/MainWindow
