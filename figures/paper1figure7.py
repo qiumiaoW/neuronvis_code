@@ -1,5 +1,10 @@
 import sys,copy,os
-sys.path.append(os.getcwd()+"/../neuronVis")
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
 import json
 
 import IONData as IONData 
@@ -62,12 +67,14 @@ ax.scatter(x, y)
 plt.show()
 
 # render
-neuronvis = nv.neuronVis()
+neuronvis = nv.neuronVis((1600,1200))
 neuronvis.addNeuronByList(paper1figure7list)
-neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
-neuronvis.render
-neuronvis.addRegion('SS')
-neuronvis.addRegion('MO')
-neuronvis.render
+# neuronvis.render.setLookAt((0,-0,10000),(0,0,0),(0,1,0))
+neuronvis.render.setView('dorsal')
+neuronvis.render.setLineWidth(1.5)
 
-nv.app.run()
+# neuronvis.addRegion('SS')
+# neuronvis.addRegion('MO')
+neuronvis.render
+neuronvis.render.savepng('../resource/test3.png')
+neuronvis.render.run()

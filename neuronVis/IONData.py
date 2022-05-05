@@ -4,12 +4,19 @@ from pathlib import Path
 from SwcLoader import NeuronTree
 import codecs
 import pandas as pd
+import sys
+import os
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 class IONData:
 	def __init__(self):
 		self.ip='10.10.48.110'
 		#bap.cebsit.ac.cn
-		self.localResourcePath=os.path.dirname(__file__)+"/../resource"
+		self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
 
 	def getNeuronListByProjectRegion(self,regionName):
 		url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
@@ -47,6 +54,11 @@ class IONData:
 			Path(pathstr).mkdir(parents=True, exist_ok=True)
 			url='http://'+self.ip+'/neuronbrowser/api/user/neuronProperty?sampleid='+sampleid+'&&neuronid='+neuronid
 			res=requests.get(url) 
+			if res.status_code != 200:
+				print('requests :',res.status_code,url,'try again')
+				time.sleep(0.2)
+				self.getNeuronPropertyByID(sampleid,neuronid)
+				return
 			with open(pathstr+neuronid+'.json','w+') as f:
 				print('write ',pathstr+neuronid+'.json')
 				swccontext=res.text[1:]
@@ -91,6 +103,11 @@ class IONData:
 		return projectmat
 		# pass
 
+	def getNeuronsBySampleID(self,sampleid):
+		neuronlist = self.getNeuronListBySampleID(sampleid)
+		for neuron in neuronlist:
+			self.getNeuronByID(sampleid,neuron['name'])
+
 	def getNeuronByID(self,sampleid,neuronid):
 		pathstr=self.localResourcePath+"/swc/"+sampleid+'/'
 		path = Path(pathstr)
@@ -105,6 +122,11 @@ class IONData:
 			Path(pathstr).mkdir(parents=True, exist_ok=True)
 			url='http://'+self.ip+'/neuronbrowser/api/user/getSWC?sampleid='+sampleid+'&&neuronid='+neuronid
 			res=requests.get(url) 
+			if res.status_code != 200:
+				print('requests :',res.status_code,url,'try again')
+				time.sleep(0.2)
+				self.getNeuronByID(sampleid,neuronid)
+				return
 			with open(pathstr+neuronid,'w+') as f:
 				print('write ',pathstr+neuronid)
 				f.write(res.text)
@@ -130,14 +152,18 @@ class IONData:
 				f.write(chunk)
 
 	def getAnnotation(self):
-		pathstr=self.localResourcePath+"/annotation_10_2017.nrrd"
+		res,filepath=self.getFileFromServer('annotation_10_2017.nrrd')
+		return res,filepath
+
+	def getFileFromServer(self,filename):
+		pathstr=self.localResourcePath+"/"+filename
 		filepath = Path(pathstr)
 		if  filepath.exists():
-			return True
+			return True,pathstr
 		else:
-			url='http://'+self.ip+'/bap/neuronVis/annotation_10_2017.nrrd'
+			url='http://'+self.ip+'/bap/neuronVis/'+filename
 			self.downloadfile(url,pathstr)
-			return True
+			return True,pathstr
 
 	def getStructureMask(self,id):
 		pathstr=self.localResourcePath+"/strcture/"
@@ -161,9 +187,9 @@ if __name__=="__main__":
 	import matplotlib.pyplot as plt
 
 	iondata =IONData()
-	neuronlist=iondata.getNeuronListBySampleID('17234')
-	AINeuronlist=iondata.getNeuronListBySomaRegion('AI')
-	print(AINeuronlist)
+	neuronlist=iondata.getNeuronListBySampleID('000002')
+	# AINeuronlist=iondata.getNeuronListBySomaRegion('AI')
+	# print(AINeuronlist)
 	# terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
 	# projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
 	# print(projectPAGNeuronlist)
@@ -173,18 +199,18 @@ if __name__=="__main__":
 	matData = prodf.values[:,1:].transpose()
 	print(matData)
 
-	distance = spatial.distance.pdist(matData.astype(float))
-	linkresult = linkage(distance,method='average',metric='euclidean')
-	fcluster(linkresult,t=0.99,criterion='inconsistent',depth=2,R=None,monocrit=None)#这个需要先计算linkage，再出结果
-	print(linkresult)
-	dendrogram(linkresult,labels=prodf.columns[1:])
-	plt.xticks(fontsize=12,rotation = 30, ha = 'right')
-	plt.show()
-	# g= sns.clustermap(prodf)
-	swc = iondata.getNeuronByID('192106', '001.swc')
-	pro = iondata.getNeuronPropertyByID('192106', '001.swc')
-	iondata.getAnnotation()
-	loader = NeuronTree()
-	loader.readSWC(swc)
+	# distance = spatial.distance.pdist(matData.astype(float))
+	# linkresult = linkage(distance,method='average',metric='euclidean')
+	# fcluster(linkresult,t=0.99,criterion='inconsistent',depth=2,R=None,monocrit=None)#这个需要先计算linkage，再出结果
+	# print(linkresult)
+	# dendrogram(linkresult,labels=prodf.columns[1:])
+	# plt.xticks(fontsize=12,rotation = 30, ha = 'right')
+	# plt.show()
+	# # g= sns.clustermap(prodf)
+	# swc = iondata.getNeuronByID('192106', '001.swc')
+	# pro = iondata.getNeuronPropertyByID('192106', '001.swc')
+	# iondata.getAnnotation()
+	# loader = NeuronTree()
+	# loader.readSWC(swc)
 	# print(pro)
 	pass

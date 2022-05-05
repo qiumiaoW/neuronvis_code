@@ -1,5 +1,10 @@
 import sys,copy,os
-sys.path.append(os.getcwd()+"/../neuronVis")
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
 import json
 
 import IONData as IONData 
@@ -151,7 +156,7 @@ plt.show()
 # # neuronvis.addNeuronByID(paper1figure5list[100]['sampleid'],paper1figure5list[100]['name'])
 # # neuronvis.render.setView('posterior')
 # neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
-# neuronvis.render
 
 # # # neuronvis.render.savepng('./resource/test2.png')
-# nv.app.run()
+# neuronvis.render.run()
+

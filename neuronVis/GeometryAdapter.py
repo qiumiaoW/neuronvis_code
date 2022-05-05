@@ -1,10 +1,15 @@
-
+import sys,os
 import numpy as np
 from vispy.geometry import MeshData,create_sphere
 from SwcLoader import *
 
 from IONData  import IONData
 import Node
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
 class GeometryAdapter:
 	def __init__(self):
 		self.geometry = Node.Geometry()
@@ -57,7 +62,7 @@ class GeometryAdapter:
 				# 	print(point.children[1].xyz)
 if __name__=="__main__":
 	geo = GeometryAdapter()
-	geo.readFile(os.path.dirname(__file__)+"/../resource/033.swc")
+	geo.readFile(CURRENT_FILE_PATH+"/../resource/033.swc")
 	geo.readByID('192106','012.swc')
 
 	pass
