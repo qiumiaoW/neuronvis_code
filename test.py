@@ -1,116 +1,111 @@
-import numpy as np
 from vispy import gloo
-from vispy import app
-from vispy.util.transforms import perspective, translate, rotate
-
-W, H = 400, 400
+from vispy import app,io
+import numpy as np
 
 # Create vertices
-n = 10
-a_position = np.random.uniform(-1, 1, (n, 3)).astype(np.float32)
-a_id = np.random.randint(0, 30, (n, 1))
-# a_id = np.sort(a_id, axis=0).astype(np.float32)
-a_index=[0,1,2,3,4,5,6,7,8,9]
-print(a_position)
-print(a_id)
+vPosition = np.array([[-0.8, -0.8, 0.0], [+0.7, -0.7, 0.0],
+                      [-0.7, +0.7, 0.0], [+0.8, +0.8, 0.0, ]], np.float32)
+vPosition_full = np.array([[-1.0, -1.0, 0.0], [+1.0, -1.0, 0.0],
+                           [-1.0, +1.0, 0.0], [+1.0, +1.0, 0.0, ]], np.float32)
+vTexcoord = np.array([[0.0, 0.0], [0.0, 1.0],
+                      [1.0, 0.0], [1.0, 1.0]], np.float32)
 
-VERT_SHADER = """
-uniform mat4 u_model;
-uniform mat4 u_view;
-uniform mat4 u_projection;
+# For initial quad
+VERT_SHADER1 = """
 attribute vec3 a_position;
-attribute float a_id;
-varying float v_id;
 void main (void) {
-    v_id = a_id;
-    gl_Position = u_projection * u_view * u_model * vec4(a_position,1.0);
+    gl_Position = vec4(a_position, 1.0);
 }
 """
 
-FRAG_SHADER = """
-varying float v_id;
+FRAG_SHADER1 = """
+uniform vec4 u_color;
 void main()
 {
-    float f = fract(v_id);
-    // The second useless test is needed on OSX 10.8
-    //if( (f > 0.0001) && (f < .9999) )
-    //    discard;
-    //else
-        gl_FragColor = vec4(0,0,0,1);
+    gl_FragColor = u_color;
 }
 """
+
+# To render the result of the FBO
+VERT_SHADER2 = """
+attribute vec3 a_position;
+attribute vec2 a_texcoord;
+varying vec2 v_texcoord;
+void main (void) {
+    // Pass tex coords
+    v_texcoord = a_texcoord;
+    // Calculate position
+    gl_Position = vec4(a_position.x, a_position.y, a_position.z, 1.0);
+}
+"""
+
+FRAG_SHADER2 = """
+uniform sampler2D u_texture1;
+varying vec2 v_texcoord;
+const float c_zero = 0.0;
+const int c_sze = 5;
+void main()
+{
+    float scalefactor = 1.0 / float(c_sze * c_sze * 4 + 1);
+    gl_FragColor = vec4(c_zero, c_zero, c_zero, 1.0);
+    for (int y=-c_sze; y<=c_sze; y++) {
+        for (int x=-c_sze; x<=c_sze; x++) {
+            vec2 step = vec2(x,y) * 0.01;
+            vec3 color = texture2D(u_texture1, v_texcoord.st+step).rgb;
+            gl_FragColor.rgb += color * scalefactor;
+        }
+    }
+}
+"""
+
+
+SIZE = 50
 
 
 class Canvas(app.Canvas):
 
-    # ---------------------------------
     def __init__(self):
-        app.Canvas.__init__(self, keys='interactive', size=(W, H))
+        app.Canvas.__init__(self, keys='interactive', size=(560, 420))
 
-        self.program = gloo.Program(VERT_SHADER, FRAG_SHADER)
+        # Create texture to render to
+        shape = self.physical_size[1], self.physical_size[0]
+        self._rendertex = gloo.Texture2D((shape + (3,)))
 
-        # Set uniform and attribute
-        self.program['a_id'] = gloo.VertexBuffer(a_id)
-        self.program['a_position'] = gloo.VertexBuffer(a_position)
+        # Create FBO, attach the color buffer and depth buffer
+        self._fbo = gloo.FrameBuffer(self._rendertex, gloo.RenderBuffer(shape))
 
-        self.translate = 5
-        self.view = translate((0, 0, -self.translate), dtype=np.float32)
-        self.model = np.eye(4, dtype=np.float32)
+        # Create program to render a shape
+        self._program1 = gloo.Program(VERT_SHADER1, FRAG_SHADER1)
+        self._program1['u_color'] = 0.9, 1.0, 0.4, 1
+        self._program1['a_position'] = gloo.VertexBuffer(vPosition)
 
-        gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
-        self.projection = perspective(45.0, self.size[0] /
-                                      float(self.size[1]), 1.0, 1000.0)
-        self.program['u_projection'] = self.projection
-
-        self.program['u_model'] = self.model
-        self.program['u_view'] = self.view
-
-        self.theta = 0
-        self.phi = 0
-
-        self.context.set_clear_color('white')
-        self.context.set_state('translucent')
-
-        self.timer = app.Timer('auto', connect=self.on_timer, start=True)
+        # Create program to render FBO result
+        self._program2 = gloo.Program(VERT_SHADER2, FRAG_SHADER2)
+        self._program2['a_position'] = gloo.VertexBuffer(vPosition)
+        self._program2['a_texcoord'] = gloo.VertexBuffer(vTexcoord)
+        self._program2['u_texture1'] = self._rendertex
+        self.image=0
 
         self.show()
 
-    # ---------------------------------
-    def on_key_press(self, event):
-        if event.text == ' ':
-            if self.timer.running:
-                self.timer.stop()
-            else:
-                self.timer.start()
-
-    # ---------------------------------
-    def on_timer(self, event):
-        self.theta += .5
-        self.phi += .5
-        self.model = np.dot(rotate(self.theta, (0, 0, 1)),
-                            rotate(self.phi, (0, 1, 0)))
-        self.program['u_model'] = self.model
-        self.update()
-
-    # ---------------------------------
     def on_resize(self, event):
-        gloo.set_viewport(0, 0, event.physical_size[0], event.physical_size[1])
-        self.projection = perspective(45.0, event.size[0] /
-                                      float(event.size[1]), 1.0, 1000.0)
-        self.program['u_projection'] = self.projection
+        width, height = event.physical_size
+        gloo.set_viewport(0, 0, width, height)
 
-    # ---------------------------------
-    def on_mouse_wheel(self, event):
-        self.translate += event.delta[1]
-        self.translate = max(2, self.translate)
-        self.view = translate((0, 0, -self.translate))
-        self.program['u_view'] = self.view
-        self.update()
-
-    # ---------------------------------
     def on_draw(self, event):
-        self.context.clear()
-        self.program.draw('lines',gloo.IndexBuffer(a_index))
+        # Draw the same scene as as in hello_quad.py, but draw it to the FBO
+        with self._fbo:
+            gloo.set_clear_color((0.0, 0.0, 0.5, 1))
+            gloo.clear(color=True, depth=True)
+            gloo.set_viewport(0, 0, *self.physical_size)
+            self._program1.draw('triangle_strip')
+
+        # Now draw result to a full-screen quad
+        # Init
+        gloo.set_clear_color('white')
+        gloo.clear(color=True, depth=True)
+        self._program2.draw('triangle_strip')
+
 
 
 if __name__ == '__main__':

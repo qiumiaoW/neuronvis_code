@@ -1,5 +1,5 @@
 import Render
-from vispy import app
+from vispy import app,gloo,io
 import swcloader
 import GeometryAdapter as GA
 class neuronVis:
@@ -41,12 +41,19 @@ class neuronVis:
                 self.regionName2ID[linetmp[2]]=[int(linetmp[0]),linetmp[1]]
 
 
+
 if __name__=="__main__":
     import neuronVis as nv
     neuronvis = nv.neuronVis()
+    neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
     neuronvis.addRegion('CA2',[0.5,1.0,0.5])
     neuronvis.addNeuron('./resource/033.swc')
+    neuronvis.render.savepng('test.png')
     neuronvis.addNeuron('./resource/192092-012.swc',[1.0,1.0,0.0])
+    neuronvis.render.savepng('test2.png')
+    neuronvis.render.savepng('test3.png')
+    neuronvis.render.savepng('test4.png')
+    neuronvis.render.savepng('test5.png')
     neuronvis.render
     nv.app.run()
     pass

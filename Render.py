@@ -1,5 +1,6 @@
 import numpy as np
 import glm
+from PIL import Image
 from IPython import get_ipython
 from vispy import app, gloo, visuals,io
 
@@ -89,7 +90,7 @@ class Render(app.Canvas):
 					}
 					"""
 
-		app.Canvas.__init__(self, size=(800, 600), title='Colored cube',
+		app.Canvas.__init__(self, size=(800, 600), title='Neuron Render',
 				keys='interactive')
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
 
@@ -149,6 +150,20 @@ class Render(app.Canvas):
 
 		return MeshData(V,I,None)
 
+	def savepng(self,filename):
+		gloo.clear(color=True, depth=True)
+		for name,value in self.regions.items():
+			value[0].draw('triangles', value[1]) # draw the colorbar
+		for name,value in self.neurons.items():
+			value[0].draw('lines',value[1]) # draw the colorbar
+		np_array = gloo.wrappers.read_pixels()
+		np_arr2=np_array.copy()
+
+		np_arr2.flags.writeable = True
+		np_arr2[:,:,3]=255
+		img = Image.fromarray(np_arr2)
+		img=img.resize((int(np_arr2.shape[1]/2),int(np_arr2.shape[0]/2)),resample=1)
+		io.image.imsave(filename,np.array(img))
 
 	def on_draw(self, event):
 
