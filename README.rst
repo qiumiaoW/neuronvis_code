@@ -21,10 +21,12 @@ USAGE
 
 
 
-    import Render  
-    ren=Render.Render()  
-    ren.show()  
-    ren  
+    import neuronVis as nv
+    neuronvis = nv.neuronVis()
+    neuronvis.addRegion('CA2',[0.5,1.0,0.5])
+    neuronvis.addNeuron('./resource/033.swc')
+    neuronvis.addNeuron('./resource/192092-012.swc',[1.0,1.0,0.0])
+    neuronvis.render
 
 
 Authors
