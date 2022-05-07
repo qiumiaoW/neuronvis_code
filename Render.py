@@ -33,9 +33,11 @@ uniform mat4 projection;
 attribute vec3 position;
 attribute vec3 color;
 varying vec4 v_color;
+
 void main (void) {
 	v_color =vec4(color,0.5);
-    gl_Position = projection * view * model * vec4(position,1.0);
+    vec4 pos  = projection * view * model * vec4(position,1.0);
+    gl_Position=pos;
 }
 """
 
@@ -43,8 +45,7 @@ neuronFragShader = """
 varying vec4 v_color;
 void main()
 {
-
-        gl_FragColor = v_color;
+    gl_FragColor = v_color;
 }
 """
 
@@ -102,8 +103,8 @@ class Render(app.Canvas):
 
 		bounds=self.rootMesh.get_bounds()
 		self.center = glm.vec3(bounds[0][1]+bounds[0][0],bounds[1][1]+bounds[1][0],bounds[2][1]+bounds[2][0])/2.0
-		self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000.0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0)))
-
+		# self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000.0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0)))
+		self.setView('anterior')
 		self.regions={}
 		self.neurons={}
 		program=  Program(self.vertShader, self.fragShder)
@@ -117,7 +118,7 @@ class Render(app.Canvas):
 		self.regions['root']=[program,self.rootindex]
 
 		gloo.set_state(clear_color=(0.0, 0.0, 0.0, 1.00),blend=True,sample_coverage=0.0, blend_func=('src_alpha', 'one_minus_src_alpha'),  depth_test=False)
-		gloo.set_line_width(1.0)
+
 		self.activate_zoom()
 		self.prepos=[0,0]
 		self.show()
@@ -125,6 +126,25 @@ class Render(app.Canvas):
 	def setBackgroundColor(self,color):
 		gloo.set_state(clear_color=color)
 
+	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(-1,0,0)):
+		self.view=glm.transpose(glm.lookAt(eye,center,up))
+
+		pass
+	def setView(self,type='dorsal'):
+		if type=='dorsal':
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+		if type=='vontral':
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+		if type=='left':
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+		if type=='right':
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+		if type=='anterior':
+			self.view=glm.transpose(glm.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0)))
+		if type=='posterior':
+			self.view=glm.transpose(glm.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0)))
+
+		pass
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
 		program=  Program(self.vertShader, self.fragShder)
 		program['model'] = self.model
@@ -143,7 +163,11 @@ class Render(app.Canvas):
 		program['projection'] = self.projection
 		program['position'] =  lines[1].xyz
 		program['color'] =   color
+		gloo.gl.glLineWidth(2.0)
 		self.neurons[lines[0]]=[program,IndexBuffer(lines[1].index)]
+		
+	def setLineWidth(self,width):
+		gloo.gl.glLineWidth(width)
 
 	def loadGeometry(self,filename):
 		V, I, normals, nothing = io.read_mesh(filename)
@@ -153,8 +177,10 @@ class Render(app.Canvas):
 	def savepng(self,filename):
 		gloo.clear(color=True, depth=True)
 		for name,value in self.regions.items():
+			value[0]['view'] = self.view
 			value[0].draw('triangles', value[1]) # draw the colorbar
 		for name,value in self.neurons.items():
+			value[0]['view'] = self.view
 			value[0].draw('lines',value[1]) # draw the colorbar
 		np_array = gloo.wrappers.read_pixels()
 		np_arr2=np_array.copy()
@@ -169,8 +195,11 @@ class Render(app.Canvas):
 
 		gloo.clear(color=True, depth=True)
 		for name,value in self.regions.items():
+			value[0]['view'] = self.view
 			value[0].draw('triangles', value[1]) # draw the colorbar
+
 		for name,value in self.neurons.items():
+			value[0]['view'] = self.view
 			value[0].draw('lines',value[1]) # draw the colorbar
 
 	def on_resize(self, event):
@@ -187,8 +216,8 @@ class Render(app.Canvas):
 			neuron[0]['projection'] = self.projection
 	def on_mouse_move(self, event):
 		if event.button==1:
-			self.phi += -self.prepos[0]+event.pos[0]
-			self.theta +=  -self.prepos[1]+event.pos[1]
+			self.phi += -self.prepos[1]+event.pos[1]
+			self.theta +=  -self.prepos[0]+event.pos[0]
 			translatemat =translate(self.center)
 			rotatex = rotate(self.theta/1.0, (1, 0, 0))
 			rotatey = np.dot(rotate(self.phi/1.0, (0, 1, 0)),rotatex)
