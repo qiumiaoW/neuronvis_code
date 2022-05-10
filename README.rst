@@ -21,7 +21,8 @@ git clone https://gitee.com/bigduduwxf/neuron-vis.git
 
 Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and decompressed to the directory neuronvis 
 
-.. code:: Get swc and property form iondata by sampleid and neuron name
+.. code:: base
+   # Get swc and property form iondata by sampleid and neuron name
 
     iondata =IONData()
     neuronlist=iondata.getNeuronListBySampleID('192106')
