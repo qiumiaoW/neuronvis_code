@@ -21,7 +21,7 @@ git clone https://gitee.com/bigduduwxf/neuron-vis.git
 
 Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and decompressed to the directory neuronvis 
 
-   ### Get swc and property form iondata by sampleid and neuron name
+### Get swc and property form iondata by sampleid and neuron name
 
 .. code:: base
 
@@ -35,7 +35,7 @@ Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and 
     loader.readSWC(swc)
     print(pro)
     
-   ### Render region and swc
+### Render region and swc
 
 .. code:: bash
 
