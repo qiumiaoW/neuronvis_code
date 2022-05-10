@@ -1,7 +1,7 @@
 import os
 from Render import *
 from vispy import app,gloo,io
-from swcloader import *
+from SwcLoader import *
 from GeometryAdapter import GeometryAdapter 
 class neuronVis:
     def __init__(self):
@@ -48,7 +48,7 @@ class neuronVis:
 
 
 if __name__=="__main__":
-    import visual as nv
+    import Visual as nv
 
     neuronvis = nv.neuronVis()
     # neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))

@@ -1,11 +1,11 @@
 import requests
 import os
 from pathlib import Path
-from swcloader import NeuronTree
+from SwcLoader import NeuronTree
 import codecs
 class IONData:
     def __init__(self):
-        self.ip='10.10.48.110'
+        self.ip='bap.cebsit.ac.cn'
         pass
     def getNeuronListBySampleID(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
