@@ -52,7 +52,8 @@ neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo)
     neuronvis.render
     nv.app.run()
 
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/test2.png)
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/test2.png#pic_center)
+
 
 
 Authors
