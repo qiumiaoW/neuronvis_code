@@ -98,7 +98,9 @@ class Render(app.Canvas):
 		self.phi =0
 		self.theta =0
 		self.scale=1;
-
+		self.rotate=np.eye(4,k=0)
+		self.xaxis=[0,0,1,0]
+		self.yaxis=[0,1,0,0]
 		self.rootMesh = self.loadGeometry("./resource/allobj/997.obj")
 
 		bounds=self.rootMesh.get_bounds()
@@ -109,6 +111,7 @@ class Render(app.Canvas):
 		self.neurons={}
 		program=  Program(self.vertShader, self.fragShder)
 		self.model = translate(-self.center)
+		print(type(self.model))
 		program['model'] = self.model
 		program['view'] = self.view
 		program['position'] =  self.rootMesh.get_vertices().tolist()
@@ -132,16 +135,28 @@ class Render(app.Canvas):
 		pass
 	def setView(self,type='dorsal'):
 		if type=='dorsal':
+			self.xaxis=[0,0,1,0]
+			self.yaxis=[1,0,0,0]
 			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
 		if type=='vontral':
+			self.xaxis=[0,0,1,0]
+			self.yaxis=[1,0,0,0]
 			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
 		if type=='left':
+			self.xaxis=[0,1,0,0]
+			self.yaxis=[1,0,0,0]
 			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
 		if type=='right':
+			self.xaxis=[0,1,0,0]
+			self.yaxis=[1,0,0,0]
 			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
 		if type=='anterior':
+			self.xaxis=[0,0,1,0]
+			self.yaxis=[0,1,0,0]
 			self.view=glm.transpose(glm.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0)))
 		if type=='posterior':
+			self.xaxis=[0,0,1,0]
+			self.yaxis=[0,1,0,0]
 			self.view=glm.transpose(glm.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0)))
 
 		pass
@@ -165,7 +180,7 @@ class Render(app.Canvas):
 		program['color'] =   color
 		gloo.gl.glLineWidth(2.0)
 		self.neurons[lines[0]]=[program,IndexBuffer(lines[1].index)]
-		
+
 	def setLineWidth(self,width):
 		gloo.gl.glLineWidth(width)
 
@@ -216,15 +231,18 @@ class Render(app.Canvas):
 			neuron[0]['projection'] = self.projection
 	def on_mouse_move(self, event):
 		if event.button==1:
-			self.phi += -self.prepos[1]+event.pos[1]
-			self.theta +=  -self.prepos[0]+event.pos[0]
+			self.phi = -self.prepos[1]+event.pos[1]
+			self.theta =  -self.prepos[0]+event.pos[0]
 			translatemat =translate(self.center)
-			rotatex = rotate(self.theta/1.0, (1, 0, 0))
-			rotatey = np.dot(rotate(self.phi/1.0, (0, 1, 0)),rotatex)
+
+			rotatex = rotate(self.phi/1.0, (self.xaxis[0], self.xaxis[1], self.xaxis[2]))
+			rotatey = np.dot(rotate(self.theta/1.0, (self.yaxis[0], self.yaxis[1], self.yaxis[2])),rotatex)
+			self.rotate = np.dot(self.rotate,rotatey)
 			translatemat2 =translate(-self.center)
 
 			scalemat = scale((self.scale,self.scale,self.scale))
-			self.model = np.dot(np.dot(translatemat2,rotatey),scalemat)
+			tempmodel = np.dot(np.dot(translatemat2,self.rotate),scalemat)
+			self.model=tempmodel
 
 			for name,region in self.regions.items():
 				region[0]['model'] = self.model
@@ -237,16 +255,14 @@ class Render(app.Canvas):
 
 	def on_mouse_wheel(self,event):
 		# print(event._delta)
-
-		rotatex = rotate(self.theta/1.0, (1, 0, 0))
-		rotatey = np.dot(rotate(self.phi/1.0, (0, 1, 0)),rotatex)
 		translatemat2 =translate(-self.center)
+		# self.rotate = np.dot(self.rotate,rotatey)
 		if event._delta[1]>0:
 			self.scale=self.scale*1.1
 		else:
 			self.scale=self.scale*0.9
 		scalemat = scale((self.scale,self.scale,self.scale))
-		self.model = np.dot(np.dot(translatemat2,rotatey),scalemat)
+		self.model = np.dot(np.dot(translatemat2,self.rotate),scalemat)
 		for name,region in self.regions.items():
 			region[0]['model'] = self.model
 		for name,neuron in self.neurons.items():

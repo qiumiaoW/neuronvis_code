@@ -9,9 +9,13 @@ class neuronVis:
         self.regionName2ID={}
         self.Region()
 
+    def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0]):
+        geo = GA.GeometryAdapter()
+        geo.readByID(sampleid,neuronid)
+        self.render.addLines([sampleid+neuronid,geo],color)
     def addNeuron(self,name,color=[1.0,1.0,1.0]):
-
-        geo = GA.GeometryAdapter(name)
+        geo = GA.GeometryAdapter()
+        geo.readFile(name)
         self.render.addLines([name,geo],color)
         pass
     def addRegion(self,name,color=[1.0,1.0,1.0]):
@@ -44,14 +48,16 @@ class neuronVis:
 
 if __name__=="__main__":
     import neuronVis as nv
+
     neuronvis = nv.neuronVis()
     # neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
     neuronvis.addRegion('CA2',[0.5,1.0,0.5])
     neuronvis.addNeuron('./resource/033.swc')
     neuronvis.render.savepng('resource/test.png')
-    # neuronvis.render.setView('anterior')
-    neuronvis.render.setLookAt()
+    neuronvis.render.setView('posterior')
+    # neuronvis.render.setLookAt()
     neuronvis.addNeuron('./resource/192092-012.swc',[1.0,1.0,0.0])
+    neuronvis.addNeuronByID('192106','011.swc',[1.0,1.0,0.0])
     neuronvis.render.savepng('resource/test2.png')
 
     neuronvis.render
