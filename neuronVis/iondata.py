@@ -1,6 +1,7 @@
 import requests
+import os
 from pathlib import Path
-import swcloader
+from swcloader import NeuronTree
 import codecs
 class IONData:
     def __init__(self):
@@ -11,7 +12,7 @@ class IONData:
         res=requests.get(url) #返回一个消息实体
         return  res.text
     def getNeuronPropertyByID(self,sampleid,neuronid):
-        pathstr="./resource/json/"+sampleid+'/'
+        pathstr=os.path.dirname(__file__)+"/../resource/json/"+sampleid+'/'
         path = Path(pathstr)
         file = Path(pathstr+neuronid+'.json')
         if  file.exists():
@@ -36,7 +37,7 @@ class IONData:
                 return swccontext
         pass
     def getNeuronByID(self,sampleid,neuronid):
-        pathstr="./resource/swc/"+sampleid+'/'
+        pathstr=os.path.dirname(__file__)+"/../resource/swc/"+sampleid+'/'
         path = Path(pathstr)
         file = Path(pathstr+neuronid)
         if  file.exists():
@@ -61,7 +62,7 @@ if __name__=="__main__":
     neuronlist=iondata.getNeuronListBySampleID('192106')
     swc = iondata.getNeuronByID('192106', '001.swc')
     pro = iondata.getNeuronPropertyByID('192106', '001.swc')
-    loader = swcloader.NeuronTree()
+    loader = NeuronTree()
     loader.readSWC(swc)
     print(pro)
     pass
