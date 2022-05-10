@@ -2,29 +2,29 @@
 # neuronVis
 
 
-----------------------------------------------------------------
- visualization and analyse library for mouse neuron based on vispy 
-----------------------------------------------------------------
 
-* Author: XiaoFei WANG
-* Contact: xfwang@ion.ac.cn
-* Date: 27 April 2022
-* Copyright: `GFDLv1.2+ <http://www.gnu.org/licenses/fdl.html>`_
-* Version: 1.0
+## visualization and analyse library for mouse neuron based on vispy 
+
+| = | = |
+| ---- | ---- |
+|Author | XiaoFei WANG|
+| Contact | xfwang@ion.ac.cn|
+| Date | 27 April 2022 |
+| Copyright |  `GFDLv1.2+ <http://www.gnu.org/licenses/fdl.html>` |
+ Version | 1.0 |
 
 neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo).
 
-USAGE
-======
+# USAGE
 
-git clone https://gitee.com/bigduduwxf/neuron-vis.git
 
-Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and decompressed to the directory neuronvis 
+* git clone https://gitee.com/bigduduwxf/neuron-vis.git
+
+* Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and decompressed to the directory neuronvis 
+
+* conda env create -f env.yml
 
 ### Get swc and property form iondata by sampleid and neuron name
-
-
-
 
     iondata =IONData()
     neuronlist=iondata.getNeuronListBySampleID('192106')
@@ -35,10 +35,6 @@ Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and 
     print(pro)
     
 ### Render region and swc
-
-
-
-
 
     import neuronVis as nv
 
