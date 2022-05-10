@@ -1,20 +1,20 @@
 from vispy.geometry import MeshData
-import swcloader
-import iondata as IONdata
+from swcloader import *
+from iondata  import IONData
 class GeometryAdapter:
 	def __init__(self):
 		self.xyz =[]
 		self.index=[]
 
 	def readFile(self,filename):
-		neuron = swcloader.NeuronTree()
+		neuron = NeuronTree()
 		neuron.readFile(filename)
 		self.parse(neuron)
 
 	def readByID(self,sampleid,neuronid):
-		iondata =IONdata.IONData()
+		iondata =IONData()
 		swc = iondata.getNeuronByID(sampleid, neuronid)
-		neuron = swcloader.NeuronTree()
+		neuron = NeuronTree()
 		neuron.readSWC(swc)
 		self.parse(neuron)
 		pass
@@ -33,6 +33,6 @@ class GeometryAdapter:
 
 if __name__=="__main__":
 	geo = GeometryAdapter()
-	geo.readFile('./resource/033.swc')
+	geo.readFile('../resource/033.swc')
 	geo.readByID('192106','012.swc')
 	pass

@@ -1,5 +1,6 @@
 import numpy as np
 import glm
+import os
 from PIL import Image
 from IPython import get_ipython
 from vispy import app, gloo, visuals,io
@@ -101,7 +102,8 @@ class Render(app.Canvas):
 		self.rotate=np.eye(4,k=0)
 		self.xaxis=[0,0,1,0]
 		self.yaxis=[0,1,0,0]
-		self.rootMesh = self.loadGeometry("./resource/allobj/997.obj")
+
+		self.rootMesh = self.loadGeometry(os.path.dirname(__file__)+"/../resource/allobj/997.obj")
 
 		bounds=self.rootMesh.get_bounds()
 		self.center = glm.vec3(bounds[0][1]+bounds[0][0],bounds[1][1]+bounds[1][0],bounds[2][1]+bounds[2][0])/2.0
