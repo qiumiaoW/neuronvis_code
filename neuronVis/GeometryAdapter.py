@@ -1,6 +1,6 @@
 from vispy.geometry import MeshData
-from swcloader import *
-from iondata  import IONData
+from SwcLoader import *
+from IONData  import IONData
 class GeometryAdapter:
 	def __init__(self):
 		self.xyz =[]
