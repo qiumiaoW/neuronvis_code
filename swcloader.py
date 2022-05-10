@@ -27,8 +27,7 @@ class Edge:
         data.append(point)
         
 class NeuronTree:
-
-    def __init__(self,filename):
+    def __init__(self):
         self.root=None
         self.edges=[]
         self.points=[]
@@ -36,11 +35,22 @@ class NeuronTree:
         self.terminals=[]
         self.swc=[]
         self.xyz=[]
+    def readSWC(self,swc):
+        swclines=swc.split('\n')
+        for line in swclines:
+            self.swc.append(list(map(float,(line.split()))))
+        self.swc.pop()
+        self.parseswc()
+
+    def readFile(self,filename=''):
+
         with open(filename, "r") as f:
             text_lines = f.readlines()
             for line in text_lines:
                 self.swc.append(list(map(float,(line.split()))))
-            
+        self.parseswc()
+
+    def parseswc(self):
         for c in self.swc:
             point = Point(c);
 #            print(c) 
@@ -116,5 +126,7 @@ class NeuronTree:
                 print (p.index);
         
 if __name__ == "__main__":
-    tree = NeuronTree("D:/project/FNTManager/build/install/data/swc/201625/005.swc")
+    tree = NeuronTree()
+    tree.readFile('./resource/swc/192106/001.swc')
+    # print(tree.edges)
     print("loaded tree")
