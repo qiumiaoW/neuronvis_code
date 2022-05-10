@@ -51,6 +51,8 @@ Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and 
     neuronvis.render
     nv.app.run()
 
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/test2.png)
+
 
 Authors
 =======
