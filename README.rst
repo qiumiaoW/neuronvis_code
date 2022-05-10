@@ -26,11 +26,20 @@ Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and 
 
 
     import neuronVis as nv
+
     neuronvis = nv.neuronVis()
+    # neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
     neuronvis.addRegion('CA2',[0.5,1.0,0.5])
     neuronvis.addNeuron('./resource/033.swc')
+    neuronvis.render.savepng('resource/test.png')
+    neuronvis.render.setView('posterior')
+    # neuronvis.render.setLookAt()
     neuronvis.addNeuron('./resource/192092-012.swc',[1.0,1.0,0.0])
+    neuronvis.addNeuronByID('192106','011.swc',[1.0,1.0,0.0])
+    neuronvis.render.savepng('resource/test2.png')
+
     neuronvis.render
+    nv.app.run()
 
 
 Authors
