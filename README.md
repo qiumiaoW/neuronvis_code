@@ -7,7 +7,6 @@
 
 | = | = |
 | ---- | ---- |
-|Author | XiaoFei WANG|
 | Contact | xfwang@ion.ac.cn|
 | Date | 27 April 2022 |
 | Copyright |  `GFDLv1.2+ <http://www.gnu.org/licenses/fdl.html>` |
