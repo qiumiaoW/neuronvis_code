@@ -1,6 +1,7 @@
 import requests
 from pathlib import Path
 import swcloader
+import codecs
 class IONData:
     def __init__(self):
         self.ip='10.10.48.110'
@@ -9,6 +10,31 @@ class IONData:
         url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
         res=requests.get(url) #返回一个消息实体
         return  res.text
+    def getNeuronPropertyByID(self,sampleid,neuronid):
+        pathstr="./resource/json/"+sampleid+'/'
+        path = Path(pathstr)
+        file = Path(pathstr+neuronid+'.json')
+        if  file.exists():
+            with open(file) as f:
+                print('exist ',pathstr+neuronid+'.json')
+                swccontext=f.read()
+                swccontext=swccontext[1:]
+                swccontext=swccontext[:-1]
+                f.close()
+                return swccontext
+        else:
+            Path(pathstr).mkdir(parents=True, exist_ok=True)
+            url='http://'+self.ip+'/neuronbrowser/api/user/neuronProperty?sampleid='+sampleid+'&&neuronid='+neuronid
+            res=requests.get(url) 
+            with open(pathstr+neuronid+'.json','w+') as f:
+                print('write ',pathstr+neuronid+'.json')
+                swccontext=res.text[1:]
+                swccontext=swccontext[:-1]
+                swccontext = codecs.decode(swccontext,'unicode_escape')
+                f.write(swccontext)
+                f.close()
+                return swccontext
+        pass
     def getNeuronByID(self,sampleid,neuronid):
         pathstr="./resource/swc/"+sampleid+'/'
         path = Path(pathstr)
@@ -34,6 +60,8 @@ if __name__=="__main__":
     iondata =IONData()
     neuronlist=iondata.getNeuronListBySampleID('192106')
     swc = iondata.getNeuronByID('192106', '001.swc')
+    pro = iondata.getNeuronPropertyByID('192106', '001.swc')
     loader = swcloader.NeuronTree()
     loader.readSWC(swc)
+    print(pro)
     pass
