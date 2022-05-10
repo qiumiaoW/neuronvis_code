@@ -1,16 +1,16 @@
-=====================
- neuronVis
-=====================
+
+# neuronVis
+
 
 ----------------------------------------------------------------
- visualization library for mouse neuron based on vispy 
+ visualization and analyse library for mouse neuron based on vispy 
 ----------------------------------------------------------------
 
-:Author: XiaoFei WANG
-:Contact: xfwang@ion.ac.cn
-:Date: 27 April 2022
-:Copyright: `GFDLv1.2+ <http://www.gnu.org/licenses/fdl.html>`_
-:Version: 1.0
+* Author: XiaoFei WANG
+* Contact: xfwang@ion.ac.cn
+* Date: 27 April 2022
+* Copyright: `GFDLv1.2+ <http://www.gnu.org/licenses/fdl.html>`_
+* Version: 1.0
 
 neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo).
 
@@ -20,7 +20,7 @@ USAGE
 git clone https://gitee.com/bigduduwxf/neuron-vis.git
 
 Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and decompressed to the directory neuronvis 
- 
+
 ### Get swc and property form iondata by sampleid and neuron name
 
 
@@ -33,9 +33,10 @@ Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and 
     loader = swcloader.NeuronTree()
     loader.readSWC(swc)
     print(pro)
+    
+### Render region and swc
 
 
-### Render regions and neurons
 
 
 
