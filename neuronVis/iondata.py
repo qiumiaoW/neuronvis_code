@@ -5,12 +5,30 @@ from SwcLoader import NeuronTree
 import codecs
 class IONData:
     def __init__(self):
-        self.ip='bap.cebsit.ac.cn'
+        self.ip='10.10.48.110'
+
+    def getNeuronListByProjectRegion(self,regionName):
+        url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
+        res=requests.get(url) #返回一个消息实体
+        return  res.text
+
+    def getNeuronListByTerminalRegion(self,regionName):
+        url='http://'+self.ip+'/neuronbrowser/api/user/terminalRegion?region='+regionName
+        res=requests.get(url) #返回一个消息实体
+        return  res.text
+
+
+    def getNeuronListBySomaRegion(self,regionName):
+        url='http://'+self.ip+'/neuronbrowser/api/user/neuronsBySoma?region='+regionName
+        res=requests.get(url) #返回一个消息实体
+        return  res.text
         pass
+
     def getNeuronListBySampleID(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
         res=requests.get(url) #返回一个消息实体
         return  res.text
+
     def getNeuronPropertyByID(self,sampleid,neuronid):
         pathstr=os.path.dirname(__file__)+"/../resource/json/"+sampleid+'/'
         path = Path(pathstr)
@@ -36,6 +54,7 @@ class IONData:
                 f.close()
                 return swccontext
         pass
+
     def getNeuronByID(self,sampleid,neuronid):
         pathstr=os.path.dirname(__file__)+"/../resource/swc/"+sampleid+'/'
         path = Path(pathstr)
@@ -56,13 +75,19 @@ class IONData:
                 f.close()
                 return res.text
         pass
+
 if __name__=="__main__":
-    #get请求 不带参数
+
     iondata =IONData()
     neuronlist=iondata.getNeuronListBySampleID('192106')
+    CA1Neuronlist=iondata.getNeuronListBySomaRegion('CA1')
+    terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
+    projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
+    print(projectPAGNeuronlist)
+    
     swc = iondata.getNeuronByID('192106', '001.swc')
     pro = iondata.getNeuronPropertyByID('192106', '001.swc')
     loader = NeuronTree()
     loader.readSWC(swc)
-    print(pro)
+    # print(pro)
     pass

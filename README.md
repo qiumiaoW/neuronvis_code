@@ -25,16 +25,21 @@ neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo)
 
 ### Get swc and property form iondata by sampleid and neuron name
 
+    from neuronVis.IONData import  IONData 
+    from neuronVis import SwcLoader
     iondata =IONData()
     neuronlist=iondata.getNeuronListBySampleID('192106')
     swc = iondata.getNeuronByID('192106', '001.swc')
     pro = iondata.getNeuronPropertyByID('192106', '001.swc')
-    loader = swcloader.NeuronTree()
-    loader.readSWC(swc)
+    neuron = SwcLoader.NeuronTree()
+    neuron.readSWC(swc)
     print(pro)
     
 ### Render region and swc
 
+    import sys
+    # add the path 
+    sys.path.append(r"the path of neuronVis")
     import neuronVis as nv
 
     neuronvis = nv.neuronVis()
