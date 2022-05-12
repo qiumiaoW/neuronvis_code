@@ -58,7 +58,7 @@ if __name__=="__main__":
     neuronvis.render.setView('posterior')
     # neuronvis.render.setLookAt()
     neuronvis.addNeuron('../resource/192092-012.swc',[1.0,1.0,0.0])
-    neuronvis.addNeuronByID('192106','011.swc',[1.0,1.0,0.0])
+    neuronvis.addNeuronByID('sample','AA0002.swc',[1.0,1.0,0.0])
     neuronvis.render.savepng('../resource/test2.png')
 
     neuronvis.render
