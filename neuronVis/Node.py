@@ -9,10 +9,33 @@ class Node:
 
 class Geometry(Node):
 	def __init__(self):
+		super(Geometry,self).__init__()
 		#lines for neurons
 		#triangles for region and soma
+		self.name=''
+		self.type=-1
 		self.drawModel='triangles'
+		self.vertex=[]
+		self.normal=[]
+		self.index=[]
+		self.bound=[]
+		self.color=[]
+		self.hide=False
 		pass
-	def 
+
+	def addPoint(self,point):
+		self.vertex.append(point)
+
+	def addIndex(self,index):
+		self.index.append(index)
+	def setHide(self,_hide):
+		self.hide=_hide
+		for child in self.children:
+			child.setHide(_hide)
+
 if __name__=="__main__":
+	soma = Geometry()
+	axon = Geometry()
+	soma.addChild(axon)
+
 	pass

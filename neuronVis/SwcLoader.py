@@ -1,4 +1,4 @@
-
+import numpy as np
 class Point:
 
     def __init__(self,point):
@@ -13,7 +13,7 @@ class Point:
         self.ratio=point[5]
         self.parentIndex=int(point[6])
         self.children=[]
-        self.xyz=[point[2],point[3],point[4]]
+        self.xyz=[np.float32(point[2]),np.float32(point[3]),np.float32(point[4])]
     def __str__(self):
         
         return str(self.index)+","+str(self.type)+","+str(self.x)+","+\
