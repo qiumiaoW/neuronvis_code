@@ -1,5 +1,5 @@
 import sys
-sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
+sys.path.append(r"D:/project/python/neuronVis/neuronVis")
 
 from neuronVis import IONData as IONData 
 from neuronVis.Cluster import Cluster
