@@ -9,7 +9,7 @@ from vispy.gloo import gl,Program, VertexBuffer, IndexBuffer
 from vispy.util.transforms import perspective, translate, rotate,scale,frustum,perspective,ortho
 from vispy.geometry import create_cube,MeshData
 
-
+from GeometryAdapter import *
 # app.use_app('jupyter_rfb')
 # print(vispy.sys_info())
 
@@ -46,7 +46,9 @@ neuronFragShader = """
 varying vec4 v_color;
 void main()
 {
-    gl_FragColor = v_color;
+    // gl_FragColor = v_color;
+        gl_FragColor = vec4(1,0,0,1);
+
 }
 """
 
@@ -175,12 +177,15 @@ class Render(app.Canvas):
 
 	def addLines(self,lines,color=[1.0,1.0,1.0]):
 		program=  Program(neuronVertShader, neuronFragShader)
+		print(self.model)
+		print(self.view)
+		print(self.projection)
 		program['model'] = self.model
 		program['view'] = self.view
 		program['projection'] = self.projection
 		program['position'] =  lines[1].xyz
 		program['color'] =   color
-		gloo.gl.glLineWidth(2.0)
+		gloo.gl.glLineWidth(1.0)
 		self.neurons[lines[0]]=[program,IndexBuffer(lines[1].index)]
 
 	def setLineWidth(self,width):
@@ -274,6 +279,12 @@ class Render(app.Canvas):
 
 if __name__=="__main__":
 	win = Render()
+	ga = GeometryAdapter()
+	ga.xyz.append([10000,10000,10000])
+	ga.xyz.append([0,0,0])
+	ga.index.append(0)
+	ga.index.append(1)
+	win.addLines(['test',ga])
 	# win.show()
 	# win
 	app.run()
