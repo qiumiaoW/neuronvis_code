@@ -16,3 +16,5 @@
 /neuronVis/__pycache__
 /.spyproject
 *.nrrd
+*.pyproj
+/.vs/neuronVis/v14
