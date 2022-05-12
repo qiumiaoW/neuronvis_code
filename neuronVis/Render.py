@@ -32,11 +32,11 @@ uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
 attribute vec3 position;
-attribute vec3 color;
+uniform vec3 color;
 varying vec4 v_color;
 
 void main (void) {
-	v_color =vec4(color,0.5);
+	v_color =vec4(color,1.0);
     vec4 pos  = projection * view * model * vec4(position,1.0);
     gl_Position=pos;
 }
@@ -46,9 +46,7 @@ neuronFragShader = """
 varying vec4 v_color;
 void main()
 {
-    // gl_FragColor = v_color;
-        gl_FragColor = vec4(1,0,0,1);
-
+    gl_FragColor = v_color;
 }
 """
 
@@ -115,7 +113,6 @@ class Render(app.Canvas):
 		self.neurons={}
 		program=  Program(self.vertShader, self.fragShder)
 		self.model = translate(-self.center)
-		print(type(self.model))
 		program['model'] = self.model
 		program['view'] = self.view
 		program['position'] =  self.rootMesh.get_vertices().tolist()
@@ -124,7 +121,7 @@ class Render(app.Canvas):
 		self.rootindex = IndexBuffer(self.rootMesh.get_faces())
 		self.regions['root']=[program,self.rootindex]
 
-		gloo.set_state(clear_color=(0.0, 0.0, 0.0, 1.00),blend=True,sample_coverage=0.0, blend_func=('src_alpha', 'one_minus_src_alpha'),  depth_test=False)
+		gloo.set_state(clear_color=(0.0, 0.0, 0.0, 1.00),blend=True,blend_func=('src_alpha', 'one_minus_src_alpha'),  depth_test=False)
 
 		self.activate_zoom()
 		self.prepos=[0,0]
@@ -177,15 +174,12 @@ class Render(app.Canvas):
 
 	def addLines(self,lines,color=[1.0,1.0,1.0]):
 		program=  Program(neuronVertShader, neuronFragShader)
-		print(self.model)
-		print(self.view)
-		print(self.projection)
 		program['model'] = self.model
 		program['view'] = self.view
 		program['projection'] = self.projection
 		program['position'] =  lines[1].xyz
 		program['color'] =   color
-		gloo.gl.glLineWidth(1.0)
+		gloo.gl.glLineWidth(2.0)
 		self.neurons[lines[0]]=[program,IndexBuffer(lines[1].index)]
 
 	def setLineWidth(self,width):
@@ -281,7 +275,7 @@ if __name__=="__main__":
 	win = Render()
 	ga = GeometryAdapter()
 	ga.xyz.append([10000,10000,10000])
-	ga.xyz.append([0,0,0])
+	ga.xyz.append([5000,5000,5000])
 	ga.index.append(0)
 	ga.index.append(1)
 	win.addLines(['test',ga])
