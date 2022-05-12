@@ -12,5 +12,6 @@ neuronlist=iondata.getNeuronListBySampleID('210013')
 cluster= Cluster()
 cluster.fcluster(neuronlist)
 cluster.cluster
-# plt.xticks(fontsize=12,rotation = 30, ha = 'right')
-# plt.show()
+plt.xticks(fontsize=12,rotation = 30, ha = 'right')
+plt.show()
+

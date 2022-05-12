@@ -84,7 +84,7 @@ class IONData:
         projectmat=projectmat.reset_index()
 
         if savetocsv:
-            projectmat.to_csv("../resource/test.csv")
+            projectmat.to_csv(os.path.dirname(__file__)+"/../resource/test.csv")
         return projectmat
         # pass
 
