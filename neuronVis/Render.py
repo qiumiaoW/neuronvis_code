@@ -10,6 +10,7 @@ from vispy.util.transforms import perspective, translate, rotate,scale,frustum,p
 from vispy.geometry import create_cube,MeshData
 
 from GeometryAdapter import *
+import Node
 # app.use_app('jupyter_rfb')
 # print(vispy.sys_info())
 
@@ -104,22 +105,22 @@ class Render(app.Canvas):
 		self.yaxis=[0,1,0,0]
 
 		self.rootMesh = self.loadGeometry(os.path.dirname(__file__)+"/../resource/allobj/997.obj")
-
-		bounds=self.rootMesh.get_bounds()
+		self.rootMesh.name='root'
+		bounds=self.rootMesh.bound
 		self.center = glm.vec3(bounds[0][1]+bounds[0][0],bounds[1][1]+bounds[1][0],bounds[2][1]+bounds[2][0])/2.0
 		# self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000.0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0)))
 		self.setView('anterior')
-		self.regions={}
-		self.neurons={}
+		self.geometries={}
+
 		program=  Program(self.vertShader, self.fragShder)
 		self.model = translate(-self.center)
 		program['model'] = self.model
 		program['view'] = self.view
-		program['position'] =  self.rootMesh.get_vertices().tolist()
-		program['normal'] =   self.rootMesh.get_vertex_normals().tolist()
+		program['position'] =  self.rootMesh.vertex
+		program['normal'] =   self.rootMesh.normal
 		program['color'] =   [1.0,1.0,1.0]
-		self.rootindex = IndexBuffer(self.rootMesh.get_faces())
-		self.regions['root']=[program,self.rootindex]
+		self.rootindex = IndexBuffer(self.rootMesh.index)
+		self.geometries[self.rootMesh]=[program,self.rootindex]
 
 		gloo.set_state(clear_color=(0.0, 0.0, 0.0, 1.00),blend=True,blend_func=('src_alpha', 'one_minus_src_alpha'),  depth_test=False)
 
@@ -162,42 +163,57 @@ class Render(app.Canvas):
 
 		pass
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
-		program=  Program(self.vertShader, self.fragShder)
-		program['model'] = self.model
-		program['view'] = self.view
-		program['position'] =  geometry[1].get_vertices().tolist()
-		program['normal'] =   geometry[1].get_vertex_normals().tolist()
-		program['color'] =   color
-		program['projection'] = self.projection
-		index = IndexBuffer(geometry[1].get_faces())
-		self.regions[geometry[0]]=[program,index]
+		program=None
+		index = IndexBuffer(geometry.index)
 
-	def addLines(self,lines,color=[1.0,1.0,1.0]):
-		program=  Program(neuronVertShader, neuronFragShader)
+		if geometry.drawModel=='triangles' and geometry.type==-1:
+			program=  Program(self.vertShader, self.fragShder)
+			program['normal'] =   geometry.normal
+		else:
+			program=  Program(neuronVertShader, neuronFragShader)
 		program['model'] = self.model
 		program['view'] = self.view
-		program['projection'] = self.projection
-		program['position'] =  lines[1].xyz
+		program['position'] =  geometry.vertex
 		program['color'] =   color
-		gloo.gl.glLineWidth(1.0)
-		self.neurons[lines[0]]=[program,IndexBuffer(lines[1].index)]
+		program['projection'] = self.projection
+		self.geometries[geometry]=[program,index]
+		for geo in geometry.children:
+			self.addGeometry(geo,color)
+
+
+	# def addLines(self,lines,color=[1.0,1.0,1.0]):
+	# 	program=  Program(neuronVertShader, neuronFragShader)
+	# 	program['model'] = self.model
+	# 	program['view'] = self.view
+	# 	program['projection'] = self.projection
+	# 	program['position'] =  lines.vertex
+	# 	program['color'] =   color
+	# 	gloo.gl.glLineWidth(1.0)
+	# 	self.neurons[lines.name]=[program,IndexBuffer(lines.index)]
 
 	def setLineWidth(self,width):
 		gloo.gl.glLineWidth(width)
 
 	def loadGeometry(self,filename):
 		V, I, normals, nothing = io.read_mesh(filename)
-
-		return MeshData(V,I,None)
+		mesh=MeshData(V,I,None)
+		geo=Node.Geometry()
+		geo.name=filename
+		geo.drawModel='triangles'
+		geo.vertex=mesh.get_vertices()
+		geo.bound=mesh.get_bounds().copy()
+		geo.normal=mesh.get_vertex_normals()
+		geo.index=mesh.get_faces()
+		# print(mesh.get_bounds())
+		return geo
 
 	def savepng(self,filename):
 		gloo.clear(color=True, depth=True)
-		for name,value in self.regions.items():
+		for geo,value in self.geometries.items():
 			value[0]['view'] = self.view
-			value[0].draw('triangles', value[1]) # draw the colorbar
-		for name,value in self.neurons.items():
-			value[0]['view'] = self.view
-			value[0].draw('lines',value[1]) # draw the colorbar
+			if not geo.hide:
+				value[0].draw(geo.drawModel, value[1]) # draw the colorbar
+
 		np_array = gloo.wrappers.read_pixels()
 		np_arr2=np_array.copy()
 
@@ -210,13 +226,10 @@ class Render(app.Canvas):
 	def on_draw(self, event):
 
 		gloo.clear(color=True, depth=True)
-		for name,value in self.regions.items():
+		for geo,value in self.geometries.items():
 			value[0]['view'] = self.view
-			value[0].draw('triangles', value[1]) # draw the colorbar
-
-		for name,value in self.neurons.items():
-			value[0]['view'] = self.view
-			value[0].draw('lines',value[1]) # draw the colorbar
+			if not geo.hide:
+				value[0].draw(geo.drawModel, value[1]) # draw the colorbar
 
 	def on_resize(self, event):
 		self.activate_zoom()
@@ -226,10 +239,9 @@ class Render(app.Canvas):
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
 		self.projection = perspective(60.0, self.size[0] / float(self.size[1]),1.0, 150000.0)
 
-		for name,region in self.regions.items():
+		for geo,region in self.geometries.items():
 			region[0]['projection'] = self.projection
-		for name,neuron in self.neurons.items():
-			neuron[0]['projection'] = self.projection
+
 	def on_mouse_move(self, event):
 		if event.button==1:
 			self.phi = -self.prepos[1]+event.pos[1]
@@ -245,10 +257,9 @@ class Render(app.Canvas):
 			tempmodel = np.dot(np.dot(translatemat2,self.rotate),scalemat)
 			self.model=tempmodel
 
-			for name,region in self.regions.items():
+			for geo,region in self.geometries.items():
 				region[0]['model'] = self.model
-			for name,neuron in self.neurons.items():
-				neuron[0]['model'] = self.model
+
 			self.update()
 		self.prepos=event.pos
 
@@ -258,27 +269,27 @@ class Render(app.Canvas):
 		# print(event._delta)
 		translatemat2 =translate(-self.center)
 		# self.rotate = np.dot(self.rotate,rotatey)
-		if event._delta[1]>0:
-			self.scale=self.scale*1.1
-		else:
-			self.scale=self.scale*0.9
+		# if event._delta[1]>0:
+		# 	self.scale=self.scale*1
+		# else:
+		self.scale=self.scale*(1+event._delta[1])
 		scalemat = scale((self.scale,self.scale,self.scale))
 		self.model = np.dot(np.dot(translatemat2,self.rotate),scalemat)
-		for name,region in self.regions.items():
+		for geo,region in self.geometries.items():
 			region[0]['model'] = self.model
-		for name,neuron in self.neurons.items():
-			neuron[0]['model'] = self.model
+
 		self.update()
 		pass
 
 if __name__=="__main__":
 	win = Render()
 	ga = GeometryAdapter()
-	ga.xyz.append([10000,10000,10000])
-	ga.xyz.append([5000,5000,5000])
-	ga.index.append(0)
-	ga.index.append(1)
-	win.addLines(['test',ga])
+	ga.geometry.addPoint([10000,10000,10000])
+	ga.geometry.addPoint([5000,5000,5000])
+	ga.geometry.addIndex(0)
+	ga.geometry.addIndex(1)
+	ga.geometry.drawModel='lines'
+	win.addGeometry(ga.geometry)
 	# win.show()
 	# win
 	app.run()

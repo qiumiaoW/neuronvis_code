@@ -9,31 +9,43 @@ class neuronVis:
         self.regionID2Name={}
         self.regionName2ID={}
         self.Region()
+        self.neurons={}
+        self.regions={}
+        self.regions['root']=self.render.rootMesh
 
     def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0]):
-        geo = GeometryAdapter()
-        geo.readByID(sampleid,neuronid)
-        self.render.addLines([sampleid+neuronid,geo],color)
+        ga = GeometryAdapter()
+        ga.readByID(sampleid,neuronid)
+        ga.geometry.name=sampleid+'-'+neuronid
+        self.neurons[ga.geometry.name]=ga.geometry
+        self.render.addGeometry(ga.geometry,color)
     def addNeuron(self,name,color=[1.0,1.0,1.0]):
-        geo = GeometryAdapter()
-        geo.readFile(name)
-        self.render.addLines([name,geo],color)
+        ga = GeometryAdapter()
+        ga.readFile(name)
+        ga.geometry.name=name
+        ga.geometry.color=color
+        self.neurons[name]=ga.geometry
+        self.render.addGeometry(ga.geometry,color)
         pass
     def addRegion(self,name,color=[1.0,1.0,1.0]):
         regionFileName = os.path.dirname(__file__)+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
-        self.render.addGeometry([name,self.render.loadGeometry(regionFileName)],color)
+        geo  = self.render.loadGeometry(regionFileName)
+        geo.name=name
+        self.regions[name]=geo
+        self.render.addGeometry(geo,color)
         pass
     def clear(self,root=False,neurons=True,regions=True):
+        if root:
+            self.regions['root'].setHide(True)
+        if neurons:
+            for name,neuron in self.neurons.items():
+                neuron.setHide(True)
         if regions:
-            if 'root' in self.render.regions:
-                rootregion=self.render.regions['root']
-                self.render.regions={}
-                self.render.regions['root']=rootregion
-            else:
-                self.render.regions={}
-        if root and 'root' in self.render.regions:
-            del self.render.regions['root']
-        pass
+            for name,region in self.regions.items():
+                if name!='root':
+                    region.setHide(True)
+
+
     def Region(self):
         if len(self.regionID2Name)==0:
             lines=[]
@@ -52,7 +64,7 @@ if __name__=="__main__":
 
     neuronvis = nv.neuronVis()
     # neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
-    neuronvis.addRegion('CA2',[0.5,1.0,0.5])
+    neuronvis.addRegion('CA1',[0.5,1.0,0.5])
     neuronvis.addNeuron('../resource/033.swc')
     # neuronvis.render.savepng('../resource/test.png')
     neuronvis.render.setView('posterior')
@@ -60,7 +72,7 @@ if __name__=="__main__":
     neuronvis.addNeuron('../resource/192092-012.swc',[1.0,0.0,0.0])
     neuronvis.addNeuronByID('sample','AA0002.swc',[1.0,1.0,0.0])
     neuronvis.render.savepng('../resource/test2.png')
-
+    # neuronvis.clear()
     neuronvis.render
     nv.app.run()
     pass

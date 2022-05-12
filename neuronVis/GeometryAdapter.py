@@ -1,33 +1,50 @@
-from vispy.geometry import MeshData
+
+import numpy as np
+from vispy.geometry import MeshData,create_sphere
 from SwcLoader import *
+
 from IONData  import IONData
+import Node
 class GeometryAdapter:
 	def __init__(self):
-		self.xyz =[]
-		self.index=[]
+		self.geometry = Node.Geometry()
+
 
 	def readFile(self,filename):
+		self.geometry.name=filename
 		neuron = NeuronTree()
 		neuron.readFile(filename)
 		self.parse(neuron)
 
 	def readByID(self,sampleid,neuronid):
+		self.geometry.name=sampleid+'-'+neuronid
 		iondata =IONData()
 		swc = iondata.getNeuronByID(sampleid, neuronid)
 		neuron = NeuronTree()
 		neuron.readSWC(swc)
 		self.parse(neuron)
 		pass
-	def parse(self,neuron):
-		start=0
 
+	def parse(self,neuron):
+		
+		meshdata = create_sphere(radius=100.0)
+		self.geometry.vertex=(meshdata.get_vertices()+neuron.root.xyz)
+		self.geometry.index=meshdata.get_faces()
+		self.geometry.normal=meshdata.get_vertex_normals()
+		self.geometry.drawModel='triangles'
+		self.geometry.type=0
+		axon = Node.Geometry()
+		axon.drawModel='lines'
+		axon.type=1
+		self.geometry.addChild(axon)
+		start=0
 		for edge in neuron.edges:
 			edgestart=0
 			for point in edge:
-				self.xyz.append(point.xyz)
+				axon.addPoint(point.xyz)
 				if edgestart>0:
-					self.index.append(start-1)
-					self.index.append(start)
+					axon.addIndex(start-1)
+					axon.addIndex(start)
 				start=start+1
 				edgestart=edgestart+1
 
@@ -35,4 +52,5 @@ if __name__=="__main__":
 	geo = GeometryAdapter()
 	geo.readFile('../resource/033.swc')
 	geo.readByID('192106','012.swc')
+
 	pass
