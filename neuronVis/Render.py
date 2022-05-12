@@ -179,7 +179,7 @@ class Render(app.Canvas):
 		program['projection'] = self.projection
 		program['position'] =  lines[1].xyz
 		program['color'] =   color
-		gloo.gl.glLineWidth(2.0)
+		gloo.gl.glLineWidth(1.0)
 		self.neurons[lines[0]]=[program,IndexBuffer(lines[1].index)]
 
 	def setLineWidth(self,width):
