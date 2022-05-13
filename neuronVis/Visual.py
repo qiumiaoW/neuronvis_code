@@ -1,4 +1,4 @@
-import os
+import os ,random
 from Render import *
 from vispy import app,gloo,io
 from SwcLoader import *
@@ -12,6 +12,10 @@ class neuronVis:
         self.neurons={}
         self.regions={}
         self.regions['root']=self.render.rootMesh
+    def addNeuronByList(self,neurons):
+        for neuron in neurons:
+            color=[random.random(),random.random(),random.random()]
+            self.addNeuronByID(neuron['sampleid'],neuron['name'],color)
 
     def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0]):
         ga = GeometryAdapter()
