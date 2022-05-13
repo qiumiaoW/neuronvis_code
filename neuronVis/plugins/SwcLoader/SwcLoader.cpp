@@ -191,3 +191,22 @@ namespace neuronVis {
 		return graphdata;
 	}
 }
+
+extern "C" {
+    neuronVis::SwcLoader loader;
+    void readswc(char * filename) {
+        std::string file=filename;
+        std::cout<<file<<std::endl;
+        loader.ReadSWC(filename);
+        return;
+      }
+     int test(int a) {
+         readswc("dtest");
+         return a;
+      }
+    char* strTest(char* pVal){
+        std::cout<<pVal<<std::endl;
+        return pVal;
+    }
+
+}
