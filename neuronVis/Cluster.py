@@ -4,6 +4,7 @@ from scipy import spatial
 import numpy as np
 from scipy.spatial import Delaunay
 import matplotlib.pyplot as plt
+
 from IONData  import IONData
 
 class Cluster:
