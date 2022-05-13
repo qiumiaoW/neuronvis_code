@@ -7,6 +7,7 @@ import pandas as pd
 class IONData:
     def __init__(self):
         self.ip='10.10.48.110'
+        #bap.cebsit.ac.cn
 
     def getNeuronListByProjectRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
