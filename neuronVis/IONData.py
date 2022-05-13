@@ -11,18 +11,18 @@ class IONData:
     def getNeuronListByProjectRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
         res=requests.get(url) #返回一个消息实体
-        return  res.text
+        return  json.loads(res.text)
 
     def getNeuronListByTerminalRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/terminalRegion?region='+regionName
         res=requests.get(url) #返回一个消息实体
-        return  res.text
+        return  json.loads(res.text)
 
 
     def getNeuronListBySomaRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/neuronsBySoma?region='+regionName
         res=requests.get(url) #返回一个消息实体
-        return  res.text
+        return  json.loads(res.text)
         pass
 
     def getNeuronListBySampleID(self,sampleid):
