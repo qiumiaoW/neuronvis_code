@@ -8,9 +8,18 @@ from neuronVis.Cluster import Cluster
 import numpy as np
 from scipy.spatial import Delaunay
 import matplotlib.pyplot as plt
+from neuronVis import Visual as nv
 
 iondata =IONData.IONData()
 neuronlist=iondata.getNeuronListBySomaRegion('STN')
+
+neuronvis = nv.neuronVis()
+neuronvis.addNeuronByList(neuronlist)
+# neuronvis.render.setView('posterior')
+neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,-1,0))
+neuronvis.render
+neuronvis.render.savepng('./resource/test2.png')
+
 
 cluster= Cluster()
 cluster.fcluster(neuronlist)
