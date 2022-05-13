@@ -10,7 +10,7 @@ endif()
 
 FILE(GLOB sourcefile ./*)
 
-add_library(${PROJECTNAME} ${sourcefile})
+add_library(${PROJECTNAME} SHARED ${sourcefile} )
 
 if(WIN32 )
  

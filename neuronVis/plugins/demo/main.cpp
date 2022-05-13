@@ -9,7 +9,7 @@ int main(){
     
     clock_t startime, endtime;
     startime=clock();//记录开始时间
-    std::string testFileName="D:/project/python/neuronVis/resource/swc/202562/009.swc";
+    std::string testFileName="/Users/wxf/project/neuron-vis/resource/swc/202562/009.swc";
 	neuronVis::SwcLoader loader;
     auto neuron=loader.ReadSWC(testFileName);
     std::cout<<neuron.edges.size()<<std::endl;
