@@ -127,6 +127,6 @@ class NeuronTree:
         
 if __name__ == "__main__":
     tree = NeuronTree()
-    tree.readFile('../resource/swc/192106/001.swc')
-    # print(tree.edges)
+    tree.readFile('../resource/swc/sample/AA0001.swc')
+    print(len(tree.points))
     print("loaded tree")
