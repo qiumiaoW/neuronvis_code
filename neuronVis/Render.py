@@ -96,7 +96,7 @@ class Render(app.Canvas):
 		app.Canvas.__init__(self, size=(800, 600), title='Neuron Render',
 				keys='interactive')
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
-
+		self.saveimg=False
 		self.phi =0
 		self.theta =0
 		self.scale=1;
@@ -208,20 +208,9 @@ class Render(app.Canvas):
 		return geo
 
 	def savepng(self,filename):
-		gloo.clear(color=True, depth=True)
-		for geo,value in self.geometries.items():
-			value[0]['view'] = self.view
-			if not geo.hide:
-				value[0].draw(geo.drawModel, value[1]) # draw the colorbar
-
-		np_array = gloo.wrappers.read_pixels()
-		np_arr2=np_array.copy()
-
-		np_arr2.flags.writeable = True
-		np_arr2[:,:,3]=255
-		img = Image.fromarray(np_arr2)
-		img=img.resize((int(np_arr2.shape[1]/2),int(np_arr2.shape[0]/2)),resample=1)
-		io.image.imsave(filename,np.array(img))
+		self.saveimg=True
+		self.filename=filename;
+		self.update()
 
 	def on_draw(self, event):
 
@@ -230,6 +219,17 @@ class Render(app.Canvas):
 			value[0]['view'] = self.view
 			if not geo.hide:
 				value[0].draw(geo.drawModel, value[1]) # draw the colorbar
+
+		if self.saveimg:
+			print("save "+self.filename)
+			np_array = gloo.wrappers.read_pixels()
+			np_arr2=np_array.copy()
+			np_arr2.flags.writeable = True
+			np_arr2[:,:,3]=255
+			img = Image.fromarray(np_arr2)
+			img=img.resize((int(np_arr2.shape[1]/2),int(np_arr2.shape[0]/2)),resample=1)
+			io.image.imsave(self.filename,np.array(img))
+			self.saveimg=False
 
 	def on_resize(self, event):
 		self.activate_zoom()
