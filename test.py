@@ -1,5 +1,5 @@
 import sys
-sys.path.append(r"D:/project/python/neuronVis/neuronVis")
+sys.path.append(r"D:/neuron-vis/neuronVis")
 sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
 
 
@@ -17,12 +17,13 @@ neuronlist=iondata.getNeuronListBySampleID('sample')
 iondata.getNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
 print((neuronlist))
 neuronvis = nv.neuronVis()
-neuronvis.addNeuronByList(neuronlist[1:100])
+neuronvis.addNeuronByList(neuronlist[1:10])
 neuronvis.addNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
 # neuronvis.render.setView('posterior')
 neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,-1,0))
 neuronvis.render
-# neuronvis.render.savepng('./resource/test2.png')
+
+neuronvis.render.savepng('./resource/test2.png')
 nv.app.run()
 
 # cluster= Cluster()
