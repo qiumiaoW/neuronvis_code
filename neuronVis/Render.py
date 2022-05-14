@@ -266,13 +266,13 @@ class Render(app.Canvas):
 		pass
 
 	def on_mouse_wheel(self,event):
-		# print(event._delta)
+		print()
 		translatemat2 =translate(-self.center)
-		# self.rotate = np.dot(self.rotate,rotatey)
-		# if event._delta[1]>0:
-		# 	self.scale=self.scale*1
-		# else:
-		self.scale=self.scale*(1+event._delta[1])
+		if event._delta[1]>=1.0 or event._delta[1]<=-1.0:
+			self.scale=self.scale*(1+event._delta[1]/10)
+		else:
+			self.scale=self.scale*(1+event._delta[1])
+
 		scalemat = scale((self.scale,self.scale,self.scale))
 		self.model = np.dot(np.dot(translatemat2,self.rotate),scalemat)
 		for geo,region in self.geometries.items():

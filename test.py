@@ -1,5 +1,5 @@
 import sys
-sys.path.append(r"D:/neuron-vis/neuronVis")
+sys.path.append(r"D:/project/python/neuronVis/neuronVis")
 sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
 
 
