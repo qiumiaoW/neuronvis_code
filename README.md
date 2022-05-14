@@ -19,7 +19,8 @@ neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo)
 
 * git clone https://gitee.com/bigduduwxf/neuron-vis.git
 
-* Download the resource from http://10.10.31.25/source/neuronVis/resource.rar and decompressed to the directory neuronvis 
+* Download the resource from http://10.10.48.110/bap/other/resource.zip and decompressed to the directory neuronvis  
+
 
 * conda env create -f env.yml
 
