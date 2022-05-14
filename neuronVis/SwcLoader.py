@@ -73,12 +73,21 @@ class NeuronTree:
         for point in self.branchs:
             for i in range(len(point.children)):
                 self.edges.append([point])
+        lastedge=None
+        lastpoint=None
         for point in self.points:
+            if lastpoint is not None and point.parentIndex == lastpoint.index:
+                lastedge.append(point)
+                lastpoint=point
+                continue
+
             for i in range(len(self.edges)):
                 edge=self.edges[i]
-                lastp=edge[len(edge)-1]
-                if point.parent==lastp and len(point.children)<=1:
+                lastedge=edge
+                titlep=edge[len(edge)-1]
+                if point.parent==titlep and len(point.children)<=1:
                     edge.append(point)
+                    lastpoint=point
                     break
         for edge in self.edges:
             if len(edge[len(edge)-1].children)==0:
