@@ -1,11 +1,15 @@
-import json,os
+import json,os,copy
+
 class BrainRegion:
-	def __init__(self,jsonobj=None):
+
+	def __init__(self):
 		self.json=None
 		self.children=[]
 		self.ID=''
 		self.parentID=''
 		self.name=''
+		self.property=0
+	def praseJson(self,jsonobj=None):
 		if jsonobj is None:
 			with open(os.path.dirname(__file__)+"/../resource/1.json") as jsonfile:
 				self.json=json.load(jsonfile)['msg']
@@ -19,11 +23,14 @@ class BrainRegion:
 			self.name=jsonobj['acronym']
 			self.childrenjson=jsonobj['children']
 			pass
+
 		self.parse(self.childrenjson)
 		
 	def parse(self,json=None):
 		for child in self.childrenjson:
-			self.children.append(BrainRegion(child))
+			br =BrainRegion()
+			br.praseJson(child)
+			self.children.append(br)
 
 	def getRegion(self,name='root'):
 		res=None
@@ -49,20 +56,54 @@ class BrainRegion:
 		br.getList(res)
 		return res
 
+	def getPropertyList(self,res):
+		for child in self.children:
+			if child.property>0:
+				res.append([child.name,child.ID,child.property])
+			child.getPropertyList(res)
+
+	def getRegionPropertyList(self,name='root'):
+		br = self.getRegion(name)
+		res=[]
+		if br.property>0:
+			res.append([br.name,br.ID,br.property])
+		br.getPropertyList(res)
+		return res
+
 	def print(self):
 		print(self)
 		for child in self.children:
 			child.print()
 
 	def __str__(self):
-		return (str(self.ID)+" "+self.name+" "+str(self.parentID))
+		return str(self.ID)+" "+self.name+" "+str(self.property)
+
+
+class RegionProperty(BrainRegion):
+	def __init__(self,region=None):
+		super(RegionProperty,self).__init__()
+		self.children=region.children
+		self.ID=region.ID
+		self.name=region.name
+
+
+	def setProperty(self,properties):
+		# self.print()
+		for region,prop in properties.items():
+			self.getRegion(region).property=prop
 
 if __name__=="__main__":
 	br = BrainRegion()
-	subbr= br.getRegion('grv of CBX')
-	subbr.print()
+	br.praseJson()
+	subbr= br.getRegion('ORB')
+	
 
-	res=[]
+	brproperty=RegionProperty(copy.deepcopy(subbr))
+	brproperty.print()
+	subbr.print()
+	# brproperty=subbr
+	# print(brproperty)
+
 	subbrlist=br.getRegionList('grv of CBX')
-	print(subbrlist)
+	# print(subbrlist)
 	pass
