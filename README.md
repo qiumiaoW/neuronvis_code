@@ -21,8 +21,9 @@ neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo)
 
 * Download the resource from http://10.10.48.110/bap/other/resource.zip and decompressed to the directory neuronvis  
 
-
 * conda env create -f env.yml
+
+* conda activate neuronVis
 
 ### Get swc and property form iondata by sampleid and neuron name
 
