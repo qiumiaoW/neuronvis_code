@@ -3,9 +3,9 @@ sys.path.append(r"D:/neuron-vis/neuronVis")
 sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
 
 
-from neuronVis import IONData as IONData 
-from neuronVis.Cluster import Cluster
-from neuronVis import Visual as nv
+import IONData as IONData 
+import Cluster
+import Visual as nv
 
 import numpy as np
 from scipy.spatial import Delaunay
