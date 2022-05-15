@@ -120,7 +120,8 @@ if __name__=="__main__":
 
     iondata =IONData()
     neuronlist=iondata.getNeuronListBySampleID('17234')
-    # CA1Neuronlist=iondata.getNeuronListBySomaRegion('CA1')
+    AINeuronlist=iondata.getNeuronListBySomaRegion('AI')
+    print(AINeuronlist)
     # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
     # projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
     # print(projectPAGNeuronlist)

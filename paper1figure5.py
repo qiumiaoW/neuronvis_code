@@ -1,9 +1,10 @@
-import sys
+import sys,copy
 sys.path.append(r"D:/project/python/neuronVis/neuronVis")
 sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
 import json
 
 from neuronVis import IONData as IONData 
+from neuronVis import BrainRegion as BR 
 from neuronVis.Cluster import Cluster
 from neuronVis import Visual as nv
 
@@ -32,12 +33,25 @@ print((layer2_3list))
 print((layer5list))
 print((layer6list))
 
-neuronvis = nv.neuronVis()
-neuronvis.addNeuronByList(layer2_3list)
-# neuronvis.addNeuronByID(paper1figure5list[100]['sampleid'],paper1figure5list[100]['name'])
-# neuronvis.render.setView('posterior')
-neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
-neuronvis.render
+br = BR.BrainRegion()
+br.praseJson()
+brproperty=BR.RegionProperty(copy.deepcopy(br))
 
-# neuronvis.render.savepng('./resource/test2.png')
-nv.app.run()
+iondata=IONData.IONData()
+for neuron in layer6list[1:3]:
+	property = iondata.getNeuronPropertyByID(neuron['sampleid'], neuron['name'])
+	brproperty.setProperty(property['projectregion'])
+	# print(property['projectregion'])
+	if 'AId1' in property['projectregion']:
+		# brproperty.getRegion('CTX').print()
+		print(brproperty.getRegionPropertyList('CTX'))
+
+# neuronvis = nv.neuronVis()
+# neuronvis.addNeuronByList(layer2_3list)
+# # neuronvis.addNeuronByID(paper1figure5list[100]['sampleid'],paper1figure5list[100]['name'])
+# # neuronvis.render.setView('posterior')
+# neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
+# neuronvis.render
+
+# # neuronvis.render.savepng('./resource/test2.png')
+# nv.app.run()
