@@ -253,7 +253,7 @@ class Render(app.Canvas):
 			self.theta =  -self.prepos[0]+event.pos[0]
 			translatemat =translate(self.center)
 
-			rotatex = rotate(self.phi/1.0, (self.xaxis[0], self.xaxis[1], self.xaxis[2]))
+			rotatex = rotate(-self.phi/1.0, (self.xaxis[0], self.xaxis[1], self.xaxis[2]))
 			rotatey = np.dot(rotate(self.theta/1.0, (self.yaxis[0], self.yaxis[1], self.yaxis[2])),rotatex)
 			self.rotate = np.dot(self.rotate,rotatey)
 			translatemat2 =translate(-self.center)
