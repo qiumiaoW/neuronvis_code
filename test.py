@@ -1,5 +1,5 @@
 import sys
-sys.path.append(r"D:/neuron-vis/neuronVis")
+sys.path.append(r"D:/project/python/neuronVis/neuronVis")
 sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
 
 
@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 iondata =IONData.IONData()
 neuronlist=iondata.getNeuronListBySampleID('sample')
 iondata.getNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
-print((neuronlist))
+print(neuronlist)
 neuronvis = nv.neuronVis()
 neuronvis.addNeuronByList(neuronlist[1:10])
 neuronvis.addNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])

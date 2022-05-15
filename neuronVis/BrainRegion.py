@@ -1,0 +1,109 @@
+import json,os,copy
+
+class BrainRegion:
+
+	def __init__(self):
+		self.json=None
+		self.children=[]
+		self.ID=''
+		self.parentID=''
+		self.name=''
+		self.property=0
+	def praseJson(self,jsonobj=None):
+		if jsonobj is None:
+			with open(os.path.dirname(__file__)+"/../resource/1.json") as jsonfile:
+				self.json=json.load(jsonfile)['msg']
+				self.ID=self.json[0]['id']
+				self.parentID=self.json[0]['parent_structure_id']
+				self.name=self.json[0]['acronym']
+				self.childrenjson=self.json[0]['children']
+		else:
+			self.ID=jsonobj['id']
+			self.parentID=jsonobj['parent_structure_id']
+			self.name=jsonobj['acronym']
+			self.childrenjson=jsonobj['children']
+			pass
+
+		self.parse(self.childrenjson)
+		
+	def parse(self,json=None):
+		for child in self.childrenjson:
+			br =BrainRegion()
+			br.praseJson(child)
+			self.children.append(br)
+
+	def getRegion(self,name='root'):
+		res=None
+		if self.name==name:
+			# self.print()
+			res=self
+		else:
+			for child in self.children:
+				res = child.getRegion(name)
+				if res:
+					break
+		return res
+
+	def getList(self,res):
+		for child in self.children:
+			res.append([child.name,child.ID])
+			child.getList(res)
+
+	def getRegionList(self,name='root'):
+		br = self.getRegion(name)
+		res=[]
+		res.append([br.name,br.ID])
+		br.getList(res)
+		return res
+
+	def getPropertyList(self,res):
+		for child in self.children:
+			if child.property>0:
+				res.append([child.name,child.ID,child.property])
+			child.getPropertyList(res)
+
+	def getRegionPropertyList(self,name='root'):
+		br = self.getRegion(name)
+		res=[]
+		if br.property>0:
+			res.append([br.name,br.ID,br.property])
+		br.getPropertyList(res)
+		return res
+
+	def print(self):
+		print(self)
+		for child in self.children:
+			child.print()
+
+	def __str__(self):
+		return str(self.ID)+" "+self.name+" "+str(self.property)
+
+
+class RegionProperty(BrainRegion):
+	def __init__(self,region=None):
+		super(RegionProperty,self).__init__()
+		self.children=region.children
+		self.ID=region.ID
+		self.name=region.name
+
+
+	def setProperty(self,properties):
+		# self.print()
+		for region,prop in properties.items():
+			self.getRegion(region).property=prop
+
+if __name__=="__main__":
+	br = BrainRegion()
+	br.praseJson()
+	subbr= br.getRegion('ORB')
+	
+
+	brproperty=RegionProperty(copy.deepcopy(subbr))
+	brproperty.print()
+	subbr.print()
+	# brproperty=subbr
+	# print(brproperty)
+
+	subbrlist=br.getRegionList('grv of CBX')
+	# print(subbrlist)
+	pass
