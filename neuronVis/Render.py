@@ -6,7 +6,7 @@ from IPython import get_ipython
 from vispy import app, gloo, visuals,io
 
 from vispy.gloo import gl,Program, VertexBuffer, IndexBuffer
-from vispy.util.transforms import perspective, translate, rotate,scale,frustum,perspective,ortho
+from vispy.util.transforms import perspective, translate, rotate,scale,frustum,ortho
 from vispy.geometry import create_cube,MeshData
 
 from GeometryAdapter import *
@@ -238,6 +238,11 @@ class Render(app.Canvas):
 	def activate_zoom(self):
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
 		self.projection = perspective(60.0, self.size[0] / float(self.size[1]),1.0, 150000.0)
+		r=self.physical_size[0]/ float(self.physical_size[1])
+		if r<1:
+			self.projection = ortho(-10000, 10000, 10000*r,-10000*r, -150000, 150000)
+		else:
+			self.projection = ortho(-10000*r, 10000*r, 10000,-10000, -150000, 150000)
 
 		for geo,region in self.geometries.items():
 			region[0]['projection'] = self.projection
@@ -266,13 +271,12 @@ class Render(app.Canvas):
 		pass
 
 	def on_mouse_wheel(self,event):
-		# print(event._delta)
 		translatemat2 =translate(-self.center)
-		# self.rotate = np.dot(self.rotate,rotatey)
-		# if event._delta[1]>0:
-		# 	self.scale=self.scale*1
-		# else:
-		self.scale=self.scale*(1+event._delta[1])
+		if event._delta[1]>=1.0 or event._delta[1]<=-1.0:
+			self.scale=self.scale*(1+event._delta[1]/10)
+		else:
+			self.scale=self.scale*(1+event._delta[1])
+
 		scalemat = scale((self.scale,self.scale,self.scale))
 		self.model = np.dot(np.dot(translatemat2,self.rotate),scalemat)
 		for geo,region in self.geometries.items():
