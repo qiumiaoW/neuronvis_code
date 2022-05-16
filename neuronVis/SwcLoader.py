@@ -76,7 +76,7 @@ class NeuronTree:
         lastedge=None
         lastpoint=None
         for point in self.points:
-            if lastpoint is not None and point.parentIndex == lastpoint.index:
+            if lastpoint is not None and point.parent == lastpoint and len(point.children)<=1:
                 lastedge.append(point)
                 lastpoint=point
                 continue
@@ -136,6 +136,6 @@ class NeuronTree:
         
 if __name__ == "__main__":
     tree = NeuronTree()
-    tree.readFile('../resource/swc/sample/AA0001.swc')
-    print(len(tree.points))
-    print("loaded tree")
+    tree.readFile("../resource/033.swc")
+    for edge in tree.edges:
+        print(len(edge))
