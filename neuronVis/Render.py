@@ -239,10 +239,11 @@ class Render(app.Canvas):
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
 		self.projection = perspective(60.0, self.size[0] / float(self.size[1]),1.0, 150000.0)
 		r=self.physical_size[0]/ float(self.physical_size[1])
+		width=7000
 		if r<1:
-			self.projection = ortho(-10000, 10000, 10000*r,-10000*r, -150000, 150000)
+			self.projection = ortho(-width, width, width*r,-width*r, -150000, 150000)
 		else:
-			self.projection = ortho(-10000*r, 10000*r, 10000,-10000, -150000, 150000)
+			self.projection = ortho(-width*r, width*r, width,-width, -150000, 150000)
 
 		for geo,region in self.geometries.items():
 			region[0]['projection'] = self.projection
