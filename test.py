@@ -1,6 +1,6 @@
 import sys
 sys.path.append(r"G:\\workspace\\neuron-vis/neuronVis")
-sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
+sys.path.append(r"/Users/orchid/Desktop/work/neuron-vis/neuronVis")
 
 
 import IONData as IONData 
