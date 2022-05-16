@@ -6,7 +6,7 @@ from IPython import get_ipython
 from vispy import app, gloo, visuals,io
 
 from vispy.gloo import gl,Program, VertexBuffer, IndexBuffer
-from vispy.util.transforms import perspective, translate, rotate,scale,frustum,perspective,ortho
+from vispy.util.transforms import perspective, translate, rotate,scale,frustum,ortho
 from vispy.geometry import create_cube,MeshData
 
 from GeometryAdapter import *
@@ -96,7 +96,7 @@ class Render(app.Canvas):
 		app.Canvas.__init__(self, size=(800, 600), title='Neuron Render',
 				keys='interactive')
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
-
+		self.saveimg=False
 		self.phi =0
 		self.theta =0
 		self.scale=1;
@@ -208,20 +208,9 @@ class Render(app.Canvas):
 		return geo
 
 	def savepng(self,filename):
-		gloo.clear(color=True, depth=True)
-		for geo,value in self.geometries.items():
-			value[0]['view'] = self.view
-			if not geo.hide:
-				value[0].draw(geo.drawModel, value[1]) # draw the colorbar
-
-		np_array = gloo.wrappers.read_pixels()
-		np_arr2=np_array.copy()
-
-		np_arr2.flags.writeable = True
-		np_arr2[:,:,3]=255
-		img = Image.fromarray(np_arr2)
-		img=img.resize((int(np_arr2.shape[1]/2),int(np_arr2.shape[0]/2)),resample=1)
-		io.image.imsave(filename,np.array(img))
+		self.saveimg=True
+		self.filename=filename;
+		self.update()
 
 	def on_draw(self, event):
 
@@ -231,6 +220,17 @@ class Render(app.Canvas):
 			if not geo.hide:
 				value[0].draw(geo.drawModel, value[1]) # draw the colorbar
 
+		if self.saveimg:
+			print("save "+self.filename)
+			np_array = gloo.wrappers.read_pixels()
+			np_arr2=np_array.copy()
+			np_arr2.flags.writeable = True
+			np_arr2[:,:,3]=255
+			img = Image.fromarray(np_arr2)
+			img=img.resize((int(np_arr2.shape[1]/2),int(np_arr2.shape[0]/2)),resample=1)
+			io.image.imsave(self.filename,np.array(img))
+			self.saveimg=False
+
 	def on_resize(self, event):
 		self.activate_zoom()
 		self.update()
@@ -238,6 +238,12 @@ class Render(app.Canvas):
 	def activate_zoom(self):
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
 		self.projection = perspective(60.0, self.size[0] / float(self.size[1]),1.0, 150000.0)
+		r=self.physical_size[0]/ float(self.physical_size[1])
+		width=7000
+		if r<1:
+			self.projection = ortho(-width, width, width*r,-width*r, -150000, 150000)
+		else:
+			self.projection = ortho(-width*r, width*r, width,-width, -150000, 150000)
 
 		for geo,region in self.geometries.items():
 			region[0]['projection'] = self.projection
@@ -248,7 +254,7 @@ class Render(app.Canvas):
 			self.theta =  -self.prepos[0]+event.pos[0]
 			translatemat =translate(self.center)
 
-			rotatex = rotate(self.phi/1.0, (self.xaxis[0], self.xaxis[1], self.xaxis[2]))
+			rotatex = rotate(-self.phi/1.0, (self.xaxis[0], self.xaxis[1], self.xaxis[2]))
 			rotatey = np.dot(rotate(self.theta/1.0, (self.yaxis[0], self.yaxis[1], self.yaxis[2])),rotatex)
 			self.rotate = np.dot(self.rotate,rotatey)
 			translatemat2 =translate(-self.center)
@@ -266,13 +272,12 @@ class Render(app.Canvas):
 		pass
 
 	def on_mouse_wheel(self,event):
-		# print(event._delta)
 		translatemat2 =translate(-self.center)
-		# self.rotate = np.dot(self.rotate,rotatey)
-		# if event._delta[1]>0:
-		# 	self.scale=self.scale*1
-		# else:
-		self.scale=self.scale*(1+event._delta[1])
+		if event._delta[1]>=1.0 or event._delta[1]<=-1.0:
+			self.scale=self.scale*(1+event._delta[1]/10)
+		else:
+			self.scale=self.scale*(1+event._delta[1])
+
 		scalemat = scale((self.scale,self.scale,self.scale))
 		self.model = np.dot(np.dot(translatemat2,self.rotate),scalemat)
 		for geo,region in self.geometries.items():
