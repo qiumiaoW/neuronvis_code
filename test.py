@@ -6,7 +6,7 @@ sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
 import IONData as IONData 
 import Cluster
 import Visual as nv
-
+import SwcLoader
 import numpy as np
 from scipy.spatial import Delaunay
 import matplotlib.pyplot as plt

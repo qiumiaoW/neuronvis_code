@@ -54,7 +54,7 @@ void main()
 class Render(app.Canvas):
 
 
-	def __init__(self):
+	def __init__(self,size=(800, 600)):
 		self.vertShader="""
 					uniform mat4 model;
 					uniform mat4 view;
@@ -93,7 +93,7 @@ class Render(app.Canvas):
 					}
 					"""
 
-		app.Canvas.__init__(self, size=(800, 600), title='Neuron Render',
+		app.Canvas.__init__(self, size=size, title='Neuron Render',
 				keys='interactive')
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
 		self.saveimg=False
@@ -131,7 +131,7 @@ class Render(app.Canvas):
 	def setBackgroundColor(self,color):
 		gloo.set_state(clear_color=color)
 
-	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(-1,0,0)):
+	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(1,0,0)):
 		self.view=glm.transpose(glm.lookAt(eye,center,up))
 
 		pass
@@ -139,27 +139,27 @@ class Render(app.Canvas):
 		if type=='dorsal':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
 		if type=='vontral':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
 		if type=='left':
 			self.xaxis=[0,1,0,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
 		if type=='right':
 			self.xaxis=[0,1,0,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
 		if type=='anterior':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[0,1,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,1.0,0.0)))
 		if type=='posterior':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[0,1,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,1.0,0.0)))
 
 		pass
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
