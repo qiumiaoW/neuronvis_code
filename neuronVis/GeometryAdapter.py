@@ -47,7 +47,14 @@ class GeometryAdapter:
 					axon.addIndex(start)
 				start=start+1
 				edgestart=edgestart+1
-
+			if len(point.children)>0:
+				for child in point.children:
+					axon.addPoint(child.xyz)
+					axon.addIndex(start-1)
+					axon.addIndex(start)
+					start=start+1
+				# if len(point.children)>1:
+				# 	print(point.children[1].xyz)
 if __name__=="__main__":
 	geo = GeometryAdapter()
 	geo.readFile('../resource/033.swc')

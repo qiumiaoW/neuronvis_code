@@ -215,9 +215,14 @@ class Render(app.Canvas):
 	def on_draw(self, event):
 
 		gloo.clear(color=True, depth=True)
+		
 		for geo,value in self.geometries.items():
 			value[0]['view'] = self.view
 			if not geo.hide:
+				if geo.drawModel=='triangles' and geo.type==-1:
+					gloo.set_state(depth_test=False)
+				else:
+					gloo.set_state(depth_test=True)
 				value[0].draw(geo.drawModel, value[1]) # draw the colorbar
 
 		if self.saveimg:
