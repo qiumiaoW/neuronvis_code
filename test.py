@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 
 iondata =IONData.IONData()
 neuronlist=iondata.getNeuronListBySampleID('sample')
-iondata.getNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
+#iondata.getNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
 print(neuronlist)
 neuronvis = nv.neuronVis()
 neuronvis.addNeuronByList(neuronlist[1:10])
