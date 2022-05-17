@@ -90,7 +90,10 @@ class RegionProperty(BrainRegion):
 	def setProperty(self,properties):
 		# self.print()
 		for region,prop in properties.items():
-			self.getRegion(region).property=prop
+			if self.getRegion(region) is None:
+				print(region)
+			else:
+				self.getRegion(region).property=prop
 
 if __name__=="__main__":
 	br = BrainRegion()
