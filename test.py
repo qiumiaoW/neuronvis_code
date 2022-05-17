@@ -1,6 +1,7 @@
-import sys
-sys.path.append(r"G:\\workspace\\neuron-vis/neuronVis")
-sys.path.append(r"/Users/orchid/Desktop/work/neuron-vis/neuronVis")
+import sys,os
+# sys.path.append(r"G:\\workspace\\neuron-vis/neuronVis")
+# sys.path.append(r"/Users/orchid/Desktop/work/neuron-vis/neuronVis")
+sys.path.append(os.path.dirname(__file__)+"/neuronVis")
 
 
 import IONData as IONData 
@@ -14,9 +15,11 @@ import matplotlib.pyplot as plt
 
 iondata =IONData.IONData()
 neuronlist=iondata.getNeuronListBySampleID('sample')
-#iondata.getNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
-print(neuronlist)
+iondata.getNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
+# print(neuronlist)
 neuronvis = nv.neuronVis()
+neuronvis.addNeuron('./resource/033.swc')
+neuronvis.addNeuronByID('sample','AA0101.swc')
 neuronvis.addNeuronByList(neuronlist[1:10])
 neuronvis.addNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
 # neuronvis.render.setView('posterior')

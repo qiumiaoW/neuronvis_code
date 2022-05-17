@@ -4,8 +4,8 @@ from vispy import app,gloo,io
 from SwcLoader import *
 from GeometryAdapter import GeometryAdapter 
 class neuronVis:
-    def __init__(self):
-        self.render = Render()
+    def __init__(self,size=(800,600)):
+        self.render = Render(size=size)
         self.regionID2Name={}
         self.regionName2ID={}
         self.Region()
