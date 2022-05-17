@@ -1,6 +1,5 @@
-import sys,copy
-sys.path.append(r"G:\\workspace\\neuron-vis/neuronVis")
-sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
+import sys,copy,os
+sys.path.append(os.path.dirname(__file__)+"/neuronVis")
 import json
 
 import IONData as IONData 
