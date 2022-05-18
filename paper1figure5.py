@@ -21,16 +21,16 @@ layer2_3list=[]
 layer5list=[]
 layer6list=[]
 for neuron in paper1figure5list:
-	if '2/3' in neuron['region']:
+	if '2/3' in neuron['layer']:
 		layer2_3list.append(neuron)
-	if '5' in neuron['region']:
+	if '5' in neuron['layer']:
 		layer5list.append(neuron)
-	if '6' in neuron['region']:
+	if '6' in neuron['layer']:
 		layer6list.append(neuron)
 
-print((layer2_3list))
-print((layer5list))
-print((layer6list))
+print(len(layer2_3list))
+print(len(layer5list))
+print(len(layer6list))
 
 br = BR.BrainRegion()
 br.praseJson()
@@ -143,7 +143,7 @@ cmap.extend(cmap4)
 # sns.heatmap(df,cmap=cmap)
 
 
-sns.clustermap(df, fmt="d", cmap=cmap,xticklabels=True,yticklabels=True,row_cluster=False)
+sns.clustermap(df, fmt="d",metric='euclidean',  method='average',cmap=cmap,xticklabels=True,yticklabels=True,row_cluster=False)
 plt.show()
 
 ## render
