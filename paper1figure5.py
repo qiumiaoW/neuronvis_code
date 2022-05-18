@@ -28,9 +28,9 @@ for neuron in paper1figure5list:
 	if '6' in neuron['region']:
 		layer6list.append(neuron)
 
-print((layer2_3list))
-print((layer5list))
-print((layer6list))
+print(len(layer2_3list))
+print(len(layer5list))
+print(len(layer6list))
 
 br = BR.BrainRegion()
 br.praseJson()
