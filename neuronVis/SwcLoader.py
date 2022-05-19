@@ -90,6 +90,8 @@ class NeuronTree:
                     lastpoint=point
                     break
         for edge in self.edges:
+            if len(edge[len(edge)-1].children)>0:
+                edge.append(edge[len(edge)-1].children[0])
             if len(edge[len(edge)-1].children)==0:
                 self.terminals.append(edge[len(edge)-1])
     
@@ -138,4 +140,4 @@ if __name__ == "__main__":
     tree = NeuronTree()
     tree.readFile("../resource/033.swc")
     for edge in tree.edges:
-        print(len(edge))
+        print(len(edge[len(edge)-1].children))
