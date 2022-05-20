@@ -52,15 +52,15 @@ for neuron in layer6list:
 	prop.append(property['axonlength'])
 
 	#cortex length
-	ctxlist = brproperty.getRegionPropertyList('CTX')
+	ctxlist = brproperty.getRegionPropertyList('Isocortex')
 	ctxsum=0
 	for subregion in ctxlist:
 		ctxsum=ctxsum+subregion[2]
 	prop.append(ctxsum)
 
 	#ipsi contra cortex length
-	leftctxlist = brpropertyLeft.getRegionPropertyList('CTX')
-	rightctxlist = brpropertyRight.getRegionPropertyList('CTX')
+	leftctxlist = brpropertyLeft.getRegionPropertyList('Isocortex')
+	rightctxlist = brpropertyRight.getRegionPropertyList('Isocortex')
 	leftctxsum=0
 	for subregion in leftctxlist:
 		leftctxsum=leftctxsum+subregion[2]
