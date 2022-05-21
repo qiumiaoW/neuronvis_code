@@ -5,143 +5,172 @@ from SwcLoader import NeuronTree
 import codecs
 import pandas as pd
 class IONData:
-    def __init__(self):
-        self.ip='10.10.48.110'
-        #bap.cebsit.ac.cn
-
-    def getNeuronListByProjectRegion(self,regionName):
-        url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
-        res=requests.get(url) #返回一个消息实体
-        return  json.loads(res.text)
-
-    def getNeuronListByTerminalRegion(self,regionName):
-        url='http://'+self.ip+'/neuronbrowser/api/user/terminalRegion?region='+regionName
-        res=requests.get(url) #返回一个消息实体
-        return  json.loads(res.text)
+	def __init__(self):
+		self.ip='10.10.48.110'
+		#bap.cebsit.ac.cn
 
 
-    def getNeuronListBySomaRegion(self,regionName):
-        url='http://'+self.ip+'/neuronbrowser/api/user/neuronsBySoma?region='+regionName
-        res=requests.get(url) #返回一个消息实体
-        return  json.loads(res.text)
-        pass
+	def getNeuronListByProjectRegion(self,regionName):
+		url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
+		res=requests.get(url) #返回一个消息实体
+		return  json.loads(res.text)
 
-    def getNeuronListBySampleID(self,sampleid):
-        url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
-        res=requests.get(url) #返回一个消息实体
-        return  json.loads(res.text)
+	def getNeuronListByTerminalRegion(self,regionName):
+		url='http://'+self.ip+'/neuronbrowser/api/user/terminalRegion?region='+regionName
+		res=requests.get(url) #返回一个消息实体
+		return  json.loads(res.text)
 
-    def getNeuronPropertyByID(self,sampleid,neuronid):
-        pathstr=os.path.dirname(__file__)+"/../resource/json/"+sampleid+'/'
-        path = Path(pathstr)
-        file = Path(pathstr+neuronid+'.json')
-        if  file.exists():
-            with open(file) as f:
-                print('exist ',pathstr+neuronid+'.json')
-                swccontext=f.read()
-                f.close()
-                return json.loads(swccontext)
-        else:
-            Path(pathstr).mkdir(parents=True, exist_ok=True)
-            url='http://'+self.ip+'/neuronbrowser/api/user/neuronProperty?sampleid='+sampleid+'&&neuronid='+neuronid
-            res=requests.get(url) 
-            with open(pathstr+neuronid+'.json','w+') as f:
-                print('write ',pathstr+neuronid+'.json')
-                swccontext=res.text[1:]
-                swccontext=swccontext[:-1]
-                swccontext = codecs.decode(swccontext,'unicode_escape')
-                f.write(swccontext)
-                f.close()
-                return json.loads(swccontext)
-        pass
-    def getPropertiesDF(self,neurons,savetocsv=False):
-        propertyJson={}
-        for neuron in neurons:
-            propertyJson[neuron['sampleid']+'-'+neuron['name']]=self.getNeuronPropertyByID(neuron['sampleid'], neuron['name'])
-        
-        projectmat = pd.DataFrame()
-        columns = []
-        for neuron,property in propertyJson.items():
-            items = property.items()
-            neuronpropertydict = {}
-            columns.append(neuron)
-            for key, value in items:
-                if type(value) ==dict:
-                    for subkey, subvalue in value.items():
-                        neuronpropertydict[str(key)+"."+str(subkey)] = subvalue
-                elif type(value) ==list:
-                    for i in value:
-                        neuronpropertydict[str(key)+"."+str(value.index(i))] = str(i)
-                elif str(key)!='somaregion':
-                    neuronpropertydict[str(key)] = value
 
-            neuronproperty = pd.DataFrame.from_dict(neuronpropertydict, orient='index').sort_index()
-            projectmat = pd.concat([projectmat, neuronproperty], axis=1)
-        # print(columns)
-        projectmat.sort_index(axis = 0, ascending = True)
-        projectmat.fillna(0, inplace = True)
-        projectmat.index.name='property'
-        projectmat.columns = columns
-        projectmat=projectmat.reset_index()
+	def getNeuronListBySomaRegion(self,regionName):
+		url='http://'+self.ip+'/neuronbrowser/api/user/neuronsBySoma?region='+regionName
+		res=requests.get(url) #返回一个消息实体
+		return  json.loads(res.text)
+		pass
 
-        if savetocsv:
-            projectmat.to_csv(os.path.dirname(__file__)+"/../resource/test.csv")
-        return projectmat
-        # pass
+	def getNeuronListBySampleID(self,sampleid):
+		url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
+		res=requests.get(url) #返回一个消息实体
+		return  json.loads(res.text)
 
-    def getNeuronByID(self,sampleid,neuronid):
-        pathstr=os.path.dirname(__file__)+"/../resource/swc/"+sampleid+'/'
-        path = Path(pathstr)
-        file = Path(pathstr+neuronid)
-        if  file.exists():
-            with open(file) as f:
-                print('exist ',pathstr+neuronid)
-                swccontext=f.read()
-                f.close()
-                return swccontext
-        else:
-            Path(pathstr).mkdir(parents=True, exist_ok=True)
-            url='http://'+self.ip+'/neuronbrowser/api/user/getSWC?sampleid='+sampleid+'&&neuronid='+neuronid
-            res=requests.get(url) 
-            with open(pathstr+neuronid,'w+') as f:
-                print('write ',pathstr+neuronid)
-                f.write(res.text)
-                f.close()
-                return res.text
-        pass
+	def getNeuronPropertyByID(self,sampleid,neuronid):
+		pathstr=os.path.dirname(__file__)+"/../resource/json/"+sampleid+'/'
+		path = Path(pathstr)
+		file = Path(pathstr+neuronid+'.json')
+		if  file.exists():
+			with open(file) as f:
+				print('exist ',pathstr+neuronid+'.json')
+				swccontext=f.read()
+				f.close()
+				return json.loads(swccontext)
+		else:
+			Path(pathstr).mkdir(parents=True, exist_ok=True)
+			url='http://'+self.ip+'/neuronbrowser/api/user/neuronProperty?sampleid='+sampleid+'&&neuronid='+neuronid
+			res=requests.get(url) 
+			with open(pathstr+neuronid+'.json','w+') as f:
+				print('write ',pathstr+neuronid+'.json')
+				swccontext=res.text[1:]
+				swccontext=swccontext[:-1]
+				swccontext = codecs.decode(swccontext,'unicode_escape')
+				f.write(swccontext)
+				f.close()
+				return json.loads(swccontext)
+		pass
+	def getPropertiesDF(self,neurons,savetocsv=False):
+		propertyJson={}
+		for neuron in neurons:
+			propertyJson[neuron['sampleid']+'-'+neuron['name']]=self.getNeuronPropertyByID(neuron['sampleid'], neuron['name'])
+		
+		projectmat = pd.DataFrame()
+		columns = []
+		for neuron,property in propertyJson.items():
+			items = property.items()
+			neuronpropertydict = {}
+			columns.append(neuron)
+			for key, value in items:
+				if type(value) ==dict:
+					for subkey, subvalue in value.items():
+						neuronpropertydict[str(key)+"."+str(subkey)] = subvalue
+				elif type(value) ==list:
+					for i in value:
+						neuronpropertydict[str(key)+"."+str(value.index(i))] = str(i)
+				elif str(key)!='somaregion':
+					neuronpropertydict[str(key)] = value
+
+			neuronproperty = pd.DataFrame.from_dict(neuronpropertydict, orient='index').sort_index()
+			projectmat = pd.concat([projectmat, neuronproperty], axis=1)
+		# print(columns)
+		projectmat.sort_index(axis = 0, ascending = True)
+		projectmat.fillna(0, inplace = True)
+		projectmat.index.name='property'
+		projectmat.columns = columns
+		projectmat=projectmat.reset_index()
+
+		if savetocsv:
+			projectmat.to_csv(os.path.dirname(__file__)+"/../resource/test.csv")
+		return projectmat
+		# pass
+
+	def getNeuronByID(self,sampleid,neuronid):
+		pathstr=os.path.dirname(__file__)+"/../resource/swc/"+sampleid+'/'
+		path = Path(pathstr)
+		file = Path(pathstr+neuronid)
+		if  file.exists():
+			with open(file) as f:
+				print('exist ',pathstr+neuronid)
+				swccontext=f.read()
+				f.close()
+				return swccontext
+		else:
+			Path(pathstr).mkdir(parents=True, exist_ok=True)
+			url='http://'+self.ip+'/neuronbrowser/api/user/getSWC?sampleid='+sampleid+'&&neuronid='+neuronid
+			res=requests.get(url) 
+			with open(pathstr+neuronid,'w+') as f:
+				print('write ',pathstr+neuronid)
+				f.write(res.text)
+				f.close()
+				return res.text
+		pass
+
+	def downloadfile(self,url,filename=None):
+		if(not filename):                         #如果参数没有指定文件名
+			filename=os.path.basename(url)          #取用url的尾巴为文件名
+		leng=1
+		while(leng==1):
+			torrent=requests.get(url)
+			leng=len(list(torrent.iter_content(1024)))  #下载区块数
+			if(leng==1):                                #如果是1 就是空文件 重新下载
+				print(filename,' download failed and will download again')
+				sleep(1)
+			else:
+				pass
+			print(filename,' downloaded')
+		with open(filename,'wb') as f:                
+			for chunk in torrent.iter_content(1024):    #防止文件过大，以1024为单位一段段写入
+				f.write(chunk)
+
+	def getAnnotation(self):
+		pathstr=os.path.dirname(__file__)+"/../resource/annotation_10_2017.nrrd"
+		filepath = Path(pathstr)
+		if  filepath.exists():
+			return True
+		else:
+			url='http://'+self.ip+'/bap/other/annotation_10_2017.nrrd'
+			self.downloadfile(url,pathstr)
+			return True
 
 if __name__=="__main__":
-    from scipy.cluster.hierarchy import linkage ,fcluster,fclusterdata,dendrogram
-    from scipy import spatial
+	from scipy.cluster.hierarchy import linkage ,fcluster,fclusterdata,dendrogram
+	from scipy import spatial
 
-    import numpy as np
-    from scipy.spatial import Delaunay
-    import matplotlib.pyplot as plt
+	import numpy as np
+	from scipy.spatial import Delaunay
+	import matplotlib.pyplot as plt
 
-    iondata =IONData()
-    neuronlist=iondata.getNeuronListBySampleID('17234')
-    AINeuronlist=iondata.getNeuronListBySomaRegion('AI')
-    print(AINeuronlist)
-    # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
-    # projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
-    # print(projectPAGNeuronlist)
+	iondata =IONData()
+	neuronlist=iondata.getNeuronListBySampleID('17234')
+	AINeuronlist=iondata.getNeuronListBySomaRegion('AI')
+	print(AINeuronlist)
+	# terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
+	# projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
+	# print(projectPAGNeuronlist)
 
-    prodf = iondata.getPropertiesDF(neuronlist,True)
-    
-    matData = prodf.values[:,1:].transpose()
-    print(matData)
+	prodf = iondata.getPropertiesDF(neuronlist,True)
+	
+	matData = prodf.values[:,1:].transpose()
+	print(matData)
 
-    distance = spatial.distance.pdist(matData.astype(float))
-    linkresult = linkage(distance,method='average',metric='euclidean')
-    fcluster(linkresult,t=0.99,criterion='inconsistent',depth=2,R=None,monocrit=None)#这个需要先计算linkage，再出结果
-    print(linkresult)
-    dendrogram(linkresult,labels=prodf.columns[1:])
-    plt.xticks(fontsize=12,rotation = 30, ha = 'right')
-    plt.show()
-    # g= sns.clustermap(prodf)
-    swc = iondata.getNeuronByID('192106', '001.swc')
-    pro = iondata.getNeuronPropertyByID('192106', '001.swc')
-    loader = NeuronTree()
-    loader.readSWC(swc)
-    # print(pro)
-    pass
+	distance = spatial.distance.pdist(matData.astype(float))
+	linkresult = linkage(distance,method='average',metric='euclidean')
+	fcluster(linkresult,t=0.99,criterion='inconsistent',depth=2,R=None,monocrit=None)#这个需要先计算linkage，再出结果
+	print(linkresult)
+	dendrogram(linkresult,labels=prodf.columns[1:])
+	plt.xticks(fontsize=12,rotation = 30, ha = 'right')
+	plt.show()
+	# g= sns.clustermap(prodf)
+	swc = iondata.getNeuronByID('192106', '001.swc')
+	pro = iondata.getNeuronPropertyByID('192106', '001.swc')
+	iondata.getAnnotation()
+	loader = NeuronTree()
+	loader.readSWC(swc)
+	# print(pro)
+	pass
