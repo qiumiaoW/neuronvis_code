@@ -28,7 +28,7 @@ neuronvis.render
 
 # neuronvis.render.savepng('./resource/test2.png')
 nv.app.run()
-
+print("test merge")
 # cluster= Cluster()
 # cluster.fcluster(neuronlist)
 # cluster.cluster
