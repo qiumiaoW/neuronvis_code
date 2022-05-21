@@ -1,3 +1,4 @@
+from ast import While
 import numpy as np
 class Point:
 
@@ -7,7 +8,7 @@ class Point:
         self.parent=None
         self.index=int(point[0])
         self.type=int(point[1])
-        self.x=point[2]        
+        self.x=point[2]
         self.y=point[3]
         self.z=point[4]
         self.ratio=point[5]
@@ -31,15 +32,19 @@ class NeuronTree:
         self.root=None
         self.edges=[]
         self.points=[]
+
         self.branchs=[]
         self.terminals=[]
-        self.swc=[]
+        self.swc={}
         self.xyz=[]
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:
-            self.swc.append(list(map(float,(line.split()))))
-        self.swc.pop()
+            if len(line)==0 or line[0] is '#':
+                continue
+            p=list(map(float,(line.split())))
+            self.swc[int(p[0])]=Point(p)
+        # self.swc.pop()
         self.parseswc()
 
     def readFile(self,filename=''):
@@ -47,76 +52,43 @@ class NeuronTree:
         with open(filename, "r") as f:
             text_lines = f.readlines()
             for line in text_lines:
-                self.swc.append(list(map(float,(line.split()))))
+                if len(line)==0 or line[0] is '#':
+                    continue
+                p=list(map(float,(line.split())))
+                self.swc[int(p[0])]=Point(p)
         self.parseswc()
 
     def parseswc(self):
-        for c in self.swc:
-            point = Point(c);
-#            print(c) 
+        for key,point in self.swc.items():
             self.points.append(point)
-            
             if point.parentIndex==-1:
                 self.root=point
-            for p in reversed(self.points):
-                if point.parentIndex==p.index:
-                    point.parent=p
-                    p.children.append(point)
-                    if len(p.children)==2:
-                        self.branchs.append(p)
-#                    print( point)
-                    break
         self.getEdges()
-#         self.getGraph()
-    def getEdges(self):
-        self.edges.append([self.root]);
-        for point in self.branchs:
-            for i in range(len(point.children)):
-                self.edges.append([point])
-        lastedge=None
-        lastpoint=None
-        for point in self.points:
-            if lastpoint is not None and point.parent == lastpoint and len(point.children)<=1:
-                lastedge.append(point)
-                lastpoint=point
-                continue
 
-            for i in range(len(self.edges)):
-                edge=self.edges[i]
-                lastedge=edge
-                titlep=edge[len(edge)-1]
-                if point.parent==titlep and len(point.children)<=1:
-                    edge.append(point)
-                    lastpoint=point
-                    break
-        for edge in self.edges:
-            if len(edge[len(edge)-1].children)>0:
-                edge.append(edge[len(edge)-1].children[0])
-            if len(edge[len(edge)-1].children)==0:
-                self.terminals.append(edge[len(edge)-1])
-    
-    def getGraph(self):
-        edge=[self.root]
-        self.getSubGraph(self.root,edge)
+    def getEdges(self):
+        for index,point in self.swc.items():
+            if point.parentIndex!=-1:
+                point.parent=self.swc[int(point.parentIndex)]
+                point.parent.children.append(point)
+            pass
+        start = self.swc[list(self.swc.keys())[0]]
+        if len(start.children):
+            lastp=None
+            self.getEdge(start)
+
+    def getEdge(self,start):
+        for p in start.children:
+            edge=[start]
+            edgestart=p
+            while len(edgestart.children)==1:
+                edge.append(edgestart)
+                #del self.swc[edgestart.index]
+                edgestart=edgestart.children[0]
+            edge.append(edgestart)
+            self.edges.append(edge)
+            lastp=edgestart
+            self.getEdge(lastp)
         pass
-        
-    def getSubGraph(self,point,edge):
-        
-        for child in point.children:
-            subedge=edge[:]
-            if len(child.children)==0:
-                self.terminals.append(child);
-            if len(child.children)==1:
-                subedge.append(child);
-            if len(child.children)>1:
-                self.branchs.append(child);
-            if len(child.children)==0 or len(child.children)>1:
-                subedge.append(child)
-                self.edges.append(subedge);
-                subedge=[child]
-            self.getSubGraph(child,subedge)
-        pass
-                    
                     
     def print(self):
         level='-';
@@ -137,7 +109,12 @@ class NeuronTree:
                 print (p.index);
         
 if __name__ == "__main__":
+    import os
     tree = NeuronTree()
-    tree.readFile("../resource/033.swc")
-    for edge in tree.edges:
-        print(len(edge[len(edge)-1].children))
+    # tree.readFile("../resource/swc/17109/17109_1701_x8048_y22277.semi_r.swc")
+    tree.readFile(os.path.dirname(__file__)+"/../resource/033.swc")
+    print(len(tree.edges))
+    # for edge in tree.edges:
+    #     print(len(edge))
+        # for p in edge:
+        #     print(p)

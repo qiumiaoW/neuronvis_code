@@ -1,5 +1,5 @@
 import sys,copy,os
-sys.path.append(os.getcwd()+"/neuronVis")
+sys.path.append(os.getcwd()+"/../neuronVis")
 import json
 
 import IONData as IONData 
@@ -12,7 +12,7 @@ from scipy.spatial import Delaunay
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn	as sns
-f=open('./resource/paper1figure5list.json', encoding='gbk')
+f=open('../resource/paper1figure5list.json', encoding='gbk')
 paper1figure5list=[]
 paper1figure5list = json.load(f)
 # print(paper1figure5list)
