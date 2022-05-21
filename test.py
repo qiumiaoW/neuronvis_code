@@ -1,7 +1,7 @@
 import sys,os
 # sys.path.append(r"G:\\workspace\\neuron-vis/neuronVis")
 # sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
-sys.path.append(os.path.dirname(__file__)+"/neuronVis")
+sys.path.append(os.getcwd()+"/neuronVis")
 
 
 import IONData as IONData 
@@ -26,7 +26,7 @@ neuronvis.addNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
 neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
 neuronvis.render
 
-# neuronvis.render.savepng('./resource/test2.png')
+neuronvis.render.savepng('./resource/test2.png')
 nv.app.run()
 
 # cluster= Cluster()
