@@ -19,3 +19,6 @@
 *.pyproj
 .DS_Store
 /.vs/neuronVis/v14
+/.vscode
+*.zip
+*.obj

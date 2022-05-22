@@ -1,14 +1,15 @@
 import requests
-import os,json
+import os,json,time
 from pathlib import Path
 from SwcLoader import NeuronTree
 import codecs
 import pandas as pd
+
 class IONData:
 	def __init__(self):
 		self.ip='10.10.48.110'
 		#bap.cebsit.ac.cn
-
+		self.localResourcePath=os.path.dirname(__file__)+"/../resource"
 
 	def getNeuronListByProjectRegion(self,regionName):
 		url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
@@ -33,7 +34,7 @@ class IONData:
 		return  json.loads(res.text)
 
 	def getNeuronPropertyByID(self,sampleid,neuronid):
-		pathstr=os.path.dirname(__file__)+"/../resource/json/"+sampleid+'/'
+		pathstr=self.localResourcePath+"/json/"+sampleid+'/'
 		path = Path(pathstr)
 		file = Path(pathstr+neuronid+'.json')
 		if  file.exists():
@@ -86,12 +87,12 @@ class IONData:
 		projectmat=projectmat.reset_index()
 
 		if savetocsv:
-			projectmat.to_csv(os.path.dirname(__file__)+"/../resource/test.csv")
+			projectmat.to_csv(self.localResourcePath+"/test.csv")
 		return projectmat
 		# pass
 
 	def getNeuronByID(self,sampleid,neuronid):
-		pathstr=os.path.dirname(__file__)+"/../resource/swc/"+sampleid+'/'
+		pathstr=self.localResourcePath+"/swc/"+sampleid+'/'
 		path = Path(pathstr)
 		file = Path(pathstr+neuronid)
 		if  file.exists():
@@ -119,8 +120,8 @@ class IONData:
 			torrent=requests.get(url)
 			leng=len(list(torrent.iter_content(1024)))  #下载区块数
 			if(leng==1):                                #如果是1 就是空文件 重新下载
-				print(filename,' download failed and will download again')
-				sleep(1)
+				print(filename,' download failed and will download again',url)
+				time.sleep(1)
 			else:
 				pass
 			print(filename,' downloaded')
@@ -129,14 +130,27 @@ class IONData:
 				f.write(chunk)
 
 	def getAnnotation(self):
-		pathstr=os.path.dirname(__file__)+"/../resource/annotation_10_2017.nrrd"
+		pathstr=self.localResourcePath+"/annotation_10_2017.nrrd"
 		filepath = Path(pathstr)
 		if  filepath.exists():
 			return True
 		else:
-			url='http://'+self.ip+'/bap/other/annotation_10_2017.nrrd'
+			url='http://'+self.ip+'/bap/neuronVis/annotation_10_2017.nrrd'
 			self.downloadfile(url,pathstr)
 			return True
+
+	def getStructureMask(self,id):
+		pathstr=self.localResourcePath+"/strcture/"
+		filepathstr=pathstr+"structure_"+str(id)+".nrrd"
+		path = Path(pathstr)
+		path.mkdir(parents=True, exist_ok=True)
+		filepath=Path(filepathstr)
+		if  filepath.exists():
+			return [True,filepathstr]
+		else:
+			url='http://'+self.ip+'/bap/neuronVis/allen-structure/'+"structure_"+str(id)+".nrrd"
+			self.downloadfile(url,filepathstr)
+			return [True,filepathstr]
 
 if __name__=="__main__":
 	from scipy.cluster.hierarchy import linkage ,fcluster,fclusterdata,dendrogram
