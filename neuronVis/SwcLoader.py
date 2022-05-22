@@ -25,7 +25,7 @@ class Edge:
         self.data=[]
         pass
     def addPoint(self,point):
-        data.append(point)
+        self.data.append(point)
         
 class NeuronTree:
     def __init__(self):
@@ -60,6 +60,7 @@ class NeuronTree:
 
     def parseswc(self):
         for key,point in self.swc.items():
+            self.xyz.append(point.xyz)
             self.points.append(point)
             if point.parentIndex==-1:
                 self.root=point

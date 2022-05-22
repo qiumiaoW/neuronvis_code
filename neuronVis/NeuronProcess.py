@@ -1,6 +1,10 @@
 import SwcLoader
 import numpy as np
 import BrainRegion
+from sklearn.neighbors import KernelDensity
+import matplotlib
+matplotlib.use('Qt5Agg') 
+import matplotlib.pyplot as plt
 
 def UpSampleFromNeuronTree(neuronTree,space=1.0):
 	neuron=SwcLoader.NeuronTree()
@@ -75,6 +79,35 @@ def getCentroid(neuronTree,brainRegion=None):
 	centroid=centroid/len(points)
 	return centroid
 	
+def densityEstimation3D(neuronTree,offset=[2000,2000,3000],step=75,size=(60,60,60)):
+	points = np.array(neuronTree.xyz)
+	print(points)
+	kde = KernelDensity(bandwidth=50)
+	kde.fit(points)
+	p = np.zeros(size)
+	tp = np.where(p==0)
+	tp = np.hstack([tp[0].reshape(-1,1), 
+					tp[1].reshape(-1,1),
+					tp[2].reshape(-1,1)
+				   ])*step+np.array(offset).reshape(1,-1)
+	print(tp)
+	p = np.exp(kde.score_samples(tp)).reshape(size[0],size[1],size[2], order="C")
+	p = p / np.sum(p)
+	
+	if 1:
+		fig, ax = plt.subplots(1,1, figsize=(7,7))
+		ax.imshow(np.transpose(np.max(p, axis=2)), origin='lower', cmap='Reds', alpha=0.75, aspect='equal')
+		plt.show()
+	return p
+
+def getOverlap(neuronDensity1,neuronDensity2):
+	res = np.zeros(neuronDensity1.shape)
+	# Calculate the frequency under curve
+	lab = np.where(neuronDensity1>=neuronDensity2)
+	res[lab] = neuronDensity2[lab]
+	lab = np.where(neuronDensity1<neuronDensity2)
+	res[lab] = neuronDensity1[lab]
+	return np.sum(res)
 
 if __name__ == "__main__":
 	import IONData
@@ -84,27 +117,29 @@ if __name__ == "__main__":
 	import BrainRegion
 	from vispy import app
 	
-	br = BrainRegion.BrainRegion()
-	br.praseJson()
-	SSbr= br.getRegion('SS')
+	# br = BrainRegion.BrainRegion()
+	# br.praseJson()
+	# SSbr= br.getRegion('SS')
 	
 	iondata=IONData.IONData()
 	
 	swc = iondata.getNeuronByID('sample', 'AA0348.swc')
-	iondata.getNeuronPropertyByID('192106', '001.swc')
+	swc349 = iondata.getNeuronByID('sample', 'AA0349.swc')
 
 	neuron = SwcLoader.NeuronTree()
 	neuron.readSWC(swc)
-	centroid = getCentroid(neuron,SSbr)
-	newneuron=UpSampleFromNeuronTree(neuron)
+	neuron349 = SwcLoader.NeuronTree()
+	neuron349.readSWC(swc349)
 
-	ga = GeometryAdapter.GeometryAdapter()
-	ga.parse(newneuron)
-	ga1 = GeometryAdapter.GeometryAdapter()
-	ga1.parse(neuron)
-	ga.geometry.drawModel='points'
-	ga1.geometry.drawModel='points'
-	win=Render.Render()
-	# win.addGeometry(ga.geometry)
-	win.addGeometry(ga1.geometry,[0.0,1.0,0.0])
-	app.run()
+	p = np.array(neuron.xyz)
+	rangemin=np.array([np.min(p[:,0]),np.min(p[:,1]),np.min(p[:,2])])-50
+	rangemax=np.array([np.max(p[:,0]),np.max(p[:,1]),np.max(p[:,2])])+50
+	width=rangemax-rangemin
+	step=np.max(width)/30
+	size=(int(width[0]/step),int(width[1]/step),int(width[2]/step))
+
+	density = densityEstimation3D(neuron,rangemin.tolist(),step,size)
+	density349 = densityEstimation3D(neuron349,rangemin.tolist(),step,size)
+	overlap = getOverlap(density,density349)
+	# newneuron=UpSampleFromNeuronTree(neuron)
+	# centroid = getCentroid(neuron,SSbr)
