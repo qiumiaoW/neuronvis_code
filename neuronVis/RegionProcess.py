@@ -21,7 +21,7 @@ def resampleAnnotation(brainRegion,downsample=10):
 	bbox[1][1] = (np.max(ys)+3) if (np.max(ys)+3)<mask.shape[1] else mask.shape[1]
 	bbox[2][1] = (np.max(zs)+3) if (np.max(zs)+3)<mask.shape[2] else mask.shape[2]
 
-	return mask,bbox # only left brain 
+	return mask,bbox,downsample # only left brain 
 
 def cropAnnotation(mask,bbox):
 	crop_mask=mask[	bbox[0][0]:bbox[0][1],
@@ -39,14 +39,22 @@ def dialation(cropMask,shape,bbox,structure=None,iterations=1):
 				bbox[2][0]:bbox[2][1]]=diatedCropMask
 	return diatedMask
 
+def mergeRegion(br1,br2):
+	br1.annotation()
+	br2.annotation()
+	br=BrainRegion.BrainRegion()
+	br.name=br1.name+br2.name
+	br.readdata=(br1.readdata==1) | (br2.readdata==1)
+	return br
+
 def getIntersectionFacePoints(br1,br2):
 	br1.annotation()
 	br2.annotation()
-	mask1,bbox1=resampleAnnotation(br1)
+	mask1,bbox1,sample=resampleAnnotation(br1)
 	crop_mask1,bbox1=cropAnnotation(mask1,bbox1)
 	diatedMask1=dialation(crop_mask1,br1.readdata.shape,bbox1)
 
-	mask2,bbox2=resampleAnnotation(br2)
+	mask2,bbox2,sample=resampleAnnotation(br2)
 	crop_mask2,bbox2=cropAnnotation(mask2,bbox2)
 	diatedMask2=dialation(crop_mask2,br2.readdata.shape,bbox2)
 	

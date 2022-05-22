@@ -34,13 +34,23 @@ class BrainRegion:
 		self.parse(self.childrenjson)
 	def annotation(self):
 		iondata=IONData.IONData()
-		res = iondata.getStructureMask(self.ID)
-		if res[0]:
-			if self.readdata  is None:
+	
+		if self.readdata  is None:
+			res = iondata.getStructureMask(self.ID)
+			if res[0]:
 				print("loading nrrd ... ")
 				self.readdata,self.header = nrrd.read(res[1],index_order='F')
 				self.readdata=self.readdata[:,:,0:self.mid_z] #only left brain 
 				print("loaded only left brain %s"%res[1])
+	
+	def pointsIn(self,points):
+		pointsin=[]
+		self.annotation()
+		for point in points:
+			z=int(point.z/10) if self.mid_z>int(point.z/10) else self.mid_z*2-int(point.z/10)
+			if self.readdata[int(point.x/10),int(point.y/10),z]:
+				pointsin.append(point)
+		return pointsin
 
 
 

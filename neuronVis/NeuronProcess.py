@@ -1,5 +1,6 @@
 import SwcLoader
 import numpy as np
+import BrainRegion
 
 def UpSampleFromNeuronTree(neuronTree,space=1.0):
 	neuron=SwcLoader.NeuronTree()
@@ -7,7 +8,7 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0):
 	for p in neuronTree.points:
 		if maxindex<p.index:
 			maxindex=p.index
-	print('maxindex:',maxindex)
+	# print('maxindex:',maxindex)
 	sum=0
 	for edge in neuronTree.edges:
 		newEdge=None
@@ -55,20 +56,46 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0):
 	# print(sum)
 	return neuron
 
+def getCentroid(neuronTree,brainRegion=None):
+	newneuron=UpSampleFromNeuronTree(neuronTree)
+	points =[]
+	count=0
+	for edge in newneuron.edges:
+		count=count+len(edge)
+		for p in edge:
+			points.append(p)
+	if brainRegion is not None:
+		points = brainRegion.pointsIn(points)
 
+	centroid=np.array([0,0,0])
+	for p in points:
+		centroid[0]=centroid[0]+p.x
+		centroid[1]=centroid[1]+p.y
+		centroid[2]=centroid[2]+p.z
+	centroid=centroid/len(points)
+	return centroid
+	
 
 if __name__ == "__main__":
 	import IONData
 	import SwcLoader
 	import Render
 	import GeometryAdapter
+	import BrainRegion
 	from vispy import app
+	
+	br = BrainRegion.BrainRegion()
+	br.praseJson()
+	SSbr= br.getRegion('SS')
+	
 	iondata=IONData.IONData()
-	swc = iondata.getNeuronByID('192106', '001.swc')
+	
+	swc = iondata.getNeuronByID('sample', 'AA0348.swc')
 	iondata.getNeuronPropertyByID('192106', '001.swc')
+
 	neuron = SwcLoader.NeuronTree()
 	neuron.readSWC(swc)
-
+	centroid = getCentroid(neuron,SSbr)
 	newneuron=UpSampleFromNeuronTree(neuron)
 
 	ga = GeometryAdapter.GeometryAdapter()
