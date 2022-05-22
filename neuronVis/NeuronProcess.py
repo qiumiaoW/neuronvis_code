@@ -94,7 +94,7 @@ def densityEstimation3D(neuronTree,offset=[2000,2000,3000],step=75,size=(60,60,6
 	p = np.exp(kde.score_samples(tp)).reshape(size[0],size[1],size[2], order="C")
 	p = p / np.sum(p)
 	
-	if 1:
+	if False:
 		fig, ax = plt.subplots(1,1, figsize=(7,7))
 		ax.imshow(np.transpose(np.max(p, axis=2)), origin='lower', cmap='Reds', alpha=0.75, aspect='equal')
 		plt.show()
