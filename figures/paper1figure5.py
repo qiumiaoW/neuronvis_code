@@ -34,7 +34,6 @@ print(len(layer6list))
 
 br = BR.BrainRegion()
 br.praseJson()
-
 df = pd.DataFrame()
 
 iondata=IONData.IONData()

@@ -1,7 +1,11 @@
 import json,os,copy
+import IONData
+import nrrd
+import numpy as np
+
 
 class BrainRegion:
-
+	mid_z = 570
 	def __init__(self):
 		self.json=None
 		self.children=[]
@@ -9,6 +13,9 @@ class BrainRegion:
 		self.parentID=''
 		self.name=''
 		self.property=0
+		self.readdata=None
+		# self.praseJson()
+
 	def praseJson(self,jsonobj=None):
 		if jsonobj is None:
 			with open(os.path.dirname(__file__)+"/../resource/1.json") as jsonfile:
@@ -25,7 +32,28 @@ class BrainRegion:
 			pass
 
 		self.parse(self.childrenjson)
-		
+	def annotation(self):
+		iondata=IONData.IONData()
+	
+		if self.readdata  is None:
+			res = iondata.getStructureMask(self.ID)
+			if res[0]:
+				print("loading nrrd ... ")
+				self.readdata,self.header = nrrd.read(res[1],index_order='F')
+				self.readdata=self.readdata[:,:,0:self.mid_z] #only left brain 
+				print("loaded only left brain %s"%res[1])
+	
+	def pointsIn(self,points):
+		pointsin=[]
+		self.annotation()
+		for point in points:
+			z=int(point.z/10) if self.mid_z>int(point.z/10) else self.mid_z*2-int(point.z/10)
+			if self.readdata[int(point.x/10),int(point.y/10),z]:
+				pointsin.append(point)
+		return pointsin
+
+
+
 	def parse(self,json=None):
 		for child in self.childrenjson:
 			br =BrainRegion()
@@ -99,7 +127,7 @@ if __name__=="__main__":
 	br = BrainRegion()
 	br.praseJson()
 	subbr= br.getRegion('ORB')
-	
+	subbr.annotation()
 
 	brproperty=RegionProperty(copy.deepcopy(subbr))
 	brproperty.print()
