@@ -54,22 +54,17 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0):
 			tile.parent=edgep[len(edgep)-1]
 			
 			neuron.edges.append(edgep)
-		# print(edgelength,len(newEdge))
-		# sum=sum+edgelength
-		# break
-	# print(sum)
+	points =[]
+	for edge in neuron.edges:
+		for p in edge:
+			points.append(p)
+	neuron.points=points
 	return neuron
 
 def getCentroid(neuronTree,brainRegion=None):
 	newneuron=UpSampleFromNeuronTree(neuronTree)
-	points =[]
-	count=0
-	for edge in newneuron.edges:
-		count=count+len(edge)
-		for p in edge:
-			points.append(p)
 	if brainRegion is not None:
-		points = brainRegion.pointsIn(points)
+		points = brainRegion.pointsIn(newneuron.points)
 
 	centroid=np.array([0,0,0])
 	for p in points:
