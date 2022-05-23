@@ -26,9 +26,9 @@ neuronvis.addNeuronByID(neuronlist[100]['sampleid'],neuronlist[100]['name'])
 neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
 neuronvis.render
 
-# neuronvis.render.savepng('./resource/test2.png')
+neuronvis.render.savepng('./resource/test2.png')
 nv.app.run()
-
+print("test merge")
 # cluster= Cluster()
 # cluster.fcluster(neuronlist)
 # cluster.cluster

@@ -1,0 +1,73 @@
+import sys,copy,os
+sys.path.append(os.getcwd()+"/../neuronVis")
+import json
+
+import IONData as IONData 
+import BrainRegion as BR 
+
+import Visual as nv
+import NeuronProcess
+import RegionProcess
+import SwcLoader
+import GeometryAdapter
+
+import numpy as np
+
+# get neuron list
+f=open('../resource/paper1figure7list.json', encoding='gbk')
+paper1figure7list=[]
+paper1figure7list = json.load(f)
+print(paper1figure7list)
+
+br = BR.BrainRegion()
+br.praseJson()
+SSbr= br.getRegion('SS')
+MObr= br.getRegion('MO')
+mergebr= RegionProcess.mergeRegion(SSbr,MObr)
+
+iondata=IONData.IONData()
+centroidList=[]
+for neuron in paper1figure7list:
+    swc = iondata.getNeuronByID(neuron['sampleid'], neuron['name'])
+    neuronTree = SwcLoader.NeuronTree()
+    neuronTree.readSWC(swc)
+    centroid = NeuronProcess.getCentroid(neuronTree,mergebr)
+    centroidList.append([np.array(neuronTree.root.xyz),centroid])
+
+point=RegionProcess.getIntersectionFacePoints(SSbr,MObr)
+
+centroidListtemp=copy.deepcopy(centroidList)
+for centroid in centroidListtemp:
+    print(centroid)
+    mindist=10000
+    
+    for p in point:
+        dist= np.sqrt(np.sum(np.square(np.array(centroid[1])-p)))
+        mindist =dist if dist<mindist else mindist
+    centroid.append(np.array([mindist,0,0]))
+    print(centroid)
+
+import matplotlib.pyplot as plt
+temp =np.array(centroidListtemp)
+x=11.4-temp[:,0,2]/1000
+y=temp[:,2,0]/1000
+print(x,y)
+
+fig = plt.figure()
+fig.set_size_inches(10, 4)  
+ax = fig.add_subplot(1, 2, 1)  
+ax.set_xlabel("soma position")
+ax.set_ylabel("centroid distance")
+ax.scatter(x, y)
+plt.show()
+
+# render
+neuronvis = nv.neuronVis()
+neuronvis.addNeuronByList(paper1figure7list)
+neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
+neuronvis.render
+neuronvis.addRegion('SS')
+neuronvis.addRegion('MO')
+neuronvis.render
+
+nv.app.run()

@@ -15,9 +15,11 @@
 /source/pycontrol/.spyproject
 /.ipynb_checkpoints
 /__pycache__
-/neuronVis/__pycache__
 /.spyproject
 *.nrrd
 *.pyproj
 .DS_Store
 /.vs/neuronVis/v14
+
+*.zip
+*.obj
