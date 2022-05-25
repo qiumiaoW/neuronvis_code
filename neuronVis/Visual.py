@@ -15,15 +15,15 @@ class neuronVis:
     def addNeuronByList(self,neurons):
         for neuron in neurons:
             color=[random.random(),random.random(),random.random()]
-            self.addNeuronByID(neuron['sampleid'],neuron['name'],color)
+            self.addNeuronByID(neuron['sampleid'],neuron['name'])
 
-    def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0]):
+    def addNeuronByID(self,sampleid,neuronid,color=None):
         ga = GeometryAdapter()
         ga.readByID(sampleid,neuronid)
         ga.geometry.name=sampleid+'-'+neuronid
         self.neurons[ga.geometry.name]=ga.geometry
         self.render.addGeometry(ga.geometry,color)
-    def addNeuron(self,name,color=[1.0,1.0,1.0]):
+    def addNeuron(self,name,color=None):
         ga = GeometryAdapter()
         ga.readFile(name)
         ga.geometry.name=name
@@ -31,7 +31,7 @@ class neuronVis:
         self.neurons[name]=ga.geometry
         self.render.addGeometry(ga.geometry,color)
         pass
-    def addRegion(self,name,color=[1.0,1.0,1.0]):
+    def addRegion(self,name,color=None):
         regionFileName = os.path.dirname(__file__)+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
         geo  = self.render.loadGeometry(regionFileName)
         geo.name=name
@@ -73,8 +73,8 @@ if __name__=="__main__":
     # neuronvis.render.savepng(os.path.dirname(__file__)+"/../resource/test.png")
     neuronvis.render.setView('posterior')
     # neuronvis.render.setLookAt()
-    neuronvis.addNeuron(os.path.dirname(__file__)+"/../resource/192092-012.swc",[1.0,0.0,0.0])
-    neuronvis.addNeuronByID('sample','AA0002.swc',[1.0,1.0,0.0])
+    neuronvis.addNeuron(os.path.dirname(__file__)+"/../resource/192092-012.swc")
+    neuronvis.addNeuronByID('sample','AA0002.swc')
     # neuronvis.render.savepng(os.path.dirname(__file__)+"/../resource/test2.png")
     # neuronvis.clear()
     neuronvis.render
