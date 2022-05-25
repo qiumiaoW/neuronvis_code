@@ -133,6 +133,7 @@ class Render(app.Canvas):
 		self.activate_zoom()
 		self.prepos=[0,0]
 		self.show()
+		self.colorIndex = int(random.random()*10)
 		pass
 	def setBackgroundColor(self,color):
 		gloo.set_state(clear_color=color)
@@ -170,7 +171,8 @@ class Render(app.Canvas):
 		pass
 	def addGeometry(self,geometry,color=None):
 		if color is None:
-			color=random.sample(colormap,1)
+			color=colormap[self.colorIndex]
+			self.colorIndex=(self.colorIndex+1)%len(colormap)
 		program=None
 		index = IndexBuffer(geometry.index)
 
