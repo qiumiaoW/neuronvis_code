@@ -54,22 +54,17 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0):
 			tile.parent=edgep[len(edgep)-1]
 			
 			neuron.edges.append(edgep)
-		# print(edgelength,len(newEdge))
-		# sum=sum+edgelength
-		# break
-	# print(sum)
+	points =[]
+	for edge in neuron.edges:
+		for p in edge:
+			points.append(p)
+	neuron.points=points
 	return neuron
 
 def getCentroid(neuronTree,brainRegion=None):
 	newneuron=UpSampleFromNeuronTree(neuronTree)
-	points =[]
-	count=0
-	for edge in newneuron.edges:
-		count=count+len(edge)
-		for p in edge:
-			points.append(p)
 	if brainRegion is not None:
-		points = brainRegion.pointsIn(points)
+		points = brainRegion.pointsIn(newneuron.points)
 
 	centroid=np.array([0,0,0])
 	for p in points:
@@ -94,7 +89,7 @@ def densityEstimation3D(neuronTree,offset=[2000,2000,3000],step=75,size=(60,60,6
 	p = np.exp(kde.score_samples(tp)).reshape(size[0],size[1],size[2], order="C")
 	p = p / np.sum(p)
 	
-	if 1:
+	if False:
 		fig, ax = plt.subplots(1,1, figsize=(7,7))
 		ax.imshow(np.transpose(np.max(p, axis=2)), origin='lower', cmap='Reds', alpha=0.75, aspect='equal')
 		plt.show()
