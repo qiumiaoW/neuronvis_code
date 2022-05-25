@@ -11,7 +11,7 @@ import SwcLoader
 import numpy as np
 from scipy.spatial import Delaunay
 import matplotlib.pyplot as plt
-
+  
 
 iondata =IONData.IONData()
 neuronlist=iondata.getNeuronListBySampleID('sample')
@@ -28,7 +28,7 @@ neuronvis.render
 
 neuronvis.render.savepng('./resource/test2.png')
 nv.app.run()
-print("test merge")
+# print("test merge")
 # cluster= Cluster()
 # cluster.fcluster(neuronlist)
 # cluster.cluster
