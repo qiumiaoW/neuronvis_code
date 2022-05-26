@@ -7,7 +7,7 @@ import numpy as np
 import glfw,glm
 import trimesh
 import Node
-
+import Arcball
 neuronVertShader = """
 #version 330 core
 uniform mat4 model;
@@ -138,10 +138,11 @@ class RenderGL:
 		self.rootMeshHandle.name='root'
 		bounds=self.rootMeshHandle.Geometry.bound
 		self.center = glm.vec3(bounds[1,0]+bounds[0,0],bounds[1,1]+bounds[0,1],bounds[1,2]+bounds[0,2])/2.0
+		self.originModel = glutils.translate(-self.center[0],-self.center[1],-self.center[2])
 		self.model = glutils.translate(-self.center[0],-self.center[1],-self.center[2])
-		eye=[15000,0,0]
+		eye=[-10000,-10000,10000]
 		center=[0,0,0]
-		up=[0,1,0]
+		up=[0,-1,0]
 		self.view=  glutils.lookAt(eye,center,up)
 		r=size[0]/ float(size[1])
 
@@ -171,6 +172,7 @@ class RenderGL:
 		# Initialize the library
 		if not glfw.init():
 			sys.exit()
+		self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
 		glfw.window_hint(glfw.SAMPLES,16)
 		# Create a windowed mode window and its OpenGL context
 		self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
@@ -220,8 +222,8 @@ class RenderGL:
 				glUseProgram(geo.program)  
 				loc=glGetUniformLocation(geo.program, "model")
 
-				glUniformMatrix4fv(glGetUniformLocation(geo.program, "model"),1, GL_FALSE, self.model.reshape(4,4))
-				glUniformMatrix4fv(glGetUniformLocation(geo.program, "view"),1, GL_FALSE, self.view);
+				glUniformMatrix4fv(glGetUniformLocation(geo.program, "model"),1, GL_FALSE, self.model)
+				glUniformMatrix4fv(glGetUniformLocation(geo.program, "view"),1, GL_FALSE, self.view)
 				glUniformMatrix4fv(glGetUniformLocation(geo.program, "projection"),1, GL_FALSE, self.projection);
 
 				# glDrawArrays(GL_TRIANGLES, 0, 6)
@@ -252,40 +254,20 @@ class RenderGL:
 		return x_angle, y_angle
 	
 	def on_mouse_callback(self,window, xpos, ypos):
+		self.arcball.cursorCallback( window, xpos, ypos );
+		model = self.arcball.createModelRotationMatrix(self.view)
+		if self.arcball.mouseEvent==0:
+			return
+		self.model=np.matmul(self.originModel.reshape(4,4),model)
 
-		if self.action=='rotate':
-			x  = (xpos*2.0 - self.size[0])/float(self.size[0])
-			dx=self.prepos[0]-xpos
-			xangle = -dx/float(self.size[0])*360
-			y  = (ypos*2.0 - self.size[1])/float(self.size[1])
-			dy=self.prepos[1]-ypos
-			yangle = -dy/float(self.size[1])*360
-
-			self.rotxangle = yangle
-			self.rotyangle = xangle
-			rotatex = glm.rotate(glm.mat4(1.0), glm.radians(self.rotxangle), glm.vec3(self.xaxis))
-			rotatey = glm.rotate(glm.mat4(1.0), glm.radians(self.rotyangle), glm.vec3(self.yaxis))
-			self.yaxis = np.matmul(rotatex,self.yaxis)
-			self.xaxis = np.matmul(rotatey,self.xaxis)
-
-			self.view=np.matmul(rotatex,np.matmul(rotatey,self.view))
-
-		self.prepos=(xpos,ypos)
-		pass
 
 	def on_scroll_callback(self,window, xoffset, yoffset):
 		pass
 	def on_mouse_button_callback(self,window, button, action, mods):
-		if button is None:
-			return
-		if action == glfw.PRESS and button == glfw.MOUSE_BUTTON_LEFT:
-			self.action='rotate'
-			pass
-		if action ==glfw.RELEASE:
-			self.action=''
-			self.rotxangle=0
-			self.rotyangle=0
-		pass
+		self.arcball.mouseButtonCallback( window, button, action, mods );
+		if action==glfw.RELEASE and button==glfw.MOUSE_BUTTON_LEFT :
+			model = self.arcball.createModelRotationMatrix(self.view)
+			self.originModel=np.matmul(self.originModel.reshape(4,4),model)
 
 
 
