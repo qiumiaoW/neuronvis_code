@@ -62,12 +62,16 @@ ax.scatter(x, y)
 plt.show()
 
 # render
-neuronvis = nv.neuronVis()
+neuronvis = nv.neuronVis((1600,1200))
 neuronvis.addNeuronByList(paper1figure7list)
-neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
+# neuronvis.render.setLookAt((0,-0,10000),(0,0,0),(0,1,0))
+neuronvis.render.setView('dorsal')
+neuronvis.render.setLineWidth(1.5)
+
 neuronvis.render
-neuronvis.addRegion('SS')
-neuronvis.addRegion('MO')
+# neuronvis.addRegion('SS')
+# neuronvis.addRegion('MO')
 neuronvis.render
+neuronvis.render.savepng('../resource/test3.png')
 
 nv.app.run()

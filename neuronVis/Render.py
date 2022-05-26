@@ -1,6 +1,6 @@
 import numpy as np
 import glm
-import os
+import os,random
 from PIL import Image
 from IPython import get_ipython
 from vispy import app, gloo, visuals,io
@@ -50,6 +50,12 @@ void main()
     gl_FragColor = v_color;
 }
 """
+colormap=[
+[1,0,0],[0,1,0],[0,0,1],
+[1,1,0],[0,1,1],[1,0,1],
+[0.5,0.5,0.5],[0,0,0],
+[0.5,1,0],[1,0.5,0],[0,0.5,1]
+]
 
 class Render(app.Canvas):
 
@@ -127,6 +133,7 @@ class Render(app.Canvas):
 		self.activate_zoom()
 		self.prepos=[0,0]
 		self.show()
+		self.colorIndex = int(random.random()*10)
 		pass
 	def setBackgroundColor(self,color):
 		gloo.set_state(clear_color=color)
@@ -162,7 +169,10 @@ class Render(app.Canvas):
 			self.view=glm.transpose(glm.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,1.0,0.0)))
 
 		pass
-	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
+	def addGeometry(self,geometry,color=None):
+		if color is None:
+			color=colormap[self.colorIndex]
+			self.colorIndex=(self.colorIndex+1)%len(colormap)
 		program=None
 		index = IndexBuffer(geometry.index)
 
@@ -290,6 +300,7 @@ class Render(app.Canvas):
 
 		self.update()
 		pass
+
 
 if __name__=="__main__":
 	win = Render()
