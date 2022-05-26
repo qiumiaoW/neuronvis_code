@@ -59,7 +59,8 @@ def lookAt(eye, center, up):
 
     forward = np.array(center) - np.array(eye)
     norm = np.linalg.norm(forward)
-    forward /= norm
+    # forward /= norm
+    forward=np.true_divide(forward,[norm],out=None)
     
     # normalize up vector
     norm = np.linalg.norm(up)
