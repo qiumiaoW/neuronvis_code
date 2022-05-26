@@ -1,0 +1,87 @@
+{
+    "Depth": 1169.8671875,
+    "Height": 1282.671875,
+    "MaxOrder": 17,
+    "N_bifs": 101,
+    "N_stems": 8,
+    "Width": 2194.29296875,
+    "axonlength": 22335.826171875,
+    "branchcount": 209,
+    "dendriteleftregion": {
+        "MOs2/3": 0,
+        "MOs5": 0
+    },
+    "dendritelength": 3928.430908203125,
+    "dendriteregion": {
+        "MOs2/3": 263.12442,
+        "MOs5": 3665.306396
+    },
+    "dendriterightregion": {
+        "MOs2/3": 0,
+        "MOs5": 0
+    },
+    "doubleside": 0,
+    "endcount": 109,
+    "id": "44485",
+    "projectleftregion": {
+        "ACAd5": 0,
+        "FRP6a": 0,
+        "MOs2/3": 0,
+        "MOs5": 0,
+        "MOs6a": 0,
+        "PL2/3": 0,
+        "PL5": 0
+    },
+    "projectregion": {
+        "ACAd5": 1361.234253,
+        "FRP6a": 369.322571,
+        "MOs2/3": 1113.69812,
+        "MOs5": 16890.398438,
+        "MOs6a": 865.905762,
+        "PL2/3": 10.895097,
+        "PL5": 1724.372681
+    },
+    "projectrightregion": {
+        "ACAd5": 1361.234253,
+        "FRP6a": 369.322571,
+        "MOs2/3": 1113.69812,
+        "MOs5": 16890.398438,
+        "MOs6a": 865.905762,
+        "PL2/3": 10.895097,
+        "PL5": 1724.372681
+    },
+    "somaChildren": 8,
+    "somapoint": [
+        4071.14453125,
+        1846.5,
+        7052.9296875
+    ],
+    "somaregion": "MOs5",
+    "terminalleftregion": {
+        "ACAd5": 0,
+        "FRP6a": 0,
+        "MOs2/3": 0,
+        "MOs5": 0,
+        "MOs6a": 0,
+        "PL2/3": 0,
+        "PL5": 0
+    },
+    "terminalregion": {
+        "ACAd5": 5,
+        "FRP6a": 1,
+        "MOs2/3": 9,
+        "MOs5": 74,
+        "MOs6a": 5,
+        "PL2/3": 1,
+        "PL5": 14
+    },
+    "terminalrightregion": {
+        "ACAd5": 5,
+        "FRP6a": 1,
+        "MOs2/3": 9,
+        "MOs5": 74,
+        "MOs6a": 5,
+        "PL2/3": 1,
+        "PL5": 14
+    }
+}

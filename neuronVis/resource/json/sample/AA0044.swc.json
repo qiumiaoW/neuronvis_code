@@ -1,0 +1,93 @@
+{
+    "Depth": 746.203125,
+    "Height": 1657.01953125,
+    "MaxOrder": 19,
+    "N_bifs": 76,
+    "N_stems": 5,
+    "Width": 2382.53515625,
+    "axonlength": 17422.5390625,
+    "branchcount": 155,
+    "dendriteleftregion": {
+        "ACAd6a": 892.156311,
+        "MOs6a": 6793.223633
+    },
+    "dendritelength": 7685.3798828125,
+    "dendriteregion": {
+        "ACAd6a": 892.156311,
+        "MOs6a": 6793.223633
+    },
+    "dendriterightregion": {
+        "ACAd6a": 892.156311,
+        "MOs6a": 6793.223633
+    },
+    "doubleside": 0,
+    "endcount": 80,
+    "id": "43865",
+    "projectleftregion": {
+        "MOp2/3": 284.783813,
+        "MOp5": 2869.314209,
+        "MOp6a": 128.773788,
+        "MOs1": 548.355408,
+        "MOs2/3": 1406.195557,
+        "MOs5": 4858.296875,
+        "MOs6a": 7024.875488,
+        "SSp-ll5": 301.942963
+    },
+    "projectregion": {
+        "MOp2/3": 284.783813,
+        "MOp5": 2869.314209,
+        "MOp6a": 128.773788,
+        "MOs1": 548.355408,
+        "MOs2/3": 1406.195557,
+        "MOs5": 4858.296875,
+        "MOs6a": 7024.875488,
+        "SSp-ll5": 301.942963
+    },
+    "projectrightregion": {
+        "MOp2/3": 0,
+        "MOp5": 0,
+        "MOp6a": 0,
+        "MOs1": 0,
+        "MOs2/3": 0,
+        "MOs5": 0,
+        "MOs6a": 0,
+        "SSp-ll5": 0
+    },
+    "somaChildren": 5,
+    "somapoint": [
+        3903.72265625,
+        2580.671875,
+        4589.34375
+    ],
+    "somaregion": "MOs6a",
+    "terminalleftregion": {
+        "ACAd6a": 7,
+        "MOp2/3": 1,
+        "MOp5": 13,
+        "MOs1": 4,
+        "MOs2/3": 6,
+        "MOs5": 12,
+        "MOs6a": 34,
+        "SSp-ll5": 3
+    },
+    "terminalregion": {
+        "ACAd6a": 7,
+        "MOp2/3": 1,
+        "MOp5": 13,
+        "MOs1": 4,
+        "MOs2/3": 6,
+        "MOs5": 12,
+        "MOs6a": 34,
+        "SSp-ll5": 3
+    },
+    "terminalrightregion": {
+        "ACAd6a": 0,
+        "MOp2/3": 0,
+        "MOp5": 0,
+        "MOs1": 0,
+        "MOs2/3": 0,
+        "MOs5": 0,
+        "MOs6a": 0,
+        "SSp-ll5": 0
+    }
+}

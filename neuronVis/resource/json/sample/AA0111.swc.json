@@ -1,0 +1,123 @@
+{
+    "Depth": 960.8203125,
+    "Height": 2009.76953125,
+    "MaxOrder": 14,
+    "N_bifs": 84,
+    "N_stems": 6,
+    "Width": 2604.1953125,
+    "axonlength": 31653.51171875,
+    "branchcount": 172,
+    "dendriteleftregion": {
+        "ACAd6a": 3261.864258,
+        "MOs6a": 1345.182983
+    },
+    "dendritelength": 4607.04736328125,
+    "dendriteregion": {
+        "ACAd6a": 3261.864258,
+        "MOs6a": 1345.182983
+    },
+    "dendriterightregion": {
+        "ACAd6a": 3261.864258,
+        "MOs6a": 1345.182983
+    },
+    "doubleside": 0,
+    "endcount": 89,
+    "id": "43932",
+    "projectleftregion": {
+        "ACAd5": 5405.595703,
+        "ACAd6a": 5801.243652,
+        "FRP6a": 212.10434,
+        "MOs5": 1153.733887,
+        "MOs6a": 2682.055176,
+        "ORBl5": 436.545563,
+        "ORBl6a": 232.330978,
+        "ORBm2/3": 5.189232,
+        "ORBm5": 966.9021,
+        "ORBm6a": 541.676636,
+        "ORBvl5": 4910.387207,
+        "ORBvl6a": 2419.671875,
+        "PL5": 2264.36084,
+        "PL6a": 4621.716797
+    },
+    "projectregion": {
+        "ACAd5": 5405.595703,
+        "ACAd6a": 5801.243652,
+        "FRP6a": 212.10434,
+        "MOs5": 1153.733887,
+        "MOs6a": 2682.055176,
+        "ORBl5": 436.545563,
+        "ORBl6a": 232.330978,
+        "ORBm2/3": 5.189232,
+        "ORBm5": 966.9021,
+        "ORBm6a": 541.676636,
+        "ORBvl5": 4910.387207,
+        "ORBvl6a": 2419.671875,
+        "PL5": 2264.36084,
+        "PL6a": 4621.716797
+    },
+    "projectrightregion": {
+        "ACAd5": 0,
+        "ACAd6a": 0,
+        "FRP6a": 0,
+        "MOs5": 0,
+        "MOs6a": 0,
+        "ORBl5": 0,
+        "ORBl6a": 0,
+        "ORBm2/3": 0,
+        "ORBm5": 0,
+        "ORBm6a": 0,
+        "ORBvl5": 0,
+        "ORBvl6a": 0,
+        "PL5": 0,
+        "PL6a": 0
+    },
+    "somaChildren": 6,
+    "somapoint": [
+        4161.390625,
+        2278.44921875,
+        4843.19140625
+    ],
+    "somaregion": "ACAd6a",
+    "terminalleftregion": {
+        "ACAd5": 7,
+        "ACAd6a": 26,
+        "MOs5": 4,
+        "MOs6a": 19,
+        "ORBl5": 1,
+        "ORBl6a": 1,
+        "ORBm2/3": 1,
+        "ORBm5": 2,
+        "ORBvl5": 9,
+        "ORBvl6a": 4,
+        "PL5": 7,
+        "PL6a": 8
+    },
+    "terminalregion": {
+        "ACAd5": 7,
+        "ACAd6a": 26,
+        "MOs5": 4,
+        "MOs6a": 19,
+        "ORBl5": 1,
+        "ORBl6a": 1,
+        "ORBm2/3": 1,
+        "ORBm5": 2,
+        "ORBvl5": 9,
+        "ORBvl6a": 4,
+        "PL5": 7,
+        "PL6a": 8
+    },
+    "terminalrightregion": {
+        "ACAd5": 0,
+        "ACAd6a": 0,
+        "MOs5": 0,
+        "MOs6a": 0,
+        "ORBl5": 0,
+        "ORBl6a": 0,
+        "ORBm2/3": 0,
+        "ORBm5": 0,
+        "ORBvl5": 0,
+        "ORBvl6a": 0,
+        "PL5": 0,
+        "PL6a": 0
+    }
+}

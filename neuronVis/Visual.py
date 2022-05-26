@@ -53,7 +53,7 @@ class neuronVis:
     def Region(self):
         if len(self.regionID2Name)==0:
             lines=[]
-            with open(os.path.dirname(__file__)+"/../resource/annot.txt", 'r') as file_to_read:
+            with open(os.path.dirname(__file__)+"/resource/annot.txt", 'r') as file_to_read:
             #   while True:
                 lines = file_to_read.readlines()
             for line in lines:

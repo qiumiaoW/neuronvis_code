@@ -2,6 +2,7 @@ import sys,os
 # sys.path.append(r"G:\\workspace\\neuron-vis/neuronVis")
 # sys.path.append(r"/Users/wxf/project/neuron-vis/neuronVis")
 sys.path.append(os.getcwd()+"/neuronVis")
+sys.path.append('G:/DATA/spinal_projection_neurons/gitee/neuron-vis/neuronVis')
 
 
 import IONData as IONData 

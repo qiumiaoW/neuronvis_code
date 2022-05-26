@@ -79,7 +79,7 @@ def getCentroid(neuronTree,brainRegion=None):
 	centroid=centroid/len(points)
 	return centroid
 	
-def densityEstimation3D(neuronTree,offset=[2000,2000,3000],step=75,size=(60,60,60)):
+def densityEstimation3D(neuronTree,offset=[2000,2000,3000],step=75,size=(60,60,60),plot=False,plot_color='Reds'):
 	points = np.array(neuronTree.xyz)
 	print(points)
 	kde = KernelDensity(bandwidth=50)
@@ -94,10 +94,10 @@ def densityEstimation3D(neuronTree,offset=[2000,2000,3000],step=75,size=(60,60,6
 	p = np.exp(kde.score_samples(tp)).reshape(size[0],size[1],size[2], order="C")
 	p = p / np.sum(p)
 	
-	if False:
-		fig, ax = plt.subplots(1,1, figsize=(7,7))
-		ax.imshow(np.transpose(np.max(p, axis=2)), origin='lower', cmap='Reds', alpha=0.75, aspect='equal')
-		plt.show()
+# 	if True:
+# 		fig, ax = plt.subplots(1,1, figsize=(7,7))
+# 		ax.imshow(np.transpose(np.max(p, axis=2)), origin='lower', cmap=plot_color, alpha=0.75, aspect='equal')
+# 		plt.show()
 	return p
 
 def getOverlap(neuronDensity1,neuronDensity2):
@@ -107,6 +107,7 @@ def getOverlap(neuronDensity1,neuronDensity2):
 	res[lab] = neuronDensity2[lab]
 	lab = np.where(neuronDensity1<neuronDensity2)
 	res[lab] = neuronDensity1[lab]
+    
 	return np.sum(res)
 
 if __name__ == "__main__":
