@@ -15,7 +15,9 @@ class Arcball:
 		self.xAxis=x_axis
 		self.yAxis=y_axis
 		pass
-
+	def resize(self,w,h):
+		self.windowWidth=w
+		self.windowHeight=h
 	def toScreenCoord( self, x, y ):
 		coord=glm.vec3(0.0)
 		

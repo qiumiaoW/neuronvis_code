@@ -6,14 +6,17 @@ from OpenGL.GL.shaders import *
 import numpy as np
 import glfw,glm
 import trimesh
+from PIL import Image
+
 import Node
 import Arcball
+import GeometryAdapter
 neuronVertShader = """
 #version 330 core
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
-attribute vec3 position;
+layout (location = 0) in vec3 position;
 uniform vec3 color;
 out vec4 v_color;
 
@@ -38,10 +41,10 @@ vertShader="""
 
 			layout (location = 0) in vec3 position;
 			layout (location = 1) in vec3 normal;
-			layout (location = 2) in vec3 color;
 			uniform mat4 model;
 			uniform mat4 view;
 			uniform mat4 projection;
+			uniform vec3 color;
 			out vec4 v_color;
 			out vec3 tnorm;
 			out vec3 view_direction;
@@ -49,7 +52,7 @@ vertShader="""
 			{
 
 				vec4 pos_in_camera = view*model * vec4(position, 1.0);
-				v_color =vec4(1.0,1.0,1.0,0.5);
+				v_color =vec4(color,0.5);
 				gl_Position =projection*pos_in_camera;
 				tnorm = normalize((view*model*vec4(normal.xyz, 0.0)).xyz);
 				view_direction = normalize(pos_in_camera.xyz);
@@ -84,8 +87,10 @@ class GeometryGLHandle:
 	def Submit(self):
 		if not self.submit:
 			## do submit
-
-			self.program = glutils.loadShaders(vertShader, fragShder)
+			if self.Geometry.drawModel=='triangles' and self.Geometry.type==-1:
+				self.program = glutils.loadShaders(vertShader, fragShder)
+			else:
+				self.program = glutils.loadShaders(neuronVertShader, neuronFragShader)
 			# self.program = glutils.loadShaders(strVS, strFS)
 			glUseProgram(self.program)
 				
@@ -100,24 +105,27 @@ class GeometryGLHandle:
 			glBufferData(GL_ARRAY_BUFFER, 4*vertexData.size, vertexData, 
 						GL_STATIC_DRAW)
 			loc = glGetAttribLocation(self.program, b"position")
-			glEnableVertexAttribArray(loc)
-			glVertexAttribPointer(loc, 3, GL_FLOAT, GL_FALSE, 0, None)
+			if loc>=0:
+				glEnableVertexAttribArray(loc)
+				glVertexAttribPointer(loc, 3, GL_FLOAT, GL_FALSE, 0, None)
 
 			normalData = np.array(self.Geometry.normal, np.float32)
 			glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[1])
 			glBufferData(GL_ARRAY_BUFFER, 4*normalData.size, normalData, 
 						GL_STATIC_DRAW)
 			loc = glGetAttribLocation(self.program, b"normal")
-			glEnableVertexAttribArray(loc)
-			glVertexAttribPointer(loc, 3, GL_FLOAT, GL_FALSE, 0, None)
+			if loc>=0:
+				glEnableVertexAttribArray(loc)
+				glVertexAttribPointer(loc, 3, GL_FLOAT, GL_FALSE, 0, None)
 
 
-			glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[2])
-			glBufferData(GL_ARRAY_BUFFER, 4*normalData.size, normalData, 
-						GL_STATIC_DRAW)
-			loc = glGetAttribLocation(self.program, b"color")
-			glEnableVertexAttribArray(2)
-			glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 0, None)
+			# glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[2])
+			# glBufferData(GL_ARRAY_BUFFER, 4*normalData.size, normalData, 
+			# 			GL_STATIC_DRAW)
+			# loc = glGetAttribLocation(self.program, b"color")
+			# if loc>=0:
+			# 	glEnableVertexAttribArray(loc)
+			# 	glVertexAttribPointer(loc, 3, GL_FLOAT, GL_FALSE, 0, None)
 
 			indexData = np.array(self.Geometry.index, np.uint32)
 			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, self.ebo)
@@ -134,9 +142,13 @@ class RenderGL:
 		self.__createWindow__(size)
 		self.size=size
 		self.geometries=[]
-		self.rootMeshHandle = self.loadGeometry(os.path.dirname(__file__)+"/../resource/allobj/997.obj")
-		self.rootMeshHandle.name='root'
-		bounds=self.rootMeshHandle.Geometry.bound
+
+		rootmesh = self.loadGeometry(os.path.dirname(__file__)+"/../resource/allobj/997.obj")
+		handle = GeometryGLHandle()
+		handle.setGeometry(rootmesh)
+		self.rootMesh = handle
+		self.rootMesh.name='root'
+		bounds=self.rootMesh.Geometry.bound
 		self.center = glm.vec3(bounds[1,0]+bounds[0,0],bounds[1,1]+bounds[0,1],bounds[1,2]+bounds[0,2])/2.0
 		self.originModel = glutils.translate(-self.center[0],-self.center[1],-self.center[2])
 		self.model = glutils.translate(-self.center[0],-self.center[1],-self.center[2])
@@ -148,7 +160,7 @@ class RenderGL:
 
 		self.projection = glutils.perspective(60.0, size[0] / float(size[1]),1, 150000.0)
 		# self.projection = glutils.ortho(-size[0]*r, size[0]*r, size[0],-size[0], -1500, 1500)
-		self.geometries.append(self.rootMeshHandle)
+		self.geometries.append(self.rootMesh)
 		self.prepos=[0,0]
 		self.action=''
 		self.rotxangle =0
@@ -164,9 +176,8 @@ class RenderGL:
 		geometry.index = mesh.faces
 		geometry.normal = mesh.vertex_normals
 		geometry.bound=mesh.bounds
-		handle = GeometryGLHandle()
-		handle.setGeometry(geometry)
-		return handle
+
+		return geometry
 
 	def __createWindow__(self,size):
 		# Initialize the library
@@ -193,57 +204,79 @@ class RenderGL:
 	def __del__(self):
 		glfw.terminate()
 		pass
-	def addGeometry(self,geometry,color=None):
+	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
 		handle = GeometryGLHandle()
+		geometry.color=color
 		handle.setGeometry(geometry)
 		self.geometries.append(handle)
+		for geo in geometry.children:
+			self.addGeometry(geo,color)
 		pass
 	def setLineWidth(self,width):
 		pass
 	def savepng(self,filename):
+		glDisable(GL_DEPTH_TEST)
+		glEnable(GL_BLEND)
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		self.render()
+		glBindFramebuffer(GL_FRAMEBUFFER,0)
+		color=glReadPixels(0,0,self.size[0],self.size[1],GL_RGB,GL_FLOAT)
+		np_arr2=color.copy()
+		np_arr2 = (np_arr2*255).astype(np.ubyte)
+		# np_arr2[:,:,3]=255
+		np_arr2=np_arr2.reshape(self.size[1],self.size[0],3)
+		new_arr = np_arr2.reshape(np_arr2.size)
+		new_arr = new_arr[::-1]
+		new_arr = new_arr.reshape(np_arr2.shape)
+		img = Image.fromarray(new_arr)
+		img.save(filename)
 		pass
+	def render(self):
+		# Render here
+		width, height = glfw.get_framebuffer_size(self.window)
+		ratio = width / float(height)
+		glViewport(0, 0, width, height)
+		glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT)
+		glClearColor(0.0,0.0,0.0,0.0)
+		# tri.render()
+		for geo in self.geometries:
+			geo.Submit()
+			glBindVertexArray(geo.vao)
+			glUseProgram(geo.program)  
+			loc=glGetUniformLocation(geo.program, "model")
+			glUniform3fv(glGetUniformLocation(geo.program, "color"),1, geo.Geometry.color)
+			glUniformMatrix4fv(glGetUniformLocation(geo.program, "model"),1, GL_FALSE, self.model)
+			glUniformMatrix4fv(glGetUniformLocation(geo.program, "view"),1, GL_FALSE, self.view)
+			glUniformMatrix4fv(glGetUniformLocation(geo.program, "projection"),1, GL_FALSE, self.projection);
+			# glDrawArrays(GL_TRIANGLES, 0, 6)
+			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, geo.ebo)
+			indexData = np.array(geo.Geometry.index, np.uint32)
+			if geo.Geometry.drawModel=='lines' :
+				glDrawElements(GL_LINES, indexData.size, GL_UNSIGNED_INT,None)
+			else:
+				glDrawElements(GL_TRIANGLES, indexData.size, GL_UNSIGNED_INT,None)
+			glBindVertexArray(0)
+
+
 	def run(self):
 		# Loop until the user closes the window
 		# tri = FirstTriangle()
-		glDisable(gl.GL_DEPTH_TEST)
-		glEnable(gl.GL_BLEND)
-		glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA);
+		glDisable(GL_DEPTH_TEST)
+		glEnable(GL_BLEND)
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		while not glfw.window_should_close(self.window):
-			# Render here
-			width, height = glfw.get_framebuffer_size(self.window)
-			ratio = width / float(height)
-			gl.glViewport(0, 0, width, height)
-			gl.glClear(gl.GL_COLOR_BUFFER_BIT|gl.GL_DEPTH_BUFFER_BIT)
-			gl.glClearColor(0.0,0.0,0.0,0.0)
-			# tri.render()
-			for geo in self.geometries:
-				geo.Submit()
-				glBindVertexArray(geo.vao)
-				glUseProgram(geo.program)  
-				loc=glGetUniformLocation(geo.program, "model")
-
-				glUniformMatrix4fv(glGetUniformLocation(geo.program, "model"),1, GL_FALSE, self.model)
-				glUniformMatrix4fv(glGetUniformLocation(geo.program, "view"),1, GL_FALSE, self.view)
-				glUniformMatrix4fv(glGetUniformLocation(geo.program, "projection"),1, GL_FALSE, self.projection);
-
-				# glDrawArrays(GL_TRIANGLES, 0, 6)
-				glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, geo.ebo)
-				indexData = np.array(geo.Geometry.index, np.uint32)
-				glDrawElements(GL_TRIANGLES, indexData.size, GL_UNSIGNED_INT,None)
-				glBindVertexArray(0)
-
-			# Swap front and back buffers
+			self.render()
+					# Swap front and back buffers
 			glfw.swap_buffers(self.window)
 			# Poll for and process events
 			glfw.poll_events()
-
-		pass
 
 	def on_key(self,window, key, scancode, action, mods):
 		if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
 			glfw.set_window_should_close(window,1)
 	def on_resize(self,window,w,h):
 		self.size=(w,h)
+		self.arcball.resize(w,h)
 		if h>0:
 			self.projection = glutils.perspective(60.0, w / float(h),0.1, 150000.0)
 
@@ -268,7 +301,35 @@ class RenderGL:
 		if action==glfw.RELEASE and button==glfw.MOUSE_BUTTON_LEFT :
 			model = self.arcball.createModelRotationMatrix(self.view)
 			self.originModel=np.matmul(self.originModel.reshape(4,4),model)
+	def setView(self,type='dorsal'):
+		if type=='dorsal':
+			self.xaxis=[0,0,1,0]
+			self.yaxis=[1,0,0,0]
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
+		if type=='vontral':
+			self.xaxis=[0,0,1,0]
+			self.yaxis=[1,0,0,0]
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
+		if type=='left':
+			self.xaxis=[0,1,0,0]
+			self.yaxis=[1,0,0,0]
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
+		if type=='right':
+			self.xaxis=[0,1,0,0]
+			self.yaxis=[1,0,0,0]
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
+		if type=='anterior':
+			self.xaxis=[0,0,1,0]
+			self.yaxis=[0,1,0,0]
+			self.view=glm.transpose(glm.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,1.0,0.0)))
+		if type=='posterior':
+			self.xaxis=[0,0,1,0]
+			self.yaxis=[0,1,0,0]
+			self.view=glm.transpose(glm.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,1.0,0.0)))
+	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(1,0,0)):
+		self.view=glm.transpose(glm.lookAt(eye,center,up))
 
+		pass
 
 
 if __name__ == '__main__':
@@ -276,6 +337,14 @@ if __name__ == '__main__':
 	import glfw
 	import OpenGL.GL as gl
 	render = RenderGL()
+	ga = GeometryAdapter.GeometryAdapter()
+	ga.geometry.addPoint([10000,10000,10000])
+	ga.geometry.addPoint([5000,5000,5000])
+	ga.geometry.addIndex(0)
+	ga.geometry.addIndex(1)
+	ga.geometry.drawModel='lines'
+	render.addGeometry(ga.geometry)
+	render.savepng('../resource/test3.png')
 	render.run()
 
 

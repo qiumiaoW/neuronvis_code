@@ -151,7 +151,7 @@ plt.show()
 # # neuronvis.addNeuronByID(paper1figure5list[100]['sampleid'],paper1figure5list[100]['name'])
 # # neuronvis.render.setView('posterior')
 # neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
-# neuronvis.render
 
 # # # neuronvis.render.savepng('./resource/test2.png')
-# nv.app.run()
+# neuronvis.render.run()
+
