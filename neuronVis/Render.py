@@ -129,7 +129,7 @@ class Render(app.Canvas):
 		self.geometries[self.rootMesh]=[program,self.rootindex]
 
 		gloo.set_state(clear_color=(0.0, 0.0, 0.0, 1.00),blend=True,blend_func=('src_alpha', 'one_minus_src_alpha'),  depth_test=False)
-
+		gloo.set_state(samples=4)
 		self.activate_zoom()
 		self.prepos=[0,0]
 		self.show()
@@ -300,7 +300,8 @@ class Render(app.Canvas):
 
 		self.update()
 		pass
-
+	def run(self):
+		app.run()
 
 if __name__=="__main__":
 	win = Render()

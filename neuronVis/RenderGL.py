@@ -117,7 +117,10 @@ class GeometryGLHandle:
 			if loc>=0:
 				glEnableVertexAttribArray(loc)
 				glVertexAttribPointer(loc, 3, GL_FLOAT, GL_FALSE, 0, None)
-
+			glUniform3fv(glGetUniformLocation(self.program, "color"),1, self.Geometry.color)
+			self.modelloc = glGetUniformLocation(self.program, "model")
+			self.viewloc = glGetUniformLocation(self.program, "view")
+			self.projectionloc = glGetUniformLocation(self.program, "projection")
 
 			# glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[2])
 			# glBufferData(GL_ARRAY_BUFFER, 4*normalData.size, normalData, 
@@ -184,7 +187,7 @@ class RenderGL:
 		if not glfw.init():
 			sys.exit()
 		self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-		glfw.window_hint(glfw.SAMPLES,16)
+		glfw.window_hint(glfw.SAMPLES,4)
 		# Create a windowed mode window and its OpenGL context
 		self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
 		if not self.window:
@@ -215,6 +218,11 @@ class RenderGL:
 	def setLineWidth(self,width):
 		pass
 	def savepng(self,filename):
+		width, height = glfw.get_framebuffer_size(self.window)
+		ratio = width / float(height)
+		glViewport(0, 0, width, height)
+		glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT)
+		glClearColor(0.0,0.0,0.0,0.0)
 		glDisable(GL_DEPTH_TEST)
 		glEnable(GL_BLEND)
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -233,34 +241,39 @@ class RenderGL:
 		pass
 	def render(self):
 		# Render here
-		width, height = glfw.get_framebuffer_size(self.window)
-		ratio = width / float(height)
-		glViewport(0, 0, width, height)
+		
 		glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT)
-		glClearColor(0.0,0.0,0.0,0.0)
 		# tri.render()
+		# print(len(self.geometries))
 		for geo in self.geometries:
 			geo.Submit()
 			glBindVertexArray(geo.vao)
 			glUseProgram(geo.program)  
-			loc=glGetUniformLocation(geo.program, "model")
-			glUniform3fv(glGetUniformLocation(geo.program, "color"),1, geo.Geometry.color)
-			glUniformMatrix4fv(glGetUniformLocation(geo.program, "model"),1, GL_FALSE, self.model)
-			glUniformMatrix4fv(glGetUniformLocation(geo.program, "view"),1, GL_FALSE, self.view)
-			glUniformMatrix4fv(glGetUniformLocation(geo.program, "projection"),1, GL_FALSE, self.projection);
+			# loc = glGetUniformLocation(geo.program, "model")
+			glUniformMatrix4fv(geo.modelloc,1, GL_FALSE, self.model)
+			glUniformMatrix4fv(geo.viewloc,1, GL_FALSE, self.view)
+			glUniformMatrix4fv(geo.projectionloc,1, GL_FALSE, self.projection);
 			# glDrawArrays(GL_TRIANGLES, 0, 6)
-			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, geo.ebo)
-			indexData = np.array(geo.Geometry.index, np.uint32)
+			# glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, geo.ebo)
+			glEnable(GL_DEPTH_TEST)
+			if geo.Geometry.drawModel=='triangles' and geo.Geometry.type==-1:
+				glDisable(GL_DEPTH_TEST)
+				
 			if geo.Geometry.drawModel=='lines' :
-				glDrawElements(GL_LINES, indexData.size, GL_UNSIGNED_INT,None)
+				glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			else:
-				glDrawElements(GL_TRIANGLES, indexData.size, GL_UNSIGNED_INT,None)
+				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			glBindVertexArray(0)
 
 
 	def run(self):
 		# Loop until the user closes the window
 		# tri = FirstTriangle()
+		width, height = glfw.get_framebuffer_size(self.window)
+		ratio = width / float(height)
+		glViewport(0, 0, width, height)
+		glClearColor(0.0,0.0,0.0,0.0)
+		
 		glDisable(GL_DEPTH_TEST)
 		glEnable(GL_BLEND)
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -278,6 +291,7 @@ class RenderGL:
 		self.size=(w,h)
 		self.arcball.resize(w,h)
 		if h>0:
+			glViewport(0, 0, w, h)
 			self.projection = glutils.perspective(60.0, w / float(h),0.1, 150000.0)
 
 		pass
@@ -305,29 +319,29 @@ class RenderGL:
 		if type=='dorsal':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
+			self.view=glutils.lookAt(glm.vec3(0.,15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0))
 		if type=='vontral':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
+			self.view=glutils.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0))
 		if type=='left':
 			self.xaxis=[0,1,0,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
+			self.view=glutils.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0))
 		if type=='right':
 			self.xaxis=[0,1,0,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
+			self.view=glutils.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0))
 		if type=='anterior':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[0,1,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,1.0,0.0)))
+			self.view=glutils.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 		if type=='posterior':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[0,1,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,1.0,0.0)))
+			self.view=glutils.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(1,0,0)):
-		self.view=glm.transpose(glm.lookAt(eye,center,up))
+		self.view=glutils.lookAt(eye,center,up)
 
 		pass
 

@@ -16,7 +16,7 @@ class neuronVis:
 	def addNeuronByList(self,neurons):
 		for neuron in neurons:
 			color=[random.random(),random.random(),random.random()]
-			self.addNeuronByID(neuron['sampleid'],neuron['name'])
+			self.addNeuronByID(neuron['sampleid'],neuron['name'],color)
 
 	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0]):
 		ga = GeometryAdapter()
