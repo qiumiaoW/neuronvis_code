@@ -202,7 +202,7 @@ class RenderGL:
 		glfw.set_mouse_button_callback(self.window,self.on_mouse_button_callback)
 		
 	def __del__(self):
-		glfw.terminate()
+		# glfw.terminate()
 		pass
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
 		handle = GeometryGLHandle()
