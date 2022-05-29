@@ -22,10 +22,10 @@ class Arcball:
 		coord=glm.vec3(0.0)
 		
 		if self.xAxis:
-			coord.x =  (2 * x - self.windowWidth ) / self.windowWidth
+			coord.x =  -(2 * x - self.windowWidth ) / self.windowWidth
 		
 		if self.yAxis:
-			coord.y = -(2 * y -self.windowHeight) / self.windowHeight
+			coord.y = (2 * y -self.windowHeight) / self.windowHeight
 
 		
 		coord.x = glm.clamp( coord.x, -1.0, 1.0 )
