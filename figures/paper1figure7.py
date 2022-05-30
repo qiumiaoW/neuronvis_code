@@ -68,10 +68,8 @@ neuronvis.addNeuronByList(paper1figure7list)
 neuronvis.render.setView('dorsal')
 neuronvis.render.setLineWidth(1.5)
 
-neuronvis.render
 # neuronvis.addRegion('SS')
 # neuronvis.addRegion('MO')
 neuronvis.render
 neuronvis.render.savepng('../resource/test3.png')
-
-nv.app.run()
+neuronvis.render.run()

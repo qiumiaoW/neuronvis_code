@@ -96,6 +96,11 @@ class IONData:
 		return projectmat
 		# pass
 
+	def getNeuronsBySampleID(self,sampleid):
+		neuronlist = self.getNeuronListBySampleID(sampleid)
+		for neuron in neuronlist:
+			self.getNeuronByID(sampleid,neuron['name'])
+
 	def getNeuronByID(self,sampleid,neuronid):
 		pathstr=self.localResourcePath+"/swc/"+sampleid+'/'
 		path = Path(pathstr)
@@ -140,14 +145,18 @@ class IONData:
 				f.write(chunk)
 
 	def getAnnotation(self):
-		pathstr=self.localResourcePath+"/annotation_10_2017.nrrd"
+		res,filepath=self.getFileFromServer('annotation_10_2017.nrrd')
+		return res,filepath
+
+	def getFileFromServer(self,filename):
+		pathstr=self.localResourcePath+"/"+filename
 		filepath = Path(pathstr)
 		if  filepath.exists():
-			return True
+			return True,pathstr
 		else:
-			url='http://'+self.ip+'/bap/neuronVis/annotation_10_2017.nrrd'
+			url='http://'+self.ip+'/bap/neuronVis/'+filename
 			self.downloadfile(url,pathstr)
-			return True
+			return True,pathstr
 
 	def getStructureMask(self,id):
 		pathstr=self.localResourcePath+"/strcture/"
