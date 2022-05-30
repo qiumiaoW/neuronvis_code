@@ -1,16 +1,92 @@
+import sys
+sys.path.append(r"D:/project/python/neuron-vis/neuronVis")
+from skimage import measure,io
 import IONData
 import nrrd
+import trimesh
+import networkx as nx
+import numpy as np
 
 iondata = IONData.IONData()
 res,annotationPath= iondata.getAnnotation()
-resCLA,claPath=iondata.getFileFromServer('structure_583_CLA.nrrd')
-resISO,isoPath=iondata.getFileFromServer('structure_315_ISO.nrrd')
+resISOCLA,isoclaPath=iondata.getFileFromServer('mask_combinedISO_CLA.nrrd')
 resBoundary,boundaryPath=iondata.getFileFromServer('isocortex_boundary_10.nrrd')
-if res and resCLA and resISO and resBoundary:
-	print(annotationPath,claPath,isoPath,boundaryPath,'downloaded!')
+if res and resISOCLA and resBoundary:
+	print(annotationPath,isoclaPath,boundaryPath,'downloaded!')
 
 annotation,annoHeader = nrrd.read(annotationPath,index_order='F')
-mask_CLA,CLAHeader = nrrd.read(claPath,index_order='F')
-mask_Isocortex,IsocortexHeader = nrrd.read(isoPath,index_order='F')
+mask_combined,CLAHeader = nrrd.read(isoclaPath,index_order='F')
 boundary,boundaryHeader = nrrd.read(boundaryPath,index_order='F')
+mask_combined
+[ROW, COL, SLICE] = mask_combined.shape
+verts, faces, t1, t2 = measure.marching_cubes(mask_combined, 0,method='lorensen')
 
+mesh = trimesh.Trimesh(vertices=verts,
+                       faces=faces,
+                       )
+x,y,z=np.where(boundary==1)
+boundaryvert = np.hstack((x.reshape(-1,1),y.reshape(-1,1),z.reshape(-1,1)))
+verts = mesh.vertices.astype(np.Uint64)
+faces = mesh.faces
+
+vertsflat=verts[:,0]+verts[:,1]*ROW+verts[:,2]*ROW*COL
+boundaryvertflat=boundaryvert[:,0]+boundaryvert[:,1]*ROW+boundaryvert[:,2]*ROW*COL
+print(vertsflat)
+# vertsback = np.array([(vertsflat%ROW).astype(np.Uint64),((vertsflat/ROW).astype(np.Uint64)%COL).astype(np.Uint64),((vertsflat/COL).astype(np.Uint64)/ROW).astype(np.Uint64)])
+flag_vertex_superficial=np.in1d(vertsflat,boundaryvertflat)
+
+
+faceflag=flag_vertex_superficial[mesh.faces]
+flag_face_superficial=sum(faceflag.T)==3
+
+index=faces[flag_face_superficial==1,:]
+
+indexx=index[:,0];
+indexy=index[:,1];
+indexz=index[:,2];
+
+coordx=verts[indexx,:]
+coordy=verts[indexy,:]
+coordz=verts[indexz,:]
+
+squarexy = (coordx - coordy)**2;
+sqrtxy=np.sqrt(sum(squarexy.T))
+
+squareyz = (coordy - coordz)**2;
+sqrtyz=np.sqrt(sum(squareyz.T))
+
+squarexz = (coordx - coordz)**2;
+sqrtxz=np.sqrt(sum(squarexz.T))
+
+G=nx.Graph()
+x=np.hstack([indexx,indexy,indexz,indexy,indexz,indexx])
+y=np.hstack([indexy,indexz,indexx,indexx,indexy,indexz])
+dis=np.hstack([sqrtxy,sqrtyz,sqrtxz,sqrtxy,sqrtyz,sqrtxz])
+list=np.vstack([x,y,dis]).T
+G.add_weighted_edges_from(list)
+# anchor point [649,57,349]
+anchor_center_index = np.where(np.all(verts==[649,57,349],axis=1))[0]
+length=nx.single_source_shortest_path_length(G,anchor_center_index[0])
+
+anchor_center = [649,57, 349]
+coordinate_flatmap = np.zeros([len(verts),2])
+image_flatmap = np.zeros([1500, 1500])
+for iVertex in range(len(verts)):
+    if flag_vertex_superficial[iVertex]==0:
+        continue
+    tmpRow=verts[iVertex,0]
+    tmpCol=verts[iVertex,1]
+    tmpSlice=verts[iVertex,2]
+    d = np.sqrt((anchor_center[0] - tmpRow)**2 + (anchor_center[2] - tmpSlice)**2);
+    if d == 0:
+        coordinate_flatmap[iVertex, :] = [0, 0];
+        continue;
+    # print(iVertex)
+    if iVertex not in length or length[iVertex] > 1000:
+            continue;
+    tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
+    coordinate_flatmap[iVertex, :] = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800]
+    # print(tmpRow,tmpCol,tmpSlice)
+    # print(coordinate_flatmap[iVertex, 1], coordinate_flatmap[iVertex, 0])
+    image_flatmap[int(coordinate_flatmap[iVertex, 1]), int(coordinate_flatmap[iVertex, 0])] =annotation[tmpRow, tmpCol, tmpSlice]
+nrrd.write('../resource/flatmap.nrrd',image_flatmap.T)
