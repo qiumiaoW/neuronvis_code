@@ -88,9 +88,12 @@ sys.path.append('G:/DATA/spinal_projection_neurons/gitee/neuron-vis/neuronVis')
 import IONData
 import BrainRegion
 import json
+import pandas as pd
+import numpy as np
+from matplotlib import pyplot as plt 
 
 iondata=IONData.IONData()
-brainregion=BrainRegion.BrainRegion()
+br=BrainRegion.BrainRegion()
 thres_single = 1
 thres_meso_log = 0.2
 group_list=['VPL',
@@ -102,7 +105,7 @@ group_list=['VPL',
   'VM',
   'LP']
 #region_list=meso_matrix.columns[1:].to_list()
-region_list=['FRP-R',
+region_list=['FRP',
  'MO',
  'SS',
  'GU',
@@ -135,63 +138,64 @@ for r in group_list:
             single_matrix.loc[name,l+'-R']=property['terminalrightregion'][l]
         for l in property['terminalleftregion'].keys():
             single_matrix.loc[name,l+'-L']=property['terminalleftregion'][l]
-        single_matrix['region']=r
-single_matrix.fillna(0)
+        single_matrix.loc[name,'region']=r
+single_matrix=single_matrix.fillna(0)
 
-path_json ="G:/DATA/spinal_projection_neurons/fmost analysis/course/1.json"
-with open(path_json,"r") as f:
-    region_json = json.load(f)
-
-
-def All_region_list(region_dict= None):
-    
-    region_dict=region_json['msg'][0] if region_dict ==  None else region_dict
-    for child in region_dict["children"]:
-        all_lists.append((child['id'],child['acronym'],child['name'],child['color_hex_triplet'],child['st_level'],child['parent_structure_id']))
-        if "children" in child.keys():
-            All_region_list(region_dict=child)
-        else:
-            pass
-    return all_lists 
-
-def get_child_list(high_region):
-    all_lists=[(997,'root','root')]
-    region_list=All_region_list(region_dict= None)  
-    for i in region_list:
-        i[5]
-        
-    
-    
-    
-    
 
 
 def get_region_integration_data(neurondata,region_list):
     oraginal_regions=neurondata.columns.to_list()
-    a=brainregion.getRegion('root')
-
-
+    region_integration_data=pd.DataFrame(columns=['region']+region_list)
+    for r in region_list:
+        br.praseJson()
+        child_region_list=br.getRegionList(r)
+        child_region_list=[i[0] for i in child_region_list]
+        screen_list=[i for i in oraginal_regions if i[:-2] in child_region_list]
+        region_integration_data[r]=neurondata[screen_list].apply(lambda x: x.sum(), axis=1)
+    region_integration_data['region']=neurondata['region']
+    return region_integration_data
+        
+single_matrix_integration=get_region_integration_data(single_matrix,region_list)        
+meso_matrix_integration=get_region_integration_data(meso_matrix,region_list)    
+    
 
 def get_group_df(group_name, region_list=None):
-   
-    
+
     # Get dataframe
-    mdf = meso_matrix[meso_matrix['region']==group_name].iloc[:,1:].copy()
+    mdf = meso_matrix_integration[meso_matrix_integration['region']==group_name].iloc[:,1:].copy()
     mdf = np.log(mdf*100+1)
     mdf = (mdf>thres_meso_log).mean(axis=0)
-    sdf = singlecell_axon_matrix.loc[slist].copy()
+    sdf = single_matrix_integration[single_matrix_integration['region']==group_name].iloc[:,1:].copy()
     sdf = (sdf>thres_single).mean(axis=0)
-    
-    r1 = [i+'-ipsi' for i in region_list]
-    r2 = [i+'-contra' for i in region_list]
-    
-    sdf = pd.DataFrame({'ipsi':sdf.loc[r1].tolist(),
-                        'contra':sdf.loc[r2].tolist()
-                       }, index=region_list)
-    mdf = pd.DataFrame({'ipsi':mdf.loc[r1].tolist(),
-                        'contra':mdf.loc[r2].tolist()
-                       }, index=region_list)
-    
     return sdf, mdf
 
-
+fig, ax = plt.subplots(1,1, figsize=(0.8*len(group_list), 0.16*len(region_list)))
+n_region = len(region_list)
+n_group = len(group_list)
+for i,cgroup in enumerate(group_list):
+    step = 5
+    x1 = [step*i]*n_region
+    x2 = step*i+1
+    x3 = [step*i+2]*n_region
+    ys = np.linspace(n_region-1,0,num=n_region)
+    # step = 5
+    # x1 = [step*len(group_list)]*len(region_list)
+    # x2 = step*len(group_list)+1
+    # x3 = [step*len(group_list)+2]*len(region_list)
+    #ys = np.linspace(len(region_list)-1,0,num=len(region_list))
+    vmin=-2
+    vmax=2
+    
+    sdf,mdf=get_group_df(cgroup)
+    sdf = np.log10(sdf*100+1)
+    mdf = np.log10(mdf*100+1)
+    col=sdf-mdf
+    
+    for j,cregion in enumerate(region_list):
+        ax.plot([x1[0]+0.5, x2], [ys[j]]*2, linewidth=1, c='grey', alpha=0.5)                 
+        axs = ax.scatter(x1[j], ys[j], c=[col[j]], s=75, linewidths=0, vmin=vmin, vmax=vmax, cmap='coolwarm')
+        ax.plot([x2, x3[0]-0.5], [ys[j]]*2, linewidth=1, c='grey', alpha=0.5)                 
+        axs = ax.scatter(x3[j], ys[j], c=[col[j]], s=75, linewidths=0, vmin=vmin, vmax=vmax, cmap='coolwarm')
+    
+    ax.vlines(x2, n_region-1, 20, linewidth=3, color='grey', alpha=0.5)
+    
