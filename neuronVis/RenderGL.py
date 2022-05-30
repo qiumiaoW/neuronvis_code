@@ -11,6 +11,14 @@ from PIL import Image
 import Node
 import Arcball
 import GeometryAdapter
+
+if hasattr(sys.modules[__name__], '__file__'):
+	_file_name = __file__
+else:
+	_file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+
+
 neuronVertShader = """
 #version 330 core
 uniform mat4 model;
@@ -146,7 +154,7 @@ class RenderGL:
 		self.size=size
 		self.geometries=[]
 
-		rootmesh = self.loadGeometry(os.getcwd()+"/../resource/allobj/997.obj")
+		rootmesh = self.loadGeometry(CURRENT_FILE_PATH+"/../resource/allobj/997.obj")
 		handle = GeometryGLHandle()
 		handle.setGeometry(rootmesh)
 		self.rootMesh = handle

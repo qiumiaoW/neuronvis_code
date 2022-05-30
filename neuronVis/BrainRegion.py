@@ -1,8 +1,12 @@
-import json,os,copy
+import json,sys,os,copy
 import IONData
 import nrrd
 import numpy as np
-
+if hasattr(sys.modules[__name__], '__file__'):
+	_file_name = __file__
+else:
+	_file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 class BrainRegion:
 	mid_z = 570
@@ -18,7 +22,7 @@ class BrainRegion:
 
 	def praseJson(self,jsonobj=None):
 		if jsonobj is None:
-			with open(os.getcwd()+"/../resource/1.json") as jsonfile:
+			with open(CURRENT_FILE_PATH+"/../resource/1.json") as jsonfile:
 				self.json=json.load(jsonfile)['msg']
 				self.ID=self.json[0]['id']
 				self.parentID=self.json[0]['parent_structure_id']

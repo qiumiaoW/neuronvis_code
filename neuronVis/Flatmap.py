@@ -1,5 +1,4 @@
 import sys
-sys.path.append(r"D:/project/python/neuron-vis/neuronVis")
 from skimage import measure,io
 import IONData
 import nrrd

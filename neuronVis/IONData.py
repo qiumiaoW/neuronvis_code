@@ -4,12 +4,19 @@ from pathlib import Path
 from SwcLoader import NeuronTree
 import codecs
 import pandas as pd
+import sys
+import os
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 class IONData:
 	def __init__(self):
 		self.ip='10.10.48.110'
 		#bap.cebsit.ac.cn
-		self.localResourcePath=os.getcwd()+"/../resource"
+		self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
 
 	def getNeuronListByProjectRegion(self,regionName):
 		url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName

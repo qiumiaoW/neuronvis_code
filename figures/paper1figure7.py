@@ -1,5 +1,10 @@
 import sys,copy,os
-sys.path.append(os.getcwd()+"/../neuronVis")
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
 import json
 
 import IONData as IONData 

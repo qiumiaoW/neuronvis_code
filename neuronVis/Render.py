@@ -1,6 +1,6 @@
 import numpy as np
 import glm
-import os,random
+import os,sys,random
 from PIL import Image
 from IPython import get_ipython
 from vispy import app, gloo, visuals,io
@@ -11,18 +11,26 @@ from vispy.geometry import create_cube,MeshData
 
 from GeometryAdapter import *
 import Node
+
+if hasattr(sys.modules[__name__], '__file__'):
+	_file_name = __file__
+else:
+	_file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+
+
 # app.use_app('jupyter_rfb')
 # print(vispy.sys_info())
 
 def type_of_script():
-    try:
-        ipy_str = str(type(get_ipython()))
-        if 'zmqshell' in ipy_str:
-            return 'jupyter'
-        if 'terminal' in ipy_str:
-            return 'ipython'
-    except:
-        return 'terminal'
+	try:
+		ipy_str = str(type(get_ipython()))
+		if 'zmqshell' in ipy_str:
+			return 'jupyter'
+		if 'terminal' in ipy_str:
+			return 'ipython'
+	except:
+		return 'terminal'
 if type_of_script()=='jupyter':
 	app.use_app('jupyter_rfb')
 else:
@@ -38,8 +46,8 @@ varying vec4 v_color;
 
 void main (void) {
 	v_color =vec4(color,1.0);
-    vec4 pos  = projection * view * model * vec4(position,1.0);
-    gl_Position=pos;
+	vec4 pos  = projection * view * model * vec4(position,1.0);
+	gl_Position=pos;
 }
 """
 
@@ -47,7 +55,7 @@ neuronFragShader = """
 varying vec4 v_color;
 void main()
 {
-    gl_FragColor = v_color;
+	gl_FragColor = v_color;
 }
 """
 colormap=[
@@ -74,9 +82,9 @@ class Render(app.Canvas):
 					void main()
 					{
 						vec4 pos_in_camera = view*model * vec4(position, 1.0);
-					    v_color =vec4(color,0.5);
-					    gl_Position =projection*pos_in_camera;
-					    tnorm = normalize((view*model*vec4(normal.xyz, 0.0)).xyz);
+						v_color =vec4(color,0.5);
+						gl_Position =projection*pos_in_camera;
+						tnorm = normalize((view*model*vec4(normal.xyz, 0.0)).xyz);
 						view_direction = normalize(pos_in_camera.xyz);
 
 					}
@@ -110,7 +118,7 @@ class Render(app.Canvas):
 		self.xaxis=[0,0,1,0]
 		self.yaxis=[0,1,0,0]
 
-		self.rootMesh = self.loadGeometry(os.getcwd()+"/../resource/allobj/997.obj")
+		self.rootMesh = self.loadGeometry(CURRENT_FILE_PATH+"/../resource/allobj/997.obj")
 		self.rootMesh.name='root'
 		bounds=self.rootMesh.bound
 		self.center = glm.vec3(bounds[0][1]+bounds[0][0],bounds[1][1]+bounds[1][0],bounds[2][1]+bounds[2][0])/2.0
