@@ -33,7 +33,7 @@ class neuronVis:
 		self.render.addGeometry(ga.geometry,color)
 		pass
 	def addRegion(self,name,color=[1.0,1.0,1.0]):
-		regionFileName = os.path.dirname(__file__)+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
+		regionFileName = os.getcwd()+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
 		geo  = self.render.loadGeometry(regionFileName)
 		geo.name=name
 		self.regions[name]=geo
@@ -54,7 +54,7 @@ class neuronVis:
 	def Region(self):
 		if len(self.regionID2Name)==0:
 			lines=[]
-			with open(os.path.dirname(__file__)+"/../resource/annot.txt", 'r') as file_to_read:
+			with open(os.getcwd()+"/../resource/annot.txt", 'r') as file_to_read:
 			#   while True:
 				lines = file_to_read.readlines()
 			for line in lines:
@@ -70,13 +70,13 @@ if __name__=="__main__":
 	neuronvis = nv.neuronVis()
 	# neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
 	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
-	neuronvis.addNeuron(os.path.dirname(__file__)+"/../resource/033.swc",[1.0,1.0,0.0])
-	# neuronvis.render.savepng(os.path.dirname(__file__)+"/../resource/test.png")
+	neuronvis.addNeuron(os.getcwd()+"/../resource/033.swc",[1.0,1.0,0.0])
+	# neuronvis.render.savepng(os.getcwd()+"/../resource/test.png")
 	# neuronvis.render.setView('posterior')
 	# neuronvis.render.setLookAt()
-	neuronvis.addNeuron(os.path.dirname(__file__)+"/../resource/192092-012.swc")
+	neuronvis.addNeuron(os.getcwd()+"/../resource/192092-012.swc")
 	neuronvis.addNeuronByID('sample','AA0002.swc')
-	# neuronvis.render.savepng(os.path.dirname(__file__)+"/../resource/test2.png")
+	# neuronvis.render.savepng(os.getcwd()+"/../resource/test2.png")
 	# neuronvis.clear()
 	neuronvis.render.savepng('../resource/test3.png')
 

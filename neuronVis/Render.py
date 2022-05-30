@@ -110,7 +110,7 @@ class Render(app.Canvas):
 		self.xaxis=[0,0,1,0]
 		self.yaxis=[0,1,0,0]
 
-		self.rootMesh = self.loadGeometry(os.path.dirname(__file__)+"/../resource/allobj/997.obj")
+		self.rootMesh = self.loadGeometry(os.getcwd()+"/../resource/allobj/997.obj")
 		self.rootMesh.name='root'
 		bounds=self.rootMesh.bound
 		self.center = glm.vec3(bounds[0][1]+bounds[0][0],bounds[1][1]+bounds[1][0],bounds[2][1]+bounds[2][0])/2.0

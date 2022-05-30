@@ -146,7 +146,7 @@ class RenderGL:
 		self.size=size
 		self.geometries=[]
 
-		rootmesh = self.loadGeometry(os.path.dirname(__file__)+"/../resource/allobj/997.obj")
+		rootmesh = self.loadGeometry(os.getcwd()+"/../resource/allobj/997.obj")
 		handle = GeometryGLHandle()
 		handle.setGeometry(rootmesh)
 		self.rootMesh = handle

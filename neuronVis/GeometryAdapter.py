@@ -57,7 +57,7 @@ class GeometryAdapter:
 				# 	print(point.children[1].xyz)
 if __name__=="__main__":
 	geo = GeometryAdapter()
-	geo.readFile(os.path.dirname(__file__)+"/../resource/033.swc")
+	geo.readFile(os.getcwd()+"/../resource/033.swc")
 	geo.readByID('192106','012.swc')
 
 	pass

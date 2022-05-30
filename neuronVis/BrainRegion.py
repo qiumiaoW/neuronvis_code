@@ -18,7 +18,7 @@ class BrainRegion:
 
 	def praseJson(self,jsonobj=None):
 		if jsonobj is None:
-			with open(os.path.dirname(__file__)+"/../resource/1.json") as jsonfile:
+			with open(os.getcwd()+"/../resource/1.json") as jsonfile:
 				self.json=json.load(jsonfile)['msg']
 				self.ID=self.json[0]['id']
 				self.parentID=self.json[0]['parent_structure_id']

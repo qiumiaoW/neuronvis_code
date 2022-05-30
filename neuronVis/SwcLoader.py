@@ -113,7 +113,7 @@ if __name__ == "__main__":
     import os
     tree = NeuronTree()
     # tree.readFile("../resource/swc/17109/17109_1701_x8048_y22277.semi_r.swc")
-    tree.readFile(os.path.dirname(__file__)+"/../resource/033.swc")
+    tree.readFile(os.getcwd()+"/../resource/033.swc")
     print(len(tree.edges))
     # for edge in tree.edges:
     #     print(len(edge))
