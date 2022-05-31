@@ -20,6 +20,7 @@
 *.pyproj
 .DS_Store
 /.vs/neuronVis/v14
-
+*.swc
+*.json
 *.zip
 *.obj
