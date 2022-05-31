@@ -1,9 +1,10 @@
 
-# neuronVis
+# neuronVis 
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/logo.png#pic_center)
 
 
 
-## visualization and analyse library for mouse neuron based on vispy 
+## NeuronVis is a tool for mouse neuron analyse 
 
 | = | = |
 | ---- | ---- |
@@ -12,7 +13,7 @@
 | Copyright |  `GFDLv1.2+ <http://www.gnu.org/licenses/fdl.html>` |
  Version | 1.0 |
 
-neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo).
+neuronVis is a tool for mouse neuron analyse .
 
 # USAGE
 
@@ -25,10 +26,30 @@ neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo)
 
 * conda activate neuronVis
 
+### Add the path of neuronVis to sys.path
+    import sys
+    sys.path.append(your git repository+"/neuronVis")
+
+### Get neuron list by sampleid
+    from IONData import  IONData 
+    import SwcLoader
+    iondata =IONData()
+    neuronlist=iondata.getNeuronListBySampleID('192106')
+
+### Get region list included in a region referenced to Allen
+    br = BrainRegion()
+	br.praseJson()
+	subbr= br.getRegion('ORB')
+	subbr.annotation()
+	brproperty=RegionProperty(copy.deepcopy(subbr))
+	brproperty.print()
+	subbr.print()
+	subbrlist=br.getRegionList('grv of CBX')
+
 ### Get swc and property form iondata by sampleid and neuron name
 
-    from neuronVis.IONData import  IONData 
-    from neuronVis import SwcLoader
+    from IONData import  IONData 
+    import SwcLoader
     iondata =IONData()
     neuronlist=iondata.getNeuronListBySampleID('192106')
     swc = iondata.getNeuronByID('192106', '001.swc')
@@ -37,7 +58,7 @@ neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo)
     neuron.readSWC(swc)
     print(pro)
     
-### Render region and swc
+### Render region and swc and savepng
 
     import sys
     # add the path 
@@ -60,10 +81,22 @@ neuronVis is a tool for mouse neuron visualization which is based on vispy(gloo)
 
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/test2.png#pic_center)
 
+### Run the neuronVis/Flatmap.py to get flatmap
 
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/flatmap.png#pic_center)
+
+### cluster with some neuron figure/paper1figure5.py
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/cluster.png#pic_center)
+
+![test2 截图](./resource/neuron.svg#pic_center)
 
 Authors
 =======
 
-*XiaoFei Wang <xfwang@ion.ac.cn>
+*XiaoFei Wang <xfwang@ion.ac.cn>  
 
+*Shou Qiu <sqiu@ion.ac.cn> 
+
+*Le Gao <lgao@ion.ac.cn> 
+
+*ZhuoLei Jiao <zljiao@ion.ac.cn> 
