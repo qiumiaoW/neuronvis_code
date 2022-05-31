@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use('Qt5Agg') 
 import matplotlib.pyplot as plt
 
-def UpSampleFromNeuronTree(neuronTree,space=1.0):
+def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
 	neuron=SwcLoader.NeuronTree()
 	maxindex=0
 	for p in neuronTree.points:
@@ -77,6 +77,12 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0):
 			ptile.append(edge[len(edge)-1].index)
 			points.append(edge[len(edge)-1])
 	neuron.points=points
+	if outputname is not None:
+		output = outputname
+		o = open(output,"w")
+		for file in neuron.points:
+			o.write(str(file.index)+' '+str(file.type)+' '+str(file.x)+' '+str(file.y)+' '+str(file.z)+' '+str(file.ratio)+' '+str(file.parentIndex)+'\n')
+		o.close()
 	return neuron
 
 def getCentroid(neuronTree,brainRegion=None):
@@ -154,5 +160,5 @@ if __name__ == "__main__":
 	# density = densityEstimation3D(neuron,rangemin.tolist(),step,size)
 	# density349 = densityEstimation3D(neuron349,rangemin.tolist(),step,size)
 	# overlap = getOverlap(density,density349)
-	newneuron=UpSampleFromNeuronTree(neuron,2)
+	newneuron=UpSampleFromNeuronTree(neuron,2,'../resource/test2.swc')
 	# centroid = getCentroid(neuron,SSbr)
