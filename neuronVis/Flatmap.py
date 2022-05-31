@@ -5,6 +5,7 @@ import nrrd
 import trimesh
 import networkx as nx
 import numpy as np
+print('step1: Get the mask, boundary, annotation file from server')
 
 iondata = IONData.IONData()
 res,annotationPath= iondata.getAnnotation()
@@ -16,8 +17,10 @@ if res and resISOCLA and resBoundary:
 annotation,annoHeader = nrrd.read(annotationPath,index_order='F')
 mask_combined,CLAHeader = nrrd.read(isoclaPath,index_order='F')
 boundary,boundaryHeader = nrrd.read(boundaryPath,index_order='F')
-mask_combined
+
 [ROW, COL, SLICE] = mask_combined.shape
+
+print('step2: Get the surface form mask')
 verts, faces, t1, t2 = measure.marching_cubes(mask_combined, 0,method='lorensen')
 
 mesh = trimesh.Trimesh(vertices=verts,
@@ -28,18 +31,17 @@ boundaryvert = np.hstack((x.reshape(-1,1),y.reshape(-1,1),z.reshape(-1,1)))
 verts = mesh.vertices.astype(np.Uint64)
 faces = mesh.faces
 
+print('step3: Get superficial part from the surface')
 vertsflat=verts[:,0]+verts[:,1]*ROW+verts[:,2]*ROW*COL
 boundaryvertflat=boundaryvert[:,0]+boundaryvert[:,1]*ROW+boundaryvert[:,2]*ROW*COL
-print(vertsflat)
 # vertsback = np.array([(vertsflat%ROW).astype(np.Uint64),((vertsflat/ROW).astype(np.Uint64)%COL).astype(np.Uint64),((vertsflat/COL).astype(np.Uint64)/ROW).astype(np.Uint64)])
 flag_vertex_superficial=np.in1d(vertsflat,boundaryvertflat)
-
-
 faceflag=flag_vertex_superficial[mesh.faces]
 flag_face_superficial=sum(faceflag.T)==3
 
 index=faces[flag_face_superficial==1,:]
 
+print('step4: Calculate the shortest path to anchor_center [649,57, 349]')
 indexx=index[:,0];
 indexy=index[:,1];
 indexz=index[:,2];
@@ -67,6 +69,7 @@ G.add_weighted_edges_from(list)
 anchor_center_index = np.where(np.all(verts==[649,57,349],axis=1))[0]
 length=nx.single_source_shortest_path_length(G,anchor_center_index[0])
 
+print('step5: Start flaten with anchor_center [649,57, 349]')
 anchor_center = [649,57, 349]
 coordinate_flatmap = np.zeros([len(verts),2])
 image_flatmap = np.zeros([1500, 1500])
@@ -89,3 +92,4 @@ for iVertex in range(len(verts)):
     # print(coordinate_flatmap[iVertex, 1], coordinate_flatmap[iVertex, 0])
     image_flatmap[int(coordinate_flatmap[iVertex, 1]), int(coordinate_flatmap[iVertex, 0])] =annotation[tmpRow, tmpCol, tmpSlice]
 nrrd.write('../resource/flatmap.nrrd',image_flatmap.T)
+print('write the flatmap to ../resource/flatmap.nrrd')
