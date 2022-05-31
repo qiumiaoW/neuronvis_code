@@ -46,6 +46,7 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0):
 			for p in newEdge[1:len(newEdge)-1]:
 				maxindex=maxindex+1
 				point=SwcLoader.Point([maxindex,edge[0].type,p[0],p[1],p[2],edge[0].ratio,edgep[len(edgep)-1].index])
+				# print(point)
 				edgep[len(edgep)-1].children.append(point)
 				edgep.append(point)
 			tile = SwcLoader.Point([edge[len(edge)-1].index,edge[len(edge)-1].type,newEdge[len(newEdge)-1][0],newEdge[len(newEdge)-1][1],newEdge[len(newEdge)-1][2],edge[len(edge)-1].ratio,edge[len(edge)-1].parentIndex])
@@ -54,6 +55,15 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0):
 			tile.parent=edgep[len(edgep)-1]
 			
 			neuron.edges.append(edgep)
+	
+	for i in range(len(neuronTree.edges)):
+		startold = neuronTree.edges[i][0]
+		startnew = neuron.edges[i][0]
+		for j in range(len(neuronTree.edges)):
+			if startold.parent==neuronTree.edges[j][len(neuronTree.edges[j])-2]:
+				startnew.parent = neuron.edges[j][len(neuron.edges[j])-1]
+				startnew.parentIndex=neuron.edges[j][len(neuron.edges[j])-1].index
+		pass
 	points =[]
 	for edge in neuron.edges:
 		for p in edge:
@@ -118,7 +128,7 @@ if __name__ == "__main__":
 	
 	iondata=IONData.IONData()
 	
-	swc = iondata.getNeuronByID('sample', 'AA0348.swc')
+	swc = iondata.getNeuronByID('sample', 'AA0002.swc')
 	swc349 = iondata.getNeuronByID('sample', 'AA0349.swc')
 
 	neuron = SwcLoader.NeuronTree()
@@ -133,8 +143,8 @@ if __name__ == "__main__":
 	step=np.max(width)/30
 	size=(int(width[0]/step),int(width[1]/step),int(width[2]/step))
 
-	density = densityEstimation3D(neuron,rangemin.tolist(),step,size)
-	density349 = densityEstimation3D(neuron349,rangemin.tolist(),step,size)
-	overlap = getOverlap(density,density349)
-	# newneuron=UpSampleFromNeuronTree(neuron)
+	# density = densityEstimation3D(neuron,rangemin.tolist(),step,size)
+	# density349 = densityEstimation3D(neuron349,rangemin.tolist(),step,size)
+	# overlap = getOverlap(density,density349)
+	newneuron=UpSampleFromNeuronTree(neuron,2)
 	# centroid = getCentroid(neuron,SSbr)
