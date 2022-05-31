@@ -61,13 +61,21 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0):
 		startnew = neuron.edges[i][0]
 		for j in range(len(neuronTree.edges)):
 			if startold.parent==neuronTree.edges[j][len(neuronTree.edges[j])-2]:
-				startnew.parent = neuron.edges[j][len(neuron.edges[j])-1]
-				startnew.parentIndex=neuron.edges[j][len(neuron.edges[j])-1].index
+				startnew.parent = neuron.edges[j][len(neuron.edges[j])-2]
+				startnew.parentIndex=neuron.edges[j][len(neuron.edges[j])-2].index
 		pass
 	points =[]
+	phead=[]
+	ptile=[]
 	for edge in neuron.edges:
-		for p in edge:
-			points.append(p)
+		if edge[0].index not in phead:
+			phead.append(edge[0].index)
+			points.append(edge[0])
+		for i in range(1,len(edge)-1):
+			points.append(edge[i])
+		if edge[len(edge)-1].index not in ptile:
+			ptile.append(edge[len(edge)-1].index)
+			points.append(edge[len(edge)-1])
 	neuron.points=points
 	return neuron
 
