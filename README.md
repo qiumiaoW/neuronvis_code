@@ -88,7 +88,41 @@ neuronVis is a tool for mouse neuron analyse .
 ### cluster with some neuron figure/paper1figure5.py
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/cluster.png#pic_center)
 
-![test2 截图](./resource/neuron.svg#pic_center)
+### Save to svg
+    import sys,copy,os
+    sys.path.append(os.getcwd()+"/neuronVis")
+    import json
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import IONData 
+    import SwcLoader
+    iondata =IONData.IONData()
+
+    swc = iondata.getNeuronByID('192106', '033.swc')
+
+    neuron = SwcLoader.NeuronTree()
+    neuron.readSWC(swc)
+    plt.figure(figsize=(12, 12))
+    axes0 = plt.subplot(111)
+    plt.axis('off')
+    axes0.set_xlim(0, 10000)
+    axes0.set_ylim(0, 10000)
+    # plt.Circle((neuron.root.z, neuron.root.y), 300)
+    for edge in neuron.edges:
+        x=[]
+        y=[]
+        for p in edge:
+            x.append(10000-p.z)
+            y.append(10000-p.y)
+        plt.plot(x, y,color='#FFDD44')
+    # plt.figure(facecolor='gainsboro')
+    plt.plot(10000-neuron.root.z,10000- neuron.root.y,'ob')
+
+
+    plt.savefig(fname="./resource/neuron.svg",format="svg")
+    plt.show()
+
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/neuron.svg#pic_center)
 
 Authors
 =======
