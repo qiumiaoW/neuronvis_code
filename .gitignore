@@ -15,6 +15,7 @@
 /source/pycontrol/.spyproject
 /.ipynb_checkpoints
 /__pycache__
+/neuronVis/__pycache__
 /.spyproject
 *.nrrd
 *.pyproj
