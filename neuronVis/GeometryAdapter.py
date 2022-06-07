@@ -24,9 +24,7 @@ class GeometryAdapter:
 	def readByID(self,sampleid,neuronid):
 		self.geometry.name=sampleid+'-'+neuronid
 		iondata =IONData()
-		swc = iondata.getNeuronByID(sampleid, neuronid)
-		neuron = NeuronTree()
-		neuron.readSWC(swc)
+		neuron = iondata.getNeuronTreeByID(sampleid, neuronid)
 		self.parse(neuron)
 		pass
 

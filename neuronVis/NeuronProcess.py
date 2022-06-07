@@ -142,13 +142,8 @@ if __name__ == "__main__":
 	
 	iondata=IONData.IONData()
 	
-	swc = iondata.getNeuronByID('sample', 'AA0002.swc')
-	swc349 = iondata.getNeuronByID('sample', 'AA0349.swc')
-
-	neuron = SwcLoader.NeuronTree()
-	neuron.readSWC(swc)
-	neuron349 = SwcLoader.NeuronTree()
-	neuron349.readSWC(swc349)
+	neuron = iondata.getNeuronTreeByID('sample', 'AA0002.swc')
+	neuron349 = iondata.getNeuronTreeByID('sample', 'AA0349.swc')
 
 	p = np.array(neuron.xyz)
 	rangemin=np.array([np.min(p[:,0]),np.min(p[:,1]),np.min(p[:,2])])-50

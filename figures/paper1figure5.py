@@ -56,21 +56,13 @@ for neuron in layer6list:
 	prop.append(property['axonlength'])
 
 	#cortex length
-	ctxlist = brproperty.getRegionPropertyList('Isocortex')
-	ctxsum=0
-	for subregion in ctxlist:
-		ctxsum=ctxsum+subregion[2]
+	ctxsum = brproperty.getSumProperty('Isocortex')
 	prop.append(ctxsum)
 
 	#ipsi contra cortex length
-	leftctxlist = brpropertyLeft.getRegionPropertyList('Isocortex')
-	rightctxlist = brpropertyRight.getRegionPropertyList('Isocortex')
-	leftctxsum=0
-	for subregion in leftctxlist:
-		leftctxsum=leftctxsum+subregion[2]
-	rightctxsum=0
-	for subregion in rightctxlist:
-		rightctxsum=rightctxsum+subregion[2]
+	leftctxsum = brpropertyLeft.getSumProperty('Isocortex')
+	rightctxsum = brpropertyRight.getSumProperty('Isocortex')
+
 	ipsi=0
 	contra=0
 	if property['somapoint'][2]<5700:
@@ -84,31 +76,19 @@ for neuron in layer6list:
 
 
 	#motor cortex length
-	molist = brproperty.getRegionPropertyList('MO')
-	mosum=0
-	for subregion in molist:
-		mosum=mosum+subregion[2]
+	mosum = brproperty.getSumProperty('MO')
 	prop.append(mosum)
 
 	#other cortex length
 	prop.append(ctxsum-mosum)
 
 	# STR
-	strlist = brproperty.getRegionPropertyList('STR')
-	strsum=0
-	for subregion in strlist:
-		strsum=strsum+subregion[2]
+	strsum = brproperty.getSumProperty('STR')
 	prop.append(strsum)
 
 	#ipsi contra str length
-	leftstrlist = brpropertyLeft.getRegionPropertyList('STR')
-	rightstrlist = brpropertyRight.getRegionPropertyList('STR')
-	leftctxsum=0
-	for subregion in leftstrlist:
-		leftctxsum=leftctxsum+subregion[2]
-	rightctxsum=0
-	for subregion in rightstrlist:
-		rightctxsum=rightctxsum+subregion[2]
+	leftctxsum = brpropertyLeft.getSumProperty('STR')
+	rightctxsum = brpropertyRight.getSumProperty('STR')
 	ipsi=0
 	contra=0
 	if property['somapoint'][2]<5700:

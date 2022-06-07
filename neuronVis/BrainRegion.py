@@ -101,6 +101,12 @@ class BrainRegion:
 			res.append([br.name,br.ID,br.property])
 		br.getPropertyList(res)
 		return res
+	def getSumProperty(self,name='root'):
+		plist=self.getRegionPropertyList(name)
+		psum=0
+		for subregion in plist:
+			psum=psum+subregion[2]
+		return psum
 
 	def print(self):
 		print(self)
