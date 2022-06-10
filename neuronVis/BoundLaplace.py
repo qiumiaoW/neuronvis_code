@@ -46,6 +46,25 @@ def LaplaceStep(grid,out):
                     convergence += abs(oldvalue - out[v0,v1,v2])
     return convergence
 
+def computeGradients(grid,relaxed,dv0,dv1,dv2):
+    nv0=grid.shape[0]
+    nv1=grid.shape[1]
+    nv2=grid.shape[2]
+    if nv2>1:
+        for v0 in range(1,nv0-1):
+            for v1 in range(1,nv1-1):
+                for v2 in range(1,nv2-1):
+                    if grid[v0,v1,v2] > 0 and grid[v0,v1,v2] < 10:
+                        d0 = relaxed[v0+1,v1,v2] - relaxed[v0-1,v1,v2]
+                        d1 = relaxed[v0,v1+1,v2] - relaxed[v0,v1-1,v2]
+                        d2 = relaxed[v0,v1,v2+1] - relaxed[v0,v1,v2-1]
+                        
+                        mag = np.sqrt( (d0*d0) + (d1*d1) + (d2*d2) )
+                        if mag == 0:
+                            mag = mag + 1e-7
+                        dv0[v0,v1,v2] = d0 / mag
+                        dv1[v0,v1,v2] = d1 / mag
+                        dv2[v0,v1,v2] = d2 / mag
 
 def BoundLaplace(grid,out,it=100,minconvergence=0.00001):
 
