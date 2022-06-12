@@ -199,7 +199,7 @@ def ComputeAllStreamlines(grid,out,dv0,dv1,dv2,h=0.1):
                 if grid[v0,v1,v2] > 0 and grid[v0,v1,v2] < 10:
                     out[v0,v1,v2] = CreateStreamline(grid, dv0, dv1, dv2,
                                                 v0,v1,v2, h)
-                    print(out[v0,v1,v2])
+                    # print(out[v0,v1,v2])
                 else:
                     out[v0,v1,v2] = 0
 
