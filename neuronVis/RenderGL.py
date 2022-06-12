@@ -366,7 +366,7 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(1)
 	ga.geometry.drawModel='lines'
 	render.addGeometry(ga.geometry)
-	render.savepng('../resource/test3.png')
+	# render.savepng('../resource/test3.png')
 	render.run()
 
 

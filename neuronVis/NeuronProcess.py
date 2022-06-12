@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use('Qt5Agg') 
 import matplotlib.pyplot as plt
 
-def UpSampleFromNeuronTree(neuronTree,space=1.0):
+def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
 	neuron=SwcLoader.NeuronTree()
 	maxindex=0
 	for p in neuronTree.points:
@@ -61,14 +61,28 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0):
 		startnew = neuron.edges[i][0]
 		for j in range(len(neuronTree.edges)):
 			if startold.parent==neuronTree.edges[j][len(neuronTree.edges[j])-2]:
-				startnew.parent = neuron.edges[j][len(neuron.edges[j])-1]
-				startnew.parentIndex=neuron.edges[j][len(neuron.edges[j])-1].index
+				startnew.parent = neuron.edges[j][len(neuron.edges[j])-2]
+				startnew.parentIndex=neuron.edges[j][len(neuron.edges[j])-2].index
 		pass
 	points =[]
+	phead=[]
+	ptile=[]
 	for edge in neuron.edges:
-		for p in edge:
-			points.append(p)
+		if edge[0].index not in phead:
+			phead.append(edge[0].index)
+			points.append(edge[0])
+		for i in range(1,len(edge)-1):
+			points.append(edge[i])
+		if edge[len(edge)-1].index not in ptile:
+			ptile.append(edge[len(edge)-1].index)
+			points.append(edge[len(edge)-1])
 	neuron.points=points
+	if outputname is not None:
+		output = outputname
+		o = open(output,"w")
+		for file in neuron.points:
+			o.write(str(file.index)+' '+str(file.type)+' '+str(file.x)+' '+str(file.y)+' '+str(file.z)+' '+str(file.ratio)+' '+str(file.parentIndex)+'\n')
+		o.close()
 	return neuron
 
 def getCentroid(neuronTree,brainRegion=None):
@@ -128,13 +142,8 @@ if __name__ == "__main__":
 	
 	iondata=IONData.IONData()
 	
-	swc = iondata.getNeuronByID('sample', 'AA0002.swc')
-	swc349 = iondata.getNeuronByID('sample', 'AA0349.swc')
-
-	neuron = SwcLoader.NeuronTree()
-	neuron.readSWC(swc)
-	neuron349 = SwcLoader.NeuronTree()
-	neuron349.readSWC(swc349)
+	neuron = iondata.getNeuronTreeByID('sample', 'AA0002.swc')
+	neuron349 = iondata.getNeuronTreeByID('sample', 'AA0349.swc')
 
 	p = np.array(neuron.xyz)
 	rangemin=np.array([np.min(p[:,0]),np.min(p[:,1]),np.min(p[:,2])])-50
@@ -146,5 +155,5 @@ if __name__ == "__main__":
 	# density = densityEstimation3D(neuron,rangemin.tolist(),step,size)
 	# density349 = densityEstimation3D(neuron349,rangemin.tolist(),step,size)
 	# overlap = getOverlap(density,density349)
-	newneuron=UpSampleFromNeuronTree(neuron,2)
+	newneuron=UpSampleFromNeuronTree(neuron,2,'../resource/test2.swc')
 	# centroid = getCentroid(neuron,SSbr)

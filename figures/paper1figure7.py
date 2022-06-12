@@ -33,9 +33,7 @@ mergebr= RegionProcess.mergeRegion(SSbr,MObr)
 iondata=IONData.IONData()
 centroidList=[]
 for neuron in paper1figure7list:
-    swc = iondata.getNeuronByID(neuron['sampleid'], neuron['name'])
-    neuronTree = SwcLoader.NeuronTree()
-    neuronTree.readSWC(swc)
+    neuronTree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
     centroid = NeuronProcess.getCentroid(neuronTree,mergebr)
     centroidList.append([np.array(neuronTree.root.xyz),centroid])
 

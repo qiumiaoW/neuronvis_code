@@ -133,7 +133,12 @@ class IONData:
 				f.close()
 				return res.text
 		pass
-
+	def getNeuronTreeByID(self,sampleid,neuronid):
+		swc = self.getNeuronByID(sampleid,neuronid)
+		tree = NeuronTree()
+		tree.readSWC(swc)
+		return tree
+		
 	def downloadfile(self,url,filename=None):
 		if(not filename):                         #如果参数没有指定文件名
 			filename=os.path.basename(url)          #取用url的尾巴为文件名
@@ -150,6 +155,7 @@ class IONData:
 		with open(filename,'wb') as f:                
 			for chunk in torrent.iter_content(1024):    #防止文件过大，以1024为单位一段段写入
 				f.write(chunk)
+		
 
 	def getAnnotation(self):
 		res,filepath=self.getFileFromServer('annotation_10_2017.nrrd')
