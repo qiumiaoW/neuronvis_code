@@ -25,11 +25,16 @@ uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
 layout (location = 0) in vec3 position;
+layout (location = 1) in vec3 vertexcolor;
 uniform vec3 color;
+uniform int isVertexcolor;
 out vec4 v_color;
 
 void main (void) {
-	v_color =vec4(color,1.0);
+	if (isVertexcolor>0)
+		v_color =vec4(vertexcolor,0.5);
+	else
+		v_color =vec4(color,1.0);
 	vec4 pos  = projection * view * model * vec4(position,1.0);
 	gl_Position=pos;
 }
@@ -53,6 +58,7 @@ vertShader="""
 			uniform mat4 view;
 			uniform mat4 projection;
 			uniform vec3 color;
+			
 			out vec4 v_color;
 			out vec3 tnorm;
 			out vec3 view_direction;
@@ -60,6 +66,7 @@ vertShader="""
 			{
 
 				vec4 pos_in_camera = view*model * vec4(position, 1.0);
+
 				v_color =vec4(color,0.5);
 				gl_Position =projection*pos_in_camera;
 				tnorm = normalize((view*model*vec4(normal.xyz, 0.0)).xyz);
@@ -125,7 +132,21 @@ class GeometryGLHandle:
 			if loc>=0:
 				glEnableVertexAttribArray(loc)
 				glVertexAttribPointer(loc, 3, GL_FLOAT, GL_FALSE, 0, None)
-			glUniform3fv(glGetUniformLocation(self.program, "color"),1, self.Geometry.color)
+
+			if len(self.Geometry.color)==len(self.Geometry.vertex):
+				colorData = np.array(self.Geometry.color, np.float32)
+				glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[1])
+				glBufferData(GL_ARRAY_BUFFER, 4*colorData.size, colorData, 
+						GL_STATIC_DRAW)
+				loc = glGetAttribLocation(self.program, b"vertexcolor")
+				if loc>=0:
+					glEnableVertexAttribArray(loc)
+					glVertexAttribPointer(loc, 3, GL_FLOAT, GL_FALSE, 0, None)
+				glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 1)
+			else:
+				glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 0)
+			glUniform3fv(glGetUniformLocation(self.program, "color"),1, self.Geometry.uniformColor)
+			
 			self.modelloc = glGetUniformLocation(self.program, "model")
 			self.viewloc = glGetUniformLocation(self.program, "view")
 			self.projectionloc = glGetUniformLocation(self.program, "projection")
@@ -152,6 +173,7 @@ class RenderGL:
 		# time.sleep(20)
 		self.__createWindow__(size)
 		self.size=size
+		self.pointsize=2
 		self.geometries=[]
 
 		rootmesh = self.loadGeometry(CURRENT_FILE_PATH+"/../resource/allobj/997.obj")
@@ -179,6 +201,9 @@ class RenderGL:
 		self.xaxis = glm.vec4(1.0, 0.0, 0.0,1.0)
 		self.yaxis = glm.vec4(0.0, 1.0, 0.0,1.0)
 		pass
+	
+	def setPointSize(self,size):
+		self.pointsize=size
 
 	def loadGeometry(self,filename):
 		mesh = trimesh.load(filename)
@@ -217,7 +242,7 @@ class RenderGL:
 		pass
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
 		handle = GeometryGLHandle()
-		geometry.color=color
+		geometry.uniformColor=color
 		handle.setGeometry(geometry)
 		self.geometries.append(handle)
 		for geo in geometry.children:
@@ -247,6 +272,8 @@ class RenderGL:
 		img = Image.fromarray(new_arr)
 		img.save(filename)
 		pass
+
+
 	def render(self):
 		# Render here
 		
@@ -272,6 +299,7 @@ class RenderGL:
 			elif geo.Geometry.drawModel=='triangles' :
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			elif geo.Geometry.drawModel=='points' :
+				glPointSize(self.pointsize)
 				glDrawElements(GL_POINTS, len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			else:
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
@@ -365,11 +393,12 @@ if __name__ == '__main__':
 	import OpenGL.GL as gl
 	render = RenderGL()
 	ga = GeometryAdapter.GeometryAdapter()
-	ga.geometry.addPoint([10000,10000,10000])
-	ga.geometry.addPoint([5000,5000,5000])
+	ga.geometry.addPoint([10000,10000,10000],[0.0,0.0,1.0])
+	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,.0])
 	ga.geometry.addIndex(0)
 	ga.geometry.addIndex(1)
-	ga.geometry.drawModel='lines'
+	ga.geometry.drawModel='points'
+	render.setPointSize(2)
 	render.addGeometry(ga.geometry)
 	# render.savepng('../resource/test3.png')
 	render.run()

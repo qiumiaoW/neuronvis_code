@@ -19,12 +19,15 @@ class Geometry(Node):
 		self.normal=[]
 		self.index=[]
 		self.bound=[]
-		self.color=[1.0,1.0,1.0]
+		self.color=[]
+		self.uniformColor=[1.0,1.0,1.0]
 		self.hide=False
 		pass
 
-	def addPoint(self,point):
+	def addPoint(self,point,color=None):
 		self.vertex.append(point)
+		if color:
+			self.color.append(color)
 
 	def addIndex(self,index):
 		self.index.append(index)
