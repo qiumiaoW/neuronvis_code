@@ -269,8 +269,13 @@ class RenderGL:
 				
 			if geo.Geometry.drawModel=='lines' :
 				glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
+			elif geo.Geometry.drawModel=='triangles' :
+				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
+			elif geo.Geometry.drawModel=='points' :
+				glDrawElements(GL_POINTS, len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			else:
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
+
 			glBindVertexArray(0)
 
 
