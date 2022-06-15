@@ -52,8 +52,16 @@ class neuronVis:
 		if root:
 			self.regions['root'].setHide(True)
 		if neurons:
-			for name,neuron in self.neurons.items():
-				neuron.setHide(True)
+			del self.neurons
+			removeneuron=[]
+			for neuronhandle in self.render.geometries:
+				if neuronhandle.Geometry.type!=-1:
+					removeneuron.append(neuronhandle)
+			for neuron in removeneuron:
+				self.render.geometries.remove(neuron)
+			removeneuron=[]
+			# for name,neuron in self.neurons.items():
+			# 	del neuron
 		if regions:
 			for name,region in self.regions.items():
 				if name!='root':
@@ -84,11 +92,15 @@ if __name__=="__main__":
 	# neuronvis.render.setView('posterior')
 	# neuronvis.render.setLookAt()
 	neuronvis.addNeuron(CURRENT_FILE_PATH+"/../resource/192092-012.swc")
-	neuronvis.addNeuronByID('sample','AA0002.swc')
+	
 	# neuronvis.render.savepng(CURRENT_FILE_PATH+"/../resource/test2.png")
 	# neuronvis.clear()
 	neuronvis.render.savepng('../resource/test3.png')
+	neuronvis.clear()
+	neuronvis.render.setBackgroundColor([1.0,1.0,1.0])
+	# neuronvis.addNeuronByID('sample','AA0002.swc')
+	neuronvis.render.savepng('../resource/test4.png')
 
-	neuronvis.render.run()
+	# neuronvis.render.run()
 
 	pass

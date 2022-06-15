@@ -200,6 +200,7 @@ class RenderGL:
 		self.rotyangle =0
 		self.xaxis = glm.vec4(1.0, 0.0, 0.0,1.0)
 		self.yaxis = glm.vec4(0.0, 1.0, 0.0,1.0)
+		self.backGroundColor = [0.0,0.0,0.0]
 		pass
 	
 	def setPointSize(self,size):
@@ -255,7 +256,7 @@ class RenderGL:
 		ratio = width / float(height)
 		glViewport(0, 0, width, height)
 		glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT)
-		glClearColor(0.0,0.0,0.0,0.0)
+		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 		glDisable(GL_DEPTH_TEST)
 		glEnable(GL_BLEND)
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -305,7 +306,9 @@ class RenderGL:
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 
 			glBindVertexArray(0)
-
+	def setBackgroundColor(self,color):
+		self.backGroundColor = color
+		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 
 	def run(self):
 		# Loop until the user closes the window
@@ -313,7 +316,7 @@ class RenderGL:
 		width, height = glfw.get_framebuffer_size(self.window)
 		ratio = width / float(height)
 		glViewport(0, 0, width, height)
-		glClearColor(0.0,0.0,0.0,0.0)
+		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 		
 		glDisable(GL_DEPTH_TEST)
 		glEnable(GL_BLEND)
