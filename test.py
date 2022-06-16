@@ -1,4 +1,4 @@
-import sys,os
+import sys,os,inspect
 
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
