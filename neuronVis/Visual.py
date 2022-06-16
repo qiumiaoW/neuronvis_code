@@ -4,7 +4,7 @@ from RenderGL import *
 from vispy import app,gloo,io
 from SwcLoader import *
 from GeometryAdapter import GeometryAdapter 
-
+from IONData import IONData
 if hasattr(sys.modules[__name__], '__file__'):
 	_file_name = __file__
 else:
@@ -42,8 +42,10 @@ class neuronVis:
 		self.render.addGeometry(ga.geometry,color)
 		pass
 	def addRegion(self,name,color=[1.0,1.0,1.0]):
-		regionFileName = CURRENT_FILE_PATH+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
-		geo  = self.render.loadGeometry(regionFileName)
+		iondata = IONData()
+		regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
+		# regionFileName = CURRENT_FILE_PATH+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
+		geo  = self.render.loadGeometry(regionFileName[1])
 		geo.name=name
 		self.regions[name]=geo
 		self.render.addGeometry(geo,color)
@@ -71,7 +73,9 @@ class neuronVis:
 	def Region(self):
 		if len(self.regionID2Name)==0:
 			lines=[]
-			with open(CURRENT_FILE_PATH+"/../resource/annot.txt", 'r') as file_to_read:
+			iondata = IONData()
+			regionFileName=iondata.getFileFromServer('annot.txt')
+			with open(regionFileName[1], 'r') as file_to_read:
 			#   while True:
 				lines = file_to_read.readlines()
 			for line in lines:
@@ -87,20 +91,17 @@ if __name__=="__main__":
 	neuronvis = nv.neuronVis()
 	# neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
 	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
-	neuronvis.addNeuron(CURRENT_FILE_PATH+"/../resource/033.swc",[1.0,1.0,0.0])
-	# neuronvis.render.savepng(CURRENT_FILE_PATH+"/../resource/test.png")
+	iondata = IONData()
+
+	neuronvis.addNeuronByID('sample','AA0002.swc')
 	# neuronvis.render.setView('posterior')
 	# neuronvis.render.setLookAt()
-	neuronvis.addNeuron(CURRENT_FILE_PATH+"/../resource/192092-012.swc")
-	
-	# neuronvis.render.savepng(CURRENT_FILE_PATH+"/../resource/test2.png")
-	# neuronvis.clear()
+
 	neuronvis.render.savepng('../resource/test3.png')
 	neuronvis.clear()
 	neuronvis.render.setBackgroundColor([1.0,1.0,1.0])
-	# neuronvis.addNeuronByID('sample','AA0002.swc')
 	neuronvis.render.savepng('../resource/test4.png')
 
-	# neuronvis.render.run()
+	neuronvis.render.run()
 
 	pass
