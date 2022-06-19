@@ -1,4 +1,5 @@
 import os,sys ,random
+import platform as pf
 from Render import *
 from RenderGL import *
 from vispy import app,gloo,io
@@ -15,7 +16,11 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 class neuronVis:
 	def __init__(self,size=(800,600)):
-		self.render = RenderGL(size=size)
+		if pf.system()=='Windows' or pf.system()=='Linux':
+			self.render = RenderGL(size=size)
+		elif pf.system()=='Darwin':
+			self.render = Render(size=size)
+
 		self.regionID2Name={}
 		self.regionName2ID={}
 		self.Region()
