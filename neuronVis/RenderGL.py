@@ -21,7 +21,7 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 
 neuronVertShader = """
-//# version 330 core
+# version 330 core
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
@@ -42,7 +42,7 @@ void main (void) {
 """
 
 neuronFragShader = """
-//#version 330 core
+#version 330 core
 
 in vec4 v_color;
 void main()
@@ -51,7 +51,7 @@ void main()
 }	
 """
 vertShader="""
-			//#version 330 core
+			#version 330 core
 
 			layout (location = 0) in vec3 position;
 			layout (location = 1) in vec3 normal;
@@ -76,7 +76,7 @@ vertShader="""
 			}
 			"""
 fragShder="""
-			//#version 330 core
+			#version 330 core
 			in vec4 v_color;
 			in vec3 tnorm;
 			in vec3 view_direction;
