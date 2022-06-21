@@ -1,5 +1,8 @@
 from ast import While
 import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 class Point:
 
     def __init__(self,point):
@@ -108,6 +111,29 @@ class NeuronTree:
             print('==============')
             for p in edge:
                 print (p.index);
+
+    def plotMPR(self,filename=None):
+        fig = plt.figure(figsize=(6, 4))
+        axes0 = plt.subplot(111)
+        plt.axis('off')
+        axes0.set_xlim(0, 10000)
+        axes0.set_ylim(0, 10000)
+        fig.patch.set_facecolor('#000000')
+        # plt.Circle((neuron.root.z, neuron.root.y), 300)
+        for edge in self.edges:
+            x=[]
+            y=[]
+            for p in edge:
+                x.append(10000-p.z)
+                y.append(10000-p.y)
+            plt.plot(x, y,'g-',color='#FFFFFF')
+        # plt.figure(facecolor='gainsboro')
+        plt.plot(10000-self.root.z,10000- self.root.y,'g,')
+        fname = filename
+        if filename is None:
+            fname="../resource/neuron.png"
+        plt.savefig(fname=fname,format="png")
+        pass
         
 if __name__ == "__main__":
     import os,sys
@@ -119,7 +145,8 @@ if __name__ == "__main__":
 
     tree = NeuronTree()
     # tree.readFile("../resource/swc/17109/17109_1701_x8048_y22277.semi_r.swc")
-    tree.readFile(CURRENT_FILE_PATH+"/../resource/033.swc")
+    tree.readFile(CURRENT_FILE_PATH+"/../resource/swc/sample/AA0002.swc")
+    tree.plotMPR()
     print(len(tree.edges))
     # for edge in tree.edges:
     #     print(len(edge))
