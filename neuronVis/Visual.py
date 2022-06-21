@@ -59,7 +59,7 @@ class neuronVis:
 		if root:
 			self.regions['root'].setHide(True)
 		if neurons:
-			del self.neurons
+			# del self.neurons
 			removeneuron=[]
 			for neuronhandle in self.render.geometries:
 				if neuronhandle.Geometry.type!=-1:

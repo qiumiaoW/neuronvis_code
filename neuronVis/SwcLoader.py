@@ -113,8 +113,8 @@ class NeuronTree:
                 print (p.index);
 
     def plotMPR(self,filename=None):
-        fig = plt.figure(figsize=(6, 4))
-        axes0 = plt.subplot(111)
+        fig = plt.figure(figsize=(12, 4))
+        axes0 = plt.subplot(131)
         plt.axis('off')
         axes0.set_xlim(0, 10000)
         axes0.set_ylim(0, 10000)
@@ -129,6 +129,39 @@ class NeuronTree:
             plt.plot(x, y,'g-',color='#FFFFFF')
         # plt.figure(facecolor='gainsboro')
         plt.plot(10000-self.root.z,10000- self.root.y,'g,')
+
+        axes0 = plt.subplot(132)
+        plt.axis('off')
+        axes0.set_xlim(0, 10000)
+        axes0.set_ylim(0, 10000)
+        fig.patch.set_facecolor('#000000')
+        # plt.Circle((neuron.root.z, neuron.root.y), 300)
+        for edge in self.edges:
+            x=[]
+            y=[]
+            for p in edge:
+                x.append(10000-p.x)
+                y.append(10000-p.y)
+            plt.plot(x, y,'g-',color='#FFFFFF')
+        # plt.figure(facecolor='gainsboro')
+        plt.plot(10000-self.root.x,10000- self.root.y,'g,')
+
+        axes0 = plt.subplot(133)
+        plt.axis('off')
+        axes0.set_xlim(0, 10000)
+        axes0.set_ylim(0, 10000)
+        fig.patch.set_facecolor('#000000')
+        # plt.Circle((neuron.root.z, neuron.root.y), 300)
+        for edge in self.edges:
+            x=[]
+            y=[]
+            for p in edge:
+                x.append(10000-p.x)
+                y.append(10000-p.z)
+            plt.plot(x, y,'g-',color='#FFFFFF')
+        # plt.figure(facecolor='gainsboro')
+        plt.plot(10000-self.root.x,10000- self.root.z,'g,')
+
         fname = filename
         if filename is None:
             fname="../resource/neuron.png"
