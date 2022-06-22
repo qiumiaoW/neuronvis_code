@@ -27,19 +27,21 @@ class neuronVis:
 		self.neurons={}
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
-	def addNeuronByList(self,neurons):
+	def addNeuronByList(self,neurons,mirrorToRight=False):
 		for neuron in neurons:
 			color=[random.random(),random.random(),random.random()]
-			self.addNeuronByID(neuron['sampleid'],neuron['name'],color)
+			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight)
 
-	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0]):
+	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],mirrorToRight=False):
 		ga = GeometryAdapter()
+		ga.setMirrorToRight(mirrorToRight)
 		ga.readByID(sampleid,neuronid)
 		ga.geometry.name=sampleid+'-'+neuronid
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuron(self,name,color=[1.0,1.0,1.0]):
+	def addNeuron(self,name,color=[1.0,1.0,1.0],mirrorToRight=False):
 		ga = GeometryAdapter()
+		ga.setMirrorToRight(mirrorToRight)
 		ga.readFile(name)
 		ga.geometry.name=name
 		ga.geometry.color=color

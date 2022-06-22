@@ -1,3 +1,4 @@
+from pickle import TRUE
 from matplotlib.pyplot import plot
 import cv2
 import SwcLoader
@@ -28,12 +29,12 @@ def calculateDist(neuronlist):
         neuronid = neuronlist[i]
         submap=[]
         filename = '../Resource/png/'+neuronid['sampleid']+'-'+neuronid['name']+'.png'
-        npImg1 = cv2.imread(filename+'.png')
+        npImg1 = cv2.imread(filename)
         img1 = torch.from_numpy(np.rollaxis(npImg1, 2)).float().unsqueeze(0)/255.0
         for j in range(i,len(neuronlist)):
             neuronid2 = neuronlist[j]
             filename2 = '../Resource/png/'+neuronid2['sampleid']+'-'+neuronid2['name']+'.png'
-            npImg2 = cv2.imread(filename2+'.png')
+            npImg2 = cv2.imread(filename2)
             img2 = torch.from_numpy(np.rollaxis(npImg2, 2)).float().unsqueeze(0)/255.0
 
             if torch.cuda.is_available():
@@ -47,7 +48,7 @@ def calculateDist(neuronlist):
     return map
     pass
 if __name__ == "__main__":
-    import os,sys,inspect
+    import os,sys,json,inspect
     if hasattr(sys.modules[__name__], '__file__'):
         _file_name = __file__
     else:
@@ -62,15 +63,17 @@ if __name__ == "__main__":
 
 
     iondata =IONData.IONData()
-    sampleid = '192106'
-    neuronlist=iondata.getNeuronListBySampleID(sampleid)
+    sampleid = 'esr1'
+    # neuronlist=iondata.getNeuronListBySampleID(sampleid)
+    f=open('../resource/MPO_esr1_neurons_ID.json', encoding='gbk')
+    neuronlist =  json.load(f)
 
-    plotNeuronMPR(neuronlist,smooth=True)
-    heatmap = calculateDist(neuronlist)
+    # plotNeuronMPR(neuronlist,smooth=True)
+    # heatmap = calculateDist(neuronlist)
 
-    print(heatmap)
-    df =pd.DataFrame(heatmap)
-    df.to_csv('../resource/ssim'+sampleid+'.csv')
+    # print(heatmap)
+    # df =pd.DataFrame(heatmap)
+    # df.to_csv('../resource/ssim'+sampleid+'.csv')
 
     df = pd.read_csv('../resource/ssim'+sampleid+'.csv')
     select_cols=df.columns[1:]
@@ -86,7 +89,7 @@ if __name__ == "__main__":
 
     linkresult = linkage(df2,method='average',metric='euclidean')
 
-    cluster=fcluster(linkresult,t=2.102,criterion='inconsistent',depth=3,R=None,monocrit=None)#这个需要先计算linkage，再出结果
+    cluster=fcluster(linkresult,t=1.9,criterion='inconsistent',depth=3,R=None,monocrit=None)#这个需要先计算linkage，再出结果
     dendrogram(linkresult,labels=df.columns[1:])
     print('test')
     import Visual as nv
@@ -97,7 +100,7 @@ if __name__ == "__main__":
         print('cluster:',i+1)
         clusterindex = np.where(cluster==i+1)
         print(neuronarray[clusterindex])
-        neuronvis.addNeuronByList(neuronarray[clusterindex])
+        neuronvis.addNeuronByList(neuronarray[clusterindex],True)
         neuronvis.render.setView()
         neuronvis.render.savepng("../resource/png/cluster"+sampleid+'-'+str(i+1)+'.png')
         neuronvis.clear()

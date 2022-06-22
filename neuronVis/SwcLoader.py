@@ -68,6 +68,9 @@ class NeuronTree:
             if point.parentIndex==-1:
                 self.root=point
         self.getEdges()
+        for edge in self.edges:
+            if len(edge[len(edge)-1].children)==0:
+                self.terminals.append(edge[len(edge)-1])
 
     def getEdges(self):
         for index,point in self.swc.items():
@@ -120,15 +123,24 @@ class NeuronTree:
         axes0.set_ylim(0, 10000)
         fig.patch.set_facecolor('#000000')
         # plt.Circle((neuron.root.z, neuron.root.y), 300)
+        mirror = False
+        if self.root.z<5700:
+            mirror=True
         for edge in self.edges:
             x=[]
             y=[]
             for p in edge:
-                x.append(10000-p.z)
+                z= p.z
+                if mirror:
+                    z= 11400-p.z
+                x.append(10000-z)
                 y.append(10000-p.y)
             plt.plot(x, y,'g-',color='#FFFFFF')
         # plt.figure(facecolor='gainsboro')
-        plt.plot(10000-self.root.z,10000- self.root.y,'g,')
+        rootz = self.root.z
+        if mirror:
+            rootz= 11400-self.root.z
+        plt.plot(10000-rootz,10000- self.root.y,'g,')
 
         axes0 = plt.subplot(132)
         plt.axis('off')
@@ -156,11 +168,14 @@ class NeuronTree:
             x=[]
             y=[]
             for p in edge:
+                z= p.z
+                if mirror:
+                    z= 11400-p.z
                 x.append(10000-p.x)
-                y.append(10000-p.z)
+                y.append(10000-z)
             plt.plot(x, y,'g-',color='#FFFFFF')
         # plt.figure(facecolor='gainsboro')
-        plt.plot(10000-self.root.x,10000- self.root.z,'g,')
+        plt.plot(10000-self.root.x,10000- rootz,'g,')
 
         fname = filename
         if filename is None:
@@ -179,7 +194,7 @@ if __name__ == "__main__":
     tree = NeuronTree()
     # tree.readFile("../resource/swc/17109/17109_1701_x8048_y22277.semi_r.swc")
     tree.readFile(CURRENT_FILE_PATH+"/../resource/swc/sample/AA0002.swc")
-    tree.plotMPR()
+    # tree.plotMPR()
     print(len(tree.edges))
     # for edge in tree.edges:
     #     print(len(edge))

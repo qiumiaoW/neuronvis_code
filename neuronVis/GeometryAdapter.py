@@ -13,7 +13,10 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 class GeometryAdapter:
 	def __init__(self):
 		self.geometry = Node.Geometry()
+		self.mirrorToRight=False
 
+	def setMirrorToRight(self,mirrorToRight):
+		self.mirrorToRight=mirrorToRight
 
 	def readFile(self,filename):
 		self.geometry.name=filename
@@ -29,9 +32,14 @@ class GeometryAdapter:
 		pass
 
 	def parse(self,neuron):
-		
+		mirror=False
+		if neuron.root.z<5700 and self.mirrorToRight:
+			mirror=True
 		meshdata = create_sphere(radius=100.0)
-		self.geometry.vertex=(meshdata.get_vertices()+neuron.root.xyz)
+		rootxyz = neuron.root.xyz.copy()
+		if mirror:
+			rootxyz[2]=11400-rootxyz[2]
+		self.geometry.vertex=(meshdata.get_vertices()+rootxyz)
 		self.geometry.index=meshdata.get_faces()
 		self.geometry.normal=meshdata.get_vertex_normals()
 		self.geometry.drawModel='triangles'
@@ -41,10 +49,14 @@ class GeometryAdapter:
 		axon.type=1
 		self.geometry.addChild(axon)
 		start=0
+
 		for edge in neuron.edges:
 			edgestart=0
 			for point in edge:
-				axon.addPoint(point.xyz)
+				xyz = point.xyz.copy()
+				if mirror:
+					xyz[2]=11400-xyz[2]
+				axon.addPoint(xyz)
 				if edgestart>0:
 					axon.addIndex(start-1)
 					axon.addIndex(start)
@@ -52,7 +64,10 @@ class GeometryAdapter:
 				edgestart=edgestart+1
 			if len(point.children)>0:
 				for child in point.children:
-					axon.addPoint(child.xyz)
+					xyz = child.xyz.copy()
+					if mirror:
+						xyz[2]=11400-xyz[2]
+					axon.addPoint(xyz)
 					axon.addIndex(start-1)
 					axon.addIndex(start)
 					start=start+1
