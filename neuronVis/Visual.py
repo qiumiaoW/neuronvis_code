@@ -1,10 +1,11 @@
 import os,sys ,random
+import platform as pf
 from Render import *
 from RenderGL import *
 from vispy import app,gloo,io
 from SwcLoader import *
 from GeometryAdapter import GeometryAdapter 
-
+from IONData import IONData
 if hasattr(sys.modules[__name__], '__file__'):
 	_file_name = __file__
 else:
@@ -15,26 +16,32 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 class neuronVis:
 	def __init__(self,size=(800,600)):
-		self.render = RenderGL(size=size)
+		if pf.system()=='Windows' or pf.system()=='Linux':
+			self.render = RenderGL(size=size)
+		elif pf.system()=='Darwin':
+			self.render = Render(size=size)
+
 		self.regionID2Name={}
 		self.regionName2ID={}
 		self.Region()
 		self.neurons={}
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
-	def addNeuronByList(self,neurons):
+	def addNeuronByList(self,neurons,mirrorToRight=False):
 		for neuron in neurons:
 			color=[random.random(),random.random(),random.random()]
-			self.addNeuronByID(neuron['sampleid'],neuron['name'],color)
+			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight)
 
-	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0]):
+	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],mirrorToRight=False):
 		ga = GeometryAdapter()
+		ga.setMirrorToRight(mirrorToRight)
 		ga.readByID(sampleid,neuronid)
 		ga.geometry.name=sampleid+'-'+neuronid
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuron(self,name,color=[1.0,1.0,1.0]):
+	def addNeuron(self,name,color=[1.0,1.0,1.0],mirrorToRight=False):
 		ga = GeometryAdapter()
+		ga.setMirrorToRight(mirrorToRight)
 		ga.readFile(name)
 		ga.geometry.name=name
 		ga.geometry.color=color
@@ -42,8 +49,10 @@ class neuronVis:
 		self.render.addGeometry(ga.geometry,color)
 		pass
 	def addRegion(self,name,color=[1.0,1.0,1.0]):
-		regionFileName = CURRENT_FILE_PATH+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
-		geo  = self.render.loadGeometry(regionFileName)
+		iondata = IONData()
+		regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
+		# regionFileName = CURRENT_FILE_PATH+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
+		geo  = self.render.loadGeometry(regionFileName[1])
 		geo.name=name
 		self.regions[name]=geo
 		self.render.addGeometry(geo,color)
@@ -52,8 +61,16 @@ class neuronVis:
 		if root:
 			self.regions['root'].setHide(True)
 		if neurons:
-			for name,neuron in self.neurons.items():
-				neuron.setHide(True)
+			# del self.neurons
+			removeneuron=[]
+			for neuronhandle in self.render.geometries:
+				if neuronhandle.Geometry.type!=-1:
+					removeneuron.append(neuronhandle)
+			for neuron in removeneuron:
+				self.render.geometries.remove(neuron)
+			removeneuron=[]
+			# for name,neuron in self.neurons.items():
+			# 	del neuron
 		if regions:
 			for name,region in self.regions.items():
 				if name!='root':
@@ -63,7 +80,9 @@ class neuronVis:
 	def Region(self):
 		if len(self.regionID2Name)==0:
 			lines=[]
-			with open(CURRENT_FILE_PATH+"/../resource/annot.txt", 'r') as file_to_read:
+			iondata = IONData()
+			regionFileName=iondata.getFileFromServer('annot.txt')
+			with open(regionFileName[1], 'r') as file_to_read:
 			#   while True:
 				lines = file_to_read.readlines()
 			for line in lines:
@@ -73,21 +92,23 @@ class neuronVis:
 
 
 
+
 if __name__=="__main__":
 	import Visual as nv
 
 	neuronvis = nv.neuronVis()
 	# neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
 	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
-	neuronvis.addNeuron(CURRENT_FILE_PATH+"/../resource/033.swc",[1.0,1.0,0.0])
-	# neuronvis.render.savepng(CURRENT_FILE_PATH+"/../resource/test.png")
+	iondata = IONData()
+
+	neuronvis.addNeuronByID('sample','AA0002.swc')
 	# neuronvis.render.setView('posterior')
 	# neuronvis.render.setLookAt()
-	neuronvis.addNeuron(CURRENT_FILE_PATH+"/../resource/192092-012.swc")
-	neuronvis.addNeuronByID('sample','AA0002.swc')
-	# neuronvis.render.savepng(CURRENT_FILE_PATH+"/../resource/test2.png")
-	# neuronvis.clear()
+
 	neuronvis.render.savepng('../resource/test3.png')
+	neuronvis.clear()
+	neuronvis.render.setBackgroundColor([1.0,1.0,1.0])
+	neuronvis.render.savepng('../resource/test4.png')
 
 	neuronvis.render.run()
 

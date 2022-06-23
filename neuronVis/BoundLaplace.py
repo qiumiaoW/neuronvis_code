@@ -194,12 +194,13 @@ def ComputeAllStreamlines(grid,out,dv0,dv1,dv2,h=0.1):
     nv1=grid.shape[1]
     nv2=grid.shape[2]
     for v0 in range(nv0):
+        print('slice: ',v0)
         for v1 in range(nv1):
             for v2 in range(nv2):
                 if grid[v0,v1,v2] > 0 and grid[v0,v1,v2] < 10:
                     out[v0,v1,v2] = CreateStreamline(grid, dv0, dv1, dv2,
                                                 v0,v1,v2, h)
-                    print(out[v0,v1,v2])
+                    # print(out[v0,v1,v2])
                 else:
                     out[v0,v1,v2] = 0
 
@@ -215,7 +216,7 @@ if __name__=="__main__":
     res,gridpath = iondata.getFileFromServer("boundlaplace100.nrrd")
     grid,header = nrrd.read(gridpath)
     relaxation = grid.copy().astype(np.float32)
-    BoundLaplace(grid,relaxation,30)
+    BoundLaplace(grid,relaxation,10)
 
     dv0 = np.zeros_like(relaxation)
     dv1 = np.zeros_like(relaxation)

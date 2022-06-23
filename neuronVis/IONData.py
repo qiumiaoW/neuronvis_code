@@ -107,6 +107,11 @@ class IONData:
 		neuronlist = self.getNeuronListBySampleID(sampleid)
 		for neuron in neuronlist:
 			self.getNeuronByID(sampleid,neuron['name'])
+			
+	def getNeuronTreeBySampleID(self,sampleid):
+		neuronlist = self.getNeuronListBySampleID(sampleid)
+		for neuron in neuronlist:
+			self.getNeuronTreeByID(sampleid,neuron['name'])
 
 	def getNeuronByID(self,sampleid,neuronid):
 		pathstr=self.localResourcePath+"/swc/"+sampleid+'/'
@@ -142,6 +147,7 @@ class IONData:
 	def downloadfile(self,url,filename=None):
 		if(not filename):                         #如果参数没有指定文件名
 			filename=os.path.basename(url)          #取用url的尾巴为文件名
+		Path(os.path.dirname(filename)).mkdir(parents=True, exist_ok=True)
 		leng=1
 		while(leng==1):
 			torrent=requests.get(url)

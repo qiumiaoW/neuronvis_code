@@ -91,6 +91,8 @@ matrix_valid
 import seaborn	as sns
 sns.heatmap(matrix_valid)
 import matplotlib.pyplot as plt
+fig = plt.figure()
+
 plt.show()
 
 # neuronvis = nv.neuronVis()

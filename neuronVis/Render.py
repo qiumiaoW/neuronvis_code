@@ -64,7 +64,13 @@ colormap=[
 [0.5,0.5,0.5],[0,0,0],
 [0.5,1,0],[1,0.5,0],[0,0.5,1]
 ]
-
+class GeometryHandle():
+	def __init__(self):
+		self.program=None
+		self.index=None
+	def setGeometry(self,geometry):
+		self.Geometry = geometry
+		pass
 class Render(app.Canvas):
 
 
@@ -124,7 +130,7 @@ class Render(app.Canvas):
 		self.center = glm.vec3(bounds[0][1]+bounds[0][0],bounds[1][1]+bounds[1][0],bounds[2][1]+bounds[2][0])/2.0
 		# self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000.0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0)))
 		self.setView('anterior')
-		self.geometries={}
+		self.geometries=[]
 
 		program=  Program(self.vertShader, self.fragShder)
 		self.model = translate(-self.center)
@@ -134,7 +140,12 @@ class Render(app.Canvas):
 		program['normal'] =   self.rootMesh.normal
 		program['color'] =   [1.0,1.0,1.0]
 		self.rootindex = IndexBuffer(self.rootMesh.index)
-		self.geometries[self.rootMesh]=[program,self.rootindex]
+		gh =GeometryHandle()
+		gh.setGeometry(self.rootMesh)
+		gh.program = program
+		gh.index=self.rootindex
+		self.geometries.append(gh)
+		# self.geometries[self.rootMesh]=[program,self.rootindex]
 
 		gloo.set_state(clear_color=(0.0, 0.0, 0.0, 1.00),blend=True,blend_func=('src_alpha', 'one_minus_src_alpha'),  depth_test=False)
 		gloo.set_state(samples=4)
@@ -194,7 +205,11 @@ class Render(app.Canvas):
 		program['position'] =  geometry.vertex
 		program['color'] =   color
 		program['projection'] = self.projection
-		self.geometries[geometry]=[program,index]
+		gh =GeometryHandle()
+		gh.setGeometry(geometry)
+		gh.program = program
+		gh.index=index
+		self.geometries.append(gh)
 		for geo in geometry.children:
 			self.addGeometry(geo,color)
 
@@ -234,14 +249,14 @@ class Render(app.Canvas):
 
 		gloo.clear(color=True, depth=True)
 		
-		for geo,value in self.geometries.items():
-			value[0]['view'] = self.view
-			if not geo.hide:
-				if geo.drawModel=='triangles' and geo.type==-1:
+		for gh in self.geometries:
+			gh.program['view'] = self.view
+			if not gh.Geometry.hide:
+				if gh.Geometry.drawModel=='triangles' and gh.Geometry.type==-1:
 					gloo.set_state(depth_test=False)
 				else:
 					gloo.set_state(depth_test=True)
-				value[0].draw(geo.drawModel, value[1]) # draw the colorbar
+				gh.program.draw(gh.Geometry.drawModel, gh.index) # draw the colorbar
 
 		if self.saveimg:
 			print("save "+self.filename)
@@ -268,8 +283,8 @@ class Render(app.Canvas):
 		else:
 			self.projection = ortho(-width*r, width*r, width,-width, -150000, 150000)
 
-		for geo,region in self.geometries.items():
-			region[0]['projection'] = self.projection
+		for gh in self.geometries:
+			gh.program['projection'] = self.projection
 
 	def on_mouse_move(self, event):
 		if event.button==1:
@@ -286,8 +301,8 @@ class Render(app.Canvas):
 			tempmodel = np.dot(np.dot(translatemat2,self.rotate),scalemat)
 			self.model=tempmodel
 
-			for geo,region in self.geometries.items():
-				region[0]['model'] = self.model
+			for gh in self.geometries:
+				gh.program['model'] = self.model
 
 			self.update()
 		self.prepos=event.pos
@@ -303,8 +318,8 @@ class Render(app.Canvas):
 
 		scalemat = scale((self.scale,self.scale,self.scale))
 		self.model = np.dot(np.dot(translatemat2,self.rotate),scalemat)
-		for geo,region in self.geometries.items():
-			region[0]['model'] = self.model
+		for gh in self.geometries:
+			gh.program['model'] = self.model
 
 		self.update()
 		pass

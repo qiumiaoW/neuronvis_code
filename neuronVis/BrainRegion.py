@@ -18,7 +18,8 @@ class BrainRegion:
 		self.name=''
 		self.property=0
 		self.readdata=None
-		# self.praseJson()
+		self.jsonobj=None
+		# self.praseJson(self.jsonobj)
 
 	def praseJson(self,jsonobj=None):
 		if jsonobj is None:
@@ -40,7 +41,11 @@ class BrainRegion:
 		iondata=IONData.IONData()
 	
 		if self.readdata  is None:
-			res = iondata.getStructureMask(self.ID)
+			res=[]
+			if self.ID==997 or self.name=='root':
+				res = iondata.getAnnotation()
+			else:
+				res = iondata.getStructureMask(self.ID)
 			if res[0]:
 				print("loading nrrd ... ")
 				self.readdata,self.header = nrrd.read(res[1],index_order='F')
@@ -64,29 +69,47 @@ class BrainRegion:
 			br.praseJson(child)
 			self.children.append(br)
 
-	def getRegion(self,name='root'):
-		res=None
-		if self.name==name:
-			# self.print()
-			res=self
-		else:
-			for child in self.children:
-				res = child.getRegion(name)
-				if res:
-					break
-		return res
+	def getRegion(self,name=None,id=None):
+		if name is not None:
+			res=None
+			if self.name==name:
+				# self.print()
+				res=self
+			else:
+				for child in self.children:
+					res = child.getRegion(name)
+					if res:
+						break
+			return res
+		elif id is not None:
+			res=None
+			if self.ID==id:
+				# self.print()
+				res=self
+			else:
+				for child in self.children:
+					res = child.getRegion(name=None,id=id)
+					if res:
+						break
+			return res
 
 	def getList(self,res):
 		for child in self.children:
 			res.append([child.name,child.ID])
 			child.getList(res)
 
-	def getRegionList(self,name='root'):
-		br = self.getRegion(name)
-		res=[]
-		res.append([br.name,br.ID])
-		br.getList(res)
-		return res
+	def getRegionList(self,name=None,id=None):
+		if name is not None:
+			br = self.getRegion(name)
+			res=[]
+			res.append([br.name,br.ID])
+			br.getList(res)
+			return res
+		elif id is not None:
+			br = self.getRegion(name=None,id=id)
+			res=[]
+			res.append([br.name,br.ID])
+			br.getList(res)
 
 	def getPropertyList(self,res):
 		for child in self.children:
@@ -136,8 +159,8 @@ class RegionProperty(BrainRegion):
 if __name__=="__main__":
 	br = BrainRegion()
 	br.praseJson()
-	subbr= br.getRegion('ORB')
-	subbr.annotation()
+	subbr= br.getRegion(id=997)
+
 
 	brproperty=RegionProperty(copy.deepcopy(subbr))
 	brproperty.print()
