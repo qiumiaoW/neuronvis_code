@@ -47,6 +47,22 @@ def calculateDist(neuronlist):
             print(neuronid['name'],neuronid2['name'],"Initial ssim:", ssim_value)
     return map
     pass
+
+def getLeaf(tree,out,id=None):
+    # if not tree.is_leaf():
+    #     print(tree.id)
+    if id is not None and tree.id==id :
+        if not tree.is_leaf():
+            getLeaf(tree.left,out)
+            getLeaf(tree.right,out)
+
+    elif not tree.is_leaf():
+        getLeaf(tree.left,out,id)
+        getLeaf(tree.right,out,id)
+    else :
+        if id is None:
+            out.append(tree.id)
+
 if __name__ == "__main__":
     import os,sys,json,inspect
     if hasattr(sys.modules[__name__], '__file__'):
@@ -56,11 +72,11 @@ if __name__ == "__main__":
     CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
     import seaborn as sns
-    from scipy.cluster.hierarchy import linkage ,fcluster,fclusterdata,dendrogram
+    from scipy.cluster.hierarchy import linkage ,fcluster,fclusterdata,dendrogram,to_tree
 
     import pandas as pd
     import matplotlib.pyplot as plt
-
+    import Scene
 
     iondata =IONData.IONData()
     sampleid = 'esr1'
@@ -68,12 +84,12 @@ if __name__ == "__main__":
     f=open('../resource/MPO_esr1_neurons_ID.json', encoding='gbk')
     neuronlist =  json.load(f)
 
-    # plotNeuronMPR(neuronlist,smooth=True)
-    # heatmap = calculateDist(neuronlist)
+    plotNeuronMPR(neuronlist,smooth=True)
+    heatmap = calculateDist(neuronlist)
 
-    # print(heatmap)
-    # df =pd.DataFrame(heatmap)
-    # df.to_csv('../resource/ssim'+sampleid+'.csv')
+    print(heatmap)
+    df =pd.DataFrame(heatmap)
+    df.to_csv('../resource/ssim'+sampleid+'.csv')
 
     df = pd.read_csv('../resource/ssim'+sampleid+'.csv')
     select_cols=df.columns[1:]
@@ -88,22 +104,33 @@ if __name__ == "__main__":
     print(df2)
 
     linkresult = linkage(df2,method='average',metric='euclidean')
-
+    tree = to_tree( linkresult , rd=False )
     cluster=fcluster(linkresult,t=1.9,criterion='inconsistent',depth=3,R=None,monocrit=None)#这个需要先计算linkage，再出结果
-    dendrogram(linkresult,labels=df.columns[1:])
+    neuronarray = np.array(neuronlist)
+    id_list=[neuron['sampleid']+neuron['name'] for neuron in neuronarray for key in neuron if key=='name']
+    t=dendrogram(linkresult,labels=id_list)
     print('test')
     import Visual as nv
     neuronvis = nv.neuronVis()
+    
+    ids=[369,409,397,413,441,455]
+    clusterlist=[]
+    for id in ids:
+        leaf =[]
+        getLeaf(tree,leaf,id)
+        clusterlist.append(leaf)
 
-    neuronarray = np.array(neuronlist)
-    for i in range(cluster.max()):
-        print('cluster:',i+1)
-        clusterindex = np.where(cluster==i+1)
-        print(neuronarray[clusterindex])
-        neuronvis.addNeuronByList(neuronarray[clusterindex],True)
+    count=0
+    for i in clusterlist:
+        print('cluster:',count+1)
+        # clusterindex = np.where(cluster==i+1)
+        Scene.createScene(neuronarray[i],"../resource/png/cluster"+sampleid+'-'+str(count+1)+'.nv')
+        print(neuronarray[i])
+        neuronvis.addNeuronByList(neuronarray[i],True)
         neuronvis.render.setView()
-        neuronvis.render.savepng("../resource/png/cluster"+sampleid+'-'+str(i+1)+'.png')
+        neuronvis.render.savepng("../resource/png/cluster"+sampleid+'-'+str(count+1)+'.png')
         neuronvis.clear()
+        count+=1
     print('test')
     # t=sns.clustermap(df2)
     # neuronarray = np.array(neuronlist)

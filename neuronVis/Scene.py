@@ -1,0 +1,26 @@
+import json,time
+def createScene(neuronlist,filename):
+    # f=open('../resource/template.nv', encoding='gbk')
+
+    # templatescene =  json.load(f)
+
+    test={}
+    test["Comment"]="Undefined"
+    test["Datetime"]=time.strftime("%Y-%m-%d %H:%M:%S",time.localtime(time.time()))
+    neurons=[]
+    for neuron in neuronlist:
+        neu={}
+        neu["color"]={"r":"255","g":"255","b":"255"}
+        neu["name"]=neuron['name']
+        neu["sampleid"]=neuron['sampleid']
+        neurons.append(neu)
+    test["Neurons"]=neurons
+    with open (filename,'w') as f:
+        json.dump(test,f)
+    pass
+
+if __name__=="__main__":
+    f=open('../resource/MPO_esr1_neurons_ID.json', encoding='gbk')
+    neuronlist =  json.load(f)
+    createScene(neuronlist,"../resource/test.nv")
+    pass

@@ -53,8 +53,9 @@ class NeuronTree:
     def readFile(self,filename=''):
 
         with open(filename, "r") as f:
-            text_lines = f.readlines()
-            for line in text_lines:
+            text_lines = f.read()
+            swclines=text_lines.split('\n')
+            for line in swclines:
                 if len(line)==0 or line[0] is '#':
                     continue
                 p=list(map(float,(line.split())))
@@ -116,10 +117,11 @@ class NeuronTree:
                 print (p.index);
 
     def plotMPR(self,filename=None):
-        fig = plt.figure(figsize=(12, 4))
+        dpi = 100
+        fig = plt.figure(figsize=(1200/dpi, 400/dpi), dpi=dpi)
         axes0 = plt.subplot(131)
         plt.axis('off')
-        axes0.set_xlim(0, 10000)
+        axes0.set_xlim(0, 11400)
         axes0.set_ylim(0, 10000)
         fig.patch.set_facecolor('#000000')
         # plt.Circle((neuron.root.z, neuron.root.y), 300)
@@ -133,7 +135,7 @@ class NeuronTree:
                 z= p.z
                 if mirror:
                     z= 11400-p.z
-                x.append(10000-z)
+                x.append(11400-z)
                 y.append(10000-p.y)
             plt.plot(x, y,'g-',color='#FFFFFF')
         # plt.figure(facecolor='gainsboro')
@@ -142,17 +144,17 @@ class NeuronTree:
             rootz= 11400-self.root.z
         plt.plot(10000-rootz,10000- self.root.y,'g,')
 
-        axes0 = plt.subplot(132)
-        plt.axis('off')
-        axes0.set_xlim(0, 10000)
-        axes0.set_ylim(0, 10000)
+        axes0 =  plt.subplot(132)
+        axes0.set_axis_off()
+        axes0.set_xlim(0, 13200)
+        axes0.set_ylim(0, 13200)
         fig.patch.set_facecolor('#000000')
         # plt.Circle((neuron.root.z, neuron.root.y), 300)
         for edge in self.edges:
             x=[]
             y=[]
             for p in edge:
-                x.append(10000-p.x)
+                x.append(13200-p.x)
                 y.append(10000-p.y)
             plt.plot(x, y,'g-',color='#FFFFFF')
         # plt.figure(facecolor='gainsboro')
@@ -160,8 +162,8 @@ class NeuronTree:
 
         axes0 = plt.subplot(133)
         plt.axis('off')
-        axes0.set_xlim(0, 10000)
-        axes0.set_ylim(0, 10000)
+        axes0.set_xlim(0, 13200)
+        axes0.set_ylim(0, 13200)
         fig.patch.set_facecolor('#000000')
         # plt.Circle((neuron.root.z, neuron.root.y), 300)
         for edge in self.edges:
@@ -171,8 +173,8 @@ class NeuronTree:
                 z= p.z
                 if mirror:
                     z= 11400-p.z
-                x.append(10000-p.x)
-                y.append(10000-z)
+                x.append(13200-p.x)
+                y.append(11400-z)
             plt.plot(x, y,'g-',color='#FFFFFF')
         # plt.figure(facecolor='gainsboro')
         plt.plot(10000-self.root.x,10000- rootz,'g,')
@@ -180,7 +182,7 @@ class NeuronTree:
         fname = filename
         if filename is None:
             fname="../resource/neuron.png"
-        plt.savefig(fname=fname,format="png")
+        plt.savefig(fname=fname,format="png",bbox_inches='tight')
         pass
         
 if __name__ == "__main__":
@@ -193,8 +195,8 @@ if __name__ == "__main__":
 
     tree = NeuronTree()
     # tree.readFile("../resource/swc/17109/17109_1701_x8048_y22277.semi_r.swc")
-    tree.readFile(CURRENT_FILE_PATH+"/../resource/swc/sample/AA0002.swc")
-    # tree.plotMPR()
+    tree.readFile(CURRENT_FILE_PATH+"/../resource/swc/18715/025.swc")
+    tree.plotMPR()
     print(len(tree.edges))
     # for edge in tree.edges:
     #     print(len(edge))
