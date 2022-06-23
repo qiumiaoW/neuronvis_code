@@ -1,0 +1,41 @@
+(base) PS C:\Users\pc> python
+Python 3.9.12 (main, Apr  4 2022, 05:22:27) [MSC v.1916 64 bit (AMD64)] :: Anaconda, Inc. on win32
+Type "help", "copyright", "credits" or "license" for more information.
+>>> 1*2
+2
+>>> 2*9
+18
+>>> 9/3
+3.0
+>>> 3+4
+7
+>>> 7-3
+4
+>>> 9-7
+2
+>>> 3*9
+27
+>>> 4*（5-3）
+  File "<stdin>", line 1
+    4*（5-3）
+      ^
+SyntaxError: invalid character '（' (U+FF08)
+>>> 4*（4-5）
+  File "<stdin>", line 1
+    4*（4-5）
+      ^
+SyntaxError: invalid character '（' (U+FF08)
+>>> 4*（5-3）
+  File "<stdin>", line 1
+    4*（5-3）
+      ^
+SyntaxError: invalid character '（' (U+FF08)
+>>> 4-(4-5)
+5
+>>> 4*(4-3)
+4
+>>> 2*(4-6)
+-4
+>>> 3+5*(3+5)
+43
+>>>
