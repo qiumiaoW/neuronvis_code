@@ -105,10 +105,10 @@ if __name__=="__main__":
 	# neuronvis.render.setView('posterior')
 	# neuronvis.render.setLookAt()
 
-	neuronvis.render.savepng('../resource/test3.png')
-	neuronvis.clear()
-	neuronvis.render.setBackgroundColor([1.0,1.0,1.0])
-	neuronvis.render.savepng('../resource/test4.png')
+	# neuronvis.render.savepng('../resource/test3.png')
+	# neuronvis.clear()
+	# neuronvis.render.setBackgroundColor([1.0,1.0,1.0])
+	# neuronvis.render.savepng('../resource/test4.png')
 
 	neuronvis.render.run()
 
