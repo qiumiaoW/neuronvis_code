@@ -27,15 +27,16 @@ class neuronVis:
 		self.neurons={}
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
+		
 	def addNeuronByList(self,neurons,mirrorToRight=False):
 		for neuron in neurons:
 			color=[random.random(),random.random(),random.random()]
 			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight)
 
-	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],mirrorToRight=False):
+	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],mirrorToRight=False,somaHide=False,axonHide=False):
 		ga = GeometryAdapter()
 		ga.setMirrorToRight(mirrorToRight)
-		ga.readByID(sampleid,neuronid)
+		ga.readByID(sampleid,neuronid,somaHide,axonHide)
 		ga.geometry.name=sampleid+'-'+neuronid
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
@@ -101,7 +102,7 @@ if __name__=="__main__":
 	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
 	iondata = IONData()
 
-	neuronvis.addNeuronByID('sample','AA0002.swc')
+	neuronvis.addNeuronByID('sample','AA0002.swc',somaHide=True,axonHide=False)
 	# neuronvis.render.setView('posterior')
 	# neuronvis.render.setLookAt()
 
