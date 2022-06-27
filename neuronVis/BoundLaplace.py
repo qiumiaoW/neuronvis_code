@@ -68,10 +68,10 @@ def computeGradients(grid,relaxed,dv0,dv1,dv2):
                         dv1[v0,v1,v2] = d1 / mag
                         dv2[v0,v1,v2] = d2 / mag
 
-def BoundLaplace(grid,out,it=100,minconvergence=0.00001):
+def BoundLaplace(grid,out,iteration=100,minconvergence=0.00001):
 
     normalize_factor = 1.0 / LaplaceStep(grid,out)
-    for i in range(it):
+    for i in range(iteration):
             # call a single relaxation step and multiple output by the
             # normalization factor for convergence checking
             convergence = LaplaceStep(grid, out) * normalize_factor
@@ -188,7 +188,11 @@ def CreateStreamline(grid,dv0,dv1,dv2,v0,v1,v2,h):
             if stream_lengthtwo > (4.0*real_line_distance):
                 grid_position = 0.0
     return( stream_lengthtwo)
-    
+
+def ComputeStreamlines(grid,dv0,dv1,dv2,points,h):
+    for point in points:
+        CreateStreamline(grid, dv0, dv1, dv2,point[0],point[1],point[2], h)
+
 def ComputeAllStreamlines(grid,out,dv0,dv1,dv2,h=0.1):
     nv0=grid.shape[0]
     nv1=grid.shape[1]

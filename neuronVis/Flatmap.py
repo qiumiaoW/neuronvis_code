@@ -1,95 +1,126 @@
-import sys
+import sys,os
 from skimage import measure,io
 import IONData
 import nrrd
 import trimesh
 import networkx as nx
 import numpy as np
-print('step1: Get the mask, boundary, annotation file from server')
+import joblib
 
-iondata = IONData.IONData()
-res,annotationPath= iondata.getAnnotation()
-resISOCLA,isoclaPath=iondata.getFileFromServer('mask_combinedISO_CLA.nrrd')
-resBoundary,boundaryPath=iondata.getFileFromServer('isocortex_boundary_10.nrrd')
-if res and resISOCLA and resBoundary:
-	print(annotationPath,isoclaPath,boundaryPath,'downloaded!')
 
-annotation,annoHeader = nrrd.read(annotationPath,index_order='F')
-mask_combined,CLAHeader = nrrd.read(isoclaPath,index_order='F')
-boundary,boundaryHeader = nrrd.read(boundaryPath,index_order='F')
+def createSurfaceGraph():
+    flatenPara=[]
+    if not os.path.exists('../resource/flatenPara.pkl'):
+        print('step1: Get the mask, boundary, annotation file from server')
 
-[ROW, COL, SLICE] = mask_combined.shape
+        iondata = IONData.IONData()
+        resISOCLA,isoclaPath=iondata.getFileFromServer('mask_combinedISO_CLA.nrrd')
+        resBoundary,boundaryPath=iondata.getFileFromServer('isocortex_boundary_10.nrrd')
+        if resISOCLA and resBoundary:
+            print(isoclaPath,boundaryPath,'downloaded!')
 
-print('step2: Get the surface form mask')
-verts, faces, t1, t2 = measure.marching_cubes(mask_combined, 0,method='lorensen')
 
-mesh = trimesh.Trimesh(vertices=verts,
-                       faces=faces,
-                       )
-x,y,z=np.where(boundary==1)
-boundaryvert = np.hstack((x.reshape(-1,1),y.reshape(-1,1),z.reshape(-1,1)))
-verts = mesh.vertices.astype(np.Uint64)
-faces = mesh.faces
+        mask_combined,CLAHeader = nrrd.read(isoclaPath,index_order='F')
+        boundary,boundaryHeader = nrrd.read(boundaryPath,index_order='F')
 
-print('step3: Get superficial part from the surface')
-vertsflat=verts[:,0]+verts[:,1]*ROW+verts[:,2]*ROW*COL
-boundaryvertflat=boundaryvert[:,0]+boundaryvert[:,1]*ROW+boundaryvert[:,2]*ROW*COL
-# vertsback = np.array([(vertsflat%ROW).astype(np.Uint64),((vertsflat/ROW).astype(np.Uint64)%COL).astype(np.Uint64),((vertsflat/COL).astype(np.Uint64)/ROW).astype(np.Uint64)])
-flag_vertex_superficial=np.in1d(vertsflat,boundaryvertflat)
-faceflag=flag_vertex_superficial[mesh.faces]
-flag_face_superficial=sum(faceflag.T)==3
+        [ROW, COL, SLICE] = mask_combined.shape
 
-index=faces[flag_face_superficial==1,:]
+        print('step2: Get the surface form mask')
+        verts, faces, t1, t2 = measure.marching_cubes(mask_combined, 0,method='lorensen')
 
-print('step4: Calculate the shortest path to anchor_center [649,57, 349]')
-indexx=index[:,0];
-indexy=index[:,1];
-indexz=index[:,2];
+        mesh = trimesh.Trimesh(vertices=verts,
+                            faces=faces,
+                            )
+        x,y,z=np.where(boundary==1)
+        boundaryvert = np.hstack((x.reshape(-1,1),y.reshape(-1,1),z.reshape(-1,1)))
+        verts = mesh.vertices.astype(np.Uint64)
+        faces = mesh.faces
 
-coordx=verts[indexx,:]
-coordy=verts[indexy,:]
-coordz=verts[indexz,:]
+        print('step3: Get superficial part from the surface')
+        vertsflat=verts[:,0]+verts[:,1]*ROW+verts[:,2]*ROW*COL
+        boundaryvertflat=boundaryvert[:,0]+boundaryvert[:,1]*ROW+boundaryvert[:,2]*ROW*COL
+        # vertsback = np.array([(vertsflat%ROW).astype(np.Uint64),((vertsflat/ROW).astype(np.Uint64)%COL).astype(np.Uint64),((vertsflat/COL).astype(np.Uint64)/ROW).astype(np.Uint64)])
+        flag_vertex_superficial=np.in1d(vertsflat,boundaryvertflat)
+        faceflag=flag_vertex_superficial[mesh.faces]
+        flag_face_superficial=sum(faceflag.T)==3
 
-squarexy = (coordx - coordy)**2;
-sqrtxy=np.sqrt(sum(squarexy.T))
+        index=faces[flag_face_superficial==1,:]
 
-squareyz = (coordy - coordz)**2;
-sqrtyz=np.sqrt(sum(squareyz.T))
+        print('step4: Calculate the shortest path to anchor_center [649,57, 349]')
+        indexx=index[:,0];
+        indexy=index[:,1];
+        indexz=index[:,2];
 
-squarexz = (coordx - coordz)**2;
-sqrtxz=np.sqrt(sum(squarexz.T))
+        coordx=verts[indexx,:]
+        coordy=verts[indexy,:]
+        coordz=verts[indexz,:]
 
-G=nx.Graph()
-x=np.hstack([indexx,indexy,indexz,indexy,indexz,indexx])
-y=np.hstack([indexy,indexz,indexx,indexx,indexy,indexz])
-dis=np.hstack([sqrtxy,sqrtyz,sqrtxz,sqrtxy,sqrtyz,sqrtxz])
-list=np.vstack([x,y,dis]).T
-G.add_weighted_edges_from(list)
-# anchor point [649,57,349]
-anchor_center_index = np.where(np.all(verts==[649,57,349],axis=1))[0]
-length=nx.single_source_shortest_path_length(G,anchor_center_index[0])
+        squarexy = (coordx - coordy)**2;
+        sqrtxy=np.sqrt(sum(squarexy.T))
 
-print('step5: Start flaten with anchor_center [649,57, 349]')
-anchor_center = [649,57, 349]
-coordinate_flatmap = np.zeros([len(verts),2])
-image_flatmap = np.zeros([1500, 1500])
-for iVertex in range(len(verts)):
-    if flag_vertex_superficial[iVertex]==0:
-        continue
-    tmpRow=verts[iVertex,0]
-    tmpCol=verts[iVertex,1]
-    tmpSlice=verts[iVertex,2]
-    d = np.sqrt((anchor_center[0] - tmpRow)**2 + (anchor_center[2] - tmpSlice)**2);
-    if d == 0:
-        coordinate_flatmap[iVertex, :] = [0, 0];
-        continue;
-    # print(iVertex)
-    if iVertex not in length or length[iVertex] > 1000:
+        squareyz = (coordy - coordz)**2;
+        sqrtyz=np.sqrt(sum(squareyz.T))
+
+        squarexz = (coordx - coordz)**2;
+        sqrtxz=np.sqrt(sum(squarexz.T))
+
+        G=nx.Graph()
+        x=np.hstack([indexx,indexy,indexz,indexy,indexz,indexx])
+        y=np.hstack([indexy,indexz,indexx,indexx,indexy,indexz])
+        dis=np.hstack([sqrtxy,sqrtyz,sqrtxz,sqrtxy,sqrtyz,sqrtxz])
+        list=np.vstack([x,y,dis]).T
+        G.add_weighted_edges_from(list)
+        # anchor point [649,57,349]
+        anchor_center_index = np.where(np.all(verts==[649,57,349],axis=1))[0]
+        length=nx.single_source_shortest_path_length(G,anchor_center_index[0])
+
+        flatenPara=[verts,flag_vertex_superficial,length]
+
+        joblib.dump(flatenPara, '../resource/flatenPara.pkl')
+    else:
+        flatenPara = joblib.load('../resource/flatenPara.pkl')
+    return flatenPara
+
+def createFlatmap(flatenPara):
+    iondata = IONData.IONData()
+    res,annotationPath= iondata.getAnnotation()
+    annotation,annoHeader = nrrd.read(annotationPath,index_order='F')
+
+    verts = flatenPara[0]
+    flag_vertex_superficial = flatenPara[1]
+    length = flatenPara[2]
+
+    print('step5: Start flaten with anchor_center [649,57, 349]')
+    anchor_center = [649,57, 349]
+    coordinate_flatmap = np.zeros([len(verts),2])
+    image_flatmap = np.zeros([1500, 1500])
+    for iVertex in range(len(verts)):
+        if flag_vertex_superficial[iVertex]==0:
+            continue
+        tmpRow=verts[iVertex,0]
+        tmpCol=verts[iVertex,1]
+        tmpSlice=verts[iVertex,2]
+        d = np.sqrt((anchor_center[0] - tmpRow)**2 + (anchor_center[2] - tmpSlice)**2);
+        if d == 0:
+            coordinate_flatmap[iVertex, :] = [0, 0];
             continue;
-    tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
-    coordinate_flatmap[iVertex, :] = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800]
-    # print(tmpRow,tmpCol,tmpSlice)
-    # print(coordinate_flatmap[iVertex, 1], coordinate_flatmap[iVertex, 0])
-    image_flatmap[int(coordinate_flatmap[iVertex, 1]), int(coordinate_flatmap[iVertex, 0])] =annotation[tmpRow, tmpCol, tmpSlice]
-nrrd.write('../resource/flatmap.nrrd',image_flatmap.T)
-print('write the flatmap to ../resource/flatmap.nrrd')
+        # print(iVertex)
+        if iVertex not in length or length[iVertex] > 1000:
+                continue;
+        tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
+        coordinate_flatmap[iVertex, :] = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800]
+        # print(tmpRow,tmpCol,tmpSlice)
+        # print(coordinate_flatmap[iVertex, 1], coordinate_flatmap[iVertex, 0])
+        image_flatmap[int(coordinate_flatmap[iVertex, 1]), int(coordinate_flatmap[iVertex, 0])] =annotation[tmpRow, tmpCol, tmpSlice]
+    nrrd.write('../resource/flatmap.nrrd',image_flatmap.T)
+    print('write the flatmap to ../resource/flatmap.nrrd')
+
+if __name__=="__main__":
+
+    flatenPara=createSurfaceGraph()
+
+    createFlatmap(flatenPara)
+
+
+
+
