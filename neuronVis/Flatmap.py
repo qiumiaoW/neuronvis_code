@@ -81,6 +81,36 @@ def createSurfaceGraph():
         flatenPara = joblib.load('../resource/flatenPara.pkl')
     return flatenPara
 
+def map2Flatmap(flatenPara,point):
+    verts = flatenPara[0]
+    flag_vertex_superficial = flatenPara[1]
+    length = flatenPara[2]
+
+    anchor_center = [649,57, 349]
+    iVertex =-1
+    index = np.where((verts == point).all(axis=1))[0]
+    if index.size:
+        print("not in boundary")
+        return 
+        
+    iVertex = np.where((verts == point).all(axis=1))[0][0]
+    if flag_vertex_superficial[iVertex]==0:
+        print("not in up boundary")
+    tmpRow=verts[iVertex,0]
+    tmpCol=verts[iVertex,1]
+    tmpSlice=verts[iVertex,2]
+    d = np.sqrt((anchor_center[0] - tmpRow)**2 + (anchor_center[2] - tmpSlice)**2);
+    p2d=[]
+    if d == 0:
+        p2d= [800, 800]
+        return p2d
+    # print(iVertex)
+    if iVertex not in length or length[iVertex] > 1000:
+        return p2d
+    tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
+    p2d = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800]
+    return p2d
+ 
 def createFlatmap(flatenPara):
     iondata = IONData.IONData()
     res,annotationPath= iondata.getAnnotation()
@@ -106,7 +136,7 @@ def createFlatmap(flatenPara):
             continue;
         # print(iVertex)
         if iVertex not in length or length[iVertex] > 1000:
-                continue;
+            continue;
         tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
         coordinate_flatmap[iVertex, :] = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800]
         # print(tmpRow,tmpCol,tmpSlice)
@@ -116,11 +146,29 @@ def createFlatmap(flatenPara):
     print('write the flatmap to ../resource/flatmap.nrrd')
 
 if __name__=="__main__":
-
+    import numpy as np
+    import BoundLaplace
     flatenPara=createSurfaceGraph()
 
-    createFlatmap(flatenPara)
+    # createFlatmap(flatenPara)
 
+    # p2d = map2Flatmap(flatenPara,np.array([1024,228,3000]))
 
+    # print(p2d)
+    iondata = IONData.IONData()
 
+    res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
+    grid,header = nrrd.read(gridpath)
 
+    resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
+    relaxation,relaxationheader = nrrd.read(RelaxationPath)
+    relaxation = grid.copy().astype(np.float32)
+  
+    dv0 = np.zeros_like(relaxation)
+    dv1 = np.zeros_like(relaxation)
+    dv2 = np.zeros_like(relaxation)
+    BoundLaplace.computeGradients(grid,relaxation,dv0,dv1,dv2)
+    point=[[253,85,208]]
+    length,outp,innerp=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,dv2,point)
+    print("test")
+    
