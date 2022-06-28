@@ -30,7 +30,6 @@ neuronvis.addNeuronByID('sample','AA0002.swc')
 neuronvis.render.setView('posterior')
 # neuronvis.render.setLookAt((-10000,-10000,-10000),(0,0,0),(0,1,0))
 
-
 # neuronvis.render.savepng('./resource/test2.png')
 neuronvis.render.run()
 # print("test merge")
