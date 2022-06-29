@@ -81,7 +81,9 @@ def createSurfaceGraph():
         flatenPara = joblib.load('../resource/flatenPara.pkl')
     return flatenPara
 
-def map2Flatmap(flatenPara,point):
+def map2Flatmap(flatenPara,point,findNearest=False):
+    if point[0]==0 and point[1]==0 and point[2]==0:
+        return [0,0]
     verts = flatenPara[0]
     flag_vertex_superficial = flatenPara[1]
     length = flatenPara[2]
@@ -89,11 +91,17 @@ def map2Flatmap(flatenPara,point):
     anchor_center = [649,57, 349]
     iVertex =-1
     index = np.where((verts == point).all(axis=1))[0]
-    if index.size:
+    
+    if index.size<1:
         print("not in boundary")
-        return 
-        
-    iVertex = np.where((verts == point).all(axis=1))[0][0]
+        if not findNearest:
+            return 
+        else:
+            dist = np.sum((verts-point)**2,axis=1)
+            iVertex = np.argmin(dist)
+            pass
+    else:
+        iVertex =index[0]
     if flag_vertex_superficial[iVertex]==0:
         print("not in up boundary")
     tmpRow=verts[iVertex,0]
@@ -148,6 +156,22 @@ def createFlatmap(flatenPara):
 if __name__=="__main__":
     import numpy as np
     import BoundLaplace
+    import json
+
+    point=[]
+    pointjson=[]
+    with open("../resource/newDataall.json") as jsonfile:
+        pointjson=json.load(jsonfile)
+        # print(json[0])
+        index=0
+        for p in pointjson:
+            z=float(p['L'])*50+5700/20
+            if z>285:
+                z=570-z
+            point.append([-50*float(p['B'])+5472/20,50*float(p['D']),z])
+            # ga.geometry.addPoint([-1000*float(p['B'])+5472,1000*float(p['D']),float(p['L'])*1000+5700],[random.random()+0.5,random.random()+0.5,random.random()+0.5])
+
+
     flatenPara=createSurfaceGraph()
 
     # createFlatmap(flatenPara)
@@ -162,13 +186,35 @@ if __name__=="__main__":
 
     resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
     relaxation,relaxationheader = nrrd.read(RelaxationPath)
-    relaxation = grid.copy().astype(np.float32)
-  
-    dv0 = np.zeros_like(relaxation)
-    dv1 = np.zeros_like(relaxation)
-    dv2 = np.zeros_like(relaxation)
-    BoundLaplace.computeGradients(grid,relaxation,dv0,dv1,dv2)
-    point=[[253,85,208]]
-    length,outp,innerp=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,dv2,point)
+
+    resdv0,dv0Path=iondata.getFileFromServer('dv0.nrrd')
+    dv0,dv0header = nrrd.read(dv0Path)
+    resdv1,dv1Path=iondata.getFileFromServer('dv1.nrrd')
+    dv1,dv1header = nrrd.read(dv1Path)
+    resdv2,dv2Path=iondata.getFileFromServer('dv2.nrrd')
+    dv2,dv2header = nrrd.read(dv2Path)
+
+    # relaxation = grid.copy().astype(np.float32)
+    # dv0 = np.zeros_like(relaxation)
+    # dv1 = np.zeros_like(relaxation)
+    # dv2 = np.zeros_like(relaxation)
+    # BoundLaplace.computeGradients(grid,relaxation,dv0,dv1,dv2)
+
+    dv0=dv0.astype(np.float32)/1000-1
+    dv1=dv1.astype(np.float32)/1000-1
+    dv2=dv2.astype(np.float32)/1000-1
+
+    # point=[[253,85,208]]
+
+
+    out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,dv2,point)
+    index=0
+    for p in out:
+        p2d = map2Flatmap(flatenPara,np.array(p[1])*2,True)
+        print("point:",index,p2d)
+        pointjson[index]['flatmap']=p2d
+        index+=1
+    with open("../resource/injectout.json","w") as f:
+        json.dump(pointjson,f)
     print("test")
     
