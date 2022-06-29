@@ -1,15 +1,7 @@
-import json,sys,os,copy
-import IONData
-import nrrd
-import numpy as np
-if hasattr(sys.modules[__name__], '__file__'):
-	_file_name = __file__
-else:
-	_file_name = inspect.getfile(inspect.currentframe())
-CURRENT_FILE_PATH = os.path.dirname(_file_name)
+import json,os,copy
 
 class BrainRegion:
-	mid_z = 570
+
 	def __init__(self):
 		self.json=None
 		self.children=[]
@@ -17,13 +9,9 @@ class BrainRegion:
 		self.parentID=''
 		self.name=''
 		self.property=0
-		self.readdata=None
-		self.jsonobj=None
-		# self.praseJson(self.jsonobj)
-
 	def praseJson(self,jsonobj=None):
 		if jsonobj is None:
-			with open(CURRENT_FILE_PATH+"/../resource/1.json") as jsonfile:
+			with open(os.path.dirname(__file__)+"/../resource/1.json") as jsonfile:
 				self.json=json.load(jsonfile)['msg']
 				self.ID=self.json[0]['id']
 				self.parentID=self.json[0]['parent_structure_id']
@@ -37,79 +25,36 @@ class BrainRegion:
 			pass
 
 		self.parse(self.childrenjson)
-	def annotation(self):
-		iondata=IONData.IONData()
-	
-		if self.readdata  is None:
-			res=[]
-			if self.ID==997 or self.name=='root':
-				res = iondata.getAnnotation()
-			else:
-				res = iondata.getStructureMask(self.ID)
-			if res[0]:
-				print("loading nrrd ... ")
-				self.readdata,self.header = nrrd.read(res[1],index_order='F')
-				self.readdata=self.readdata[:,:,0:self.mid_z] #only left brain 
-				print("loaded only left brain %s"%res[1])
-	
-	def pointsIn(self,points):
-		pointsin=[]
-		self.annotation()
-		for point in points:
-			z=int(point.z/10) if self.mid_z>int(point.z/10) else self.mid_z*2-int(point.z/10)
-			if self.readdata[int(point.x/10),int(point.y/10),z]:
-				pointsin.append(point)
-		return pointsin
-
-
-
+		
 	def parse(self,json=None):
 		for child in self.childrenjson:
 			br =BrainRegion()
 			br.praseJson(child)
 			self.children.append(br)
 
-	def getRegion(self,name=None,id=None):
-		if name is not None:
-			res=None
-			if self.name==name:
-				# self.print()
-				res=self
-			else:
-				for child in self.children:
-					res = child.getRegion(name)
-					if res:
-						break
-			return res
-		elif id is not None:
-			res=None
-			if self.ID==id:
-				# self.print()
-				res=self
-			else:
-				for child in self.children:
-					res = child.getRegion(name=None,id=id)
-					if res:
-						break
-			return res
+	def getRegion(self,name='root'):
+		res=None
+		if self.name==name:
+			# self.print()
+			res=self
+		else:
+			for child in self.children:
+				res = child.getRegion(name)
+				if res:
+					break
+		return res
 
 	def getList(self,res):
 		for child in self.children:
 			res.append([child.name,child.ID])
 			child.getList(res)
 
-	def getRegionList(self,name=None,id=None):
-		if name is not None:
-			br = self.getRegion(name)
-			res=[]
-			res.append([br.name,br.ID])
-			br.getList(res)
-			return res
-		elif id is not None:
-			br = self.getRegion(name=None,id=id)
-			res=[]
-			res.append([br.name,br.ID])
-			br.getList(res)
+	def getRegionList(self,name='root'):
+		br = self.getRegion(name)
+		res=[]
+		res.append([br.name,br.ID])
+		br.getList(res)
+		return res
 
 	def getPropertyList(self,res):
 		for child in self.children:
@@ -124,12 +69,6 @@ class BrainRegion:
 			res.append([br.name,br.ID,br.property])
 		br.getPropertyList(res)
 		return res
-	def getSumProperty(self,name='root'):
-		plist=self.getRegionPropertyList(name)
-		psum=0
-		for subregion in plist:
-			psum=psum+subregion[2]
-		return psum
 
 	def print(self):
 		print(self)
@@ -151,16 +90,13 @@ class RegionProperty(BrainRegion):
 	def setProperty(self,properties):
 		# self.print()
 		for region,prop in properties.items():
-			if self.getRegion(region) is None:
-				print(region)
-			else:
-				self.getRegion(region).property=prop
+			self.getRegion(region).property=prop
 
 if __name__=="__main__":
 	br = BrainRegion()
 	br.praseJson()
-	subbr= br.getRegion(id=997)
-
+	subbr= br.getRegion('ORB')
+	
 
 	brproperty=RegionProperty(copy.deepcopy(subbr))
 	brproperty.print()
