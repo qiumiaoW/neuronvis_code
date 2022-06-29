@@ -175,6 +175,7 @@ class RenderGL:
 		self.__createWindow__(size)
 		self.size=size
 		self.pointsize=2
+		self.linewidth = 1
 		self.geometries=[]
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/997.obj')
@@ -252,7 +253,7 @@ class RenderGL:
 			self.addGeometry(geo,color)
 		pass
 	def setLineWidth(self,width):
-		pass
+		self.linewidth = width
 	def savepng(self,filename):
 		width, height = glfw.get_framebuffer_size(self.window)
 		ratio = width / float(height)
@@ -300,7 +301,9 @@ class RenderGL:
 				glDisable(GL_DEPTH_TEST)
 				
 			if geo.Geometry.drawModel=='lines' :
-				glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
+				if self.linewidth > 0 :
+					glLineWidth(self.linewidth)
+					glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			elif geo.Geometry.drawModel=='triangles' :
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			elif geo.Geometry.drawModel=='points' :
@@ -326,11 +329,29 @@ class RenderGL:
 		glEnable(GL_BLEND)
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		while not glfw.window_should_close(self.window):
-			self.render()
-					# Swap front and back buffers
-			glfw.swap_buffers(self.window)
-			# Poll for and process events
-			glfw.poll_events()
+ 			self.render()
+ 					# Swap front and back buffers
+ 			glfw.swap_buffers(self.window)
+ 			# Poll for and process events
+ 			glfw.poll_events()
+# 		glfw.destroy_window(self.window)
+
+	def runContinue(self):
+		# tri = FirstTriangle()
+		width, height = glfw.get_framebuffer_size(self.window)
+		ratio = width / float(height)
+		glViewport(0, 0, width, height)
+		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
+		
+		glDisable(GL_DEPTH_TEST)
+		glEnable(GL_BLEND)
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		self.render()
+		glfw.swap_buffers(self.window)
+		glfw.poll_events()
+
+	def closeWindow(self):
+		glfw.destroy_window(self.window)
 
 	def on_key(self,window, key, scancode, action, mods):
 		if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
@@ -368,7 +389,7 @@ class RenderGL:
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[1,0,0,0]
 			self.view=glutils.lookAt(glm.vec3(0.,18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
-		if type=='vontral':
+		if type=='ventral':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[1,0,0,0]
 			self.view=glutils.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
@@ -405,7 +426,7 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(0)
 	ga.geometry.addIndex(1)
 	ga.geometry.drawModel='points'
-	render.setPointSize(2)
+	render.setPointSize(10)
 	render.addGeometry(ga.geometry)
 	# render.savepng('../resource/test3.png')
 	render.run()

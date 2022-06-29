@@ -1,4 +1,8 @@
+from ast import While
 import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 class Point:
 
     def __init__(self,point):
@@ -7,7 +11,7 @@ class Point:
         self.parent=None
         self.index=int(point[0])
         self.type=int(point[1])
-        self.x=point[2]        
+        self.x=point[2]
         self.y=point[3]
         self.z=point[4]
         self.ratio=point[5]
@@ -24,97 +28,79 @@ class Edge:
         self.data=[]
         pass
     def addPoint(self,point):
-        data.append(point)
+        self.data.append(point)
         
 class NeuronTree:
     def __init__(self):
         self.root=None
         self.edges=[]
         self.points=[]
+
         self.branchs=[]
         self.terminals=[]
-        self.swc=[]
+        self.swc={}
         self.xyz=[]
+        self.somaRadius=50
+        self.somaHide=False
+        self.axonHide=False
+        
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:
-            self.swc.append(list(map(float,(line.split()))))
-        self.swc.pop()
+            if len(line)==0 or line[0] is '#':
+                continue
+            p=list(map(float,(line.split())))
+            self.swc[int(p[0])]=Point(p)
+        # self.swc.pop()
         self.parseswc()
 
     def readFile(self,filename=''):
 
         with open(filename, "r") as f:
-            text_lines = f.readlines()
-            for line in text_lines:
-                self.swc.append(list(map(float,(line.split()))))
+            text_lines = f.read()
+            swclines=text_lines.split('\n')
+            for line in swclines:
+                if len(line)==0 or line[0] is '#':
+                    continue
+                p=list(map(float,(line.split())))
+                self.swc[int(p[0])]=Point(p)
         self.parseswc()
 
     def parseswc(self):
-        for c in self.swc:
-            point = Point(c);
-#            print(c) 
+        for key,point in self.swc.items():
+            self.xyz.append(point.xyz)
             self.points.append(point)
-            
             if point.parentIndex==-1:
                 self.root=point
-            for p in reversed(self.points):
-                if point.parentIndex==p.index:
-                    point.parent=p
-                    p.children.append(point)
-                    if len(p.children)==2:
-                        self.branchs.append(p)
-#                    print( point)
-                    break
         self.getEdges()
-#         self.getGraph()
-    def getEdges(self):
-        self.edges.append([self.root]);
-        for point in self.branchs:
-            for i in range(len(point.children)):
-                self.edges.append([point])
-        lastedge=None
-        lastpoint=None
-        for point in self.points:
-            if lastpoint is not None and point.parentIndex == lastpoint.index:
-                lastedge.append(point)
-                lastpoint=point
-                continue
-
-            for i in range(len(self.edges)):
-                edge=self.edges[i]
-                lastedge=edge
-                titlep=edge[len(edge)-1]
-                if point.parent==titlep and len(point.children)<=1:
-                    edge.append(point)
-                    lastpoint=point
-                    break
         for edge in self.edges:
             if len(edge[len(edge)-1].children)==0:
                 self.terminals.append(edge[len(edge)-1])
-    
-    def getGraph(self):
-        edge=[self.root]
-        self.getSubGraph(self.root,edge)
+
+    def getEdges(self):
+        for index,point in self.swc.items():
+            if point.parentIndex!=-1:
+                point.parent=self.swc[int(point.parentIndex)]
+                point.parent.children.append(point)
+            pass
+        start = self.swc[list(self.swc.keys())[0]]
+        if len(start.children):
+            lastp=None
+            self.getEdge(start)
+
+    def getEdge(self,start):
+        for p in start.children:
+            edge=[start]
+            edgestart=p
+            while len(edgestart.children)==1:
+                edge.append(edgestart)
+                #del self.swc[edgestart.index]
+                edgestart=edgestart.children[0]
+            edge.append(edgestart)
+            self.edges.append(edge)
+            lastp=edgestart
+            self.getEdge(lastp)
         pass
-        
-    def getSubGraph(self,point,edge):
-        
-        for child in point.children:
-            subedge=edge[:]
-            if len(child.children)==0:
-                self.terminals.append(child);
-            if len(child.children)==1:
-                subedge.append(child);
-            if len(child.children)>1:
-                self.branchs.append(child);
-            if len(child.children)==0 or len(child.children)>1:
-                subedge.append(child)
-                self.edges.append(subedge);
-                subedge=[child]
-            self.getSubGraph(child,subedge)
-        pass
-                    
                     
     def print(self):
         level='-';
@@ -133,9 +119,90 @@ class NeuronTree:
             print('==============')
             for p in edge:
                 print (p.index);
+
+    def plotMPR(self,filename=None):
+        dpi = 100
+        fig = plt.figure(figsize=(1200/dpi, 400/dpi), dpi=dpi)
+        axes0 = plt.subplot(131)
+        plt.axis('off')
+        axes0.set_xlim(0, 11400)
+        axes0.set_ylim(0, 10000)
+        fig.patch.set_facecolor('#000000')
+        # plt.Circle((neuron.root.z, neuron.root.y), 300)
+        mirror = False
+        if self.root.z<5700:
+            mirror=True
+        for edge in self.edges:
+            x=[]
+            y=[]
+            for p in edge:
+                z= p.z
+                if mirror:
+                    z= 11400-p.z
+                x.append(11400-z)
+                y.append(10000-p.y)
+            plt.plot(x, y,'g-',color='#FFFFFF')
+        # plt.figure(facecolor='gainsboro')
+        rootz = self.root.z
+        if mirror:
+            rootz= 11400-self.root.z
+        plt.plot(10000-rootz,10000- self.root.y,'g,')
+
+        axes0 =  plt.subplot(132)
+        axes0.set_axis_off()
+        axes0.set_xlim(0, 16200)
+        axes0.set_ylim(0, 16200)
+        fig.patch.set_facecolor('#000000')
+        # plt.Circle((neuron.root.z, neuron.root.y), 300)
+        for edge in self.edges:
+            x=[]
+            y=[]
+            for p in edge:
+                x.append(16200-p.x)
+                y.append(10000-p.y)
+            plt.plot(x, y,'g-',color='#FFFFFF')
+        # plt.figure(facecolor='gainsboro')
+        plt.plot(10000-self.root.x,10000- self.root.y,'g,')
+
+        axes0 = plt.subplot(133)
+        plt.axis('off')
+        axes0.set_xlim(0, 16200)
+        axes0.set_ylim(0, 16200)
+        fig.patch.set_facecolor('#000000')
+        # plt.Circle((neuron.root.z, neuron.root.y), 300)
+        for edge in self.edges:
+            x=[]
+            y=[]
+            for p in edge:
+                z= p.z
+                if mirror:
+                    z= 11400-p.z
+                x.append(16200-p.x)
+                y.append(11400-z)
+            plt.plot(x, y,'g-',color='#FFFFFF')
+        # plt.figure(facecolor='gainsboro')
+        plt.plot(10000-self.root.x,10000- rootz,'g,')
+
+        fname = filename
+        if filename is None:
+            fname="../resource/neuron.png"
+        plt.savefig(fname=fname,format="png",bbox_inches='tight')
+        pass
         
 if __name__ == "__main__":
+    import os,sys
+    if hasattr(sys.modules[__name__], '__file__'):
+        _file_name = __file__
+    else:
+        _file_name = inspect.getfile(inspect.currentframe())
+    CURRENT_FILE_PATH = os.path.dirname(_file_name)
+
     tree = NeuronTree()
-    tree.readFile('../resource/swc/sample/AA0001.swc')
-    print(len(tree.points))
-    print("loaded tree")
+    # tree.readFile("../resource/swc/17109/17109_1701_x8048_y22277.semi_r.swc")
+    tree.readFile(CURRENT_FILE_PATH+"/../resource/swc/18715/025.swc")
+    tree.plotMPR()
+    print(len(tree.edges))
+    # for edge in tree.edges:
+    #     print(len(edge))
+        # for p in edge:
+        #     print(p)
