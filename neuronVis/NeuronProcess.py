@@ -89,6 +89,8 @@ def getCentroid(neuronTree,brainRegion=None):
 	newneuron=UpSampleFromNeuronTree(neuronTree)
 	if brainRegion is not None:
 		points = brainRegion.pointsIn(newneuron.points)
+	if points is None:
+		return
 
 	centroid=np.array([0,0,0])
 	for p in points:
