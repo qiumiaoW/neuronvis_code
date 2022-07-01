@@ -1,4 +1,6 @@
-import sys
+import sys,os
+sys.path.append(os.getcwd()+'/neuronVis')
+sys.path.append('/Users/orchid/opt/miniconda3/envs/neuronVis/lib/python3.7/site-packages')
 from skimage import measure,io
 import IONData
 import nrrd
