@@ -48,19 +48,19 @@ br2= br.getRegion('PAL') # Pallidum
 # mergebr= RegionProcess.mergeRegion(br1,br2)
 point=RegionProcess.getIntersectionFacePoints(br1,br2)
 
-# image_br = np.zeros([1320, 800, 570])
+# image_br = np.zeros([132, 80, 57])
 # for p in point:
-#     p = [int(i) for i in np.divide(p, 10)]
+#     p = [int(i) for i in np.divide(p, 100)]
 #     image_br[p[0]][p[1]][p[2]] = 1
     
-# nrrd.write('../resource/intersectionFace.nrrd',image_br)
+# nrrd.write('../resource/intersectionFace_100.nrrd',image_br)
 
 # In[2] get centroid
 centroidList = []
 neuronList_ = []
 for neuron in neuronList_VIS:
     neuronTree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-    centroid = NeuronProcess.getCentroid(neuronTree,br1)
+    centroid = NeuronProcess.getCentroid(neuronTree,br1,ipsi=True)
     if centroid is None:
         print(centroid)
     elif np.isnan(centroid[0]):
@@ -86,8 +86,8 @@ somaP = np.array(centroidListtemp)[:,0,0]/1000 - 5.472 # in mm, AP from Bregma
 fig = plt.figure()
 # fig.set_size_inches(10, 4)  
 ax = fig.add_subplot(1, 1, 1)  
-ax.set_xlabel("Soma position (mm)")
-ax.set_ylabel("Centroid distance (mm)")
+ax.set_xlabel("Soma position AP (mm)")
+ax.set_ylabel("Centroid distance\nCP\\PAL border (mm)")
 # ax.scatter(somaP[2:], distance_[2:])
 # plt.show()
 

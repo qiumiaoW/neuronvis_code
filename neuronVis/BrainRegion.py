@@ -52,13 +52,18 @@ class BrainRegion:
 				self.readdata=self.readdata[:,:,0:self.mid_z] #only left brain 
 				print("loaded only left brain %s"%res[1])
 	
-	def pointsIn(self,points):
+	def pointsIn(self,points,ipsi = True):
 		pointsin=[]
 		self.annotation()
+		rootz = int(points[0].z/10)
 		for point in points:
-			z=int(point.z/10) if self.mid_z>int(point.z/10) else self.mid_z*2-int(point.z/10)
+# 			z=int(point.z/10) if self.mid_z>int(point.z/10) else self.mid_z*2-int(point.z/10)
+			if ipsi:
+				z=int(point.z/10) if self.mid_z>rootz else self.mid_z*2-int(point.z/10) # ipsi
+			else:
+				z=int(point.z/10) if self.mid_z<rootz else self.mid_z*2-int(point.z/10) # contra
 			if int(point.x/10) >= self.readdata.shape[0] or int(point.y/10) >= self.readdata.shape[1] or z >= self.readdata.shape[2]:
-				return
+				continue 
 			if self.readdata[int(point.x/10),int(point.y/10),z]:
 				pointsin.append(point)
 		return pointsin
