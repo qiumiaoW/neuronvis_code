@@ -284,6 +284,8 @@ class RenderGL:
 		# tri.render()
 		# print(len(self.geometries))
 		for geo in self.geometries:
+			if geo.Geometry.hide:
+				continue
 			geo.Submit()
 			glBindVertexArray(geo.vao)
 			glUseProgram(geo.program)  

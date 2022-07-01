@@ -79,17 +79,17 @@ if __name__ == "__main__":
     import Scene
 
     iondata =IONData.IONData()
-    sampleid = 'esr1'
+    sampleid = 'spcd'
     # neuronlist=iondata.getNeuronListBySampleID(sampleid)
-    f=open('../resource/MPO_esr1_neurons_ID.json', encoding='gbk')
+    f=open('../resource/SPCDList.json', encoding='gbk')
     neuronlist =  json.load(f)
 
-    plotNeuronMPR(neuronlist,smooth=True)
-    heatmap = calculateDist(neuronlist)
+    # plotNeuronMPR(neuronlist,smooth=True)
+    # heatmap = calculateDist(neuronlist)
 
-    print(heatmap)
-    df =pd.DataFrame(heatmap)
-    df.to_csv('../resource/ssim'+sampleid+'.csv')
+    # print(heatmap)
+    # df =pd.DataFrame(heatmap)
+    # df.to_csv('../resource/ssim'+sampleid+'.csv')
 
     df = pd.read_csv('../resource/ssim'+sampleid+'.csv')
     select_cols=df.columns[1:]
@@ -101,26 +101,39 @@ if __name__ == "__main__":
     for i in range(df2.shape[0]):
         for j in range(0,i):
             df2.iloc[i,j] = df2.iloc[j,i]
+
     print(df2)
 
-    linkresult = linkage(df2,method='average',metric='euclidean')
+    linkresult = linkage(df2,method='ward',metric='euclidean')
     tree = to_tree( linkresult , rd=False )
-    cluster=fcluster(linkresult,t=1.9,criterion='inconsistent',depth=3,R=None,monocrit=None)#这个需要先计算linkage，再出结果
+    cluster=fcluster(linkresult,t=1.1)#这个需要先计算linkage，再出结果
     neuronarray = np.array(neuronlist)
     id_list=[neuron['sampleid']+neuron['name'] for neuron in neuronarray for key in neuron if key=='name']
     t=dendrogram(linkresult,labels=id_list)
     print('test')
+
     import Visual as nv
     neuronvis = nv.neuronVis()
-    
-    ids=[369,409,397,413,441,455]
+    count=0
+    # for i in range(cluster.max()):
+    #     print('cluster:',count+1)
+    #     clusterindex = np.where(cluster==i+1)
+    #     Scene.createScene(neuronarray[clusterindex],"../resource/png/cluster"+sampleid+'-'+str(count+1)+'.nv')
+    #     print(neuronarray[clusterindex])
+    #     print(len(neuronarray[clusterindex]))
+    #     # neuronvis.addNeuronByList(neuronarray[clusterindex],True)
+    #     # neuronvis.render.setView()
+    #     # neuronvis.render.savepng("../resource/png/cluster"+sampleid+'-'+str(count+1)+'.png')
+    #     # neuronvis.clear()
+    #     count+=1
+
+    ids=[714,708,713,711,717,680,715,716]
     clusterlist=[]
     for id in ids:
         leaf =[]
         getLeaf(tree,leaf,id)
         clusterlist.append(leaf)
 
-    count=0
     for i in clusterlist:
         print('cluster:',count+1)
         # clusterindex = np.where(cluster==i+1)
@@ -131,8 +144,10 @@ if __name__ == "__main__":
         neuronvis.render.savepng("../resource/png/cluster"+sampleid+'-'+str(count+1)+'.png')
         neuronvis.clear()
         count+=1
+
+
     print('test')
-    # t=sns.clustermap(df2)
+    t=sns.clustermap(df2,method='ward',metric='euclidean')
     # neuronarray = np.array(neuronlist)
     # neuronlist2 = neuronarray[t.mask.columns.values.astype(np.int16)].tolist()
 

@@ -40,6 +40,10 @@ class NeuronTree:
         self.terminals=[]
         self.swc={}
         self.xyz=[]
+        self.somaRadius=100
+        self.somaHide=False
+        self.axonHide=False
+        
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:
@@ -146,15 +150,15 @@ class NeuronTree:
 
         axes0 =  plt.subplot(132)
         axes0.set_axis_off()
-        axes0.set_xlim(0, 13200)
-        axes0.set_ylim(0, 13200)
+        axes0.set_xlim(0, 16200)
+        axes0.set_ylim(0, 16200)
         fig.patch.set_facecolor('#000000')
         # plt.Circle((neuron.root.z, neuron.root.y), 300)
         for edge in self.edges:
             x=[]
             y=[]
             for p in edge:
-                x.append(13200-p.x)
+                x.append(16200-p.x)
                 y.append(10000-p.y)
             plt.plot(x, y,'g-',color='#FFFFFF')
         # plt.figure(facecolor='gainsboro')
@@ -162,8 +166,8 @@ class NeuronTree:
 
         axes0 = plt.subplot(133)
         plt.axis('off')
-        axes0.set_xlim(0, 13200)
-        axes0.set_ylim(0, 13200)
+        axes0.set_xlim(0, 16200)
+        axes0.set_ylim(0, 16200)
         fig.patch.set_facecolor('#000000')
         # plt.Circle((neuron.root.z, neuron.root.y), 300)
         for edge in self.edges:
@@ -173,7 +177,7 @@ class NeuronTree:
                 z= p.z
                 if mirror:
                     z= 11400-p.z
-                x.append(13200-p.x)
+                x.append(16200-p.x)
                 y.append(11400-z)
             plt.plot(x, y,'g-',color='#FFFFFF')
         # plt.figure(facecolor='gainsboro')

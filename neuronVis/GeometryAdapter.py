@@ -14,20 +14,24 @@ class GeometryAdapter:
 	def __init__(self):
 		self.geometry = Node.Geometry()
 		self.mirrorToRight=False
-
+		
 	def setMirrorToRight(self,mirrorToRight):
 		self.mirrorToRight=mirrorToRight
 
-	def readFile(self,filename):
+	def readFile(self,filename,somaHide=False,axonHide=False):
 		self.geometry.name=filename
 		neuron = NeuronTree()
 		neuron.readFile(filename)
+		neuron.somaHide = somaHide
+		neuron.axonHide = axonHide
 		self.parse(neuron)
 
-	def readByID(self,sampleid,neuronid):
+	def readByID(self,sampleid,neuronid,somaHide=False,axonHide=False):
 		self.geometry.name=sampleid+'-'+neuronid
 		iondata =IONData()
 		neuron = iondata.getNeuronTreeByID(sampleid, neuronid)
+		neuron.somaHide = somaHide
+		neuron.axonHide = axonHide
 		self.parse(neuron)
 		pass
 
@@ -35,7 +39,7 @@ class GeometryAdapter:
 		mirror=False
 		if neuron.root.z<5700 and self.mirrorToRight:
 			mirror=True
-		meshdata = create_sphere(radius=100.0)
+		meshdata = create_sphere(radius=neuron.somaRadius)
 		rootxyz = neuron.root.xyz.copy()
 		if mirror:
 			rootxyz[2]=11400-rootxyz[2]
@@ -44,8 +48,11 @@ class GeometryAdapter:
 		self.geometry.normal=meshdata.get_vertex_normals()
 		self.geometry.drawModel='triangles'
 		self.geometry.type=0
+		self.geometry.hide = neuron.somaHide
+
 		axon = Node.Geometry()
 		axon.drawModel='lines'
+		axon.hide = neuron.axonHide
 		axon.type=1
 		self.geometry.addChild(axon)
 		start=0
