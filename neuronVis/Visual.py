@@ -102,11 +102,11 @@ if __name__=="__main__":
 	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
 	iondata = IONData()
 
-	neuronvis.addNeuronByID('sample','AA0002.swc',somaHide=True,axonHide=False)
-	# neuronvis.render.setView('posterior')
-	# neuronvis.render.setLookAt()
-
-	# neuronvis.render.savepng('../resource/test3.png')
+	neuronvis.addNeuronByID('sample','AA0002.swc',color=[1,0,0],somaHide=True,axonHide=False)
+	neuronvis.render.setView('posterior')
+	neuronvis.render.savepng('../resource/test3.png')
+	neuronvis.render.setView('dorsal')
+	neuronvis.render.savepng('../resource/test4.png')
 	# neuronvis.clear()
 	# neuronvis.render.setBackgroundColor([1.0,1.0,1.0])
 	# neuronvis.render.savepng('../resource/test4.png')
