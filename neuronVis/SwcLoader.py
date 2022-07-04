@@ -43,6 +43,7 @@ class NeuronTree:
         self.somaRadius=100
         self.somaHide=False
         self.axonHide=False
+        self.dendriteHide=False
         
     def readSWC(self,swc):
         swclines=swc.split('\n')

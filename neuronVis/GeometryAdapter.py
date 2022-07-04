@@ -18,20 +18,22 @@ class GeometryAdapter:
 	def setMirrorToRight(self,mirrorToRight):
 		self.mirrorToRight=mirrorToRight
 
-	def readFile(self,filename,somaHide=False,axonHide=False):
+	def readFile(self,filename,somaHide=False,axonHide=False,dendriteHide=False):
 		self.geometry.name=filename
 		neuron = NeuronTree()
 		neuron.readFile(filename)
 		neuron.somaHide = somaHide
 		neuron.axonHide = axonHide
+		neuron.dendriteHide = dendriteHide
 		self.parse(neuron)
 
-	def readByID(self,sampleid,neuronid,somaHide=False,axonHide=False):
+	def readByID(self,sampleid,neuronid,somaHide=False,axonHide=False,dendriteHide=False):
 		self.geometry.name=sampleid+'-'+neuronid
 		iondata =IONData()
 		neuron = iondata.getNeuronTreeByID(sampleid, neuronid)
 		neuron.somaHide = somaHide
 		neuron.axonHide = axonHide
+		neuron.dendriteHide = dendriteHide
 		self.parse(neuron)
 		pass
 
@@ -55,11 +57,51 @@ class GeometryAdapter:
 		axon.hide = neuron.axonHide
 		axon.type=1
 		self.geometry.addChild(axon)
+		dendrite = Node.Geometry()
+		dendrite.drawModel='lines'
+		dendrite.hide = neuron.dendriteHide
+		dendrite.type=1
+		self.geometry.addChild(dendrite)
+		self.createAxon(axon,neuron,mirror)
+		self.createDendrite(dendrite,neuron,mirror)
+
+	def createDendrite(self,dendrite,neuron,mirror):
 		start=0
 
 		for edge in neuron.edges:
 			edgestart=0
+			if edge[0].type!=3:
+				continue
 			for point in edge:
+
+				xyz = point.xyz.copy()
+				if mirror:
+					xyz[2]=11400-xyz[2]
+				dendrite.addPoint(xyz)
+				if edgestart>0:
+					dendrite.addIndex(start-1)
+					dendrite.addIndex(start)
+				start=start+1
+				edgestart=edgestart+1
+			if len(point.children)>0:
+				for child in point.children:
+					xyz = child.xyz.copy()
+					if mirror:
+						xyz[2]=11400-xyz[2]
+					dendrite.addPoint(xyz)
+					dendrite.addIndex(start-1)
+					dendrite.addIndex(start)
+					start=start+1
+
+	def createAxon(self,axon,neuron,mirror):
+		start=0
+
+		for edge in neuron.edges:
+			edgestart=0
+			if edge[0].type!=2 and edge[0].type!=0:
+				continue
+			for point in edge:
+
 				xyz = point.xyz.copy()
 				if mirror:
 					xyz[2]=11400-xyz[2]
@@ -78,8 +120,7 @@ class GeometryAdapter:
 					axon.addIndex(start-1)
 					axon.addIndex(start)
 					start=start+1
-				# if len(point.children)>1:
-				# 	print(point.children[1].xyz)
+
 if __name__=="__main__":
 	geo = GeometryAdapter()
 	geo.readFile(CURRENT_FILE_PATH+"/../resource/033.swc")
