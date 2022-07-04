@@ -39,7 +39,11 @@ class GeometryAdapter:
 		mirror=False
 		if neuron.root.z<5700 and self.mirrorToRight:
 			mirror=True
+# <<<<<<< Updated upstream
 		meshdata = create_sphere(radius=neuron.somaRadius)
+# =======
+# 		meshdata = create_sphere(radius=100.0)
+# >>>>>>> Stashed changes
 		rootxyz = neuron.root.xyz.copy()
 		if mirror:
 			rootxyz[2]=11400-rootxyz[2]

@@ -68,14 +68,14 @@ for neuron in neuronList:
         #     neuronList_AUD.append(neuron)
 neuronList_All = neuronList_SS + neuronList_VIS + neuronList_AUD       
 # In[1]
-dirName = "../resource/SS_VIS_AUD_soma"
-if not os.path.exists(dirName):
-    os.mkdir(dirName)
+# dirName = "../resource/SS_VIS_AUD_soma"
+# if not os.path.exists(dirName):
+#     os.mkdir(dirName)
 neuronvis = nv.neuronVis()
-neuronvis.addRegion('SS',[0.5,1.0,0.5])
-neuronvis.addRegion('VIS',[1.0,0.5,0.5])
-neuronvis.addRegion('AUD',[0.5,0.5,1.0])
-neuronvis.addNeuronByList(neuronList_All)
+neuronvis.addRegion('CP',[0.5,1.0,0.5])
+neuronvis.addRegion('PAL',[1.0,0.5,0.5])
+# neuronvis.addRegion('AUD',[0.5,0.5,1.0])
+# neuronvis.addNeuronByList(neuronList_All)
 # neuronvis.render.setPointSize(10)
 neuronvis.render.setLineWidth(0)
 # neuronvis.render.setView('ventral')
@@ -84,21 +84,21 @@ neuronvis.render.setLineWidth(0)
 # neuronvis.render.setLookAt(eye=(-20000,0,0),center=(0,0,0),up=(0,-1,0)) # anterior
 # neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
 
-neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-neuronvis.render.runContinue() 
-neuronvis.render.savepng((dirName+'/'+'neuronList_All_dorsal.png'))
+# neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+# neuronvis.render.runContinue() 
+# neuronvis.render.savepng((dirName+'/'+'neuronList_All_dorsal.png'))
 
-neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-neuronvis.render.runContinue() 
-neuronvis.render.savepng((dirName+'/'+'neuronList_All_left.png'))
+# neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+# neuronvis.render.runContinue() 
+# neuronvis.render.savepng((dirName+'/'+'neuronList_All_left.png'))
 
-neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-neuronvis.render.runContinue() 
-neuronvis.render.savepng((dirName+'/'+'neuronList_All_posterior.png'))
+# neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+# neuronvis.render.runContinue() 
+# neuronvis.render.savepng((dirName+'/'+'neuronList_All_posterior.png'))
 
 neuronvis.render.setLookAt()
 neuronvis.render.run()
-neuronvis.render.savepng((dirName+'/'+'neuronList_All.png'))
+# neuronvis.render.savepng((dirName+'/'+'neuronList_All.png'))
 neuronvis.render.closeWindow()
 
 # In[2]
@@ -106,79 +106,84 @@ dirName = "../resource/SS_VIS_AUD_neuronInSS"
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 ii = 0
+neuronvis = nv.neuronVis()
 for neuron in neuronList_SS:
-    neuronvis = nv.neuronVis()
     neuronvis.addRegion('SS',[0.5,1.0,0.5])
     neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],color=[0.0,1.0,1.0])
     neuronvis.render.setLineWidth(1)
     
     neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-    neuronvis.render.runContinue() 
+    # neuronvis.render.runContinue() 
     neuronvis.render.savepng((dirName+'/'+'neuronSS_{:0>4d}_dorsal.png').format(ii))
     
     neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-    neuronvis.render.runContinue() 
+    # neuronvis.render.runContinue() 
     neuronvis.render.savepng((dirName+'/'+'neuronSS_{:0>4d}_left.png').format(ii))
     
     neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-    neuronvis.render.runContinue() 
+    # neuronvis.render.runContinue() 
     neuronvis.render.savepng((dirName+'/'+'neuronSS_{:0>4d}_posterior.png').format(ii))
     
-    neuronvis.render.closeWindow()
+    # neuronvis.render.run()
+    # neuronvis.render.closeWindow()
+    neuronvis.clear()
     
     ii += 1
-
+neuronvis.render.closeWindow()
 # In[3]
 dirName = "../resource/SS_VIS_AUD_neuronInVIS"
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 ii = 0
+neuronvis = nv.neuronVis()
 for neuron in neuronList_VIS:
-    neuronvis = nv.neuronVis()
     neuronvis.addRegion('VIS',[1.0,0.5,0.5])
     neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],color=[1.0,1.0,0.0])
     neuronvis.render.setLineWidth(1)
     
     neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-    neuronvis.render.runContinue() 
+    # neuronvis.render.runContinue() 
     neuronvis.render.savepng((dirName+'/'+'neuronVIS_{:0>4d}_dorsal.png').format(ii))
     
     neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-    neuronvis.render.runContinue() 
+    # neuronvis.render.runContinue() 
     neuronvis.render.savepng((dirName+'/'+'neuronVIS_{:0>4d}_left.png').format(ii))
     
     neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-    neuronvis.render.runContinue() 
+    # neuronvis.render.runContinue() 
     neuronvis.render.savepng((dirName+'/'+'neuronVIS_{:0>4d}_posterior.png').format(ii))
     
-    neuronvis.render.closeWindow()
+    # neuronvis.render.closeWindow()
+    neuronvis.clear()
     
     ii += 1
+neuronvis.render.closeWindow()
 # In[4]
 dirName = "../resource/SS_VIS_AUD_neuronInAUD"
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 ii = 0
+neuronvis = nv.neuronVis()
 for neuron in neuronList_AUD:
-    neuronvis = nv.neuronVis()
     neuronvis.addRegion('AUD',[0.5,0.5,1.0])
     neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],color=[1.0,0.0,1.0])
     neuronvis.render.setLineWidth(1)
     
     neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-    neuronvis.render.runContinue() 
+    # neuronvis.render.runContinue() 
     neuronvis.render.savepng((dirName+'/'+'neuronAUD_{:0>4d}_dorsal.png').format(ii))
     
     neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-    neuronvis.render.runContinue() 
+    # neuronvis.render.runContinue() 
     neuronvis.render.savepng((dirName+'/'+'neuronAUD_{:0>4d}_left.png').format(ii))
     
     neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-    neuronvis.render.runContinue() 
+    # neuronvis.render.runContinue() 
     neuronvis.render.savepng((dirName+'/'+'neuronAUD_{:0>4d}_posterior.png').format(ii))
     
-    neuronvis.render.closeWindow()
+    # neuronvis.render.closeWindow()
+    neuronvis.clear()
     
     ii += 1
-
+neuronvis.render.closeWindow()
 
