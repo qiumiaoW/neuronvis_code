@@ -38,6 +38,10 @@ class IONData:
 	def getNeuronListBySampleID(self,sampleid):
 		url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
 		res=requests.get(url) #返回一个消息实体
+        while res.status_code!=200:
+			print("try again")
+			time.sleep(1)
+			res=requests.get(url) 
 		return  json.loads(res.text)
 
 	def getNeuronPropertyByID(self,sampleid,neuronid):
