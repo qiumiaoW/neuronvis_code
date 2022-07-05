@@ -43,10 +43,10 @@ class neuronVis:
 				self.colorIndex = (self.colorIndex+1) % len(self.colormap)
 			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight)
 
-	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],mirrorToRight=False,somaHide=False,axonHide=False):
+	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
 		ga = GeometryAdapter()
 		ga.setMirrorToRight(mirrorToRight)
-		ga.readByID(sampleid,neuronid,somaHide,axonHide)
+		ga.readByID(sampleid,neuronid,somaHide,axonHide,dendriteHide)
 		ga.geometry.name=sampleid+'-'+neuronid
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
@@ -112,7 +112,7 @@ if __name__=="__main__":
 	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
 	iondata = IONData()
 
-	neuronvis.addNeuronByID('sample','AA0002.swc',color=[1,0,0],somaHide=True,axonHide=False)
+	neuronvis.addNeuronByID('212064','003.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
 	neuronvis.render.setView('posterior')
 	neuronvis.render.savepng('../resource/test3.png')
 	neuronvis.render.setView('dorsal')
