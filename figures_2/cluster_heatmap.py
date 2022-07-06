@@ -15,6 +15,12 @@ import BrainRegion as BR
 import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.cluster import hierarchy
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from matplotlib.patches import Patch
+import Visual as nv
+
 
 iondata = IONData.IONData()
 neuronList = iondata.getNeuronListBySomaRegion('SS')
@@ -48,16 +54,6 @@ def getAxonLengthBiRegion(property_, brpropertyLeft, brpropertyRight, regionName
     brpropertyLeft.setProperty(property_['projectleftregion'])
     brpropertyRight.setProperty(property_['projectrightregion'])
     """
-
-    # leftlist = brpropertyLeft.getRegionPropertyList(regionName)
-    # rightlist = brpropertyRight.getRegionPropertyList(regionName)
-    # print(leftlist)
-    # leftSum = 0
-    # for subregion in leftlist:
-    #     leftSum = leftSum+subregion[2]
-    # rightSum = 0
-    # for subregion in rightlist:
-    #     rightSum = rightSum+subregion[2]
     leftSum = brpropertyLeft.getSumProperty(regionName)
     rightSum = brpropertyRight.getSumProperty(regionName)
     if property_['somapoint'][2] < 5700:
@@ -75,76 +71,180 @@ brproperty=BR.RegionProperty(copy.deepcopy(br))
 brpropertyLeft = BR.RegionProperty(copy.deepcopy(br))
 brpropertyRight = BR.RegionProperty(copy.deepcopy(br))
 # In[3]
+neuronList_ = neuronList_SS
+regionNameColor = ['SS', [0.5,1.0,0.5]]
+# neuronList_ = neuronList_VIS
+# regionNameColor = ['VIS', [1.0,0.5,0.5]]
 subbr = []
-for neuron in neuronList_VIS:
+for neuron in neuronList_:
     property_ = iondata.getNeuronPropertyByID(
         neuron['sampleid'], neuron['name']) # neuron in neuronList:
     brproperty.setProperty(property_['projectregion'])
     # subbr.append(list(property_['projectleftregion'].keys()))
     subbr.extend(list(property_['projectleftregion'].keys()))
 subbrUnique = sorted(set(subbr))
+# In[3-1]
+st_level = 6
+subbr_ =[]
+for sub in subbrUnique:
+    if br.getRegion(sub) is None:
+        continue
+    while br.getRegion(sub).st_level > st_level:
+        sub = br.getRegion(id = br.getRegion(sub).parentID).name    
+    if br.getRegion(sub).st_level < st_level:
+        continue
+    print(sub,br.getRegion(sub).st_level,br.getRegion(id = br.getRegion(sub).parentID).name )
+    subbr_.append(sub)
+       
+subbrUnique_ = sorted(set(subbr_))
+parentbr = []
+for sub in subbrUnique_ :
+    parentbr.append(br.getRegion(id = br.getRegion(sub).parentID).name)   
+parentbrUnique = sorted(set(parentbr))
 # In[4]
-# regionList = ['Isocortex', 'AC','AD', 'AIP', 'AM', 'AP', 'AUD', 'STR','sm']
-regionList = subbrUnique[:]
-del regionList[regionList.index('unknow')], regionList[regionList.index('fibertracts')]
+regionList = subbrUnique_[:]
+list_ = []
+for ii in range(len(regionList)):
+    list_.append([parentbr[ii],regionList[ii]])
+list_.sort()
+parentbrIpsi = [];      parentbrContra = []
+regionListIpsi = [];    regionListContra = []
+regionList_ =[];        parentbr_ = []
+for list__ in list_:
+    parentbrIpsi.append(list__[0]+'-ipsi')
+    parentbrContra.append(list__[0]+'-contra')
+    parentbr_.append(list__[0])
+    regionListIpsi.append(list__[1]+'-ipsi')
+    regionListContra.append(list__[1]+'-contra')
+    regionList_.append(list__[1])
+
+# In[4-1]
 df = pd.DataFrame()
-for neuron in neuronList_VIS:
+for neuron in neuronList_:
     property_ = iondata.getNeuronPropertyByID(
         neuron['sampleid'], neuron['name']) # neuron in neuronList:
     brpropertyLeft.setProperty(property_['projectleftregion'])
     brpropertyRight.setProperty(property_['projectrightregion'])
     
-    prop = []
-    print(len(property_['projectleftregion'].keys()))
-    for regionName in regionList:
-        ii = 0
-        for key in property_['projectleftregion'].keys():
-            if regionName in key or regionName == 'Isocortex':
-                break
-            ii += 1
-        if ii == len(property_['projectleftregion'].keys()):
-            ipsi = 0
-            contra = 0
-        else:
-            ipsi, contra = getAxonLengthBiRegion(
-                property_, brpropertyLeft, brpropertyRight, regionName)
-        prop.append(ipsi)
-        prop.append(contra)
+    propIpsi = [];    propContra = []
+    for regionName in regionList_:
+        ipsi, contra = getAxonLengthBiRegion(
+            property_, brpropertyLeft, brpropertyRight, regionName)
+        propIpsi.append(ipsi)
+        propContra.append(contra)
+    prop = propIpsi + propContra
     df[neuron['sampleid']+"-"+neuron['name']] = prop
     
-# df.set_index(pd.Index(['Isocortex-ipsi', 'Isocortex-contra', 'MO-ipsi', 'MO-contra',
-#                        'SS-ipsi', 'SS-contra', 'VIS-ipsi', 'VIS-contra',
-#                        'AUD-ipsi', 'AUD-contra', 'CP-ipsi', 'CP-contra',
-#                        'STR-ipsi', 'STR-contra', 'sm-ipsi', 'sm-contra']),
-#              inplace=True, drop=True)   
+df.set_index(pd.Index(regionListIpsi + regionListContra),
+              inplace=True, drop=True)   
 ndf=(np.log2(df/1000+1))
-print(df)
+ndf['Parent'] = parentbrIpsi + parentbrContra
+print(ndf)
+parent_ = ndf.pop('Parent')
+# In[5]
+dfT = ndf.T
+Z = hierarchy.linkage(dfT,  method='average',
+                      metric='euclidean', optimal_ordering=False)
+fig = plt.figure()
+ax = fig.add_subplot(2, 2, 1)  
+hierarchy.dendrogram(Z, labels=(dfT.index))
+# plt.show()
+# # In[5-1] Silhouette Coefficient
+score = []
+clusterNum = []
+for height_ in Z[1:,2]:
+    cluster = hierarchy.cut_tree(Z, height=height_)
+    clusterTag = sorted(np.unique(cluster))
+    clusterNum.append(len(clusterTag))
+    kmeans = KMeans(n_clusters = len(clusterTag))	
+    result_list = kmeans.fit_predict(dfT)
+    score.append( silhouette_score(dfT, result_list) )
 
+ax = fig.add_subplot(2, 2, 2)  
+ax.set_xlabel("Distance")
+ax.set_ylabel("Silhouette Coefficient")
+ax.plot(Z[1:,2],score)
+ax = fig.add_subplot(2, 2, 4)
+ax.set_xlabel("Cluster number")
+ax.set_ylabel("Silhouette Coefficient")  
+ax.plot(clusterNum,score)
+ax = fig.add_subplot(2, 2, 3)  
+ax.set_xlabel("Cluster number")
+ax.set_ylabel("Distance")  
+ax.scatter(clusterNum,Z[1:,2])
+plt.show()
+
+# In[5-2]
+temp = max(score)
+maxScoreInd = score.index(temp)
+print(Z[maxScoreInd+1,2])
+# cluster = hierarchy.cut_tree(Z, height=Z[maxScoreInd+1,2]) # automatic
+cluster = hierarchy.cut_tree(Z, height=6) # Customized
+dfT['Cluster'] = cluster
+clusterTag = sorted(np.unique(cluster))
+print(clusterTag)
+cluster_ = dfT.pop("Cluster")
 # In[2]
+lut1 = dict(zip(parent_.unique(), sns.color_palette("tab10",len(parentbrUnique))*2))
+c_parent = parent_.map(lut1)
+lut2 = dict(zip(cluster_.unique(),sns.color_palette("Set3", len(clusterTag))))
+c_cluster = cluster_.map(lut2)
+# colors = pd.concat([c_parent, c_cluster],axis=1,ignore_index=False)
 g = sns.clustermap(ndf, fmt="d", metric='euclidean', method='average', cmap='plasma',
-                   xticklabels=False, yticklabels=True, row_cluster=False)
+                   xticklabels=False, yticklabels=True, row_cluster=False, 
+                   col_colors=c_cluster, row_colors=c_parent)
 
+species = pd.Series(data = c_parent)
+lut = dict(zip(pd.Series(parentbr_).unique(), species.unique()))
+handles = [Patch(facecolor=lut[Key]) for Key in lut]
+plt.legend(handles, lut, title='Parent',
+           bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+# In[6] show neuron
+dirName = "../resource/SS_clusterEuclidean"
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+clusterSorted = cluster_.sort_values()
+neuronvis = nv.neuronVis((800,600))
+jj = 0
+for tag in clusterTag:
+    list_ =[]
+    for ii in range(jj,len(clusterSorted)):
+        print(ii)
+        if clusterSorted[ii] == tag:
+            sampleid, name = clusterSorted.index[ii].split('-')
+            temp = {}
+            temp['sampleid'] = sampleid
+            temp['name'] = name
+            list_.append(temp)
+            jj = ii
+            if ii == len(clusterSorted)-1:
+                neuronvis.addNeuronByList(list_,mirrorToRight=True)
+                neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
+                neuronvis.render.setLineWidth(1)
+                neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+                neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_dorsal.png').format(tag))
+                neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+                neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_left.png').format(tag))
+                neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+                neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_posterior.png').format(tag))
+                neuronvis.clear() 
+        else:
+            neuronvis.addNeuronByList(list_,mirrorToRight=True)
+            neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
+            neuronvis.render.setLineWidth(1)
+            neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+            neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_dorsal.png').format(tag))
+            neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+            neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_left.png').format(tag))
+            neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+            neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_posterior.png').format(tag))
+            neuronvis.clear() 
+            jj += 1
+            break
+neuronvis.render.closeWindow()
+            
+        
 
 
 
