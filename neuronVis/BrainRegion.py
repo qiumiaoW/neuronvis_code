@@ -56,7 +56,7 @@ class BrainRegion:
 		pointsin=[]
 		self.annotation()
 		for point in points:
-			z=int(point.z/10) if self.mid_z>int(point.z/10) else self.mid_z*2-int(point.z/10)
+			z=int(point.z/10) if self.mid_z>int(point.z/10) else self.mid_z*2-1-int(point.z/10)
 			if self.readdata[int(point.x/10),int(point.y/10),z]:
 				pointsin.append(point)
 		return pointsin
