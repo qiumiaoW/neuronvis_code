@@ -46,7 +46,13 @@ def createSurfaceGraph():
         faceflag=flag_vertex_superficial[mesh.faces]
         flag_face_superficial=sum(faceflag.T)==3
 
-        index=faces[flag_face_superficial==1,:]
+        index=faces[flag_face_superficial==1,:] #上表面的索引
+        superfacial_coord = verts[index]
+        superfacial = [superfacial_coord,index]
+
+        joblib.dump(superfacial, '../resource/superfacial.pkl')
+
+
 
         print('step4: Calculate the shortest path to anchor_center [649,57, 349]')
         indexx=index[:,0];
@@ -178,7 +184,7 @@ if __name__=="__main__":
 
     # createFlatmap(flatenPara)
 
-    # p2d = map2Flatmap(flatenPara,np.array([1024,228,3000]))
+    p2d = map2Flatmap(flatenPara,np.array([1024,228,3000]))
 
     # print(p2d)
     iondata = IONData.IONData()
