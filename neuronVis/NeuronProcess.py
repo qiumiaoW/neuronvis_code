@@ -6,6 +6,10 @@ import matplotlib
 matplotlib.use('Qt5Agg') 
 import matplotlib.pyplot as plt
 
+# by branch angle
+def CalculateBranchOrder(neuronTree):
+	pass
+
 def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
 	neuron=SwcLoader.NeuronTree()
 	maxindex=0
