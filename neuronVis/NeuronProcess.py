@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 
 # by branch angle
 def CalculateBranchOrder(neuronTree):
+
 	pass
 
 def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
@@ -20,10 +21,10 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
 	sum=0
 	for edge in neuronTree.edges:
 		newEdge=None
-		start =np.array(edge[0].xyz)
+		start =np.array(edge.data[0].xyz)
 		count=0
 		# edgelength=0
-		for point in edge:
+		for point in edge.data:
 			end=np.array(point.xyz)
 			if start.tolist()!=end.tolist():
 				sl=end-start
@@ -42,44 +43,44 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
 				start=updata[len(updata)-2]
 				# break
 		if newEdge is not None:
-			start = SwcLoader.Point([edge[0].index,edge[0].type,newEdge[0][0],newEdge[0][1],newEdge[0][2],edge[0].ratio,edge[0].parentIndex])
+			start = SwcLoader.Point([edge.data[0].index,edge.data[0].type,newEdge[0][0],newEdge[0][1],newEdge[0][2],edge.data[0].ratio,edge.data[0].parentIndex])
 			if start.parentIndex==-1:
 				neuron.root=start
 				
-			edgep=[start]
+			edgep=SwcLoader.Edge(start)
 			for p in newEdge[1:len(newEdge)-1]:
 				maxindex=maxindex+1
-				point=SwcLoader.Point([maxindex,edge[0].type,p[0],p[1],p[2],edge[0].ratio,edgep[len(edgep)-1].index])
+				point=SwcLoader.Point([maxindex,edge.data[0].type,p[0],p[1],p[2],edge.data[0].ratio,edgep.data[len(edgep.data)-1].index])
 				# print(point)
-				edgep[len(edgep)-1].children.append(point)
-				edgep.append(point)
-			tile = SwcLoader.Point([edge[len(edge)-1].index,edge[len(edge)-1].type,newEdge[len(newEdge)-1][0],newEdge[len(newEdge)-1][1],newEdge[len(newEdge)-1][2],edge[len(edge)-1].ratio,edge[len(edge)-1].parentIndex])
-			edgep[len(edgep)-1].children.append(tile)
-			tile.parentIndex=edgep[len(edgep)-1].index
-			tile.parent=edgep[len(edgep)-1]
+				edgep.data[len(edgep.data)-1].children.append(point)
+				edgep.addPoint(point)
+			tile = SwcLoader.Point([edge.data[len(edge.data)-1].index,edge.data[len(edge.data)-1].type,newEdge[len(newEdge)-1][0],newEdge[len(newEdge)-1][1],newEdge[len(newEdge)-1][2],edge.data[len(edge.data)-1].ratio,edge.data[len(edge.data)-1].parentIndex])
+			edgep.data[len(edgep.data)-1].children.append(tile)
+			tile.parentIndex=edgep.data[len(edgep.data)-1].index
+			tile.parent=edgep.data[len(edgep.data)-1]
 			
 			neuron.edges.append(edgep)
 	
 	for i in range(len(neuronTree.edges)):
-		startold = neuronTree.edges[i][0]
-		startnew = neuron.edges[i][0]
+		startold = neuronTree.edges[i].data[0]
+		startnew = neuron.edges[i].data[0]
 		for j in range(len(neuronTree.edges)):
-			if startold.parent==neuronTree.edges[j][len(neuronTree.edges[j])-2]:
-				startnew.parent = neuron.edges[j][len(neuron.edges[j])-2]
-				startnew.parentIndex=neuron.edges[j][len(neuron.edges[j])-2].index
+			if startold.parent==neuronTree.edges[j].data[len(neuronTree.edges[j].data)-2]:
+				startnew.parent = neuron.edges[j].data[len(neuron.edges[j].data)-2]
+				startnew.parentIndex=neuron.edges[j].data[len(neuron.edges[j].data)-2].index
 		pass
 	points =[]
 	phead=[]
 	ptile=[]
 	for edge in neuron.edges:
-		if edge[0].index not in phead:
-			phead.append(edge[0].index)
-			points.append(edge[0])
-		for i in range(1,len(edge)-1):
-			points.append(edge[i])
-		if edge[len(edge)-1].index not in ptile:
-			ptile.append(edge[len(edge)-1].index)
-			points.append(edge[len(edge)-1])
+		if edge.data[0].index not in phead:
+			phead.append(edge.data[0].index)
+			points.append(edge.data[0])
+		for i in range(1,len(edge.data)-1):
+			points.append(edge.data[i])
+		if edge.data[len(edge.data)-1].index not in ptile:
+			ptile.append(edge.data[len(edge.data)-1].index)
+			points.append(edge.data[len(edge.data)-1])
 	neuron.points=points
 	if outputname is not None:
 		output = outputname
@@ -160,4 +161,5 @@ if __name__ == "__main__":
 	# density349 = densityEstimation3D(neuron349,rangemin.tolist(),step,size)
 	# overlap = getOverlap(density,density349)
 	newneuron=UpSampleFromNeuronTree(neuron,2,'../resource/test2.swc')
+	print("")
 	# centroid = getCentroid(neuron,SSbr)

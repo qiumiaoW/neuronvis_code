@@ -405,7 +405,7 @@ if __name__ == '__main__':
 	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,.0])
 	ga.geometry.addIndex(0)
 	ga.geometry.addIndex(1)
-	ga.geometry.drawModel='points'
+	ga.geometry.drawModel='lines'
 	render.setPointSize(2)
 	render.addGeometry(ga.geometry)
 	# render.savepng('../resource/test3.png')
