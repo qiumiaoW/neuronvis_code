@@ -158,6 +158,7 @@ if __name__=="__main__":
     import BoundLaplace
     import json
 
+# In[0] load points
     point=[]
     pointjson=[]
     with open("../resource/newDataall.json") as jsonfile:
@@ -171,14 +172,17 @@ if __name__=="__main__":
             point.append([-50*float(p['B'])+5472/20,50*float(p['D']),z])
             # ga.geometry.addPoint([-1000*float(p['B'])+5472,1000*float(p['D']),float(p['L'])*1000+5700],[random.random()+0.5,random.random()+0.5,random.random()+0.5])
 
+# In[1] create surface and flatmap
 
     flatenPara=createSurfaceGraph()
 
     # createFlatmap(flatenPara)
 
+#In[2] test map2Flatmap
     # p2d = map2Flatmap(flatenPara,np.array([1024,228,3000]))
-
     # print(p2d)
+
+#In[3] get data for streamline
     iondata = IONData.IONData()
 
     res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
@@ -194,19 +198,18 @@ if __name__=="__main__":
     resdv2,dv2Path=iondata.getFileFromServer('dv2.nrrd')
     dv2,dv2header = nrrd.read(dv2Path)
 
+    dv0=dv0.astype(np.float32)/1000-1
+    dv1=dv1.astype(np.float32)/1000-1
+    dv2=dv2.astype(np.float32)/1000-1
+    
+    ######################## dv can also be computed like this
     # relaxation = grid.copy().astype(np.float32)
     # dv0 = np.zeros_like(relaxation)
     # dv1 = np.zeros_like(relaxation)
     # dv2 = np.zeros_like(relaxation)
     # BoundLaplace.computeGradients(grid,relaxation,dv0,dv1,dv2)
 
-    dv0=dv0.astype(np.float32)/1000-1
-    dv1=dv1.astype(np.float32)/1000-1
-    dv2=dv2.astype(np.float32)/1000-1
-
-    # point=[[253,85,208]]
-
-
+#In[4] compute streamlines
     out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,dv2,point)
     index=0
     for p in out:
