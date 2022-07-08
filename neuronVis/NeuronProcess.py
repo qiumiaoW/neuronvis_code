@@ -1,14 +1,87 @@
+from cmath import pi
 import SwcLoader
 import numpy as np
+import math
 import BrainRegion
 from sklearn.neighbors import KernelDensity
 import matplotlib
 matplotlib.use('Qt5Agg') 
 import matplotlib.pyplot as plt
 
+def OrderChildren(neuronTree,edge,parentOrder,currentOrder=-1):
+
+	order = parentOrder
+	if currentOrder>0:
+		edge.order=currentOrder
+	else:
+		if edge.angle>45:
+			order+=1
+		else:
+			order=parentOrder
+		edge.order=order
+	children={}
+	tranverseEdge=[]
+	maxlength=0
+	for tail in edge.data[len(edge.data)-1].children:
+		for edge0 in neuronTree.edges:
+
+			if tail == edge0.data[1] :
+				children[tail]=edge0
+				if maxlength<len(edge0.data):
+					maxlength = len(edge0.data)
+	for tail,edge0 in children.items():
+		if len(edge0.data)>maxlength/20:
+			tranverseEdge.append(edge0)
+		else:
+			OrderChildren(neuronTree,edge0,order,order+1)
+	if len(tranverseEdge)==1:
+		OrderChildren(neuronTree,tranverseEdge[0],order,order)
+	else:
+		for edge0 in tranverseEdge:
+			OrderChildren(neuronTree,edge0,order)
+
+
+	# print(head,"not in edges")
+
 # by branch angle
 def CalculateBranchOrder(neuronTree):
+	for edge in neuronTree.edges:
+		if edge.data[0].type==1:
+			edge.order=0
+			continue
+		#current angle
+		currentAngle=0
+		vector = None
+		if len(edge.data)>1:
+			vector = np.array(edge.data[1].xyz)-np.array(edge.data[0].xyz)
+			if len(edge.data)>2:
+				vector = np.array(edge.data[int(len(edge.data)/2)].xyz) - np.array(edge.data[0].xyz)
+		elif len(edge.data[0].children)>0:
+			vector = np.array(edge.data[0].children[0].xyz) - np.array(edge.data[0].xyz)
 
+
+
+		parentVector=None
+		if edge.data[0].parent is not None and edge.data[0].parent.parent is not None:
+			parentVector = np.array(edge.data[0].parent.xyz) - np.array(edge.data[0].parent.parent.xyz)
+
+		if vector is not None and parentVector is not None:
+			angle= math.acos(np.dot(vector/np.linalg.norm(vector),parentVector/np.linalg.norm(parentVector)))
+			angle *= 180/pi
+			edge.angle=angle
+	
+	# neuronTree.root
+	for edge in neuronTree.edges:
+		if  neuronTree.root ==edge.data[0]:
+			OrderChildren(neuronTree,edge,0)
+	for i in range(len(neuronTree.edges)):
+		if neuronTree.maxOrder<neuronTree.edges[i].order:
+			neuronTree.maxOrder=neuronTree.edges[i].order
+		if neuronTree.edges[i].order==-1:
+			print(neuronTree.edges[i])
+	print("done")
+
+def CalculateBranchMaxDepth(neuronTree):
 	pass
 
 def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
@@ -147,7 +220,8 @@ if __name__ == "__main__":
 	
 	iondata=IONData.IONData()
 	
-	neuron = iondata.getNeuronTreeByID('sample', 'AA0002.swc')
+	neuron = iondata.getNeuronTreeByID('200313', '083.swc')
+	CalculateBranchOrder(neuron)
 	neuron349 = iondata.getNeuronTreeByID('sample', 'AA0349.swc')
 
 	p = np.array(neuron.xyz)

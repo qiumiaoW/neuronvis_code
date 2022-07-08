@@ -29,7 +29,10 @@ class Edge:
             self.data=[]
         else:
             self.data=[point]
-        pass
+        self.order=-1
+        self.angle=0
+        self.maxDepth=-1
+        
     def addPoint(self,point):
         self.data.append(point)
         
@@ -47,7 +50,7 @@ class NeuronTree:
         self.somaHide=False
         self.axonHide=False
         self.dendriteHide=False
-        
+        self.maxOrder=-1
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:

@@ -29,11 +29,13 @@ class BrainRegion:
 				self.parentID=self.json[0]['parent_structure_id']
 				self.name=self.json[0]['acronym']
 				self.childrenjson=self.json[0]['children']
+				self.st_level=self.json[0]['st_level']
 		else:
 			self.ID=jsonobj['id']
 			self.parentID=jsonobj['parent_structure_id']
 			self.name=jsonobj['acronym']
 			self.childrenjson=jsonobj['children']
+			self.st_level=jsonobj['st_level']
 			pass
 
 		self.parse(self.childrenjson)
