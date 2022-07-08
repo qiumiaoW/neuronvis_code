@@ -197,6 +197,11 @@ def CreateStreamline(grid,dv0,dv1,dv2,v0,v1,v2,h=0.1):
 def ComputeStreamlines(grid,dv0,dv1,dv2,points,h=0.1):
     out=[]
     for point in points:
+        if point[0]>=660-1 or point[1]>=400 or point[2]>=285:
+            print("not in the boundary range")
+            print(point)
+            out.append([0,[0,0,0],[0,0,0]])
+            continue
         grid_position = FastTrilinearInterpolant(grid, point) 
         if grid_position!=5:
             print("not in the boundary range")

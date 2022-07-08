@@ -20,6 +20,7 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 from matplotlib.patches import Patch
 import Visual as nv
+import json
 
 
 iondata = IONData.IONData()
@@ -71,10 +72,14 @@ brproperty=BR.RegionProperty(copy.deepcopy(br))
 brpropertyLeft = BR.RegionProperty(copy.deepcopy(br))
 brpropertyRight = BR.RegionProperty(copy.deepcopy(br))
 # In[3]
-neuronList_ = neuronList_SS
-regionNameColor = ['SS', [0.5,1.0,0.5]]
-# neuronList_ = neuronList_VIS
-# regionNameColor = ['VIS', [1.0,0.5,0.5]]
+# neuronList_ = neuronList_SS
+# regionNameColor = ['SS', [0.5,1.0,0.5]]
+# cutTree = 6
+
+neuronList_ = neuronList_VIS
+regionNameColor = ['VIS', [1.0,0.5,0.5]]
+cutTree = 6.61
+
 subbr = []
 for neuron in neuronList_:
     property_ = iondata.getNeuronPropertyByID(
@@ -141,6 +146,11 @@ ndf=(np.log2(df/1000+1))
 ndf['Parent'] = parentbrIpsi + parentbrContra
 print(ndf)
 parent_ = ndf.pop('Parent')
+# In[]
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+
 # In[5]
 dfT = ndf.T
 Z = hierarchy.linkage(dfT,  method='average',
@@ -172,6 +182,7 @@ ax = fig.add_subplot(2, 2, 3)
 ax.set_xlabel("Cluster number")
 ax.set_ylabel("Distance")  
 ax.scatter(clusterNum,Z[1:,2])
+# fig.savefig(dirName+regionNameColor[0]+'clusterScore_3.pdf')
 plt.show()
 
 # In[5-2]
@@ -179,7 +190,7 @@ temp = max(score)
 maxScoreInd = score.index(temp)
 print(Z[maxScoreInd+1,2])
 # cluster = hierarchy.cut_tree(Z, height=Z[maxScoreInd+1,2]) # automatic
-cluster = hierarchy.cut_tree(Z, height=6) # Customized
+cluster = hierarchy.cut_tree(Z, height=cutTree) # Customized, height=6 for SS, height=6.61 for VIS
 dfT['Cluster'] = cluster
 clusterTag = sorted(np.unique(cluster))
 print(clusterTag)
@@ -187,7 +198,7 @@ cluster_ = dfT.pop("Cluster")
 # In[2]
 lut1 = dict(zip(parent_.unique(), sns.color_palette("tab10",len(parentbrUnique))*2))
 c_parent = parent_.map(lut1)
-lut2 = dict(zip(cluster_.unique(),sns.color_palette("Set3", len(clusterTag))))
+lut2 = dict(zip(cluster_.unique(),sns.diverging_palette(0,30, s=100, l=20, n=len(clusterTag))))
 c_cluster = cluster_.map(lut2)
 # colors = pd.concat([c_parent, c_cluster],axis=1,ignore_index=False)
 g = sns.clustermap(ndf, fmt="d", metric='euclidean', method='average', cmap='plasma',
@@ -199,16 +210,21 @@ lut = dict(zip(pd.Series(parentbr_).unique(), species.unique()))
 handles = [Patch(facecolor=lut[Key]) for Key in lut]
 plt.legend(handles, lut, title='Parent',
            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
+
+# species = pd.Series(data = c_cluster)
+# lut = dict(zip(pd.Series(cluster_).unique(), species.unique()))
+# handles = [Patch(facecolor=lut[Key]) for Key in lut]
+# plt.legend(handles, lut, title='Cluster',
+#             bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
+fig = g.fig
+fig.savefig(dirName+regionNameColor[0]+'clusterHeatmap_3_parentLegend.pdf')
     
 # In[6] show neuron
-dirName = "../resource/SS_clusterEuclidean"
-if not os.path.exists(dirName):
-    os.mkdir(dirName)
 clusterSorted = cluster_.sort_values()
 neuronvis = nv.neuronVis((800,600))
 jj = 0
 for tag in clusterTag:
-    list_ =[]
+    clusterNeuronList =[]
     for ii in range(jj,len(clusterSorted)):
         print(ii)
         if clusterSorted[ii] == tag:
@@ -216,29 +232,33 @@ for tag in clusterTag:
             temp = {}
             temp['sampleid'] = sampleid
             temp['name'] = name
-            list_.append(temp)
+            clusterNeuronList.append(temp)
             jj = ii
             if ii == len(clusterSorted)-1:
-                neuronvis.addNeuronByList(list_,mirrorToRight=True)
+                with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
+                    json.dump(clusterNeuronList, result_file) 
+                neuronvis.addNeuronByList(clusterNeuronList,mirrorToRight=True)
                 neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
                 neuronvis.render.setLineWidth(1)
                 neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-                neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_dorsal.png').format(tag))
+                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_dorsal.png').format(tag))
                 neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-                neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_left.png').format(tag))
+                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_left.png').format(tag))
                 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-                neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_posterior.png').format(tag))
+                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_posterior.png').format(tag))
                 neuronvis.clear() 
         else:
-            neuronvis.addNeuronByList(list_,mirrorToRight=True)
+            with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
+                json.dump(clusterNeuronList, result_file)   
+            neuronvis.addNeuronByList(clusterNeuronList,mirrorToRight=True)
             neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
             neuronvis.render.setLineWidth(1)
             neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-            neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_dorsal.png').format(tag))
+            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_dorsal.png').format(tag))
             neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-            neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_left.png').format(tag))
+            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_left.png').format(tag))
             neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-            neuronvis.render.savepng((dirName+'/'+'neuronSS_cluster_{:0>3d}_posterior.png').format(tag))
+            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_posterior.png').format(tag))
             neuronvis.clear() 
             jj += 1
             break

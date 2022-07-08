@@ -1,0 +1,137 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Thu Jul  7 09:09:48 2022
+
+@author: Xie
+"""
+
+import sys
+import copy
+import os
+sys.path.append(os.getcwd()+"/../neuronVis")
+import json
+import IONData
+import Flatmap
+import BoundLaplace
+import nrrd
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
+layerName = ['L1','L2/3','L4','L5','L6']
+
+iondata = IONData.IONData()
+
+flatenPara=Flatmap.createSurfaceGraph()
+
+res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
+grid,header = nrrd.read(gridpath)
+
+resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
+relaxation,relaxationheader = nrrd.read(RelaxationPath)
+
+resdv0,dv0Path=iondata.getFileFromServer('dv0.nrrd')
+dv0,dv0header = nrrd.read(dv0Path)
+resdv1,dv1Path=iondata.getFileFromServer('dv1.nrrd')
+dv1,dv1header = nrrd.read(dv1Path)
+resdv2,dv2Path=iondata.getFileFromServer('dv2.nrrd')
+dv2,dv2header = nrrd.read(dv2Path)
+
+dv0=dv0.astype(np.float32)/1000-1
+dv1=dv1.astype(np.float32)/1000-1
+dv2=dv2.astype(np.float32)/1000-1
+
+# In[0]
+fnameList = ['cluster_000','cluster_001','cluster_002','cluster_003','cluster_004',
+             'cluster_005','cluster_006','cluster_007','cluster_008','cluster_009',
+             'cluster_010','cluster_011']
+for fname in fnameList[0]:
+    with open('../resource/SS_clusterEuclidean/SS_neuronList_'+fname+'.json', 'r') as result_file:
+        neuronList = json.load(result_file)
+    neuron1 = neuronList[0]
+    # In[1] get point in axon
+    tree = iondata.getNeuronTreeByID(neuron1['sampleid'],neuron1['name'])
+    
+    fig = plt.figure()
+    ax = plt.axes()
+    soma = []
+    for edge in tree.edges:
+        point = []
+        for p in edge:
+            z =float(p.z)/20
+            if z > 285:
+                z = 570 - z
+            point.append([float(p.x)/20, float(p.y)/20, z])
+        
+        # In[2] depth of point
+            
+        out=BoundLaplace.ComputeStreamlines(copy.deepcopy(grid),copy.deepcopy(dv0),copy.deepcopy(dv1),
+                                            copy.deepcopy(dv2),copy.deepcopy(point))
+        
+        newPoint = []
+        ii = 0
+        for p in out:
+            depth = out[ii][0]*20
+            if depth != 0:
+                newPoint.append([point[ii][0],out[ii][0]*20,point[ii][2]])
+            ii += 1
+        if newPoint == []:
+            if soma == []:
+                break
+            else:
+                continue
+        # In[3] 2D plot of neuron in isocortex
+        ax.plot(np.array(newPoint)[:,0],np.array(newPoint)[:,1],ls='-',c='k',zorder=0)
+        if soma == []:
+            soma = newPoint[0]
+    if soma ==[]:
+        continue
+    ax.scatter(np.array(soma)[0],np.array(soma)[1],s=50,c='r',alpha=0.6,zorder=1)
+    ax.invert_yaxis() 
+    plt.xticks(ticks=[])
+    plt.yticks(ticks=[])
+    # plt.yticks(layer,layerName)
+    # ax.set_yticks(layer)
+    # ax.set_yticlabels(layerName)
+    plt.box(on=False)
+    
+    # In[4] layer shade
+    fontsize = 10
+    ii = 0
+    ymin = 0
+    tx = ax.get_xlim()[0]*1.04 + ax.get_xlim()[1]*(-0.04)
+    
+    for ln in layerName:
+        ymax = layer[ii]
+        ymean = (ymin + ymax) / 2    
+        if (ii % 2) == 0:
+            ax.axhspan(ymin, ymax, color='grey', alpha=0.4, linewidth=0)
+        else:
+            ax.axhspan(ymin, ymax, color='grey', alpha=0.1, linewidth=0)
+        if fontsize>0:
+            ax.text(tx, ymean, ln, fontdict={'va':'center', 'ha':'right', 'fontsize':fontsize})    
+        ymin = ymax
+        ii += 1
+    # In [5] save fig
+    fig.savefig('../resource/SS_clusterEuclidean/'+fname+'demoNeuron.pdf')
+    print(fname)
+
+# In[5] 
+# fig = plt.figure()
+# ax = plt.axes()
+# soma = False
+# for edge in tree.edges:
+#     point = []
+#     for p in edge:
+#         point.append([p.x, p.y, p.z])
+#         if soma == False:
+#             ax.scatter(p.x,p.y,s=50,c='r',alpha=0.6,zorder=1)
+#             soma = True
+        
+#     ax.plot(np.array(point)[:,0],np.array(point)[:,1],ls='-',c='k',zorder=0)
+# plt.xticks(ticks=[])
+# plt.yticks(ticks=[])
+# plt.box(on=False)    
+# plt.show()
+# fig.savefig('../resource/SS_clusterEuclidean/'+fname+'demoNeuron_rawXY.pdf')
