@@ -6,6 +6,7 @@ from vispy import app,gloo,io
 from SwcLoader import *
 from GeometryAdapter import GeometryAdapter 
 from IONData import IONData
+import NeuronProcess
 if hasattr(sys.modules[__name__], '__file__'):
 	_file_name = __file__
 else:
@@ -50,6 +51,7 @@ class neuronVis:
 		ga.geometry.name=sampleid+'-'+neuronid
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
+	
 	def addNeuron(self,name,color=[1.0,1.0,1.0],mirrorToRight=False):
 		ga = GeometryAdapter()
 		ga.setMirrorToRight(mirrorToRight)
@@ -58,7 +60,15 @@ class neuronVis:
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-		pass
+	def addNeuronTree(self,neuronTree,name,color=[1.0,1.0,1.0],mirrorToRight=False):
+		ga = GeometryAdapter()
+		ga.setMirrorToRight(mirrorToRight)
+		ga.parse(neuronTree)
+		ga.geometry.name=name
+		ga.geometry.color=color
+		self.neurons[name]=ga.geometry
+		self.render.addGeometry(ga.geometry,color)
+
 	def addRegion(self,name,color=[1.0,1.0,1.0]):
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
@@ -111,12 +121,16 @@ if __name__=="__main__":
 	# neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
 	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
 	iondata = IONData()
-
-	neuronvis.addNeuronByID('200313','083.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
-	neuronvis.render.setView('posterior')
-	neuronvis.render.savepng('../resource/test3.png')
-	neuronvis.render.setView('dorsal')
-	neuronvis.render.savepng('../resource/test4.png')
+	neurons = iondata.getNeuronListBySampleID('211988')
+	for neuron in neurons:
+		neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+		NeuronProcess.CalculateBranchOrder(neuronT)
+		neuronvis.addNeuronTree(neuronT,'200313-083.swc')
+	# neuronvis.addNeuronByID('200313','083.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
+	# neuronvis.render.setView('posterior')
+	# neuronvis.render.savepng('../resource/test3.png')
+	# neuronvis.render.setView('dorsal')
+	# neuronvis.render.savepng('../resource/test4.png')
 	# neuronvis.clear()
 	# neuronvis.render.setBackgroundColor([1.0,1.0,1.0])
 	# neuronvis.render.savepng('../resource/test4.png')

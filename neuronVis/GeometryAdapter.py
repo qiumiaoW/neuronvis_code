@@ -70,9 +70,9 @@ class GeometryAdapter:
 
 		for edge in neuron.edges:
 			edgestart=0
-			if edge[0].type!=3:
+			if edge.data[0].type!=3:
 				continue
-			for point in edge:
+			for point in edge.data:
 
 				xyz = point.xyz.copy()
 				if mirror:
@@ -98,13 +98,15 @@ class GeometryAdapter:
 
 		for edge in neuron.edges:
 			edgestart=0
-			if edge[0].type!=1 and edge[0].type!=2 and edge[0].type!=0:
+			if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0:
 				continue
-			for point in edge:
+			for point in edge.data:
 
 				xyz = point.xyz.copy()
 				if mirror:
 					xyz[2]=11400-xyz[2]
+				# intensity = 1-float(edge.order)/(neuron.maxOrder/3)
+				# axon.addPoint(xyz,color=[intensity,intensity,intensity])
 				axon.addPoint(xyz)
 				if edgestart>0:
 					axon.addIndex(start-1)
@@ -116,6 +118,8 @@ class GeometryAdapter:
 					xyz = child.xyz.copy()
 					if mirror:
 						xyz[2]=11400-xyz[2]
+					# intensity = 1-float(edge.order)/(neuron.maxOrder+1)
+					# axon.addPoint(xyz,color=[intensity,intensity,intensity])
 					axon.addPoint(xyz)
 					axon.addIndex(start-1)
 					axon.addIndex(start)
