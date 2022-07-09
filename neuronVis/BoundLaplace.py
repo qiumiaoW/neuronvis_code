@@ -100,10 +100,10 @@ def FastTrilinearInterpolant(image,point):
     w=point[2]-k
     
     # get the four differences in the u direction
-    du00 = coefs[4] - coefs[0]
-    du01 = coefs[5] - coefs[1]
-    du10 = coefs[6] - coefs[2]
-    du11 = coefs[7] - coefs[3]
+    du00 = int(coefs[4]) - int(coefs[0])
+    du01 = int(coefs[5]) - int(coefs[1])
+    du10 = int(coefs[6]) - int(coefs[2])
+    du11 = int(coefs[7]) - int(coefs[3])
 
     # reduce to a 2D problem by interpolating in the u direction
     c00 = coefs[0] + u * du00
