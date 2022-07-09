@@ -59,8 +59,6 @@ def CalculateBranchOrder(neuronTree):
 		elif len(edge.data[0].children)>0:
 			vector = np.array(edge.data[0].children[0].xyz) - np.array(edge.data[0].xyz)
 
-
-
 		parentVector=None
 		if edge.data[0].parent is not None and edge.data[0].parent.parent is not None:
 			parentVector = np.array(edge.data[0].parent.xyz) - np.array(edge.data[0].parent.parent.xyz)
@@ -82,6 +80,8 @@ def CalculateBranchOrder(neuronTree):
 	print("done")
 
 def CalculateBranchMaxDepth(neuronTree):
+	for edge in neuronTree.edges:
+		pass
 	pass
 
 def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
@@ -221,7 +221,7 @@ if __name__ == "__main__":
 	iondata=IONData.IONData()
 	
 	neuron = iondata.getNeuronTreeByID('200313', '083.swc')
-	CalculateBranchOrder(neuron)
+	CalculateBranchMaxDepth(neuron)
 	neuron349 = iondata.getNeuronTreeByID('sample', 'AA0349.swc')
 
 	p = np.array(neuron.xyz)
