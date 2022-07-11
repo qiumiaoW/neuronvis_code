@@ -29,11 +29,15 @@ class BrainRegion:
 				self.parentID=self.json[0]['parent_structure_id']
 				self.name=self.json[0]['acronym']
 				self.childrenjson=self.json[0]['children']
+				self.st_level=self.json[0]['st_level']
 		else:
 			self.ID=jsonobj['id']
 			self.parentID=jsonobj['parent_structure_id']
 			self.name=jsonobj['acronym']
+			if jsonobj['acronym']=='fiber tracts':
+				self.name = 'fibertracts'
 			self.childrenjson=jsonobj['children']
+			self.st_level=jsonobj['st_level']
 			pass
 
 		self.parse(self.childrenjson)
@@ -56,7 +60,7 @@ class BrainRegion:
 		pointsin=[]
 		self.annotation()
 		for point in points:
-			z=int(point.z/10) if self.mid_z>int(point.z/10) else self.mid_z*2-int(point.z/10)
+			z=int(point.z/10) if self.mid_z>int(point.z/10) else self.mid_z*2-1-int(point.z/10)
 			if self.readdata[int(point.x/10),int(point.y/10),z]:
 				pointsin.append(point)
 		return pointsin

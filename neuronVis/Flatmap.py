@@ -81,6 +81,44 @@ def createSurfaceGraph():
         flatenPara = joblib.load('../resource/flatenPara.pkl')
     return flatenPara
 
+def map2Flatmap(flatenPara,point,findNearest=False):
+    if point[0]==0 and point[1]==0 and point[2]==0:
+        return [0,0]
+    verts = flatenPara[0]
+    flag_vertex_superficial = flatenPara[1]
+    length = flatenPara[2]
+
+    anchor_center = [649,57, 349]
+    iVertex =-1
+    index = np.where((verts == point).all(axis=1))[0]
+    
+    if index.size<1:
+        print("not in boundary")
+        if not findNearest:
+            return 
+        else:
+            dist = np.sum((verts-point)**2,axis=1)
+            iVertex = np.argmin(dist)
+            pass
+    else:
+        iVertex =index[0]
+    if flag_vertex_superficial[iVertex]==0:
+        print("not in up boundary")
+    tmpRow=verts[iVertex,0]
+    tmpCol=verts[iVertex,1]
+    tmpSlice=verts[iVertex,2]
+    d = np.sqrt((anchor_center[0] - tmpRow)**2 + (anchor_center[2] - tmpSlice)**2);
+    p2d=[]
+    if d == 0:
+        p2d= [800, 800]
+        return p2d
+    # print(iVertex)
+    if iVertex not in length or length[iVertex] > 1000:
+        return p2d
+    tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
+    p2d = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800]
+    return p2d
+ 
 def createFlatmap(flatenPara):
     iondata = IONData.IONData()
     res,annotationPath= iondata.getAnnotation()
@@ -106,7 +144,7 @@ def createFlatmap(flatenPara):
             continue;
         # print(iVertex)
         if iVertex not in length or length[iVertex] > 1000:
-                continue;
+            continue;
         tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
         coordinate_flatmap[iVertex, :] = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800]
         # print(tmpRow,tmpCol,tmpSlice)
@@ -116,11 +154,70 @@ def createFlatmap(flatenPara):
     print('write the flatmap to ../resource/flatmap.nrrd')
 
 if __name__=="__main__":
+    import numpy as np
+    import BoundLaplace
+    import json
+
+# In[0] load points
+    point=[]
+    pointjson=[]
+    with open("../resource/newDataall.json") as jsonfile:
+        pointjson=json.load(jsonfile)
+        # print(json[0])
+        index=0
+        for p in pointjson:
+            z=float(p['L'])*50+5700/20
+            if z>285:
+                z=570-z
+            point.append([-50*float(p['B'])+5472/20,50*float(p['D']),z])
+            # ga.geometry.addPoint([-1000*float(p['B'])+5472,1000*float(p['D']),float(p['L'])*1000+5700],[random.random()+0.5,random.random()+0.5,random.random()+0.5])
+
+# In[1] create surface and flatmap
 
     flatenPara=createSurfaceGraph()
 
-    createFlatmap(flatenPara)
+    # createFlatmap(flatenPara)
 
+#In[2] test map2Flatmap
+    # p2d = map2Flatmap(flatenPara,np.array([1024,228,3000]))
+    # print(p2d)
 
+#In[3] get data for streamline
+    iondata = IONData.IONData()
 
+    res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
+    grid,header = nrrd.read(gridpath)
 
+    resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
+    relaxation,relaxationheader = nrrd.read(RelaxationPath)
+
+    resdv0,dv0Path=iondata.getFileFromServer('dv0.nrrd')
+    dv0,dv0header = nrrd.read(dv0Path)
+    resdv1,dv1Path=iondata.getFileFromServer('dv1.nrrd')
+    dv1,dv1header = nrrd.read(dv1Path)
+    resdv2,dv2Path=iondata.getFileFromServer('dv2.nrrd')
+    dv2,dv2header = nrrd.read(dv2Path)
+
+    dv0=dv0.astype(np.float32)/1000-1
+    dv1=dv1.astype(np.float32)/1000-1
+    dv2=dv2.astype(np.float32)/1000-1
+    
+    ######################## dv can also be computed like this
+    # relaxation = grid.copy().astype(np.float32)
+    # dv0 = np.zeros_like(relaxation)
+    # dv1 = np.zeros_like(relaxation)
+    # dv2 = np.zeros_like(relaxation)
+    # BoundLaplace.computeGradients(grid,relaxation,dv0,dv1,dv2)
+
+#In[4] compute streamlines
+    out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,dv2,point)
+    index=0
+    for p in out:
+        p2d = map2Flatmap(flatenPara,np.array(p[1])*2,True)
+        print("point:",index,p2d)
+        pointjson[index]['flatmap']=p2d
+        index+=1
+    with open("../resource/injectout.json","w") as f:
+        json.dump(pointjson,f)
+    print("test")
+    

@@ -1,5 +1,6 @@
 import nrrd
 import IONData
+import numpy as np
 
 
 
@@ -99,10 +100,10 @@ def FastTrilinearInterpolant(image,point):
     w=point[2]-k
     
     # get the four differences in the u direction
-    du00 = coefs[4] - coefs[0]
-    du01 = coefs[5] - coefs[1]
-    du10 = coefs[6] - coefs[2]
-    du11 = coefs[7] - coefs[3]
+    du00 = int(coefs[4]) - int(coefs[0])
+    du01 = int(coefs[5]) - int(coefs[1])
+    du10 = int(coefs[6]) - int(coefs[2])
+    du11 = int(coefs[7]) - int(coefs[3])
 
     # reduce to a 2D problem by interpolating in the u direction
     c00 = coefs[0] + u * du00
@@ -125,14 +126,16 @@ def FastTrilinearInterpolant(image,point):
     value = c0 + w * dw
     return value
 
-def CreateStreamline(grid,dv0,dv1,dv2,v0,v1,v2,h):
+def CreateStreamline(grid,dv0,dv1,dv2,v0,v1,v2,h=0.1):
     h_negative = h * -1
     oldpoint = [v0,v1,v2]
     point=[0,0,0]
     stream_length=0
     counter=0
     grid_position = FastTrilinearInterpolant(grid, oldpoint)
+    outerPoint=oldpoint
     while grid_position<9.99:
+        outerPoint = oldpoint
         newv0 = FastTrilinearInterpolant(dv0, oldpoint)
         newv1 = FastTrilinearInterpolant(dv1, oldpoint)
         newv2 = FastTrilinearInterpolant(dv2, oldpoint)
@@ -162,7 +165,9 @@ def CreateStreamline(grid,dv0,dv1,dv2,v0,v1,v2,h):
     real_line_distance = 0
     counter=0
     stream_lengthtwo=0
+    innerPoint =oldpoint
     while grid_position > 0.01:
+        innerPoint =oldpoint
         newv0 = FastTrilinearInterpolant(dv0, oldpoint)
         newv1 = FastTrilinearInterpolant(dv1, oldpoint)
         newv2 = FastTrilinearInterpolant(dv2, oldpoint)
@@ -187,11 +192,20 @@ def CreateStreamline(grid,dv0,dv1,dv2,v0,v1,v2,h):
                                         (newv2-v2)*(newv2-v2) )
             if stream_lengthtwo > (4.0*real_line_distance):
                 grid_position = 0.0
-    return( stream_lengthtwo)
+    return stream_length,outerPoint,innerPoint
 
-def ComputeStreamlines(grid,dv0,dv1,dv2,points,h):
+def ComputeStreamlines(grid,dv0,dv1,dv2,points,h=0.1):
+    out=[]
     for point in points:
-        CreateStreamline(grid, dv0, dv1, dv2,point[0],point[1],point[2], h)
+        grid_position = FastTrilinearInterpolant(grid, point) 
+        if grid_position!=5:
+            print("not in the boundary range")
+            print(point)
+            out.append([0,[0,0,0],[0,0,0]])
+            continue
+        length,outerpoint,innerpoint = CreateStreamline(grid, dv0, dv1, dv2,point[0],point[1],point[2], h)
+        out.append([length,outerpoint,innerpoint ])
+    return out
 
 def ComputeAllStreamlines(grid,out,dv0,dv1,dv2,h=0.1):
     nv0=grid.shape[0]
@@ -202,7 +216,7 @@ def ComputeAllStreamlines(grid,out,dv0,dv1,dv2,h=0.1):
         for v1 in range(nv1):
             for v2 in range(nv2):
                 if grid[v0,v1,v2] > 0 and grid[v0,v1,v2] < 10:
-                    out[v0,v1,v2] = CreateStreamline(grid, dv0, dv1, dv2,
+                    out[v0,v1,v2],op,ip = CreateStreamline(grid, dv0, dv1, dv2,
                                                 v0,v1,v2, h)
                     # print(out[v0,v1,v2])
                 else:
