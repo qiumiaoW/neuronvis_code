@@ -114,7 +114,7 @@ if __name__=="__main__":
 	neurons = iondata.getNeuronListBySampleID('211988')
 	for neuron in neurons:
 		neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-		NeuronProcess.CalculateBranchOrder(neuronT)
+		NeuronProcess.CalculateBranchMaxDepth(neuronT)
 		neuronvis.addNeuronTree(neuronT,'200313-083.swc')
 	# neuronvis.addNeuronByID('200313','083.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
 	# neuronvis.render.setView('posterior')

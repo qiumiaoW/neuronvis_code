@@ -32,7 +32,7 @@ class Edge:
         self.order=-1
         self.angle=0
         self.maxDepth=-1
-        
+        self.children=[]
     def addPoint(self,point):
         self.data.append(point)
         
@@ -54,20 +54,20 @@ class NeuronTree:
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:
-            if len(line)==0 or line[0] is '#':
+            if len(line)==0 or line[0] == '#':
                 continue
             p=list(map(float,(line.split())))
             self.swc[int(p[0])]=Point(p)
         # self.swc.pop()
         self.parseswc()
 
-    def readFile(self,filename=''):
+    def readFile(self,filename='',spliter='\n'):
 
         with open(filename, "r") as f:
             text_lines = f.read()
-            swclines=text_lines.split('\n')
+            swclines=text_lines.split(spliter)
             for line in swclines:
-                if len(line)==0 or line[0] is '#':
+                if len(line)==0 or line[0] == '#':
                     continue
                 p=list(map(float,(line.split())))
                 self.swc[int(p[0])]=Point(p)
@@ -83,6 +83,11 @@ class NeuronTree:
         for edge in self.edges:
             if len(edge.data[len(edge.data)-1].children)==0:
                 self.terminals.append(edge.data[len(edge.data)-1])
+        for edge in self.edges:
+            for tail in edge.data[len(edge.data)-1].children:
+                for edge0 in self.edges:
+                    if tail==edge0.data[1]:
+                        edge.children.append(edge0)
 
     def getEdges(self):
         for index,point in self.swc.items():
