@@ -61,15 +61,15 @@ class NeuronTree:
         # self.swc.pop()
         self.parseswc()
 
-    def readFile(self,filename='',spliter='\n'):
+    def readFile(self,filename='',spliter=' '):
 
         with open(filename, "r") as f:
             text_lines = f.read()
-            swclines=text_lines.split(spliter)
+            swclines=text_lines.split('\n')
             for line in swclines:
                 if len(line)==0 or line[0] == '#':
                     continue
-                p=list(map(float,(line.split())))
+                p=list(map(float,(line.split(spliter))))
                 self.swc[int(p[0])]=Point(p)
         self.parseswc()
 
