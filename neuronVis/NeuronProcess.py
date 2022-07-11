@@ -79,9 +79,12 @@ def CalculateBranchOrder(neuronTree):
 			print(neuronTree.edges[i])
 	print("done")
 
+def DepthChildren(neuronTree,edge):
+	pass
+
 def CalculateBranchMaxDepth(neuronTree):
 	for edge in neuronTree.edges:
-		pass
+		pass	
 	pass
 
 def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
