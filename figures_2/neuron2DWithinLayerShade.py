@@ -16,6 +16,7 @@ import BoundLaplace
 import nrrd
 import numpy as np
 import matplotlib.pyplot as plt
+from NeuronProcess import UpSampleFromNeuronTree as US
 
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
@@ -28,8 +29,8 @@ flatenPara=Flatmap.createSurfaceGraph()
 res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
 grid,header = nrrd.read(gridpath)
 
-resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
-relaxation,relaxationheader = nrrd.read(RelaxationPath)
+# resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
+# relaxation,relaxationheader = nrrd.read(RelaxationPath)
 
 resdv0,dv0Path=iondata.getFileFromServer('dv0.nrrd')
 dv0,dv0header = nrrd.read(dv0Path)
@@ -52,13 +53,14 @@ for fname in [fnameList[0]]:
     neuron1 = neuronList[0]
     # In[1] get point in axon
     tree = iondata.getNeuronTreeByID(neuron1['sampleid'],neuron1['name'])
-    
+    # newTree = US(tree,20)
     fig = plt.figure()
     ax = plt.axes()
     soma = []
     for edge in tree.edges:
         point = []
-        for p in edge:
+        for ii in range(0,len(edge.data),10):
+            p = edge.data[ii]
             z =float(p.z)/20
             if z > 285:
                 z = 570 - z
@@ -115,7 +117,7 @@ for fname in [fnameList[0]]:
         ymin = ymax
         ii += 1
     # In[5] save fig
-    # fig.savefig('../resource/SS_clusterEuclidean/'+fname+'demoNeuron.pdf')
+    # fig.savefig('../resource/SS_clusterEuclidean/'+fname+'demoNeuron_2.pdf')
     # print(fname)
 
 # In[5] 
@@ -166,4 +168,28 @@ for fname in [fnameList[0]]:
 # ax.invert_yaxis()     
 
 # fig.savefig('../resource/SS_clusterEuclidean/'+'testLine.pdf') 
-    
+
+# In[]
+# import numpy as np
+# from scipy.interpolate import interpn
+# arr = np.random.random((3,3,3))
+# x1 = np.array([0, 1, 2])
+# x2 = np.array([0, 10, 20])
+# x3 = np.array([0, 10, 20])
+# points = (x1, x2, x3)
+
+# xi = (0.1, 9, 19)
+# result = interpn(points, arr, xi)
+
+# # In[]
+# import numpy as np 
+# from scipy.interpolate import griddata
+
+# def func(x, y, z):
+#     return x*(1-x)*np.cos(4*np.pi*x) * (np.sin(4*np.pi*y**2)**2)*z
+
+# points = np.random.rand(10, 3)#实际点坐标
+# values = func(points[:,0], points[:,1],points[:,2])#实际点的值
+
+# xi = np.array([2, 3, 4])
+# grid_z0 = griddata(points, values, xi, method='nearest')#插值计算，计算出插值点的值
