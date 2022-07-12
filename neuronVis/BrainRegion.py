@@ -34,6 +34,8 @@ class BrainRegion:
 			self.ID=jsonobj['id']
 			self.parentID=jsonobj['parent_structure_id']
 			self.name=jsonobj['acronym']
+			if jsonobj['acronym']=='fiber tracts':
+				self.name = 'fibertracts'
 			self.childrenjson=jsonobj['children']
 			self.st_level=jsonobj['st_level']
 			pass
