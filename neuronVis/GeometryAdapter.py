@@ -94,6 +94,8 @@ class GeometryAdapter:
 					start=start+1
 
 	def createAxon(self,axon,neuron,mirror):
+		if neuron.rootAxonEdge is None:
+			return
 		start=0
 
 		for edge in neuron.edges:
@@ -105,7 +107,7 @@ class GeometryAdapter:
 				xyz = point.xyz.copy()
 				if mirror:
 					xyz[2]=11400-xyz[2]
-				# intensity = 1-float(edge.order)/(neuron.maxOrder/3)
+				# intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
 				# axon.addPoint(xyz,color=[intensity,intensity,intensity])
 				axon.addPoint(xyz)
 				if edgestart>0:
@@ -118,7 +120,7 @@ class GeometryAdapter:
 					xyz = child.xyz.copy()
 					if mirror:
 						xyz[2]=11400-xyz[2]
-					# intensity = 1-float(edge.order)/(neuron.maxOrder+1)
+					# intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
 					# axon.addPoint(xyz,color=[intensity,intensity,intensity])
 					axon.addPoint(xyz)
 					axon.addIndex(start-1)

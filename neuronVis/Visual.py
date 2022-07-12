@@ -112,7 +112,7 @@ if __name__=="__main__":
 	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
 	iondata = IONData()
 	neurons = iondata.getNeuronListBySampleID('211988')
-	for neuron in neurons:
+	for neuron in neurons[2:4]:
 		neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
 		NeuronProcess.CalculateBranchMaxDepth(neuronT)
 		neuronvis.addNeuronTree(neuronT,'200313-083.swc')
