@@ -267,12 +267,10 @@ class RenderGL:
 		color=glReadPixels(0,0,self.size[0],self.size[1],GL_RGB,GL_FLOAT)
 		np_arr2=color.copy()
 		np_arr2 = (np_arr2*255).astype(np.ubyte)
-		# np_arr2[:,:,3]=255
 		np_arr2=np_arr2.reshape(self.size[1],self.size[0],3)
-		new_arr = np_arr2.reshape(np_arr2.size)
-		new_arr = new_arr[::-1]
-		new_arr = new_arr.reshape(np_arr2.shape)
-		img = Image.fromarray(new_arr)
+		np_arr2=np.flip(np_arr2,axis=0)
+
+		img = Image.fromarray(np_arr2)
 		img.save(filename)
 		pass
 
@@ -331,6 +329,9 @@ class RenderGL:
 			glfw.swap_buffers(self.window)
 			# Poll for and process events
 			glfw.poll_events()
+
+	def closeWindow(self):
+		glfw.destroy_window(self.window)
 
 	def on_key(self,window, key, scancode, action, mods):
 		if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
@@ -404,7 +405,7 @@ if __name__ == '__main__':
 	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,.0])
 	ga.geometry.addIndex(0)
 	ga.geometry.addIndex(1)
-	ga.geometry.drawModel='points'
+	ga.geometry.drawModel='lines'
 	render.setPointSize(2)
 	render.addGeometry(ga.geometry)
 	# render.savepng('../resource/test3.png')

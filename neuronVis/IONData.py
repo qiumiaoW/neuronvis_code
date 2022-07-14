@@ -191,38 +191,38 @@ class IONData:
 			return [True,filepathstr]
 
 if __name__=="__main__":
-	from scipy.cluster.hierarchy import linkage ,fcluster,fclusterdata,dendrogram
-	from scipy import spatial
+    from scipy.cluster.hierarchy import linkage ,fcluster,fclusterdata,dendrogram
+    from scipy import spatial
 
-	import numpy as np
-	from scipy.spatial import Delaunay
-	import matplotlib.pyplot as plt
+    import numpy as np
+    from scipy.spatial import Delaunay
+    import matplotlib.pyplot as plt
 
-	iondata =IONData()
-	neuronlist=iondata.getNeuronListBySampleID('000002')
-	# AINeuronlist=iondata.getNeuronListBySomaRegion('AI')
-	# print(AINeuronlist)
-	# terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
-	# projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
-	# print(projectPAGNeuronlist)
+    iondata =IONData()
+    neuronlist=iondata.getNeuronListBySampleID('000002')
+    # AINeuronlist=iondata.getNeuronListBySomaRegion('AI')
+    # print(AINeuronlist)
+    # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
+    # projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
+    # print(projectPAGNeuronlist)
 
-	prodf = iondata.getPropertiesDF(neuronlist,True)
-	
-	matData = prodf.values[:,1:].transpose()
-	print(matData)
+    prodf = iondata.getPropertiesDF(neuronlist,True)
+    
+    matData = prodf.values[:,1:].transpose()
+    print(matData)
 
-	# distance = spatial.distance.pdist(matData.astype(float))
-	# linkresult = linkage(distance,method='average',metric='euclidean')
-	# fcluster(linkresult,t=0.99,criterion='inconsistent',depth=2,R=None,monocrit=None)#这个需要先计算linkage，再出结果
-	# print(linkresult)
-	# dendrogram(linkresult,labels=prodf.columns[1:])
-	# plt.xticks(fontsize=12,rotation = 30, ha = 'right')
-	# plt.show()
-	# # g= sns.clustermap(prodf)
-	# swc = iondata.getNeuronByID('192106', '001.swc')
-	# pro = iondata.getNeuronPropertyByID('192106', '001.swc')
-	# iondata.getAnnotation()
-	# loader = NeuronTree()
-	# loader.readSWC(swc)
-	# print(pro)
-	pass
+    # distance = spatial.distance.pdist(matData.astype(float))
+    # linkresult = linkage(distance,method='average',metric='euclidean')
+    # fcluster(linkresult,t=0.99,criterion='inconsistent',depth=2,R=None,monocrit=None)#这个需要先计算linkage，再出结果
+    # print(linkresult)
+    # dendrogram(linkresult,labels=prodf.columns[1:])
+    # plt.xticks(fontsize=12,rotation = 30, ha = 'right')
+    # plt.show()
+    # # g= sns.clustermap(prodf)
+    # swc = iondata.getNeuronByID('192106', '001.swc')
+    # pro = iondata.getNeuronPropertyByID('192106', '001.swc')
+    # iondata.getAnnotation()
+    # loader = NeuronTree()
+    # loader.readSWC(swc)
+    # print(pro)
+    pass

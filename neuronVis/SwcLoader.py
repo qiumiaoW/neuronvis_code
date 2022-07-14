@@ -24,9 +24,15 @@ class Point:
         str(self.y)+","+str(self.z)+","+str(self.ratio)+","+str(self.parentIndex)
         
 class Edge:
-    def __init__(self):
-        self.data=[]
-        pass
+    def __init__(self,point=None):
+        if point is None:
+            self.data=[]
+        else:
+            self.data=[point]
+        self.order=-1
+        self.angle=0
+        self.maxDepth=-1
+        self.children=[]
     def addPoint(self,point):
         self.data.append(point)
         
@@ -43,26 +49,28 @@ class NeuronTree:
         self.somaRadius=100
         self.somaHide=False
         self.axonHide=False
-        
+        self.dendriteHide=False
+        self.maxOrder=-1
+        self.rootAxonEdge=None
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:
-            if len(line)==0 or line[0] is '#':
+            if len(line)==0 or line[0] == '#':
                 continue
             p=list(map(float,(line.split())))
             self.swc[int(p[0])]=Point(p)
         # self.swc.pop()
         self.parseswc()
 
-    def readFile(self,filename=''):
+    def readFile(self,filename='',spliter=' '):
 
         with open(filename, "r") as f:
             text_lines = f.read()
             swclines=text_lines.split('\n')
             for line in swclines:
-                if len(line)==0 or line[0] is '#':
+                if len(line)==0 or line[0] == '#':
                     continue
-                p=list(map(float,(line.split())))
+                p=list(map(float,(line.split(spliter))))
                 self.swc[int(p[0])]=Point(p)
         self.parseswc()
 
@@ -74,12 +82,19 @@ class NeuronTree:
                 self.root=point
         self.getEdges()
         for edge in self.edges:
-            if len(edge[len(edge)-1].children)==0:
-                self.terminals.append(edge[len(edge)-1])
+            if edge.data[0]==self.root and (edge.data[1].type==0 or edge.data[1].type==2):
+                self.rootAxonEdge=edge
+            if len(edge.data[len(edge.data)-1].children)==0:
+                self.terminals.append(edge.data[len(edge.data)-1])
+        for edge in self.edges:
+            for tail in edge.data[len(edge.data)-1].children:
+                for edge0 in self.edges:
+                    if tail==edge0.data[1]:
+                        edge.children.append(edge0)
 
     def getEdges(self):
         for index,point in self.swc.items():
-            if point.parentIndex!=-1:
+            if point.parentIndex!=-1  and self.swc.get(point.parentIndex) is not None:
                 point.parent=self.swc[int(point.parentIndex)]
                 point.parent.children.append(point)
             pass
@@ -90,13 +105,13 @@ class NeuronTree:
 
     def getEdge(self,start):
         for p in start.children:
-            edge=[start]
+            edge=Edge(start)
             edgestart=p
             while len(edgestart.children)==1:
-                edge.append(edgestart)
+                edge.addPoint(edgestart)
                 #del self.swc[edgestart.index]
                 edgestart=edgestart.children[0]
-            edge.append(edgestart)
+            edge.addPoint(edgestart)
             self.edges.append(edge)
             lastp=edgestart
             self.getEdge(lastp)
@@ -135,7 +150,7 @@ class NeuronTree:
         for edge in self.edges:
             x=[]
             y=[]
-            for p in edge:
+            for p in edge.data:
                 z= p.z
                 if mirror:
                     z= 11400-p.z
@@ -157,7 +172,7 @@ class NeuronTree:
         for edge in self.edges:
             x=[]
             y=[]
-            for p in edge:
+            for p in edge.data:
                 x.append(16200-p.x)
                 y.append(10000-p.y)
             plt.plot(x, y,'g-',color='#FFFFFF')
@@ -173,7 +188,7 @@ class NeuronTree:
         for edge in self.edges:
             x=[]
             y=[]
-            for p in edge:
+            for p in edge.data:
                 z= p.z
                 if mirror:
                     z= 11400-p.z
@@ -203,6 +218,6 @@ if __name__ == "__main__":
     tree.plotMPR()
     print(len(tree.edges))
     # for edge in tree.edges:
-    #     print(len(edge))
-        # for p in edge:
+    #     print(len(edge.data))
+        # for p in edge.data:
         #     print(p)
