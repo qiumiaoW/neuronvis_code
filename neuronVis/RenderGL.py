@@ -75,7 +75,7 @@ vertShader="""
 
 			}
 			"""
-fragShder="""
+fragShader="""
 			#version 330 core
 			in vec4 v_color;
 			in vec3 tnorm;
@@ -91,11 +91,51 @@ fragShder="""
 			//	gl_FragColor = v_color;
 			}
 			"""
+vertShader1 = """
+						#version 430 core\n
+						layout(location = 0) in vec3 position;
+					layout(location = 1) in vec3 normal;
+					uniform mat4 model;
+					uniform mat4 view;
+					uniform mat4 projection;
+					uniform vec3 color;
+					out vec3 tnorm;
+					out vec3 light;
+					out vec3 view_direction;
+					out vec3 vertcolor;
+					out float depth;
+					void main(void) {
+						light = normalize( vec4(0.0, 0.0, 1.0,1.0)).xyz;
+						vec4 pos_in_camera = view*model * vec4(position.xyz, 1.0);
+						gl_Position = projection* pos_in_camera;
+						tnorm = normalize((view*model*vec4(normal.xyz, 0.0)).xyz);
+						//tnorm = vNormal.xyz;
+						view_direction = normalize(pos_in_camera.xyz);
+						vertcolor = color;
 
+					}
+					"""
+
+fragShader1 = """
+						#version 430 core\n
+						in vec3 tnorm;
+					in vec3 vertcolor;
+					in vec3 light;
+					in vec3 view_direction;
+
+					out vec4 fColor;
+					void main(void) {
+
+						float diffuse = max((dot((light), (tnorm.xyz))), 0.0)*0.6;
+						fColor = vec4(diffuse, diffuse, diffuse, 0.4) + vec4(vertcolor,0.1)*0.5;
+
+					}
+					"""
 class GeometryGLHandle:
 	def __init__(self):
 		self.submit=False
 		self.program=None
+		self.RenderModel=0
 		pass
 	def setGeometry(self,geometry):
 		self.Geometry = geometry
@@ -104,7 +144,10 @@ class GeometryGLHandle:
 		if not self.submit:
 			## do submit
 			if self.Geometry.drawModel=='triangles' and self.Geometry.type==-1:
-				self.program = glutils.loadShaders(vertShader, fragShder)
+				if self.RenderModel==0:
+					self.program = glutils.loadShaders(vertShader, fragShader)
+				else:
+					self.program = glutils.loadShaders(vertShader1, fragShader1)
 			else:
 				self.program = glutils.loadShaders(neuronVertShader, neuronFragShader)
 			# self.program = glutils.loadShaders(strVS, strFS)
@@ -170,9 +213,10 @@ class GeometryGLHandle:
 		
 
 class RenderGL:
-	def __init__(self,size=(800, 600)):
+	def __init__(self,size=(800, 600),renderModel=0):
 		# time.sleep(20)
 		self.__createWindow__(size)
+		self.RenderModel=renderModel
 		self.size=size
 		self.pointsize=2
 		self.geometries=[]
@@ -180,6 +224,7 @@ class RenderGL:
 		regionFileName=iondata.getFileFromServer('allobj/997.obj')
 		rootmesh = self.loadGeometry(regionFileName[1])
 		handle = GeometryGLHandle()
+		handle.RenderModel = self.RenderModel
 		handle.setGeometry(rootmesh)
 		self.rootMesh = handle
 		self.rootMesh.name='root'
@@ -245,6 +290,7 @@ class RenderGL:
 		pass
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
 		handle = GeometryGLHandle()
+		handle.RenderModel = self.RenderModel
 		geometry.uniformColor=color
 		handle.setGeometry(geometry)
 		self.geometries.append(handle)
@@ -293,6 +339,13 @@ class RenderGL:
 			glUniformMatrix4fv(geo.projectionloc,1, GL_FALSE, self.projection);
 			# glDrawArrays(GL_TRIANGLES, 0, 6)
 			# glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, geo.ebo)
+			if geo.RenderModel==1:
+				glEnable(GL_BLEND)
+				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+				glEnable(GL_CULL_FACE)
+				glCullFace(GL_BACK)
+				pass
+			
 			glEnable(GL_DEPTH_TEST)
 			if geo.Geometry.drawModel=='triangles' and geo.Geometry.type==-1:
 				glDisable(GL_DEPTH_TEST)
@@ -399,7 +452,8 @@ if __name__ == '__main__':
 	import sys
 	import glfw
 	import OpenGL.GL as gl
-	render = RenderGL()
+	render = RenderGL(renderModel=1)
+	render.setBackgroundColor([1,1,1])
 	ga = GeometryAdapter.GeometryAdapter()
 	ga.geometry.addPoint([10000,10000,10000],[0.0,0.0,1.0])
 	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,.0])
