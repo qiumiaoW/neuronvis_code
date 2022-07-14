@@ -99,13 +99,12 @@ def map2Flatmap(flatenPara,point,findNearest=False):
     anchor_center = [649,57, 349]
     iVertex =-1
     index = np.where((verts == point).all(axis=1))[0]
-    
     if index.size<1:
         print("not in boundary")
         if not findNearest:
             return 
         else:
-            dist = np.sum((verts-point)**2,axis=1)
+            dist = np.sum((verts-point)**2,axis=1) 
             iVertex = np.argmin(dist)
             pass
     else:
@@ -124,7 +123,7 @@ def map2Flatmap(flatenPara,point,findNearest=False):
     if iVertex not in length or length[iVertex] > 1000:
         return p2d
     tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
-    p2d = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800]
+    p2d = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800] 
     return p2d
  
 def createFlatmap(flatenPara):
@@ -184,7 +183,7 @@ if __name__=="__main__":
 
     # createFlatmap(flatenPara)
 
-    p2d = map2Flatmap(flatenPara,np.array([1024,228,3000]))
+    # p2d = map2Flatmap(flatenPara,np.array([1024,228,3000]))
 
     # print(p2d)
     iondata = IONData.IONData()
