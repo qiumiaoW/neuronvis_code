@@ -298,6 +298,7 @@ class RenderGL:
 			self.addGeometry(geo,color)
 		pass
 	def setLineWidth(self,width):
+		glLineWidth(width)
 		pass
 	def savepng(self,filename):
 		width, height = glfw.get_framebuffer_size(self.window)
@@ -454,6 +455,7 @@ if __name__ == '__main__':
 	import OpenGL.GL as gl
 	render = RenderGL(renderModel=1)
 	render.setBackgroundColor([1,1,1])
+	render.setLineWidth(4.0)
 	ga = GeometryAdapter.GeometryAdapter()
 	ga.geometry.addPoint([10000,10000,10000],[0.0,0.0,1.0])
 	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,.0])
