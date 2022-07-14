@@ -114,13 +114,13 @@ if __name__=="__main__":
 	f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	neurons=[]
 	neurons = json.load(f)
-	for neuron in neurons:
+	for neuron in neurons[0:1]:
 		neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-		NeuronProcess.CalculateBranchMaxDepth(neuronT)
+		# NeuronProcess.CalculateBranchMaxDepth(neuronT)
 		neuronvis.addNeuronTree(neuronT,'200313-083.swc')
 	# neuronvis.addNeuronByID('200313','083.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
-	# neuronvis.render.setView('posterior')
-	# neuronvis.render.savepng('../resource/test3.png')
+	neuronvis.render.setView('left')
+	neuronvis.render.savepng('../resource/test3.png')
 	# neuronvis.render.setView('dorsal')
 	# neuronvis.render.savepng('../resource/test4.png')
 	# neuronvis.clear()
