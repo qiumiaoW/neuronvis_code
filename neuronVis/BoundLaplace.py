@@ -187,6 +187,7 @@ def CreateStreamline(grid,dv0,dv1,dv2,v0,v1,v2,h=0.1):
             oldpoint[1] = point[1]
             oldpoint[2] = point[2]
 
+
             real_line_distance = np.sqrt ( (newv0-v0)*(newv0-v0) + 
                                         (newv1-v1)*(newv1-v1) + 
                                         (newv2-v2)*(newv2-v2) )

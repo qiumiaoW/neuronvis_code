@@ -100,7 +100,7 @@ class GeometryAdapter:
 
 		for edge in neuron.edges:
 			edgestart=0
-			if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0:
+			if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0 and edge.data[0].type!=12 and edge.data[0].type!=10 and edge.data[0].type!=11:
 				continue
 			for point in edge.data:
 

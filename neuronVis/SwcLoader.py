@@ -94,7 +94,7 @@ class NeuronTree:
 
     def getEdges(self):
         for index,point in self.swc.items():
-            if point.parentIndex!=-1:
+            if point.parentIndex!=-1  and self.swc.get(point.parentIndex) is not None:
                 point.parent=self.swc[int(point.parentIndex)]
                 point.parent.children.append(point)
             pass
