@@ -13,13 +13,6 @@ import pandas as pd
 import BrainRegion as BR 
 import seaborn as sns
 import matplotlib.pyplot as plt
-import numpy as np
-from scipy.cluster import hierarchy
-from sklearn.cluster import KMeans
-from sklearn.metrics import silhouette_score
-from matplotlib.patches import Patch
-import Visual as nv
-import json
 
 
 iondata = IONData.IONData()
@@ -44,21 +37,21 @@ neuronList_All = neuronList_SS + neuronList_VIS + neuronList_AUD
 br = BR.BrainRegion()
 br.praseJson()
 
-# neuronList_ = neuronList_SS
-# regionNameColor = ['SSp', [0.5,1.0,0.5]]
+neuronList_ = neuronList_SS
+regionNameColor = ['SSp', [0.5,1.0,0.5]]
 
-neuronList_ = neuronList_VIS
-regionNameColor = ['VIS', [1.0,0.5,0.5]]
+# neuronList_ = neuronList_VIS
+# regionNameColor = ['VIS', [1.0,0.5,0.5]]
 
 # In[2] get sub region name
 br.parse()
 subbr = br.getRegion(regionNameColor[0]).children
 subbrList = []
 for child in subbr:
-    if br.getRegion(child.name).st_level % 2 == 0:
-        subbrList.append(child.name)
-    # if not ('1' in child.name or '2' in child.name or '4' in child.name or '5' in child.name or '6' in child.name):
+    # if br.getRegion(child.name).st_level % 2 == 0:
     #     subbrList.append(child.name)
+    if not ('1' in child.name or '2' in child.name or '4' in child.name or '5' in child.name or '6' in child.name):
+        subbrList.append(child.name)
     
 # In[3] get terminal num
 df = pd.DataFrame()
@@ -85,7 +78,7 @@ sns.stripplot(data = df.T,ax=ax,size=2,color = 'c')
 ax.set_ylim([-10,300])
 ax.set_ylabel('Number of terminal')
 fig = plt.gcf()
-fig.savefig(dirName+regionNameColor[0]+'terminalNum_boxPlot.pdf')
+fig.savefig(dirName+regionNameColor[0]+'_terminalNum_boxPlot.pdf')
 
 
 
