@@ -96,6 +96,8 @@ def CalculateBranchMaxDepth(neuronTree):
 	branchcount=1
 	if neuronTree.rootAxonEdge:
 		branchcount+=DepthChildren(neuronTree.rootAxonEdge)
+	if neuronTree.rootAxonEdge.maxDepth==0:
+		neuronTree.rootAxonEdge.maxDepth=1
 	pass
 
 def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
