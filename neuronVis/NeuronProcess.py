@@ -27,7 +27,7 @@ def OrderChildren(neuronTree,edge,parentOrder,currentOrder=-1):
 		if maxlength<len(child.data):
 			maxlength = len(child.data)
 	for edge0 in children:
-		if len(edge0.data)>maxlength/20:
+		if len(edge0.data)>maxlength/10:
 			tranverseEdge.append(edge0)
 		else:
 			OrderChildren(neuronTree,edge0,order,order+1)
@@ -96,8 +96,8 @@ def CalculateBranchMaxDepth(neuronTree):
 	branchcount=1
 	if neuronTree.rootAxonEdge:
 		branchcount+=DepthChildren(neuronTree.rootAxonEdge)
-	if neuronTree.rootAxonEdge.maxDepth==0:
-		neuronTree.rootAxonEdge.maxDepth=1
+		if neuronTree.rootAxonEdge.maxDepth==0:
+			neuronTree.rootAxonEdge.maxDepth=1
 	pass
 
 def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):

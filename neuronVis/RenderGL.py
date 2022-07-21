@@ -223,6 +223,7 @@ class RenderGL:
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/997.obj')
 		rootmesh = self.loadGeometry(regionFileName[1])
+		rootmesh.uniformColor = [1.0,1.0,1.0]
 		handle = GeometryGLHandle()
 		handle.RenderModel = self.RenderModel
 		handle.setGeometry(rootmesh)
@@ -291,7 +292,8 @@ class RenderGL:
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
 		handle = GeometryGLHandle()
 		handle.RenderModel = self.RenderModel
-		geometry.uniformColor=color
+		if geometry.uniformColor is None:
+			geometry.uniformColor=color
 		handle.setGeometry(geometry)
 		self.geometries.append(handle)
 		for geo in geometry.children:
