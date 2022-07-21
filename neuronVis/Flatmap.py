@@ -47,10 +47,10 @@ def createSurfaceGraph():
         flag_face_superficial=sum(faceflag.T)==3
 
         index=faces[flag_face_superficial==1,:] #上表面的索引
-        superfacial_coord = verts[index]
-        superfacial = [superfacial_coord,index]
+        # superfacial_coord = verts[index]
+        # superfacial = [superfacial_coord,index]
 
-        joblib.dump(superfacial, '../resource/superfacial.pkl')
+        # joblib.dump(superfacial, '../resource/superfacial.pkl')
 
 
 

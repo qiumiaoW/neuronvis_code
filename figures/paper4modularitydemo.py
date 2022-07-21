@@ -4,12 +4,13 @@ if hasattr(sys.modules[__name__], '__file__'):
 else:
     _file_name = inspect.getfile(inspect.currentframe())
 CURRENT_FILE_PATH = os.path.dirname(_file_name)
-sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
-
-# print(sys.path)
+# sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
+sys.path.append(os.getcwd()+'/neuronVis')
+sys.path.append('/Users/orchid/opt/miniconda3/envs/neuronVis/lib/python3.7/site-packages')
+print(sys.path)
 import json
 
-import IONData as IONData 
+import IONData
 import BrainRegion as BR 
 import Cluster
 import Visual as nv
@@ -22,7 +23,7 @@ import pandas as pd
 import seaborn  as sns
 import nrrd
 
-f=open('../resource/ceaLocallist.json', encoding='gbk')
+f=open('./resource/ceaLocallist.json', encoding='gbk')
 cealist=[]
 cealist = json.load(f)
 
