@@ -145,7 +145,7 @@ class GeometryGLHandle:
 			## do submit
 			if self.Geometry.drawModel=='triangles' and self.Geometry.type==-1:
 				if self.RenderModel==0:
-					self.program = glutils.loadShaders(vertShader, fragShader)
+					self.program = glutils.loadShaders(vertShader1, fragShader1)
 				else:
 					self.program = glutils.loadShaders(vertShader1, fragShader1)
 			else:

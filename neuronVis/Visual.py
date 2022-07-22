@@ -111,15 +111,15 @@ if __name__=="__main__":
 	neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
 	# neuronvis.addRegion('CA1',[0.5,1.0,0.5])
 	iondata = IONData()
-	f=open('../resource/pfcsubtype60.json', encoding='gbk')
-	neurons=[]
-	neurons = json.load(f)
-	for neuron in neurons:
-		neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-		NeuronProcess.CalculateBranchMaxDepth(neuronT)
-		neuronvis.addNeuronTree(neuronT,'200313-083.swc')
-	# neuronvis.addNeuronByID('200313','083.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
-	# neuronvis.render.setView('posterior')
+	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
+	# neurons=[]
+	# neurons = json.load(f)
+	# for neuron in neurons:
+	# 	neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+	# 	NeuronProcess.CalculateBranchMaxDepth(neuronT)
+	# 	neuronvis.addNeuronTree(neuronT,'200313-083.swc')
+	neuronvis.addNeuronByID('200313','083.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
+	neuronvis.render.setView('posterior')
 	# neuronvis.render.savepng('../resource/test3.png')
 	# neuronvis.render.setView('dorsal')
 	# neuronvis.render.savepng('../resource/test4.png')

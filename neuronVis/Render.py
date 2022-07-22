@@ -34,7 +34,8 @@ def type_of_script():
 if type_of_script()=='jupyter':
 	app.use_app('jupyter_rfb')
 else:
-	app.use_app('pyqt5')
+	pass
+	# app.use_app('pyqt5')
 
 neuronVertShader = """
 uniform mat4 model;

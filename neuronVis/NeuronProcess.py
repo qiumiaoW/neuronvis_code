@@ -5,7 +5,7 @@ import math
 import BrainRegion
 from sklearn.neighbors import KernelDensity
 import matplotlib
-matplotlib.use('Qt5Agg') 
+# matplotlib.use('Qt5Agg') 
 import matplotlib.pyplot as plt
 
 def OrderChildren(neuronTree,edge,parentOrder,currentOrder=-1):
