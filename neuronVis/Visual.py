@@ -56,7 +56,7 @@ class neuronVis:
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuronTree(self,neuronTree,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False):
+	def addNeuronTree(self,neuronTree,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor

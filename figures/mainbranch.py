@@ -21,7 +21,7 @@ if __name__=="__main__":
 	# neurons = json.load(f)
 	neurons=iondata.getNeuronListBySampleID('211190')
 	neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
-	for neuron in neurons[1:2]:
+	for neuron in neurons[1:12]:
 		neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
 		neuronT.dendriteHide=True
 		NeuronProcess.CalculateBranchMaxDepth(neuronT)

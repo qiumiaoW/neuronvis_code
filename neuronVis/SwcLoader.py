@@ -116,7 +116,11 @@ class NeuronTree:
             lastp=edgestart
             self.getEdge(lastp)
         pass
-                    
+    def getEdgeByTerminal(self,terminal):
+        for edge in self.edges:
+            if edge.data[len(edge.data)-1]==terminal:
+                return edge
+        pass
     def print(self):
         level='-';
         print(level,self.root.index)
