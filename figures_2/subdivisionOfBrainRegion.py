@@ -409,85 +409,96 @@ for AP in APList[3:4]:
 
 # fig.savefig(dirName+'STR_slice.pdf')
 
-# In[9] Superfacets
-regionNameColor = ['VIS', [1.0,0.5,0.5]]
-dirName = '../resource/'+regionNameColor[0]+'_subdivision/'
-br = BR.BrainRegion()
-br.praseJson()
-br1= br.getRegion('VIS')
-br1.annotation()
-allBr = br1.readdata.astype(np.uint8) 
-# allBr_ = allBr[0::5,0::5,0::5]
-# verts, faces, _, _ = measure.marching_cubes(allBr_, 0,method='lorensen')
-# verts0, faces0, _, _ = measure.marching_cubes(subCluster0, 0,method='lorensen')
+# # In[9] Superfacets
+# regionNameColor = ['VIS', [1.0,0.5,0.5]]
+# dirName = '../resource/'+regionNameColor[0]+'_subdivision/'
+# br = BR.BrainRegion()
+# br.praseJson()
+# br1= br.getRegion('VIS')
+# br1.annotation()
+# allBr = br1.readdata.astype(np.uint8) 
+# # allBr_ = allBr[0::5,0::5,0::5]
+# # verts, faces, _, _ = measure.marching_cubes(allBr_, 0,method='lorensen')
+# # verts0, faces0, _, _ = measure.marching_cubes(subCluster0, 0,method='lorensen')
 
-# In[9-3]  Get superficial part from the surface
-iondata = IONData.IONData()
-_,boundaryPath=iondata.getFileFromServer('isocortex_boundary_10.nrrd')
-boundary,_ = nrrd.read(boundaryPath,index_order='F')
-mask_combined = allBr
-[ROW, COL, SLICE] = mask_combined.shape
-verts, faces, _, _ = measure.marching_cubes(mask_combined, 0,method='lorensen')
-mesh = trimesh.Trimesh(vertices=verts,faces=faces)
-x,y,z=np.where(boundary==1)
-boundaryvert = np.hstack((x.reshape(-1,1),y.reshape(-1,1),z.reshape(-1,1)))
-verts = mesh.vertices.astype(np.uint64)
-faces = mesh.faces
+# # In[9-3]  Get superficial part from the surface
+# iondata = IONData.IONData()
+# _,boundaryPath=iondata.getFileFromServer('isocortex_boundary_10.nrrd')
+# boundary,_ = nrrd.read(boundaryPath,index_order='F')
+# mask_combined = allBr
+# # [ROW, COL, SLICE] = mask_combined.shape
+# # verts, faces, _, _ = measure.marching_cubes(mask_combined, 0,method='lorensen')
+# # mesh = trimesh.Trimesh(vertices=verts,faces=faces)
+# # x,y,z=np.where(boundary==1)
+# # boundaryvert = np.hstack((x.reshape(-1,1),y.reshape(-1,1),z.reshape(-1,1)))
+# # verts = mesh.vertices.astype(np.uint64)
+# # faces = mesh.faces
 
-vertsflat=verts[:,0]+verts[:,1]*ROW+verts[:,2]*ROW*COL
-boundaryvertflat=boundaryvert[:,0]+boundaryvert[:,1]*ROW+boundaryvert[:,2]*ROW*COL
-# vertsback = np.array([(vertsflat%ROW).astype(np.Uint64),((vertsflat/ROW).astype(np.Uint64)%COL).astype(np.Uint64),((vertsflat/COL).astype(np.Uint64)/ROW).astype(np.Uint64)])
-flag_vertex_superficial=np.in1d(vertsflat,boundaryvertflat)
-faceflag=flag_vertex_superficial[mesh.faces]
-flag_face_superficial=sum(faceflag.T)==3
+# # vertsflat=verts[:,0]+verts[:,1]*ROW+verts[:,2]*ROW*COL
+# # boundaryvertflat=boundaryvert[:,0]+boundaryvert[:,1]*ROW+boundaryvert[:,2]*ROW*COL
+# # # vertsback = np.array([(vertsflat%ROW).astype(np.Uint64),((vertsflat/ROW).astype(np.Uint64)%COL).astype(np.Uint64),((vertsflat/COL).astype(np.Uint64)/ROW).astype(np.Uint64)])
+# # flag_vertex_superficial=np.in1d(vertsflat,boundaryvertflat)
+# # faceflag=flag_vertex_superficial[mesh.faces]
+# # flag_face_superficial=sum(faceflag.T)==3
 
-index=faces[flag_face_superficial==1,:]
-# In[9-4]
-vertsUp = verts[index,:]
-vertsUp = []
-for ii in index:
-    vertsUp.extend(verts[ii,:])
-vertsUpStr = []    
-for v in vertsUp:
-    vertsUpStr.append(str(v)[1:-2])
+# # index=faces[flag_face_superficial==1,:]
+# # # In[9-4]
+# # vertsUp = verts[index,:]
+# # vertsUp = []
+# # for ii in index:
+# #     vertsUp.extend(verts[ii,:])
+# # vertsUpStr = []    
+# # for v in vertsUp:
+# #     vertsUpStr.append(str(v)[1:-2])
     
-vertsUpStr = sorted(set(vertsUpStr))
-vertsUp_ = []
-for v in vertsUpStr:
-    strList = v.split()
-    num_ = []
-    for s in strList:
-        num_.append(int(s))        
-    vertsUp_.append(num_)
+# # vertsUpStr = sorted(set(vertsUpStr))
+# # vertsUp_ = []
+# # for v in vertsUpStr:
+# #     strList = v.split()
+# #     num_ = []
+# #     for s in strList:
+# #         num_.append(int(s))        
+# #     vertsUp_.append(num_)
 
-vertsUp = np.array(vertsUp_)
-# In[9-5]
-fig = plt.figure()
-ax = fig.add_subplot(111, projection = '3d')
-ax.scatter(vertsUp[:,0],vertsUp[:,1],vertsUp[:,2])
+# # vertsUp = np.array(vertsUp_)
+# # In[9-3-1]
+# maskUp = mask_combined + boundary[:,:,0:570].astype(np.uint8)
+# maskUp[np.where(maskUp==1)] = 0
+# maskUp[np.where(maskUp==2)] = 1
+# maskUp[np.where(maskUp>1)] = 0
+# x,y,z = np.where(maskUp==1)
+# # In[9-5]
+# vertsUp, facesUp, _, _ = measure.marching_cubes(maskUp, 0,method='lorensen')
+# mlab.triangular_mesh([vert[0] for vert in vertsUp],
+#                         [vert[1] for vert in vertsUp],
+#                         [vert[2] for vert in vertsUp],
+#                         facesUp,color = (1,0,0))
+# # fig = plt.figure()
+# # ax = fig.add_subplot(111, projection = '3d')
+# # ax.scatter(x,y,z)
 
-# In[9-1]
-# v0 = verts[0,:];    v1 = verts[1,:];    v2 = verts[2,:];
+# # In[9-1] creat .tri file
+# # v0 = verts[0,:];    v1 = verts[1,:];    v2 = verts[2,:];
 
-verts_ = verts/np.max(verts)
-faces_ = index
-with open(dirName+"VIS10up1.tri","w") as f:
-    f.write('{:.0f}\n'.format(len(verts_)))
-    for v in verts_:
-        f.write(str(v)[1:-2]+'\n')
-    f.write('{:.0f}\n'.format(len(faces_)))
-    for v in faces_:
-        f.write(str(v)[1:-2]+'\n')
-# In[9-2]
-verts_ = verts0/np.max(verts0)
-faces_ = faces0
-with open(dirName+"subCluster0.tri","w") as f:
-    f.write('{:.0f}\n'.format(len(verts_)))
-    for v in verts_:
-        f.write(str(v)[1:-2]+'\n')
-    f.write('{:.0f}\n'.format(len(faces_)))
-    for v in faces_:
-        f.write(str(v)[1:-2]+'\n')        
+# verts_ = verts/np.max(verts)
+# faces_ = index
+# with open(dirName+"VIS10up1.tri","w") as f:
+#     f.write('{:.0f}\n'.format(len(verts_)))
+#     for v in verts_:
+#         f.write(str(v)[1:-2]+'\n')
+#     f.write('{:.0f}\n'.format(len(faces_)))
+#     for v in faces_:
+#         f.write(str(v)[1:-2]+'\n')
+# # In[9-2] creat .tri file
+# verts_ = verts0/np.max(verts0)
+# faces_ = faces0
+# with open(dirName+"subCluster0.tri","w") as f:
+#     f.write('{:.0f}\n'.format(len(verts_)))
+#     for v in verts_:
+#         f.write(str(v)[1:-2]+'\n')
+#     f.write('{:.0f}\n'.format(len(faces_)))
+#     for v in faces_:
+#         f.write(str(v)[1:-2]+'\n')        
     
 
 
