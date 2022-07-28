@@ -46,7 +46,7 @@ class NeuronTree:
         self.terminals=[]
         self.swc={}
         self.xyz=[]
-        self.somaRadius=100
+        self.somaRadius=10
         self.somaHide=False
         self.axonHide=False
         self.dendriteHide=False
@@ -55,7 +55,7 @@ class NeuronTree:
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:
-            if len(line)==0 or line[0] == '#':
+            if len(line)==0 or line[0] == '#'or line[0] == '\r':
                 continue
             p=list(map(float,(line.split())))
             self.swc[int(p[0])]=Point(p)

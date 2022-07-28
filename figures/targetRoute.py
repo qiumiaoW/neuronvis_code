@@ -14,13 +14,28 @@ if __name__=="__main__":
     import Visual as nv
     import json
 
+    def GetFirstOrderEdges(route,parentedge):
+        for child in parentedge.children:
+            if child.order==1 or child.order==2:
+                route.append(child)
+                child.maxDepth=1
+                GetFirstOrderEdges(route,child)
+        
     # neuronvis.addRegion('CA1',[0.5,1.0,0.5])
     iondata = IONData.IONData()
     br = BrainRegion.BrainRegion()
     br.praseJson()
     hybr = br.getRegion(name='HY')
     hybr.annotation()
-    neurons=iondata.getNeuronListBySampleID('211190')
+    neurons=iondata.getNeuronListBySampleID('211185')\
+    +iondata.getNeuronListBySampleID('211186')\
+    +iondata.getNeuronListBySampleID('211187')\
+    +iondata.getNeuronListBySampleID('211188')\
+    +iondata.getNeuronListBySampleID('211189')\
+    +iondata.getNeuronListBySampleID('211190')\
+    +iondata.getNeuronListBySampleID('211191')\
+    +iondata.getNeuronListBySampleID('211192')\
+    +iondata.getNeuronListBySampleID('211193')
     newNeurons = []
     for neuron in neurons[0:-1]:
         neuronT = iondata.getNeuronTreeByID(neuron['sampleid'],neuron['name'])
@@ -41,23 +56,37 @@ if __name__=="__main__":
         route=[]
         for edge in hyedge:
             if edge.order==maxorder:
+                edge.maxDepth=2
+                edge.order=-1
                 route.append(edge)
                 parentedge = neuronT.getEdgeByTerminal(edge.data[0])
+                parentedge.maxDepth=2
+                parentedge.order=-1
                 route.append(parentedge)
                 while parentedge.data[0]!= neuronT.root:
                     parentedge = neuronT.getEdgeByTerminal(parentedge.data[0])
+                    parentedge.order=-1
+                    parentedge.maxDepth=2
+                    for child in parentedge.children:
+                        if child.order!=-1:
+                            NeuronProcess.OrderChildren(neuronT,child,1)
+                    children = parentedge.children
                     route.append(parentedge)
+                    GetFirstOrderEdges(route,parentedge)
 
                 break
+        
         newneuron=SwcLoader.NeuronTree()
-        newneuron.edges= route
-        newneuron.rootAxonEdge = neuronT.rootAxonEdge
-        newneuron.root=neuronT.root
-        newNeurons.append(newneuron)
+        if len(route):
+            newneuron.edges= route
+            newneuron.rootAxonEdge = neuronT.rootAxonEdge
+            newneuron.root=neuronT.root
+            newNeurons.append(newneuron)
         # print(len(route))
 
-    neuronvis = nv.neuronVis(renderModel=1)
+    neuronvis = nv.neuronVis(renderModel=0)
     neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
+    neuronvis.addRegion('HY',[0.5,1.0,0.5])
     for neuron in newNeurons:
-        neuronvis.addNeuronTree(neuron,'t')
+        neuronvis.addNeuronTree(neuron,'t',depthIntensity=True)
     neuronvis.render.run()
