@@ -12,17 +12,20 @@ import numpy as np
 def plotNeuronMPR(neuronlist,outputdir='../Resource/png',smooth=False):
     Path(outputdir).mkdir(parents=True, exist_ok=True)
     iondata =IONData.IONData()
+    tree = None
     for neuronid in neuronlist:
-
+        if tree is not None:
+            del tree
         tree = iondata.getNeuronTreeByID(neuronid['sampleid'],neuronid['name'])
+        print(sys.getrefcount(tree))
         filename = '../Resource/png/'+neuronid['sampleid']+'-'+neuronid['name']+'.png'
         tree.plotMPR(filename)
-        if smooth:
-            img = cv2.imread(filename)
-            dst1 = cv2.GaussianBlur(img, (59, 59),5)
-            # cv2.imshow("9*9", dst1)s
-            cv2.imwrite(filename+'.png',dst1)
-            pass
+        # if smooth:
+        #     img = cv2.imread(filename)
+        #     dst1 = cv2.GaussianBlur(img, (59, 59),5)
+        #     # cv2.imshow("9*9", dst1)s
+        #     cv2.imwrite(filename+'.png',dst1)
+        #     pass
 def calculateDist(neuronlist):
     map =np.zeros([len(neuronlist),len(neuronlist)])
     for i in range(len(neuronlist)):
@@ -84,7 +87,7 @@ if __name__ == "__main__":
     f=open('../resource/SPCDList.json', encoding='gbk')
     neuronlist =  json.load(f)
 
-    # plotNeuronMPR(neuronlist,smooth=True)
+    plotNeuronMPR(neuronlist,smooth=True)
     # heatmap = calculateDist(neuronlist)
 
     # print(heatmap)

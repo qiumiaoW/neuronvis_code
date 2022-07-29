@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import gc
 class Point:
 
     def __init__(self,point):
@@ -142,6 +143,7 @@ class NeuronTree:
     def plotMPR(self,filename=None):
         dpi = 100
         fig = plt.figure(figsize=(1200/dpi, 400/dpi), dpi=dpi)
+        
         axes0 = plt.subplot(131)
         plt.axis('off')
         axes0.set_xlim(0, 11400)
@@ -206,6 +208,12 @@ class NeuronTree:
         if filename is None:
             fname="../resource/neuron.png"
         plt.savefig(fname=fname,format="png",bbox_inches='tight')
+        fig.clf()
+        plt.clf()
+        plt.cla()
+        plt.close('all')
+        plt.close('fig')
+        gc.collect()
         pass
         
 if __name__ == "__main__":
