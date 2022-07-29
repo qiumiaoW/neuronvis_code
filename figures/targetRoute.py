@@ -14,12 +14,14 @@ if __name__=="__main__":
     import Visual as nv
     import json
 
-    def GetFirstOrderEdges(route,parentedge):
+    def GetFirstOrderEdges(route,edgesForCluster,parentedge):
         for child in parentedge.children:
             if child.order==1 or child.order==2:
                 route.append(child)
+                edgesForCluster.append(child)
                 child.maxDepth=1
-                GetFirstOrderEdges(route,child)
+                GetFirstOrderEdges(route,edgesForCluster,child)
+
         
     # neuronvis.addRegion('CA1',[0.5,1.0,0.5])
     iondata = IONData.IONData()
@@ -37,6 +39,7 @@ if __name__=="__main__":
     +iondata.getNeuronListBySampleID('211192')\
     +iondata.getNeuronListBySampleID('211193')
     newNeurons = []
+    edgesForCluster=[]
     for neuron in neurons[0:-1]:
         neuronT = iondata.getNeuronTreeByID(neuron['sampleid'],neuron['name'])
         NeuronProcess.CalculateBranchMaxDepth(neuronT)
@@ -72,7 +75,7 @@ if __name__=="__main__":
                             NeuronProcess.OrderChildren(neuronT,child,1)
                     children = parentedge.children
                     route.append(parentedge)
-                    GetFirstOrderEdges(route,parentedge)
+                    GetFirstOrderEdges(route,edgesForCluster,parentedge)
 
                 break
         
@@ -89,4 +92,12 @@ if __name__=="__main__":
     neuronvis.addRegion('HY',[0.5,1.0,0.5])
     for neuron in newNeurons:
         neuronvis.addNeuronTree(neuron,'t',depthIntensity=True)
+    neuronvis.render.savepng('../resource/test4.png')
+    newneuron=SwcLoader.NeuronTree()
+    neuronvis.clear()
+    if len(edgesForCluster):
+        newneuron.edges= edgesForCluster
+        newneuron.rootAxonEdge = neuronT.rootAxonEdge
+        newneuron.root=neuronT.root
+        neuronvis.addNeuronTree(newneuron,'t',depthIntensity=True)
     neuronvis.render.run()
