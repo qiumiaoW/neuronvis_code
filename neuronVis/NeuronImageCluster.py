@@ -47,7 +47,7 @@ def calculateDist(neuronlist):
             img2 = Variable( img2)
             ssim_value = pytorch_ssim.ssim(img1, img2)
             map[i,j]=ssim_value
-            print(neuronid['name'],neuronid2['name'],"Initial ssim:", ssim_value)
+            # print(neuronid['name'],neuronid2['name'],"Initial ssim:", ssim_value)
     return map
     pass
 

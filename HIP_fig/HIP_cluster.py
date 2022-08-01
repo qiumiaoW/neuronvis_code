@@ -57,10 +57,10 @@ for n in neuronList_:
 
 # dic_c = pd.read_pickle('../HIP_fig/HIP_caudal_clusters_balists1_1_1_1000.pkl')
 # dic_r = pd.read_pickle('../HIP_fig/HIP_rostral_clusters_balists1_1_1_1000.pkl')
-
+# In[]
 startT = time.time()
 
-NIC.plotNeuronMPR(neuronList,smooth=True)
+NIC.plotNeuronMPR(neuronList,smooth=False)
 endT1 = time.time()
 heatmap = NIC.calculateDist(neuronList)
 endT2 = time.time()
@@ -153,3 +153,5 @@ fig = g.fig
 
 
 
+
+# %%
