@@ -5,6 +5,14 @@ from SwcLoader import *
 
 from IONData  import IONData
 import Node
+
+colormap=[
+[1,0,0],[0,1,0],[0,0,1],
+[0,1,1],[1,0,1],
+[0.5,0.5,0.5],[0,0,0],
+[0.5,1,0],[1,0.5,0],[1,1,0],[0,0.5,1]
+]
+
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -118,7 +126,7 @@ class GeometryAdapter:
 					xyz[2]=11400-xyz[2];
 				if depthIntensity:
 					intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
-					axon.addPoint(xyz,color=[intensity,intensity,intensity])
+					axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
 				else:
 					axon.addPoint(xyz)
 				if edgestart>0:
@@ -133,7 +141,7 @@ class GeometryAdapter:
 						xyz[2]=11400-xyz[2]
 					if depthIntensity:
 						intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
-						axon.addPoint(xyz,color=[intensity,intensity,intensity])
+						axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
 					else:
 						axon.addPoint(xyz)
 					axon.addIndex(start-1)
