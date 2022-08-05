@@ -53,6 +53,7 @@ class NeuronTree:
         self.dendriteHide=False
         self.maxOrder=-1
         self.rootAxonEdge=None
+        self.dendrites=[]
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:
@@ -92,7 +93,14 @@ class NeuronTree:
                 for edge0 in self.edges:
                     if tail==edge0.data[1]:
                         edge.children.append(edge0)
-
+    def getDendrite(self):
+        if len(self.dendrites)==0:
+            for edge in self.edges:
+                if edge.data[0].type!=3:
+                    continue
+                self.dendrites.append(edge)
+        return self.dendrites
+        
     def getEdges(self):
         for index,point in self.swc.items():
             if point.parentIndex!=-1  and self.swc.get(point.parentIndex) is not None:

@@ -61,8 +61,8 @@ class IONData:
             if res.status_code != 200:
                 print('requests :',res.status_code,url,'try again')
                 time.sleep(0.2)
-                self.getNeuronPropertyByID(sampleid,neuronid)
-                return
+                return self.getNeuronPropertyByID(sampleid,neuronid)
+                
             with open(pathstr+neuronid+'.json','w+') as f:
                 print('write ',pathstr+neuronid+'.json')
                 swccontext=res.text[1:]
