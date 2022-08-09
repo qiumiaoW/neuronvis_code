@@ -223,6 +223,7 @@ class RenderGL:
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/997.obj')
 		rootmesh = self.loadGeometry(regionFileName[1])
+		rootmesh.uniformColor = [1.0,1.0,1.0]
 		handle = GeometryGLHandle()
 		handle.RenderModel = self.RenderModel
 		handle.setGeometry(rootmesh)
@@ -291,7 +292,8 @@ class RenderGL:
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
 		handle = GeometryGLHandle()
 		handle.RenderModel = self.RenderModel
-		geometry.uniformColor=color
+		if geometry.uniformColor is None:
+			geometry.uniformColor=color
 		handle.setGeometry(geometry)
 		self.geometries.append(handle)
 		for geo in geometry.children:
@@ -420,28 +422,16 @@ class RenderGL:
 			self.originModel=np.matmul(self.originModel.reshape(4,4),model)
 	def setView(self,type='dorsal'):
 		if type=='dorsal':
-			self.xaxis=[0,0,1,0]
-			self.yaxis=[1,0,0,0]
 			self.view=glutils.lookAt(glm.vec3(0.,18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='vontral':
-			self.xaxis=[0,0,1,0]
-			self.yaxis=[1,0,0,0]
 			self.view=glutils.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='left':
-			self.xaxis=[0,1,0,0]
-			self.yaxis=[1,0,0,0]
-			self.view=glutils.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 		if type=='right':
-			self.xaxis=[0,1,0,0]
-			self.yaxis=[1,0,0,0]
-			self.view=glutils.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 		if type=='anterior':
-			self.xaxis=[0,0,1,0]
-			self.yaxis=[0,1,0,0]
 			self.view=glutils.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 		if type=='posterior':
-			self.xaxis=[0,0,1,0]
-			self.yaxis=[0,1,0,0]
 			self.view=glutils.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(1,0,0)):
 		self.view=glutils.lookAt(eye,center,up)

@@ -14,7 +14,10 @@ class GeometryAdapter:
 	def __init__(self):
 		self.geometry = Node.Geometry()
 		self.mirrorToRight=False
-		
+		self.depthIntensity=False
+		self.somaColor=None
+		self.axonColor=None
+		self.dendriteColor=None
 	def setMirrorToRight(self,mirrorToRight):
 		self.mirrorToRight=mirrorToRight
 
@@ -51,18 +54,24 @@ class GeometryAdapter:
 		self.geometry.drawModel='triangles'
 		self.geometry.type=0
 		self.geometry.hide = neuron.somaHide
+		if self.somaColor is not None:
+			self.geometry.uniformColor = self.somaColor
 
 		axon = Node.Geometry()
 		axon.drawModel='lines'
 		axon.hide = neuron.axonHide
 		axon.type=1
+		if self.axonColor is not None:
+			axon.uniformColor=self.axonColor
 		self.geometry.addChild(axon)
 		dendrite = Node.Geometry()
 		dendrite.drawModel='lines'
 		dendrite.hide = neuron.dendriteHide
 		dendrite.type=1
+		if self.dendriteColor is not None:
+			dendrite.uniformColor=self.dendriteColor
 		self.geometry.addChild(dendrite)
-		self.createAxon(axon,neuron,mirror)
+		self.createAxon(axon,neuron,mirror,self.depthIntensity)
 		self.createDendrite(dendrite,neuron,mirror)
 
 	def createDendrite(self,dendrite,neuron,mirror):
@@ -93,7 +102,7 @@ class GeometryAdapter:
 					dendrite.addIndex(start)
 					start=start+1
 
-	def createAxon(self,axon,neuron,mirror):
+	def createAxon(self,axon,neuron,mirror,depthIntensity=False):
 		if neuron.rootAxonEdge is None:
 			return
 		start=0
@@ -107,9 +116,11 @@ class GeometryAdapter:
 				xyz = point.xyz.copy()
 				if mirror:
 					xyz[2]=11400-xyz[2]
-				# intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
-				# axon.addPoint(xyz,color=[intensity,intensity,intensity])
-				axon.addPoint(xyz)
+				if depthIntensity:
+					intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
+					axon.addPoint(xyz,color=[intensity,intensity,intensity])
+				else:
+					axon.addPoint(xyz)
 				if edgestart>0:
 					axon.addIndex(start-1)
 					axon.addIndex(start)
@@ -120,9 +131,11 @@ class GeometryAdapter:
 					xyz = child.xyz.copy()
 					if mirror:
 						xyz[2]=11400-xyz[2]
-					# intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
-					# axon.addPoint(xyz,color=[intensity,intensity,intensity])
-					axon.addPoint(xyz)
+					if depthIntensity:
+						intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
+						axon.addPoint(xyz,color=[intensity,intensity,intensity])
+					else:
+						axon.addPoint(xyz)
 					axon.addIndex(start-1)
 					axon.addIndex(start)
 					start=start+1

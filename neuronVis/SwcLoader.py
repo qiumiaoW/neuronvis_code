@@ -82,7 +82,7 @@ class NeuronTree:
                 self.root=point
         self.getEdges()
         for edge in self.edges:
-            if edge.data[0]==self.root and (edge.data[1].type==0 or edge.data[1].type==2):
+            if self.rootAxonEdge is None and edge.data[0]==self.root and (edge.data[1].type==0 or edge.data[1].type==2):
                 self.rootAxonEdge=edge
             if len(edge.data[len(edge.data)-1].children)==0:
                 self.terminals.append(edge.data[len(edge.data)-1])
