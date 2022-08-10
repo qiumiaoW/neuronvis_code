@@ -9,6 +9,8 @@ import torch
 from torch.autograd import Variable
 import numpy as np
 import os
+iondata =IONData.IONData()
+iondata.downloadfile("http://10.10.48.110/bap/neuronVis/rmgr-ssim.exe",filename="../Resource/ssim/rmgr-ssim.exe")
 def plotNeuronMPR(neuronlist,outputdir='../Resource/png',smooth=False):
     Path(outputdir).mkdir(parents=True, exist_ok=True)
     iondata =IONData.IONData()
@@ -60,7 +62,7 @@ def calculateDistByPlugin(neuronlist):
         for j in range(i,len(neuronlist)):
             neuronid2 = neuronlist[j]
             filename2 = '../Resource/png/'+neuronid2['sampleid']+'-'+neuronid2['name']+'.png'
-            result = os.popen('..\\Resource\\rmgr-ssim.exe -0 '+filename+' '+filename2)
+            result = os.popen('..\\Resource\\ssim\\rmgr-ssim.exe -0 '+filename+' '+filename2)
             res = result.read()
             ssim_value =0
             for line in res.splitlines():
