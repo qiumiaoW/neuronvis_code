@@ -109,14 +109,18 @@ class IONData:
 
     def getNeuronsBySampleID(self,sampleid):
         neuronlist = self.getNeuronListBySampleID(sampleid)
+        neuronswc=[]
         for neuron in neuronlist:
-            self.getNeuronByID(sampleid,neuron['name'])
-            
+            neuronswc.append(self.getNeuronByID(sampleid,neuron['name']))
+        return neuronswc
+
     def getNeuronTreeBySampleID(self,sampleid):
         neuronlist = self.getNeuronListBySampleID(sampleid)
+        neurontrees=[]
         for neuron in neuronlist:
-            self.getNeuronTreeByID(sampleid,neuron['name'])
-
+            neurontrees.append(self.getNeuronTreeByID(sampleid,neuron['name']))
+        return neurontrees
+        
     def getNeuronByID(self,sampleid,neuronid):
         pathstr=self.localResourcePath+"/swc/"+sampleid+'/'
         path = Path(pathstr)
