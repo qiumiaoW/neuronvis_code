@@ -156,7 +156,7 @@ class RegionProperty(BrainRegion):
 		# self.print()
 		for region,prop in properties.items():
 			if self.getRegion(region) is None:
-				print(region)
+				pass#print(region)
 			else:
 				self.getRegion(region).property=prop
 

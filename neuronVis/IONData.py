@@ -50,7 +50,7 @@ class IONData:
         file = Path(pathstr+neuronid+'.json')
         if  file.exists():
             with open(file) as f:
-                print('exist ',pathstr+neuronid+'.json')
+                # print('exist ',pathstr+neuronid+'.json')
                 swccontext=f.read()
                 f.close()
                 return json.loads(swccontext)
@@ -120,14 +120,14 @@ class IONData:
         for neuron in neuronlist:
             neurontrees.append(self.getNeuronTreeByID(sampleid,neuron['name']))
         return neurontrees
-        
+
     def getNeuronByID(self,sampleid,neuronid):
         pathstr=self.localResourcePath+"/swc/"+sampleid+'/'
         path = Path(pathstr)
         file = Path(pathstr+neuronid)
         if  file.exists():
             with open(file) as f:
-                print('exist ',pathstr+neuronid)
+                # print('exist ',pathstr+neuronid)
                 swccontext=f.read()
                 f.close()
                 return swccontext
