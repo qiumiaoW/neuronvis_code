@@ -126,8 +126,8 @@ class GeometryAdapter:
 					xyz[2]=11400-xyz[2]
 				if depthIntensity:
 					intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
-					axon.addPoint(xyz,color=[intensity,intensity,intensity])
-					# axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
+					# axon.addPoint(xyz,color=[intensity,intensity,intensity])
+					axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
 				else:
 					axon.addPoint(xyz)
 				if edgestart>0:
@@ -142,8 +142,8 @@ class GeometryAdapter:
 						xyz[2]=11400-xyz[2]
 					if depthIntensity:
 						intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
-						axon.addPoint(xyz,color=[intensity,intensity,intensity])
-						# axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
+						# axon.addPoint(xyz,color=[intensity,intensity,intensity])
+						axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
 					else:
 						axon.addPoint(xyz)
 					axon.addIndex(start-1)
