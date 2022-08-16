@@ -68,11 +68,12 @@ for n in swcList:
     neuronid['sampleid'],neuronid['name'] = str.split(n,'_')
     neuronid['name'] = neuronid['name']
     neuronList.append(neuronid)
-
+neuronList.pop(3684)
+swcList.pop(3684)
 # In[1]
 startT = time.time()
 
-NIC.plotNeuronMPR(swcList[1228:],smooth=False)
+NIC.plotNeuronMPR(swcList[3684:],smooth=False)
 endT1 = time.time()
 heatmap = NIC.calculateDistByPlugin(neuronList)
 endT2 = time.time()
