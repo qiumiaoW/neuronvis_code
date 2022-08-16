@@ -34,8 +34,14 @@ class Edge:
         self.angle=0
         self.maxDepth=-1
         self.children=[]
+        self.len=0
     def addPoint(self,point):
         self.data.append(point)
+    def getLength(self):
+        if self.len==0:
+            for i in range(len(self.data)-1):
+                self.len+=np.linalg.norm(np.array(self.data[i].xyz)-np.array(self.data[i+1].xyz))
+        return self.len
         
 class NeuronTree:
     def __init__(self):
