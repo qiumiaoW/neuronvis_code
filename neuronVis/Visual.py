@@ -92,6 +92,7 @@ class neuronVis:
 			removeneuron=[]
 			# for name,neuron in self.neurons.items():
 			# 	del neuron
+			# self.neurons.clear()
 		if regions:
 			for name,region in self.regions.items():
 				if name!='root':
@@ -119,7 +120,7 @@ if __name__=="__main__":
 	import json
 	neuronvis = nv.neuronVis(size=(1600,1200),renderModel=1)
 
-	neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
+	neuronvis.render.setBackgroundColor((1.0,1.0,1.0,1.0))
 	# neuronvis.addRegion('CA1',[0.5,1.0,0.5])
 	iondata = IONData()
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')

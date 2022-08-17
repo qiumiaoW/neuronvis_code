@@ -454,8 +454,8 @@ if __name__ == '__main__':
 	ga.geometry.drawModel='lines'
 	render.setPointSize(2)
 	render.addGeometry(ga.geometry)
-	# render.savepng('../resource/test3.png')
-	render.run()
+	render.savepng('../resource/test3.png')
+	# render.run()
 
 
 
