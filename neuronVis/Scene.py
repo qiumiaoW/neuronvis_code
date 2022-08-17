@@ -18,9 +18,16 @@ def createScene(neuronlist,filename):
     with open (filename,'w') as f:
         json.dump(test,f)
     pass
+def scene2List(filename):
+    f=open(filename, encoding='gbk')
 
+    scene = json.load(f)
+    neurons=scene['Neurons']
+    return neurons
 if __name__=="__main__":
     f=open('../resource/MPO_esr1_neurons_ID.json', encoding='gbk')
     neuronlist =  json.load(f)
     createScene(neuronlist,"../resource/test.nv")
+
+    scene2List('../resource/scene/cluster3_spcd20220628_spcd.nv')
     pass

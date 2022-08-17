@@ -20,7 +20,7 @@ class Geometry(Node):
 		self.index=[]
 		self.bound=[]
 		self.color=[]
-		self.uniformColor=[1.0,1.0,1.0]
+		self.uniformColor=None
 		self.hide=False
 		pass
 
