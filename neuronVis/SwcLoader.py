@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import gc
 class Point:
 
     def __init__(self,point):
@@ -33,8 +34,14 @@ class Edge:
         self.angle=0
         self.maxDepth=-1
         self.children=[]
+        self.len=0
     def addPoint(self,point):
         self.data.append(point)
+    def getLength(self):
+        if self.len==0:
+            for i in range(len(self.data)-1):
+                self.len+=np.linalg.norm(np.array(self.data[i].xyz)-np.array(self.data[i+1].xyz))
+        return self.len
         
 class NeuronTree:
     def __init__(self):
@@ -46,16 +53,17 @@ class NeuronTree:
         self.terminals=[]
         self.swc={}
         self.xyz=[]
-        self.somaRadius=100
+        self.somaRadius=10
         self.somaHide=False
         self.axonHide=False
         self.dendriteHide=False
         self.maxOrder=-1
         self.rootAxonEdge=None
+        self.dendrites=[]
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:
-            if len(line)==0 or line[0] == '#':
+            if len(line)==0 or line[0] == '#'or line[0] == '\r':
                 continue
             p=list(map(float,(line.split())))
             self.swc[int(p[0])]=Point(p)
@@ -91,7 +99,14 @@ class NeuronTree:
                 for edge0 in self.edges:
                     if tail==edge0.data[1]:
                         edge.children.append(edge0)
-
+    def getDendrite(self):
+        if len(self.dendrites)==0:
+            for edge in self.edges:
+                if edge.data[0].type!=3:
+                    continue
+                self.dendrites.append(edge)
+        return self.dendrites
+        
     def getEdges(self):
         for index,point in self.swc.items():
             if point.parentIndex!=-1  and self.swc.get(point.parentIndex) is not None:
@@ -116,7 +131,11 @@ class NeuronTree:
             lastp=edgestart
             self.getEdge(lastp)
         pass
-                    
+    def getEdgeByTerminal(self,terminal):
+        for edge in self.edges:
+            if edge.data[len(edge.data)-1]==terminal:
+                return edge
+        pass
     def print(self):
         level='-';
         print(level,self.root.index)
@@ -138,6 +157,7 @@ class NeuronTree:
     def plotMPR(self,filename=None):
         dpi = 100
         fig = plt.figure(figsize=(1200/dpi, 400/dpi), dpi=dpi)
+        
         axes0 = plt.subplot(131)
         plt.axis('off')
         axes0.set_xlim(0, 11400)
@@ -202,6 +222,12 @@ class NeuronTree:
         if filename is None:
             fname="../resource/neuron.png"
         plt.savefig(fname=fname,format="png",bbox_inches='tight')
+        fig.clf()
+        plt.clf()
+        plt.cla()
+        plt.close('all')
+        plt.close('fig')
+        gc.collect()
         pass
         
 if __name__ == "__main__":

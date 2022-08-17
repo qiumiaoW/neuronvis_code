@@ -50,7 +50,7 @@ class IONData:
         file = Path(pathstr+neuronid+'.json')
         if  file.exists():
             with open(file) as f:
-                print('exist ',pathstr+neuronid+'.json')
+                # print('exist ',pathstr+neuronid+'.json')
                 swccontext=f.read()
                 f.close()
                 return json.loads(swccontext)
@@ -61,8 +61,8 @@ class IONData:
             if res.status_code != 200:
                 print('requests :',res.status_code,url,'try again')
                 time.sleep(0.2)
-                self.getNeuronPropertyByID(sampleid,neuronid)
-                return
+                return self.getNeuronPropertyByID(sampleid,neuronid)
+                
             with open(pathstr+neuronid+'.json','w+') as f:
                 print('write ',pathstr+neuronid+'.json')
                 swccontext=res.text[1:]
@@ -109,13 +109,17 @@ class IONData:
 
     def getNeuronsBySampleID(self,sampleid):
         neuronlist = self.getNeuronListBySampleID(sampleid)
+        neuronswc=[]
         for neuron in neuronlist:
-            self.getNeuronByID(sampleid,neuron['name'])
-            
+            neuronswc.append(self.getNeuronByID(sampleid,neuron['name']))
+        return neuronswc
+
     def getNeuronTreeBySampleID(self,sampleid):
         neuronlist = self.getNeuronListBySampleID(sampleid)
+        neurontrees=[]
         for neuron in neuronlist:
-            self.getNeuronTreeByID(sampleid,neuron['name'])
+            neurontrees.append(self.getNeuronTreeByID(sampleid,neuron['name']))
+        return neurontrees
 
     def getNeuronByID(self,sampleid,neuronid):
         pathstr=self.localResourcePath+"/swc/"+sampleid+'/'
@@ -123,7 +127,7 @@ class IONData:
         file = Path(pathstr+neuronid)
         if  file.exists():
             with open(file) as f:
-                print('exist ',pathstr+neuronid)
+                # print('exist ',pathstr+neuronid)
                 swccontext=f.read()
                 f.close()
                 return swccontext

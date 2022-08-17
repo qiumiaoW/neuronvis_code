@@ -8,21 +8,26 @@ import pytorch_ssim
 import torch
 from torch.autograd import Variable
 import numpy as np
-
+import os
+iondata =IONData.IONData()
+iondata.downloadfile("http://10.10.48.110/bap/neuronVis/rmgr-ssim.exe",filename="../Resource/ssim/rmgr-ssim.exe")
 def plotNeuronMPR(neuronlist,outputdir='../Resource/png',smooth=False):
     Path(outputdir).mkdir(parents=True, exist_ok=True)
     iondata =IONData.IONData()
+    tree = None
     for neuronid in neuronlist:
-
+        if tree is not None:
+            del tree
         tree = iondata.getNeuronTreeByID(neuronid['sampleid'],neuronid['name'])
+        print(sys.getrefcount(tree))
         filename = '../Resource/png/'+neuronid['sampleid']+'-'+neuronid['name']+'.png'
         tree.plotMPR(filename)
-        if smooth:
-            img = cv2.imread(filename)
-            dst1 = cv2.GaussianBlur(img, (59, 59),5)
-            # cv2.imshow("9*9", dst1)s
-            cv2.imwrite(filename+'.png',dst1)
-            pass
+        # if smooth:
+        #     img = cv2.imread(filename)
+        #     dst1 = cv2.GaussianBlur(img, (59, 59),5)
+        #     # cv2.imshow("9*9", dst1)s
+        #     cv2.imwrite(filename+'.png',dst1)
+        #     pass
 def calculateDist(neuronlist):
     map =np.zeros([len(neuronlist),len(neuronlist)])
     for i in range(len(neuronlist)):
@@ -46,7 +51,27 @@ def calculateDist(neuronlist):
             map[i,j]=ssim_value
             print(neuronid['name'],neuronid2['name'],"Initial ssim:", ssim_value)
     return map
-    pass
+
+def calculateDistByPlugin(neuronlist):
+    map =np.zeros([len(neuronlist),len(neuronlist)])
+    for i in range(len(neuronlist)):
+        neuronid = neuronlist[i]
+        submap=[]
+        filename = '../Resource/png/'+neuronid['sampleid']+'-'+neuronid['name']+'.png'
+
+        for j in range(i,len(neuronlist)):
+            neuronid2 = neuronlist[j]
+            filename2 = '../Resource/png/'+neuronid2['sampleid']+'-'+neuronid2['name']+'.png'
+            result = os.popen('..\\Resource\\ssim\\rmgr-ssim.exe -0 '+filename+' '+filename2)
+            res = result.read()
+            ssim_value =0
+            for line in res.splitlines():
+                ssim_value=line
+            
+            map[i,j]=ssim_value
+            print(neuronid['name'],neuronid2['name'],"Initial ssim:", ssim_value)
+    return map
+
 
 def getLeaf(tree,out,id=None):
     # if not tree.is_leaf():
@@ -79,17 +104,17 @@ if __name__ == "__main__":
     import Scene
 
     iondata =IONData.IONData()
-    sampleid = 'spcd'
-    # neuronlist=iondata.getNeuronListBySampleID(sampleid)
-    f=open('../resource/SPCDList.json', encoding='gbk')
-    neuronlist =  json.load(f)
+    sampleid = '18712'
+    neuronlist=iondata.getNeuronListBySampleID(sampleid)
+    # f=open('../resource/SPCDList.json', encoding='gbk')
+    # neuronlist =  json.load(f)
 
-    # plotNeuronMPR(neuronlist,smooth=True)
-    # heatmap = calculateDist(neuronlist)
+    # plotNeuronMPR(neuronlist,smooth=False)
+    heatmap = calculateDistByPlugin(neuronlist)
 
-    # print(heatmap)
-    # df =pd.DataFrame(heatmap)
-    # df.to_csv('../resource/ssim'+sampleid+'.csv')
+    print(heatmap)
+    df =pd.DataFrame(heatmap)
+    df.to_csv('../resource/ssim'+sampleid+'.csv')
 
     df = pd.read_csv('../resource/ssim'+sampleid+'.csv')
     select_cols=df.columns[1:]
