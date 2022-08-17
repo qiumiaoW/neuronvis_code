@@ -303,7 +303,8 @@ class RenderGL:
 		glLineWidth(width)
 		pass
 	def savepng(self,filename):
-		width, height = glfw.get_framebuffer_size(self.window)
+		width =self.size[0]
+		height = self.size[1]
 		ratio = width / float(height)
 		glViewport(0, 0, width, height)
 		glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT)
