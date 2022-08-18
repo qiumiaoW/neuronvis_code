@@ -20,14 +20,15 @@ import pandas as pd
 from io import StringIO
 import navis
 from functools import reduce
+import time
 
 # In[0] initialization
 # regionNameColor = ['AUD', [0.5,0.5,1.0]] # 12 neurons 
 # regionNameColor = ['VIS', [0.5,1.0,0.5]] # 97 neurons
 regionNameColor = ['SS', [1.0,0.5,1.0]] # 371 neurons
-dirName = '../resource/'+regionNameColor[0]+'_somaPosition/'
-# if not os.path.exists(dirName):
-    # os.mkdir(dirName)
+dirName = '../resource/'+regionNameColor[0]+'_nblast/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
 # In[0-1]
 br = BR.BrainRegion()
 br.praseJson()
@@ -44,7 +45,7 @@ def getExactNeuronListBySomaRegion(regionName):
     neuronList = iondata.getNeuronListBySomaRegion(regionName)
     neuronList_ = []
     for neuron in neuronList:
-        if neuron['sampleid'] != '000001' and neuron['sampleid'] != '000001':
+        if neuron['sampleid'] != '000001' and neuron['sampleid'] != '000002':
             property_ = iondata.getNeuronPropertyByID(
                 neuron['sampleid'], neuron['name']) # neuron in neuronList:
             rootxyz = property_['somapoint']
@@ -57,17 +58,15 @@ def getExactNeuronListBySomaRegion(regionName):
 neuronList_ = getExactNeuronListBySomaRegion(regionNameColor[0])    
 
 # In[2] 
-neuronList2 = neuronList_[:]
+neuronList2 = copy.deepcopy(neuronList_[:])
 # br = BR.BrainRegion()
 df = pd.DataFrame()
 treeList = []
 for neuron in neuronList2:
-    sampleid = neuron['sampleid']
-    neuronid = neuron['name']
     swccontext = iondata.getNeuronByID(
         neuron['sampleid'], neuron['name'])   
     df_string = StringIO(swccontext)
-    df = pd.read_csv(df_string, names=['node_id','label','x','y','z','radius','parent_id'], sep=" ")
+    df = pd.read_csv(df_string, names=['node_id','label','x','y','z','radius','parent_id','type'], sep=" ")
     df = df.astype('float')
     n = navis.Neuron(df)
     n.id = neuron['sampleid']+"-"+neuron['name']
@@ -78,9 +77,12 @@ for neuron in neuronList2:
 
 neurons = reduce(lambda x, y: x+y,treeList)
 neurons_um = neurons/100
-dps = navis.make_dotprops(neurons_um, k=5, resample=0.02)
+dps = navis.make_dotprops(neurons_um, k=5, resample=0.1)
 # In[2]
+startT = time.time()
 aba = navis.nblast_allbyall(dps,n_cores=8, progress=True,normalized=True)
+endT = time.time()
+print('Neuron Num.:',len(neuronList_),'='*5,'Time:',endT - startT)
 # In[3]
 aba_mean = (aba + aba.T) / 2
 aba_dist = 1 - aba_mean
