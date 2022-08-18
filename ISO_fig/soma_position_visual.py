@@ -18,9 +18,9 @@ import nrrd
 import Visual as nv
 
 # In[0] initialization
-# regionNameColor = ['AUD', [0.5,0.5,1.0]]
-# regionNameColor = ['VIS', [0.5,1.0,0.5]]
-regionNameColor = ['SSs', [1.0,0.5,1.0]]
+# regionNameColor = ['AUD', [0.5,0.5,1.0]] # 12 neurons 
+# regionNameColor = ['VIS', [0.5,1.0,0.5]] # 97 neurons
+regionNameColor = ['SS', [1.0,0.5,1.0]] # 371 neurons
 dirName = '../resource/'+regionNameColor[0]+'_somaPosition/'
 # if not os.path.exists(dirName):
     # os.mkdir(dirName)
@@ -40,7 +40,7 @@ def getExactNeuronListBySomaRegion(regionName):
     neuronList = iondata.getNeuronListBySomaRegion(regionName)
     neuronList_ = []
     for neuron in neuronList:
-        if neuron['sampleid'] != '000002' and neuron['sampleid'] != 'sample':
+        if neuron['sampleid'] != '000001' and neuron['sampleid'] != '000002':
             property_ = iondata.getNeuronPropertyByID(
                 neuron['sampleid'], neuron['name']) # neuron in neuronList:
             rootxyz = property_['somapoint']
