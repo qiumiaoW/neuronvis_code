@@ -36,24 +36,24 @@ br.praseJson()
 _,FP = iondata.getAnnotation()
 annotation, _ = nrrd.read(FP)
 
-subRegion0 = br.getRegionList('ORB')
-subRegionID0 = []
-for sub_ in subRegion0:
-    subRegionID0.append(sub_[-1])
-# subRegion0 = br.getRegionList('ORBv')
+# subRegion0 = br.getRegionList('ORB')
+# subRegionID0 = []
 # for sub_ in subRegion0:
-#     subRegionID0.append(sub_[-1])    
+#     subRegionID0.append(sub_[-1])
+# # subRegion0 = br.getRegionList('ORBv')
+# # for sub_ in subRegion0:
+# #     subRegionID0.append(sub_[-1])    
     
-neuronList = iondata.getNeuronListBySomaRegion('ORB')
-neuronList_ORB = []
-for neuron in neuronList:
-    if neuron['sampleid'] != '000002' and neuron['sampleid'] != 'sample':
-        property_ = iondata.getNeuronPropertyByID(
-            neuron['sampleid'], neuron['name']) # neuron in neuronList:
-        rootxyz = property_['somapoint']
-        regionID = annotation[int(rootxyz[0]/10),int(rootxyz[1]/10),int(rootxyz[2]/10)]
-        if regionID in subRegionID0:
-            neuronList_ORB.append(neuron)
+# neuronList = iondata.getNeuronListBySomaRegion('ORB')
+# neuronList_ORB = []
+# for neuron in neuronList:
+#     if neuron['sampleid'] != '000002' and neuron['sampleid'] != 'sample':
+#         property_ = iondata.getNeuronPropertyByID(
+#             neuron['sampleid'], neuron['name']) # neuron in neuronList:
+#         rootxyz = property_['somapoint']
+#         regionID = annotation[int(rootxyz[0]/10),int(rootxyz[1]/10),int(rootxyz[2]/10)]
+#         if regionID in subRegionID0:
+#             neuronList_ORB.append(neuron)
 def getAxonLengthBiRegion(property_, brpropertyLeft, brpropertyRight, regionName):
     """
     import IONData as IONData
@@ -154,6 +154,7 @@ for neuron in neuronList_:
         property_, brpropertyLeft, brpropertyRight, regionNameTargret[0])
     if ipsi + contra > 0:
         neuronList__.append(neuron)
+# In[2_1]
 neuronList___ = []
 for neuron in neuronList__:
     property_ = iondata.getNeuronPropertyByID(
@@ -218,14 +219,21 @@ for neuron in nList:
 # delInd = list(np.where(np.asarray(endDepth)==0))[0]
 # endDepth_ = [i for num,i in enumerate(endDepth) if num not in delInd]
 # In[2]
-data = pd.DataFrame(somaDepth_, columns=['Depth'])
+# data = pd.DataFrame(somaDepth_, columns=['Depth'])
+
+counts, bins, _ = plt.hist(somaDepth_,bins=20)
+
 fig = plt.figure()
 ax1 = fig.add_subplot(1, 1, 1)  
-ax1 = sns.kdeplot(data=data,y='Depth')
+# ax1 = sns.kdeplot(data=data,y='Depth')
+ax1.barh((bins[0:-1]+bins[1:])/2,width=counts,height = 30)
 ax1.set_ylabel("Depth ($\mu$m)")  
+ax1.set_xlabel("Counts")  
 ax1.set_ylim([0,1250])
 ax1.invert_yaxis()    
 ax1.set_title('Somas in '+regionNameColor[0])
+
+
 
 # data = pd.DataFrame(endDepth_, columns=['Depth'])
 # ax2 = fig.add_subplot(1, 2, 2)  
@@ -237,32 +245,32 @@ ax1.set_title('Somas in '+regionNameColor[0])
 # ax2.set_title('Terminals in '+regionNameTargret[0])
 
 # In[3] layer shade
-# fontsize = 10
-# ii = 0
-# ymin = 0
-# tx1 = ax1.get_xlim()[1]*(1.05)
-# # tx2 = ax2.get_xlim()[1]*(1.05)
+fontsize = 10
+ii = 0
+ymin = 0
+tx1 = ax1.get_xlim()[1]*(1.05)
+# tx2 = ax2.get_xlim()[1]*(1.05)
 
-# for ln in layerName:
-#     ymax = layer[ii]
-#     ymean = (ymin + ymax) / 2    
-#     if (ii % 2) == 0:
-#         ax1.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
-#         # ax2.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
-#     # else:
-#     #     ax1.axhspan(ymin, ymax, color='grey', alpha=0.1, linewidth=0)
-#     if fontsize>0:
-#         ax1.text(tx1, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
-#         # ax2.text(tx2, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
-#     ymin = ymax
-#     ii += 1
+for ln in layerName:
+    ymax = layer[ii]
+    ymean = (ymin + ymax) / 2    
+    if (ii % 2) == 0:
+        ax1.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+        # ax2.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+    # else:
+    #     ax1.axhspan(ymin, ymax, color='grey', alpha=0.1, linewidth=0)
+    if fontsize>0:
+        ax1.text(tx1, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+        # ax2.text(tx2, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+    ymin = ymax
+    ii += 1
 
 # In[4] save fig
 dirName = '../resource/'+regionNameColor[0]+'_all_2_'+regionNameTargret[0]+'And'+regionNameTargret1[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 fig.savefig(dirName+'layerDistribution.pdf')
-fig.savefig(dirName+'layerDistribution.png')
+fig.savefig(dirName+'somaNum_{:.0f}_layerDistribution.png'.format(len(somaPosition)))
 
 with open(dirName+'nList.pkl','wb') as f:
     pickle.dump(nList, f)
@@ -273,34 +281,45 @@ with open((dirName+'nList.json'), 'w') as f:
 #     nList = json.load(f) 
 
 # In[5] show neuron
-# neuronvis = nv.neuronVis((800,600))
-# ii = 0
-# for neuron in nList:    
-#     neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],mirrorToRight=True,
-#                             somaColor=[1,1,1],axonColor=[1,0,1],dendriteHide=True)
-#     neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
-#     neuronvis.addRegion(regionNameTargret[0],regionNameTargret[1])
-#     neuronvis.render.setLineWidth(1)
-#     neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-#     neuronvis.render.savepng((dirName+'neuron_{:0>3d}_dorsal.png').format(ii))
-#     neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-#     neuronvis.render.savepng((dirName+'neuron_{:0>3d}_left.png').format(ii))
-#     neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-#     neuronvis.render.savepng((dirName+'neuron_{:0>3d}_posterior.png').format(ii))
-#     neuronvis.clear() 
-#     ii += 1
-# neuronvis.addNeuronByList(nList,mirrorToRight=True,somaColor=[1,1,1],dendriteHide=True)
-# neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
+neuronvis = nv.neuronVis((800,600))
+ii = 0
+for neuron in nList:    
+    neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],mirrorToRight=True,
+                            somaColor=[1,1,1],axonColor=[1,1,0],dendriteHide=True)
+    neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
+    # neuronvis.addRegion(regionNameTargret[0],regionNameTargret[1])
+    neuronvis.render.setLineWidth(1)
+    neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+    neuronvis.render.savepng((dirName+'neuron_{:0>3d}_dorsal.png').format(ii))
+    neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+    neuronvis.render.savepng((dirName+'neuron_{:0>3d}_left.png').format(ii))
+    neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+    neuronvis.render.savepng((dirName+'neuron_{:0>3d}_posterior.png').format(ii))
+    neuronvis.clear() 
+    ii += 1
+neuronvis.addNeuronByList(nList,mirrorToRight=True,somaColor=[1,1,1],dendriteHide=True)
+neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
 # neuronvis.addRegion(regionNameTargret[0],regionNameTargret[1])
-# neuronvis.render.setLineWidth(1)
-# neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-# neuronvis.render.savepng((dirName+'neuron_all_dorsal.png'))
-# neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-# neuronvis.render.savepng((dirName+'neuron_all_left.png'))
-# neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-# neuronvis.render.savepng((dirName+'neuron_all_posterior.png'))
-# neuronvis.clear() 
-# neuronvis.render.closeWindow()
+neuronvis.render.setLineWidth(1)
+neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng((dirName+'neuron_all_dorsal.png'))
+neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+neuronvis.render.savepng((dirName+'neuron_all_left.png'))
+neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+neuronvis.render.savepng((dirName+'neuron_all_posterior.png'))
+neuronvis.clear() 
+neuronvis.addNeuronByList(nList,mirrorToRight=True,axonHide=True,dendriteHide=True)
+neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
+# neuronvis.addRegion(regionNameTargret[0],regionNameTargret[1])
+neuronvis.render.setLineWidth(1)
+neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng((dirName+'neuron_soma_dorsal.png'))
+neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+neuronvis.render.savepng((dirName+'neuron_soma_left.png'))
+neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+neuronvis.render.savepng((dirName+'neuron_soma_posterior.png'))
+neuronvis.clear() 
+neuronvis.render.closeWindow()
 
 # # In[6] 2D demo neuron
 # def flatneuron(neurontree):
@@ -391,7 +410,7 @@ for p in endPosition:
     xyz.append(list(np.asarray(p.xyz)/10))
 with open(dirName+'endXYZ_'+regionNameColor[0]+'.pkl','wb') as f:
     pickle.dump(xyz, f)
-APList = [1.94, 1.54, 1.18, 0.86, 0.5, 0.14, -0.22, -0.58, -0.94, -1.34, -1.7, -2.06, -2.3] # in mm
+APList = [1.94, 1.54, 1.18, 0.98, 0.74, 0.5, 0.26, 0.02, -0.22, -0.58, -0.94, -1.34, -1.7, -2.06, -2.3] # in mm
 # fig = plt.figure(figsize=(1.5, 3), dpi=300)
 ii = 1
 for AP in APList:
@@ -414,7 +433,7 @@ for AP in APList:
     plt.yticks(ticks=[])
     plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
     ii += 1
-    fig.savefig(dirName+'CP_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
+    # fig.savefig(dirName+'CP_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
     fig.savefig(dirName+'CP_slice_AP_{:.2f}_mm_2.png'.format(AP))
 
 # In[8-2]

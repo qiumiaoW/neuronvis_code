@@ -6,6 +6,8 @@ import codecs
 import pandas as pd
 import sys
 import os
+import BrainRegion as BR 
+import nrrd
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -34,6 +36,27 @@ class IONData:
         res=requests.get(url) #返回一个消息实体
         return  json.loads(res.text)
         pass
+    def getExactNeuronListBySomaRegion(self,regionName):
+        br = BR.BrainRegion()
+        br.praseJson()
+        _,FP = IONData.getAnnotation(self)
+        annotation, _ = nrrd.read(FP)
+        subRegion0 = br.getRegionList(regionName)
+        subRegionID0 = []
+        for sub_ in subRegion0:
+            subRegionID0.append(sub_[-1])
+        
+        neuronList = IONData.getNeuronListBySomaRegion(self,regionName)
+        neuronList_ = []
+        for neuron in neuronList:
+            if neuron['sampleid'] != '000001' and neuron['sampleid'] != '000002':
+                property_ = IONData.getNeuronPropertyByID( self,
+                    neuron['sampleid'], neuron['name']) # neuron in neuronList:
+                rootxyz = property_['somapoint']
+                regionID = annotation[int(rootxyz[0]/10),int(rootxyz[1]/10),int(rootxyz[2]/10)]
+                if regionID in subRegionID0:
+                    neuronList_.append(neuron)
+        return neuronList_
 
     def getNeuronListBySampleID(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
