@@ -13,10 +13,11 @@ else:
 CURRENT_FILE_PATH = os.path.dirname(_file_name)
 import TransLongSeparator as TLS
 import time
+import numpy as np
 
 
 tls = TLS.TransLongSeparator()
-routeFile = 'all_files/all_CA1_df_sample_21_points_0.pkl'
+routeFile = 'all_caudal_routes/caudal_terminal_traceback_axons_20_EqualDivides2_all_arrs.pkl'
 dirName = tls.loadRoute(routeFile)
 # In[1]
 startT = time.time()
@@ -25,8 +26,10 @@ endT0 = time.time()
 print('Route num:',len(ang_),'='*5,'Time:',endT0 - startT,'s')
 
 # In[2]
+randInd0 = np.random.randint(0,len(lines0),3000)
+randInd1 = np.random.randint(0,len(lines1),3000)
+l0 = np.array(lines0)[randInd0]; l1 = np.array(lines1)[randInd1]
 endT0 = time.time()
-l0 = lines0[:4000]; l1 = lines1[:4000]
 neuronvis = tls.renderRoute(l0,l1)
 endT1 = time.time()
 print('Route num:',len(l0)+len(l1),'='*5,'Time:',endT1 - endT0,'s')
