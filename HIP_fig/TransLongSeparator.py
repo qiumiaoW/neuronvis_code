@@ -51,8 +51,11 @@ class TransLongSeparator:
         self.len_ = []
         self.lines0 = [] # < 45 degree
         self.lines1 = [] # >= 45 degree
+        self.lines0_ = [] # < 30 degree
+        self.lines1_ = [] # > 60 degree
         for r in route_:
             label = []
+            label_ = []
             ang_ = []
             len_ = []
             for ii in range(int(len(r)/3)-1):
@@ -82,6 +85,11 @@ class TransLongSeparator:
                     label.append(0)
                 else:
                     label.append(1)
+                    
+                if ang < 30:
+                    label_.append(0)
+                elif ang > 60:
+                    label_.append(1)
             label.append(label[-1])
             self.ang_.append(ang_)
             self.len_.append(len_)
@@ -106,11 +114,33 @@ class TransLongSeparator:
                             break
                     line0.extend(r[ii*3:ii*3+3])
                     if len(line0) > 3:
-                        self.lines0.append(line0)        
+                        self.lines0.append(line0)    
+        #    # In[1-2]
+            ii = 0
+            while ii < len(label_)-1:
+                line0 = []; line1 = []
+                if ii < len(label_)-1:
+                    while label_[ii] == 1:
+                        line1.extend(r[ii*3:ii*3+3])
+                        ii += 1
+                        if ii > len(label_)-1:
+                            break
+                    line1.extend(r[ii*3:ii*3+3])
+                    if len(line1) > 3:
+                        self.lines1_.append(line1)
+                if ii < len(label_)-1:
+                    while label_[ii] == 0:
+                        line0.extend(r[ii*3:ii*3+3])
+                        ii += 1
+                        if ii > len(label_)-1:
+                            break
+                    line0.extend(r[ii*3:ii*3+3])
+                    if len(line0) > 3:
+                        self.lines0_.append(line0)   
         # In[1-2] save lines
-        with open(self.dirName + self.routeFile + '_ang_len_lines0_And_lines1.pkl','wb') as f: 
-            pickle.dump([self.ang_, self.len_, self.lines0, self.lines1],f)
-        return self.ang_, self.len_, self.lines0, self.lines1
+        with open(self.dirName + self.routeFile + '_ang_len_lines0_And_lines1_.pkl','wb') as f: 
+            pickle.dump([self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_],f)
+        return self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_
     
     def renderRoute(self,lines0,lines1):
         # In[2] render  

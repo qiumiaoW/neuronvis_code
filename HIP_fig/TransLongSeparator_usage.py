@@ -22,16 +22,17 @@ routeFile = 'CA3_sample_df_21_points_0.pkl'
 dirName = tls.loadRoute(routeFile)
 # In[1]
 startT = time.time()
-ang_, len_, lines0, lines1 = tls.seperateRoute()
+ang_, len_, lines0, lines1, lines0_, lines1_ = tls.seperateRoute()
 endT0 = time.time()
 print('Route num:',len(ang_),'='*5,'Time:',endT0 - startT,'s')
 
 # In[2]
-randInd0 = np.random.randint(0,len(lines0),3000)
-randInd1 = np.random.randint(0,len(lines1),3000)
-with open(dirName + routeFile + '_randInd0_And_randInd1.pkl','wb') as f: 
-    pickle.dump([randInd0,randInd1],f)
-l0 = np.array(lines0)[randInd0]; l1 = np.array(lines1)[randInd1]
+l0 = np.array(lines0_)[:]; l1 = np.array(lines1_)[:]
+# randInd0 = np.random.randint(0,len(lines0),3000)
+# randInd1 = np.random.randint(0,len(lines1),3000)
+# with open(dirName + routeFile + '_randInd0_And_randInd1.pkl','wb') as f: 
+#     pickle.dump([randInd0,randInd1],f)
+# l0 = np.array(lines0)[randInd0]; l1 = np.array(lines1)[randInd1]
 endT0 = time.time()
 neuronvis = tls.renderRoute(l0,l1)
 endT1 = time.time()
