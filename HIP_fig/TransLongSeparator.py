@@ -37,16 +37,24 @@ class TransLongSeparator:
         if deg:
             _angle = np.rad2deg(_angle)
         return _angle
-
-    def seperateRoute(self,routFile = 'CA3_sample_df_21_points_0.pkl'):      
-        with open(self.dirName+routFile,'rb') as f: 
+    
+    def loadRoute(self,routeFile = 'CA3_sample_df_21_points_0.pkl'):
+        self.routeFile = routeFile
+        with open(self.dirName + routeFile,'rb') as f: 
            self.route = pickle.load(f)
+        return self.dirName 
+           
+    def seperateRoute(self):         
         # In[1] seperate route
         route_ = self.route['arrs']
+        self.ang_ = []
+        self.len_ = []
         self.lines0 = [] # < 45 degree
         self.lines1 = [] # >= 45 degree
         for r in route_:
             label = []
+            ang_ = []
+            len_ = []
             for ii in range(int(len(r)/3)-1):
                 p0 = r[ii*3:ii*3+3]
                 p1 = r[(ii+1)*3:(ii+1)*3+3]
@@ -68,12 +76,15 @@ class TransLongSeparator:
                 ang = self.angle(vec1, vec2, deg=True)
                 if ang > 90:
                     ang = 180 - ang
-                self.ang = ang
+                ang_.append(ang)
+                len_.append(self.distance(p0, p1))
                 if ang < 45:
                     label.append(0)
                 else:
                     label.append(1)
             label.append(label[-1])
+            self.ang_.append(ang_)
+            self.len_.append(len_)
         #    # In[1-1]
             ii = 0
             while ii < len(label)-1:
@@ -97,15 +108,15 @@ class TransLongSeparator:
                     if len(line0) > 3:
                         self.lines0.append(line0)        
         # In[1-2] save lines
-        with open(self.dirName+self.regionNameColor[0]+'_ang_lines0_And_lines1.pkl','wb') as f: 
-            pickle.dump([self.ang,self.lines0,self.lines1],f)
-        return self.ang, self.lines0, self.lines1
+        with open(self.dirName + self.routeFile + '_ang_len_lines0_And_lines1.pkl','wb') as f: 
+            pickle.dump([self.ang_, self.len_, self.lines0, self.lines1],f)
+        return self.ang_, self.len_, self.lines0, self.lines1
     
-    def renderRoute(self):
+    def renderRoute(self,lines0,lines1):
         # In[2] render  
         neuronvis = nv.neuronVis((800,600))  
         neuronvis.addRegion(self.regionNameColor[0],self.regionNameColor[1])
-        for line_ in self.lines0:
+        for line_ in lines0:
             ga = GeometryAdapter.GeometryAdapter()
             ga.geometry.drawModel='lines'
             neuronvis.render.setLineWidth(1)
@@ -115,7 +126,7 @@ class TransLongSeparator:
                     ga.geometry.addIndex(ii-1)
                     ga.geometry.addIndex(ii)
             neuronvis.render.addGeometry(ga.geometry)
-        for line_ in self.lines1:
+        for line_ in lines1:
             ga = GeometryAdapter.GeometryAdapter()
             ga.geometry.drawModel='lines'
             neuronvis.render.setLineWidth(1)
@@ -126,11 +137,12 @@ class TransLongSeparator:
                     ga.geometry.addIndex(ii)
             neuronvis.render.addGeometry(ga.geometry)
         neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-        neuronvis.render.savepng(self.dirName+self.regionNameColor[0]+'_dorsal.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_dorsal.png')
         neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-        neuronvis.render.savepng(self.dirName+self.regionNameColor[0]+'_left.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_left.png')
         neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-        neuronvis.render.savepng(self.dirName+self.regionNameColor[0]+'_posterior.png')
-        neuronvis.render.run()
-        neuronvis.render.closeWindow()
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_posterior.png')
+        # neuronvis.render.run()
+        # neuronvis.render.closeWindow()
+        return neuronvis
                     
