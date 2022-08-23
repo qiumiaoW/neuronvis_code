@@ -136,11 +136,13 @@ class TransLongSeparator:
                             break
                     line0.extend(r[ii*3:ii*3+3])
                     if len(line0) > 3:
-                        self.lines0_.append(line0)   
+                        self.lines0_.append(line0)           
+        return self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_   
+            
+    def saveResult(self):
         # In[1-2] save lines
         with open(self.dirName + self.routeFile + '_ang_len_lines0_And_lines1_.pkl','wb') as f: 
             pickle.dump([self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_],f)
-        return self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_
     
     def renderRoute(self,lines0,lines1):
         # In[2] render  
