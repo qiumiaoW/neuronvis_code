@@ -4,7 +4,7 @@ Created on Tue Aug 23 13:55:07 2022
 
 @author: Xie
 """
-import sys,copy,os
+import sys,os,inspect
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -27,8 +27,8 @@ pa.setTargetRegion('SSs',color = [0, 1, 0])
 neuronList2 = pa.getNeuronList()+neuronList
 
 # In[1]
-pa.getSomaPosition(neuronList1)
-pa.getSomaDepth()
+somaPoint = pa.getSomaPosition(neuronList1)
+somaD = pa.getSomaDepth()
 endP, endD = pa.getEndDepth()
 ipsi,contra = pa.getArborLength()
-cenContra = pa.getCentroid_(ipsi=False)
+cenContra = pa.getArborCentroid(ipsi=True)
