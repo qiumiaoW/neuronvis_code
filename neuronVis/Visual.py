@@ -16,9 +16,9 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 
 class neuronVis:
-	def __init__(self,size=(800,600),renderModel=0):
+	def __init__(self,size=(800,600),renderModel=0, root = True):
 		if pf.system()=='Windows' or pf.system()=='Linux':
-			self.render = RenderGL(size=size,renderModel=renderModel)
+			self.render = RenderGL(size=size,renderModel=renderModel, root = root)
 		elif pf.system()=='Darwin':
 			self.render = Render(size=size)
 
@@ -66,13 +66,14 @@ class neuronVis:
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuronTree(self,neuronTree,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,):
+	def addNeuronTree(self,neuronTree,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,somaHide=False):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
 		ga.somaColor=somaColor
 		ga.setMirrorToRight(mirrorToRight)
 		ga.depthIntensity=depthIntensity
+		neuronTree.somaHide = somaHide
 		ga.parse(neuronTree)
 		ga.geometry.name=name
 		ga.geometry.color=color
