@@ -5,7 +5,7 @@ Created on Thu Aug 18 22:31:58 2022
 @author: Xie
 """
 
-import os,sys,json,inspect
+import os,sys,inspect
 sys.path.append(os.getcwd()+"/../neuronVis")
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
@@ -17,6 +17,7 @@ import pandas as pd
 import numpy as np
 import Visual as nv
 import GeometryAdapter
+import SwcLoader
 
 class TransLongSeparator:
     def __init__(self):
@@ -46,11 +47,14 @@ class TransLongSeparator:
            
     def seperateRoute(self):         
         # In[1] seperate route
+        point = np.zeros(7); point[1] = 12
         route_ = self.route['arrs']
         self.ang_ = []
         self.len_ = []
         self.lines0 = [] # < 45 degree
         self.lines1 = [] # >= 45 degree
+        self.edges0 = [] # < 45 degree
+        self.edges1 = [] # >= 45 degree
         self.lines0_ = [] # < 30 degree
         self.lines1_ = [] # > 60 degree
         for r in route_:
@@ -96,25 +100,35 @@ class TransLongSeparator:
         #    # In[1-1]
             ii = 0
             while ii < len(label)-1:
+                edge0 = SwcLoader.Edge()
+                edge1 = SwcLoader.Edge()
                 line0 = []; line1 = []
                 if ii < len(label)-1:
                     while label[ii] == 1:
                         line1.extend(r[ii*3:ii*3+3])
+                        point[2:5] = r[ii*3:ii*3+3]  
+                        p = SwcLoader.Point(point)                          
+                        edge1.addPoint(p)
                         ii += 1
                         if ii > len(label)-1:
                             break
                     line1.extend(r[ii*3:ii*3+3])
                     if len(line1) > 3:
                         self.lines1.append(line1)
+                        self.edges1.append(edge1)
                 if ii < len(label)-1:
                     while label[ii] == 0:
                         line0.extend(r[ii*3:ii*3+3])
+                        point[2:5] = r[ii*3:ii*3+3]   
+                        p = SwcLoader.Point(point)
+                        edge0.addPoint(p)
                         ii += 1
                         if ii > len(label)-1:
                             break
                     line0.extend(r[ii*3:ii*3+3])
                     if len(line0) > 3:
-                        self.lines0.append(line0)    
+                        self.lines0.append(line0) 
+                        self.edges0.append(edge0)   
         #    # In[1-2]
             ii = 0
             while ii < len(label_)-1:
@@ -137,14 +151,14 @@ class TransLongSeparator:
                     line0.extend(r[ii*3:ii*3+3])
                     if len(line0) > 3:
                         self.lines0_.append(line0)           
-        return self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_   
+        return self.edges0, self.edges1, self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_   
             
     def saveResult(self):
         # In[1-2] save lines
         with open(self.dirName + self.routeFile + '_ang_len_lines0_And_lines1_.pkl','wb') as f: 
             pickle.dump([self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_],f)
     
-    def renderRoute(self,lines0,lines1):
+    def renderLines(self,lines0,lines1):
         # In[2] render  
         neuronvis = nv.neuronVis((800,600))  
         neuronvis.addRegion(self.regionNameColor[0],self.regionNameColor[1])
@@ -153,7 +167,7 @@ class TransLongSeparator:
             ga.geometry.drawModel='lines'
             neuronvis.render.setLineWidth(1)
             for ii in range(int(len(line_)/3)-1):    
-                ga.geometry.addPoint(line_[ii*3:ii*3+3],color = [1,0,1])    
+                ga.geometry.addPoint(line_[ii*3:ii*3+3],color = [1,0,0])    
                 if ii >0 :
                     ga.geometry.addIndex(ii-1)
                     ga.geometry.addIndex(ii)
@@ -168,6 +182,56 @@ class TransLongSeparator:
                     ga.geometry.addIndex(ii-1)
                     ga.geometry.addIndex(ii)
             neuronvis.render.addGeometry(ga.geometry)
+        neuronvis.render.setBackgroundColor([1,1,1])
+        neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_dorsal.png')
+        neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_left.png')
+        neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_posterior.png')
+        # neuronvis.render.run()
+        # neuronvis.render.closeWindow()
+        return neuronvis
+    
+    def renderEdges(self,edges0,edges1):
+        # In[2] render  
+        neuronvis = nv.neuronVis((800,600), root = False)  
+        neuronvis.addRegion(self.regionNameColor[0],self.regionNameColor[1])
+        newneuron=SwcLoader.NeuronTree()
+        newneuron.edges = edges0
+        newneuron.rootAxonEdge = edges0[0]
+        newneuron.root = edges0[0].data[0]
+        neuronvis.addNeuronTree(newneuron,'temp',color=[1,0,0],somaHide=True)
+        newneuron=SwcLoader.NeuronTree()
+        newneuron.edges = edges1
+        newneuron.rootAxonEdge = edges1[0]
+        newneuron.root = edges1[0].data[0]
+        neuronvis.addNeuronTree(newneuron,'temp',color=[0,1,0],somaHide=True)
+        neuronvis.render.setLineWidth(1)
+        neuronvis.render.setBackgroundColor([1,1,1])
+        
+        ga = GeometryAdapter.GeometryAdapter() # axis-x
+        ga.geometry.drawModel='lines'
+        ga.geometry.addPoint([2000,5000,6000],color = [1,0,0])
+        ga.geometry.addPoint([3500,5000,6000],color = [1,0,0])
+        ga.geometry.addIndex(0)
+        ga.geometry.addIndex(1)
+        neuronvis.render.addGeometry(ga.geometry)
+        ga = GeometryAdapter.GeometryAdapter() # axis-y
+        ga.geometry.drawModel='lines'
+        ga.geometry.addPoint([2000,5000,6000],color = [0,1,0])
+        ga.geometry.addPoint([2000,6500,6000],color = [0,1,0])
+        ga.geometry.addIndex(0)
+        ga.geometry.addIndex(1)
+        neuronvis.render.addGeometry(ga.geometry)
+        ga = GeometryAdapter.GeometryAdapter() # axis-z
+        ga.geometry.drawModel='lines'
+        ga.geometry.addPoint([2000,5000,6000],color = [0,0,1])
+        ga.geometry.addPoint([2000,5000,7500],color = [0,0,1])
+        ga.geometry.addIndex(0)
+        ga.geometry.addIndex(1)
+        neuronvis.render.addGeometry(ga.geometry)
+        
         neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
         neuronvis.render.savepng(self.dirName+self.routeFile+'_dorsal.png')
         neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
