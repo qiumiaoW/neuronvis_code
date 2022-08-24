@@ -213,7 +213,7 @@ class GeometryGLHandle:
 		
 
 class RenderGL:
-	def __init__(self,size=(800, 600),renderModel=0):
+	def __init__(self,size=(800, 600),renderModel=0, root = True):
 		# time.sleep(20)
 		self.__createWindow__(size)
 		self.RenderModel=renderModel
@@ -241,7 +241,8 @@ class RenderGL:
 
 		self.projection = glutils.perspective(60.0, size[0] / float(size[1]),1, 150000.0)
 		# self.projection = glutils.ortho(-size[0]*r, size[0]*r, size[0],-size[0], -1500, 1500)
-		self.geometries.append(self.rootMesh)
+		if root:
+			self.geometries.append(self.rootMesh)
 		self.prepos=[0,0]
 		self.action=''
 		self.rotxangle =0
