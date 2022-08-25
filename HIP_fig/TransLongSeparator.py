@@ -43,12 +43,14 @@ class TransLongSeparator:
         self.routeFile = routeFile
         with open(self.dirName + routeFile,'rb') as f: 
            self.route = pickle.load(f)
-        return self.dirName 
+        self.route_ = self.route['arrs']
+        return self.dirName, self.route_
            
-    def seperateRoute(self):         
+    def seperateRoute(self,route_ = []):         
         # In[1] seperate route
         point = np.zeros(7); point[1] = 12
-        route_ = self.route['arrs']
+        if not route_:
+            route_ = self.route_
         self.ang_ = []
         self.len_ = []
         self.lines0 = [] # < 45 degree
@@ -57,6 +59,8 @@ class TransLongSeparator:
         self.edges1 = [] # >= 45 degree
         self.lines0_ = [] # < 30 degree
         self.lines1_ = [] # > 60 degree
+        self.edges0_ = [] # < 30 degree
+        self.edges1_ = [] # > 60 degree
         for r in route_:
             label = []
             label_ = []
@@ -71,8 +75,7 @@ class TransLongSeparator:
                     dist = self.distance(p, p0)
                     if dist < dist0:
                         dist0 = dist
-                        ind = jj
-                        
+                        ind = jj                        
                 p2 = self.longAxis_[ind]
                 if ind < np.shape(self.longAxis_)[0] - 1:
                     p3 = self.longAxis_[ind+1]
@@ -88,22 +91,23 @@ class TransLongSeparator:
                 if ang < 45:
                     label.append(0)
                 else:
-                    label.append(1)
-                    
+                    label.append(1)                    
                 if ang < 30:
                     label_.append(0)
                 elif ang > 60:
                     label_.append(1)
-            label.append(label[-1])
+            label.append(1-label[-1])
+            if label_:
+                label_.append(1-label_[-1])
             self.ang_.append(ang_)
             self.len_.append(len_)
         #    # In[1-1]
             ii = 0
-            while ii < len(label)-1:
+            while ii < len(label):
                 edge0 = SwcLoader.Edge()
                 edge1 = SwcLoader.Edge()
                 line0 = []; line1 = []
-                if ii < len(label)-1:
+                if ii < len(label):
                     while label[ii] == 1:
                         line1.extend(r[ii*3:ii*3+3])
                         point[2:5] = r[ii*3:ii*3+3]  
@@ -112,11 +116,16 @@ class TransLongSeparator:
                         ii += 1
                         if ii > len(label)-1:
                             break
+                        if label[ii] == 0:
+                            line1.extend(r[ii*3:ii*3+3])
+                            point[2:5] = r[ii*3:ii*3+3]  
+                            p = SwcLoader.Point(point)                          
+                            edge1.addPoint(p)                            
                     line1.extend(r[ii*3:ii*3+3])
                     if len(line1) > 3:
                         self.lines1.append(line1)
                         self.edges1.append(edge1)
-                if ii < len(label)-1:
+                if ii < len(label):
                     while label[ii] == 0:
                         line0.extend(r[ii*3:ii*3+3])
                         point[2:5] = r[ii*3:ii*3+3]   
@@ -125,33 +134,59 @@ class TransLongSeparator:
                         ii += 1
                         if ii > len(label)-1:
                             break
+                        if label[ii] == 1:
+                            line0.extend(r[ii*3:ii*3+3])
+                            point[2:5] = r[ii*3:ii*3+3]  
+                            p = SwcLoader.Point(point)                          
+                            edge0.addPoint(p)
                     line0.extend(r[ii*3:ii*3+3])
                     if len(line0) > 3:
                         self.lines0.append(line0) 
                         self.edges0.append(edge0)   
         #    # In[1-2]
             ii = 0
-            while ii < len(label_)-1:
+            while ii < len(label_):
+                edge0 = SwcLoader.Edge()
+                edge1 = SwcLoader.Edge()
                 line0 = []; line1 = []
-                if ii < len(label_)-1:
+                if ii < len(label_):
                     while label_[ii] == 1:
                         line1.extend(r[ii*3:ii*3+3])
+                        point[2:5] = r[ii*3:ii*3+3]  
+                        p = SwcLoader.Point(point)                          
+                        edge1.addPoint(p)
                         ii += 1
                         if ii > len(label_)-1:
                             break
+                        if label[ii] == 0:
+                            line1.extend(r[ii*3:ii*3+3])
+                            point[2:5] = r[ii*3:ii*3+3]  
+                            p = SwcLoader.Point(point)                          
+                            edge1.addPoint(p)     
                     line1.extend(r[ii*3:ii*3+3])
                     if len(line1) > 3:
                         self.lines1_.append(line1)
-                if ii < len(label_)-1:
+                        self.edges1_.append(edge1)
+                if ii < len(label_):
                     while label_[ii] == 0:
                         line0.extend(r[ii*3:ii*3+3])
+                        point[2:5] = r[ii*3:ii*3+3]   
+                        p = SwcLoader.Point(point)
+                        edge0.addPoint(p)
                         ii += 1
                         if ii > len(label_)-1:
                             break
+                        if label[ii] == 1:
+                            line0.extend(r[ii*3:ii*3+3])
+                            point[2:5] = r[ii*3:ii*3+3]  
+                            p = SwcLoader.Point(point)                          
+                            edge0.addPoint(p)
                     line0.extend(r[ii*3:ii*3+3])
                     if len(line0) > 3:
-                        self.lines0_.append(line0)           
-        return self.edges0, self.edges1, self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_   
+                        self.lines0_.append(line0)  
+                        self.edges0_.append(edge0)          
+        return self.edges0, self.edges1, self.edges0_, self.edges1_, self.ang_,\
+            self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_   
             
     def saveResult(self):
         # In[1-2] save lines
