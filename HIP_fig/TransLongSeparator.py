@@ -40,11 +40,16 @@ class TransLongSeparator:
         return _angle
     
     def loadRoute(self,routeFile = 'CA3_sample_df_21_points_0.pkl'):
+        if not os.path.exists(self.dirName+routeFile+'_/'):
+            os.mkdir(self.dirName+routeFile+'_/')
         self.routeFile = routeFile
         with open(self.dirName + routeFile,'rb') as f: 
            self.route = pickle.load(f)
         self.route_ = self.route['arrs']
-        return self.dirName, self.route_
+        self.somaInd = self.route['somata_index']
+        self.terminalRegion = self.route['terminal_subhip']
+        self.neuronId = self.route['neuron_id']
+        return self.dirName, self.route_, self.somaInd, self.terminalRegion, self.neuronId
            
     def seperateRoute(self,route_ = []):         
         # In[1] seperate route
@@ -228,51 +233,54 @@ class TransLongSeparator:
         # neuronvis.render.closeWindow()
         return neuronvis
     
-    def renderEdges(self,edges0,edges1):
+    def renderEdges(self,edges0 = [],edges1 = [],pngName = '',lineWidth = 1, axis_ = True):
         # In[2] render  
         neuronvis = nv.neuronVis((800,600), root = False)  
         neuronvis.addRegion(self.regionNameColor[0],self.regionNameColor[1])
-        newneuron=SwcLoader.NeuronTree()
-        newneuron.edges = edges0
-        newneuron.rootAxonEdge = edges0[0]
-        newneuron.root = edges0[0].data[0]
-        neuronvis.addNeuronTree(newneuron,'temp',color=[1,0,0],somaHide=True)
-        newneuron=SwcLoader.NeuronTree()
-        newneuron.edges = edges1
-        newneuron.rootAxonEdge = edges1[0]
-        newneuron.root = edges1[0].data[0]
-        neuronvis.addNeuronTree(newneuron,'temp',color=[0,1,0],somaHide=True)
-        neuronvis.render.setLineWidth(1)
+        if edges0:
+            newneuron=SwcLoader.NeuronTree()
+            newneuron.edges = edges0
+            newneuron.rootAxonEdge = edges0[0]
+            newneuron.root = edges0[0].data[0]
+            neuronvis.addNeuronTree(newneuron,'temp',color=[1,0,0],somaHide=True)
+        if edges1:
+            newneuron=SwcLoader.NeuronTree()
+            newneuron.edges = edges1
+            newneuron.rootAxonEdge = edges1[0]
+            newneuron.root = edges1[0].data[0]
+            neuronvis.addNeuronTree(newneuron,'temp',color=[0,1,0],somaHide=True)
+        neuronvis.render.setLineWidth(lineWidth)
         neuronvis.render.setBackgroundColor([1,1,1])
         
-        ga = GeometryAdapter.GeometryAdapter() # axis-x
-        ga.geometry.drawModel='lines'
-        ga.geometry.addPoint([2000,5000,6000],color = [1,0,0])
-        ga.geometry.addPoint([3500,5000,6000],color = [1,0,0])
-        ga.geometry.addIndex(0)
-        ga.geometry.addIndex(1)
-        neuronvis.render.addGeometry(ga.geometry)
-        ga = GeometryAdapter.GeometryAdapter() # axis-y
-        ga.geometry.drawModel='lines'
-        ga.geometry.addPoint([2000,5000,6000],color = [0,1,0])
-        ga.geometry.addPoint([2000,6500,6000],color = [0,1,0])
-        ga.geometry.addIndex(0)
-        ga.geometry.addIndex(1)
-        neuronvis.render.addGeometry(ga.geometry)
-        ga = GeometryAdapter.GeometryAdapter() # axis-z
-        ga.geometry.drawModel='lines'
-        ga.geometry.addPoint([2000,5000,6000],color = [0,0,1])
-        ga.geometry.addPoint([2000,5000,7500],color = [0,0,1])
-        ga.geometry.addIndex(0)
-        ga.geometry.addIndex(1)
-        neuronvis.render.addGeometry(ga.geometry)
+        if axis_:
+            ga = GeometryAdapter.GeometryAdapter() # axis-x
+            ga.geometry.drawModel='lines'
+            ga.geometry.addPoint([2000,5000,6000],color = [1,0,0])
+            ga.geometry.addPoint([3500,5000,6000],color = [1,0,0])
+            ga.geometry.addIndex(0)
+            ga.geometry.addIndex(1)
+            neuronvis.render.addGeometry(ga.geometry)
+            ga = GeometryAdapter.GeometryAdapter() # axis-y
+            ga.geometry.drawModel='lines'
+            ga.geometry.addPoint([2000,5000,6000],color = [0,1,0])
+            ga.geometry.addPoint([2000,6500,6000],color = [0,1,0])
+            ga.geometry.addIndex(0)
+            ga.geometry.addIndex(1)
+            neuronvis.render.addGeometry(ga.geometry)
+            ga = GeometryAdapter.GeometryAdapter() # axis-z
+            ga.geometry.drawModel='lines'
+            ga.geometry.addPoint([2000,5000,6000],color = [0,0,1])
+            ga.geometry.addPoint([2000,5000,7500],color = [0,0,1])
+            ga.geometry.addIndex(0)
+            ga.geometry.addIndex(1)
+            neuronvis.render.addGeometry(ga.geometry)
         
         neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_dorsal.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_dorsal.png')
         neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_left.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_left.png')
         neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_posterior.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_posterior.png')
         # neuronvis.render.run()
         # neuronvis.render.closeWindow()
         return neuronvis
