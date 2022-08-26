@@ -48,7 +48,7 @@ class NeuronTree:
         self.root=None
         self.edges=[]
         self.points=[]
-
+        self.width=1
         self.branchs=[]
         self.terminals=[]
         self.swc={}

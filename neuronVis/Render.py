@@ -2,7 +2,7 @@ import numpy as np
 import glm
 import os,sys,random
 from PIL import Image
-from IPython import get_ipython
+# from IPython import get_ipython
 from vispy import app, gloo, visuals,io
 
 from vispy.gloo import gl,Program, VertexBuffer, IndexBuffer
@@ -22,19 +22,19 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 # app.use_app('jupyter_rfb')
 # print(vispy.sys_info())
 
-def type_of_script():
-	try:
-		ipy_str = str(type(get_ipython()))
-		if 'zmqshell' in ipy_str:
-			return 'jupyter'
-		if 'terminal' in ipy_str:
-			return 'ipython'
-	except:
-		return 'terminal'
-if type_of_script()=='jupyter':
-	app.use_app('jupyter_rfb')
-else:
-	app.use_app('pyqt5')
+# def type_of_script():
+# 	try:
+# 		ipy_str = str(type(get_ipython()))
+# 		if 'zmqshell' in ipy_str:
+# 			return 'jupyter'
+# 		if 'terminal' in ipy_str:
+# 			return 'ipython'
+# 	except:
+# 		return 'terminal'
+# if type_of_script()=='jupyter':
+# 	app.use_app('jupyter_rfb')
+# else:
+# 	app.use_app('pyqt5')
 
 neuronVertShader = """
 uniform mat4 model;

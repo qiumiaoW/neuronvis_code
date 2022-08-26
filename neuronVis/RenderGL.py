@@ -269,7 +269,7 @@ class RenderGL:
 		if not glfw.init():
 			sys.exit()
 		self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-		glfw.window_hint(glfw.SAMPLES,4)
+		glfw.window_hint(glfw.SAMPLES,16)
 		# Create a windowed mode window and its OpenGL context
 		self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
 		if not self.window:
@@ -355,7 +355,13 @@ class RenderGL:
 				glDisable(GL_DEPTH_TEST)
 				
 			if geo.Geometry.drawModel=='lines' :
+				if geo.Geometry.width>1:
+					glEnable(GL_POLYGON_OFFSET_FILL)
+					glPolygonOffset(-1,1)
+				glLineWidth(geo.Geometry.width)
 				glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
+				if geo.Geometry.width>1:
+					glDisable(GL_POLYGON_OFFSET_FILL)
 			elif geo.Geometry.drawModel=='triangles' :
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			elif geo.Geometry.drawModel=='points' :
