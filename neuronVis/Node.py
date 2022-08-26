@@ -22,6 +22,7 @@ class Geometry(Node):
 		self.color=[]
 		self.uniformColor=None
 		self.hide=False
+		self.width=1.0
 		pass
 
 	def addPoint(self,point,color=None):

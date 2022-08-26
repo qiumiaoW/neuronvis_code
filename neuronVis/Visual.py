@@ -16,9 +16,9 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 
 class neuronVis:
-	def __init__(self,size=(800,600),renderModel=0, root = True):
+	def __init__(self,size=(800,600),renderModel=0):
 		if pf.system()=='Windows' or pf.system()=='Linux':
-			self.render = RenderGL(size=size,renderModel=renderModel, root = root)
+			self.render = RenderGL(size=size,renderModel=renderModel)
 		elif pf.system()=='Darwin':
 			self.render = Render(size=size)
 
@@ -28,21 +28,11 @@ class neuronVis:
 		self.neurons={}
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
-		self.colorIndex = 0
-		self.colormap = [
-			[1, 0, 0], [0, 1, 0], [0, 0, 1],
-			[1, 1, 0], [0, 1, 1], [1, 0, 1]
-		]
 		
-	def addNeuronByList(self,neurons,color=None,somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
-		colorTag = False
+	def addNeuronByList(self,neurons,mirrorToRight=False):
 		for neuron in neurons:
-# 			color=[random.random(),random.random(),random.random()]
-			if color is None or colorTag:
-				colorTag = True
-				color = self.colormap[self.colorIndex]
-				self.colorIndex = (self.colorIndex+1) % len(self.colormap)
-			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,somaColor,axonColor,dendriteColor,mirrorToRight,somaHide,axonHide,dendriteHide)
+			color=[random.random(),random.random(),random.random()]
+			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight)
 
 	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
 		ga = GeometryAdapter()
@@ -55,7 +45,7 @@ class neuronVis:
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 	
-	def addNeuron(self,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False):
+	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
@@ -66,21 +56,20 @@ class neuronVis:
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuronTree(self,neuronTree,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,somaHide=False):
+	def addNeuronTree(self,neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
 		ga.somaColor=somaColor
 		ga.setMirrorToRight(mirrorToRight)
 		ga.depthIntensity=depthIntensity
-		neuronTree.somaHide = somaHide
 		ga.parse(neuronTree)
 		ga.geometry.name=name
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 
-	def addRegion(self,name,color=[1.0,1.0,1.0]):
+	def addRegion(self,name='name',color=[1.0,1.0,1.0]):
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
 		# regionFileName = CURRENT_FILE_PATH+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
@@ -91,7 +80,7 @@ class neuronVis:
 		pass
 	def clear(self,root=False,neurons=True,regions=True):
 		if root:
-			self.regions['root'].setHide(True)
+			self.regions['root'].Geometry.setHide(True)
 		if neurons:
 			# del self.neurons
 			removeneuron=[]
