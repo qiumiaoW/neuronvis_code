@@ -358,7 +358,9 @@ class RenderGL:
 				if geo.Geometry.width>1:
 					glEnable(GL_POLYGON_OFFSET_FILL)
 					glPolygonOffset(-1,1)
+				# glLineWidth(3)
 				glLineWidth(geo.Geometry.width)
+
 				glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 				if geo.Geometry.width>1:
 					glDisable(GL_POLYGON_OFFSET_FILL)

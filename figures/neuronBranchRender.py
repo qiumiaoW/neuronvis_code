@@ -17,9 +17,11 @@ def loadEdges(edgesOrigin):
     edges=[]
     for branch in edgesOrigin:
         edge =  SwcLoader.Edge()
-        for point in branch:
+        for point in branch[0:-1:10]:
             edge.addPoint(SwcLoader.Point(point))
-        edges.append(edge)
+        if len(edge.data):
+            edge.addPoint(SwcLoader.Point(branch[-1]))
+            edges.append(edge)
     newneuron.edges= edges
     newneuron.rootAxonEdge = edges[0]
     newneuron.root=edges[0].data[0]
