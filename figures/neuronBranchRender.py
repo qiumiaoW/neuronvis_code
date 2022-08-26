@@ -9,7 +9,7 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 sys.path.append(os.getcwd()+"/../neuronVis")
 
 import joblib
-import SwcLoader
+import SwcLoader,IONData
 import Visual as nv
 
 def loadEdges(edgesOrigin):
@@ -42,6 +42,9 @@ def plotPartNeuron(filename,regions):
         newneurons.append(newneuron)
     return newneurons
 
+iondata = IONData.IONData()
+iondata.getFileFromServer('../resource/202271_126.pkl')
+iondata.getFileFromServer('../resource/202271_126(1).pkl')
 newneurons = plotPartNeuron('../resource/202271_126.pkl',['ENT','ACA'])
 
 
