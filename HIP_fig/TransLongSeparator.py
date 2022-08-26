@@ -18,6 +18,7 @@ import numpy as np
 import Visual as nv
 import GeometryAdapter
 import SwcLoader
+import math
 
 class TransLongSeparator:
     def __init__(self):
@@ -66,12 +67,20 @@ class TransLongSeparator:
         self.lines1_ = [] # > 60 degree
         self.edges0_ = [] # < 30 degree
         self.edges1_ = [] # > 60 degree
+        self.TransComponent = []
+        self.LongComponent = []
+        self.axisInd = []
         for r in route_:
             label = []
             label_ = []
             ang_ = []
             len_ = []
-            for ii in range(int(len(r)/3)-1):
+            TransComponent = []
+            LongComponent = []
+            axisInd = []
+            
+            pNum = int(len(r)/3)
+            for ii in range(pNum-1):
                 p0 = r[ii*3:ii*3+3]
                 p1 = r[(ii+1)*3:(ii+1)*3+3]
                 dist0 = 10000
@@ -92,7 +101,11 @@ class TransLongSeparator:
                 if ang > 90:
                     ang = 180 - ang
                 ang_.append(ang)
-                len_.append(self.distance(p0, p1))
+                dist_= self.distance(p0, p1)
+                len_.append(dist_)
+                TransComponent.append(dist_*abs(math.sin(np.deg2rad(ang))))
+                LongComponent.append(dist_*abs(math.cos(np.deg2rad(ang))))
+                axisInd.append(ind)
                 if ang < 45:
                     label.append(0)
                 else:
@@ -106,6 +119,9 @@ class TransLongSeparator:
                 label_.append(1-label_[-1])
             self.ang_.append(ang_)
             self.len_.append(len_)
+            self.TransComponent.append(TransComponent)
+            self.LongComponent.append(LongComponent)
+            self.axisInd.append(axisInd)
         #    # In[1-1]
             ii = 0
             while ii < len(label):
@@ -191,7 +207,8 @@ class TransLongSeparator:
                         self.lines0_.append(line0)  
                         self.edges0_.append(edge0)          
         return self.edges0, self.edges1, self.edges0_, self.edges1_, self.ang_,\
-            self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_   
+            self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_,\
+            self.TransComponent, self.LongComponent, self.axisInd   
             
     def saveResult(self):
         # In[1-2] save lines

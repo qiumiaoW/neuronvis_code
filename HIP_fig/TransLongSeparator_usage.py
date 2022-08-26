@@ -15,17 +15,21 @@ import TransLongSeparator as TLS
 import time
 import numpy as np
 import copy
+import IONData
+import nrrd
+import BrainRegion as BR 
 # import pickle
-# import pandas as pd 
+import pandas as pd 
 
 
 tls = TLS.TransLongSeparator()
 routeFile = 'all_files/all_CA3_df_21_points.pkl'
 dirName, routes, somaInd, terminalRegion, neuronId = tls.loadRoute(routeFile)
 targList0 = np.array(np.where(np.asarray(terminalRegion)=='CA3'))
-targList1 = np.array(np.where(np.asarray(terminalRegion)=='CA1'))
-targList2 = np.array(np.where(np.asarray(terminalRegion)=='CA2'))
-targList = np.concatenate((targList0, targList1, targList2),axis=1)
+# targList1 = np.array(np.where(np.asarray(terminalRegion)=='CA1'))
+# targList2 = np.array(np.where(np.asarray(terminalRegion)=='CA2'))
+# targList = np.concatenate((targList0, targList1, targList2),axis=1)
+targList = targList0
 routes_ = list(np.asarray(routes)[targList])
 somaInd_ = list(np.asarray(somaInd)[targList])
 neuronId_ = list(np.asarray(neuronId)[targList])
@@ -39,6 +43,66 @@ routes__ = routes_[0]; neuronId__ = neuronId_[0]
 
 # In[0]
 neuronSet = sorted(set(neuronId__))
+
+neuronList = []
+for n in neuronSet:
+    neuronid = {}
+    neuronid['sampleid'],neuronid['name'] = str.split(n,'_')
+    neuronid['name'] = neuronid['name']+'.swc'
+    neuronList.append(neuronid)
+    
+iondata = IONData.IONData()
+_,FP = iondata.getAnnotation()
+annotation, _ = nrrd.read(FP)
+
+br = BR.BrainRegion()
+br.praseJson()
+subRegion = br.getRegionList('CA3')
+subRegionID = []
+for sub_ in subRegion:
+    subRegionID.append(sub_[-1]) 
+# In[0-1]  
+df = pd.DataFrame(0, index=range(len(neuronList)), columns=range(100+1))
+jj = 0
+for neuron in neuronList[:]:
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name']) 
+    routesRaw = []
+    for p in tree.terminals: 
+        if p.x > 13200 or p.y > 8000 or p.z > 11400:
+            continue
+        regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+        if regionID in subRegionID:
+            if tree.root.z < 5700: # mirror to right
+                p.xyz[2] = 11400 - p.xyz[2]  
+                p.z = 11400 - p.z
+            routeRaw = []
+            while p.parentIndex != -1:
+                routeRaw.extend(p.xyz)
+                p = p.parent 
+            routeRaw.extend(p.xyz)
+            routesRaw.append(routeRaw)
+    startT = time.time()
+    edges0, edges1, edges0_, edges1_, ang_, _, _, _, _, _,TransC,LongC,axisInd = tls.seperateRoute(routesRaw)
+    endT0 = time.time()
+    print('Route num:',len(ang_),'='*5,'Time:',endT0 - startT,'s')
+    axisIndArray = np.asarray(axisInd)
+    axisIndSet = sorted(set(list(axisIndArray.sum())))
+    T_L_index = []
+    for ind in axisIndSet:
+        TS = 0; LS = 0
+        for ii in range(len(axisInd)):
+            ii_ind = np.asarray(np.where(np.asarray(axisInd[ii])==ind))
+            if np.shape(ii_ind)[1] != 0:
+                TS += sum(np.asarray(TransC[ii])[ii_ind][0])
+                LS += sum(np.asarray(LongC[ii])[ii_ind][0])
+        T_L_index.append((TS-LS)/(TS+LS))
+    
+    df.loc[jj,axisIndSet] = T_L_index
+    df.loc[jj, 100] = axisInd[ii][-1]
+    jj += 1
+     
+
+# In[1-0]    
 for nId in neuronSet[:]:
     routes___ = list(np.asarray(routes__)[np.where(np.asarray(neuronId__)==nId)])
 
