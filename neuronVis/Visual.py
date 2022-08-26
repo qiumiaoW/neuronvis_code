@@ -28,11 +28,21 @@ class neuronVis:
 		self.neurons={}
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
+		self.colorIndex = 0
+		self.colormap = [
+			[1, 0, 0], [0, 1, 0], [0, 0, 1],
+			[1, 1, 0], [0, 1, 1], [1, 0, 1]
+		]
 		
-	def addNeuronByList(self,neurons,mirrorToRight=False):
+	def addNeuronByList(self,neurons,color=None,somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
+		colorTag = False
 		for neuron in neurons:
-			color=[random.random(),random.random(),random.random()]
-			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight)
+# 			color=[random.random(),random.random(),random.random()]
+			if color is None or colorTag:
+				colorTag = True
+				color = self.colormap[self.colorIndex]
+				self.colorIndex = (self.colorIndex+1) % len(self.colormap)
+			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,somaColor,axonColor,dendriteColor,mirrorToRight,somaHide,axonHide,dendriteHide)
 
 	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
 		ga = GeometryAdapter()
@@ -56,13 +66,14 @@ class neuronVis:
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuronTree(self,neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,):
+	def addNeuronTree(self,neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,somaHide=False):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
 		ga.somaColor=somaColor
 		ga.setMirrorToRight(mirrorToRight)
 		ga.depthIntensity=depthIntensity
+		neuronTree.somaHide = somaHide
 		ga.parse(neuronTree)
 		ga.geometry.name=name
 		ga.geometry.color=color
