@@ -18,8 +18,11 @@ import copy
 import IONData
 import nrrd
 import BrainRegion as BR 
-# import pickle
+import pickle
 import pandas as pd 
+import seaborn	as sns
+from matplotlib import cm
+from matplotlib.colors import LinearSegmentedColormap
 
 
 tls = TLS.TransLongSeparator()
@@ -61,7 +64,7 @@ subRegion = br.getRegionList('CA3')
 subRegionID = []
 for sub_ in subRegion:
     subRegionID.append(sub_[-1]) 
-# In[0-1]  
+# In[0-1]  T-L_index
 df = pd.DataFrame(0, index=range(len(neuronList)), columns=range(100+1))
 jj = 0
 for neuron in neuronList[:]:
@@ -100,7 +103,21 @@ for neuron in neuronList[:]:
     df.loc[jj,axisIndSet] = T_L_index
     df.loc[jj, 100] = axisInd[ii][-1]
     jj += 1
-     
+
+# In[0-2] save df
+df.index = neuronSet
+somaInd_ = df.pop(100)
+df['Soma index'] = somaInd_
+df.sort_values(by='Soma index',ascending=False) # sort soma position in long axis
+df.to_csv(dirName+routeFile+'_/'+'T-L_index.csv')
+# with open(dirName+routeFile+'_/'+'T-L_index.pkl','wb') as f:
+#     pickle.dump(df,f)
+
+# In[0-3] show heatmap of T-L_index
+color_list = ['r','w','g']
+my_cmap = LinearSegmentedColormap.from_list('RG', color_list)
+cm.register_cmap(cmap=my_cmap)
+sns.heatmap(df,vmin=-1, vmax=1,cmap=my_cmap)
 
 # In[1-0]    
 for nId in neuronSet[:]:
