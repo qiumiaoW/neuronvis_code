@@ -22,6 +22,11 @@ def loadEdges(edgesOrigin):
         if len(edge.data):
             edge.addPoint(SwcLoader.Point(branch[-1]))
             edges.append(edge)
+        else:
+            edge.addPoint(SwcLoader.Point(branch[0]))
+            edge.addPoint(SwcLoader.Point(branch[-1]))
+            edges.append(edge)
+
     newneuron.edges= edges
     newneuron.rootAxonEdge = edges[0]
     newneuron.root=edges[0].data[0]
@@ -43,8 +48,8 @@ def plotPartNeuron(filename,regions):
     return newneurons
 
 iondata = IONData.IONData()
-iondata.getFileFromServer('../resource/202271_126.pkl')
-iondata.getFileFromServer('../resource/202271_126(1).pkl')
+iondata.getFileFromServer('202271_126.pkl')
+iondata.getFileFromServer('202271_126(1).pkl')
 newneurons = plotPartNeuron('../resource/202271_126.pkl',['ENT','ACA'])
 
 

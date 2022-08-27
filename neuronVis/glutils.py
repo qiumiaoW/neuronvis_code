@@ -34,7 +34,7 @@ def loadTexture(filename):
 
 def perspective(fov, aspect, zNear, zFar):
     """returns matrix equivalent for gluPerspective"""
-    fovR = math.radians(45.0)
+    fovR = math.radians(fov)
     f = 1.0/math.tan(fovR/2.0)
     return numpy.array([f/float(aspect), 0.0,   0.0,                0.0, 
                         0.0,        f,   0.0,                0.0, 

@@ -238,8 +238,9 @@ class RenderGL:
 		up=[0,-1,0]
 		self.view=  glutils.lookAt(eye,center,up)
 		r=size[0]/ float(size[1])
+		self.fov=45
 
-		self.projection = glutils.perspective(60.0, size[0] / float(size[1]),1, 150000.0)
+		self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),1, 150000.0)
 		# self.projection = glutils.ortho(-size[0]*r, size[0]*r, size[0],-size[0], -1500, 1500)
 		self.geometries.append(self.rootMesh)
 		self.prepos=[0,0]
@@ -401,12 +402,34 @@ class RenderGL:
 	def on_key(self,window, key, scancode, action, mods):
 		if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
 			glfw.set_window_should_close(window,1)
+		reset = False
+		if key == glfw.KEY_D:
+			reset=True
+			self.setView('dorsal')
+		if key == glfw.KEY_V:
+			reset=True
+			self.setView('vontral')
+		if key == glfw.KEY_L:
+			reset=True
+			self.setView('left')
+		if key == glfw.KEY_R:
+			reset=True
+			self.setView('right')
+		if key == glfw.KEY_A:
+			reset=True
+			self.setView('anterior')
+		if key == glfw.KEY_P:
+			reset=True
+			self.setView('posterior')		
+		if reset:
+			self.originModel = glutils.translate(-self.center[0],-self.center[1],-self.center[2])
+			self.model = self.originModel
 	def on_resize(self,window,w,h):
 		self.size=(w,h)
 		self.arcball.resize(w,h)
 		if h>0:
 			glViewport(0, 0, w, h)
-			self.projection = glutils.perspective(60.0, w / float(h),0.1, 150000.0)
+			self.projection = glutils.perspective(self.fov, w / float(h),0.1, 150000.0)
 
 		pass
 	def define_rotate_angle(self, touch):
@@ -423,6 +446,16 @@ class RenderGL:
 
 
 	def on_scroll_callback(self,window, xoffset, yoffset):
+
+		if yoffset>0:
+			self.fov+=1
+		else:
+			self.fov-=1
+			if self.fov<10:
+				self.fov=10
+
+		self.projection = glutils.perspective(self.fov, self.size[0] / float(self.size[1]),0.1, 150000.0)
+
 		pass
 	def on_mouse_button_callback(self,window, button, action, mods):
 		self.arcball.mouseButtonCallback( window, button, action, mods );
