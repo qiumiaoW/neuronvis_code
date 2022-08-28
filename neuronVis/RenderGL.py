@@ -59,13 +59,13 @@ vertShader="""
 			uniform mat4 view;
 			uniform mat4 projection;
 			uniform vec3 color;
-			
+			uniform vec4 clip_plane = vec4(0.0, 0.0, 1.0, -5700.0);
 			out vec4 v_color;
 			out vec3 tnorm;
 			out vec3 view_direction;
 			void main()
 			{
-
+				gl_ClipDistance[0] = dot(vec4(position,1.0), clip_plane);
 				vec4 pos_in_camera = view*model * vec4(position, 1.0);
 
 				v_color =vec4(color,0.5);
@@ -99,12 +99,14 @@ vertShader1 = """
 					uniform mat4 view;
 					uniform mat4 projection;
 					uniform vec3 color;
+					uniform vec4 clip_plane = vec4(0.0, 0.0, 1.0, -5700.0);
 					out vec3 tnorm;
 					out vec3 light;
 					out vec3 view_direction;
 					out vec3 vertcolor;
 					out float depth;
 					void main(void) {
+						gl_ClipDistance[0] = dot(vec4(position,1.0), clip_plane);
 						light = normalize( vec4(0.0, 0.0, 1.0,1.0)).xyz;
 						vec4 pos_in_camera = view*model * vec4(position.xyz, 1.0);
 						gl_Position = projection* pos_in_camera;
@@ -194,7 +196,7 @@ class GeometryGLHandle:
 			self.modelloc = glGetUniformLocation(self.program, "model")
 			self.viewloc = glGetUniformLocation(self.program, "view")
 			self.projectionloc = glGetUniformLocation(self.program, "projection")
-
+			self.clipplaneloc = glGetUniformLocation(self.program, "clip_plane")
 			# glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[2])
 			# glBufferData(GL_ARRAY_BUFFER, 4*normalData.size, normalData, 
 			# 			GL_STATIC_DRAW)
@@ -250,6 +252,8 @@ class RenderGL:
 		self.xaxis = glm.vec4(1.0, 0.0, 0.0,1.0)
 		self.yaxis = glm.vec4(0.0, 1.0, 0.0,1.0)
 		self.backGroundColor = [0.0,0.0,0.0]
+		self.clipEnable=False
+		self.clipPlane=[0,0,1,-5700]
 		pass
 	
 	def setPointSize(self,size):
@@ -330,7 +334,9 @@ class RenderGL:
 		# Render here
 		
 		glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT)
+
 		# tri.render()
+
 		# print(len(self.geometries))
 		for geo in self.geometries:
 			if geo.Geometry.hide:
@@ -338,6 +344,11 @@ class RenderGL:
 			geo.Submit()
 			glBindVertexArray(geo.vao)
 			glUseProgram(geo.program)  
+			if self.clipEnable:
+				glEnable(GL_CLIP_DISTANCE0 )
+			else:
+				glDisable(GL_CLIP_DISTANCE0)
+				
 			# loc = glGetUniformLocation(geo.program, "model")
 			glUniformMatrix4fv(geo.modelloc,1, GL_FALSE, self.model)
 			glUniformMatrix4fv(geo.viewloc,1, GL_FALSE, self.view)
@@ -366,6 +377,8 @@ class RenderGL:
 				if geo.Geometry.width>1:
 					glDisable(GL_POLYGON_OFFSET_FILL)
 			elif geo.Geometry.drawModel=='triangles' :
+				glUniform4fv(geo.clipplaneloc,1, self.clipPlane)
+
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			elif geo.Geometry.drawModel=='points' :
 				glPointSize(self.pointsize)
@@ -377,7 +390,9 @@ class RenderGL:
 	def setBackgroundColor(self,color):
 		self.backGroundColor = color
 		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
-
+	def setClip(self,enable=False,clipplane=[0,0,1,-5700.0]):
+		self.clipEnable=enable
+		self.clipPlane=clipplane
 	def run(self):
 		# Loop until the user closes the window
 		# tri = FirstTriangle()
@@ -511,6 +526,7 @@ if __name__ == '__main__':
 	ga.geometry.drawModel='lines'
 	render.setPointSize(2)
 	render.addGeometry(ga.geometry)
+	render.setClip(True)
 	# render.savepng('../resource/test3.png')
 	render.run()
 
