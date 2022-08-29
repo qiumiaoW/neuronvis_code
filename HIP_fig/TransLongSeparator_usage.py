@@ -71,23 +71,25 @@ for neuron in neuronList[:]:
     tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name']) 
     routesRaw = []
     for p in tree.terminals: 
-        if p.x > 13200 or p.y > 8000 or p.z > 11400:
+        if p.x > 13200 or p.y > 8000 or p.z > 11400 or p.type == 3:
             continue
-        regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
-        if regionID in subRegionID:
-            if tree.root.z < 5700: # mirror to right
-                p.xyz[2] = 11400 - p.xyz[2]  
-                p.z = 11400 - p.z
-            routeRaw = []
-            while p.parentIndex != -1:
+        # regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+        # if regionID in subRegionID:
+        if tree.root.z < 5700: # mirror to right
+            p.xyz[2] = 11400 - p.xyz[2]  
+            p.z = 11400 - p.z
+        routeRaw = []
+        while p.parentIndex != -1:
+            regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+            if regionID in subRegionID:
                 routeRaw.extend(p.xyz)
-                p = p.parent 
-            routeRaw.extend(p.xyz)
-            routesRaw.append(routeRaw)
+            p = p.parent 
+        routeRaw.extend(p.xyz) # include soma
+        routesRaw.append(routeRaw)
     startT = time.time()
     edges0, edges1, edges0_, edges1_, ang_, _, _, _, _, _,TransC,LongC,axisInd = tls.seperateRoute(routesRaw)
     endT0 = time.time()
-    print('Route num:',len(ang_),'='*5,'Time:',endT0 - startT,'s')
+    print('\nRoute num:',len(ang_),'='*5,'Time:',endT0 - startT,'s','Neuron No.:',jj,'\n')
     axisIndArray = np.asarray(axisInd)
     temp = axisIndArray.flatten()
     if np.shape(temp)[0] == np.shape(axisIndArray)[0]:
@@ -107,7 +109,7 @@ for neuron in neuronList[:]:
     df.loc[jj, 100] = axisInd[ii][-1]
     jj += 1
 
-# In[0-2] save df
+## In[0-2] save df
 df.index = neuronSet
 somaInd_ = df.pop(100)
 df['Soma index'] = somaInd_
@@ -117,6 +119,7 @@ df.to_csv(dirName+routeFile+'_/'+'T-L_index.csv')
 #     pickle.dump(df,f)
 
 # In[0-3] show heatmap of T-L_index
+somaInd_ = df.pop('Soma index')
 color_list = ['r','w','g']
 my_cmap = LinearSegmentedColormap.from_list('RG', color_list)
 cm.register_cmap(cmap=my_cmap)
