@@ -23,7 +23,9 @@ import pandas as pd
 import seaborn	as sns
 from matplotlib import cm
 from matplotlib.colors import LinearSegmentedColormap
-
+from matplotlib.backends.backend_pdf import PdfPages
+import matplotlib
+matplotlib.rcParams['pdf.fonttype'] = 42
 
 tls = TLS.TransLongSeparator()
 routeFile = 'all_files/all_CA3_df_21_points.pkl'
@@ -117,10 +119,14 @@ df.to_csv(dirName+routeFile+'_/'+'T-L_index.csv')
 #     pickle.dump(df,f)
 
 # In[0-3] show heatmap of T-L_index
+somaInd_ = df.pop('Soma index')
 color_list = ['r','w','g']
 my_cmap = LinearSegmentedColormap.from_list('RG', color_list)
 cm.register_cmap(cmap=my_cmap)
-sns.heatmap(df,vmin=-1, vmax=1,cmap=my_cmap)
+g = sns.heatmap(df,vmin=-1, vmax=1,cmap=my_cmap,center=0)
+g.figure.savefig(dirName+routeFile+'_/'+'toCA3_T-L_index.png')
+g.figure.savefig(dirName+routeFile+'_/'+'toCA3_T-L_index.pdf',format='pdf')
+
 
 # In[1-0]    
 for nId in neuronSet[:]:
