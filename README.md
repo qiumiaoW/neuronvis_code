@@ -94,7 +94,7 @@ neuronVis is a tool for mouse neuron analyse .
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/Somas_on_FlattenMap.png#pic_center)
 ```
 #position is the array of soma positions in 3D space
-iondata = IONData.IONData()
+iondata = IONData.IONData() #wxf
 res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
 grid,header = nrrd.read(gridpath)
 resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
