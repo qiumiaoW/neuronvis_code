@@ -89,7 +89,10 @@ for neuron in neuronList[:]:
     endT0 = time.time()
     print('Route num:',len(ang_),'='*5,'Time:',endT0 - startT,'s')
     axisIndArray = np.asarray(axisInd)
-    axisIndSet = sorted(set(list(axisIndArray.sum())))
+    temp = axisIndArray.flatten()
+    if np.shape(temp)[0] == np.shape(axisIndArray)[0]:
+        temp = axisIndArray.sum()    
+    axisIndSet = sorted(set(list(temp)))
     T_L_index = []
     for ind in axisIndSet:
         TS = 0; LS = 0
