@@ -62,9 +62,9 @@ subRegionID = []
 for sub_ in subRegion:
     subRegionID.append(sub_[-1]) 
 # In[0-1]  
-df = pd.DataFrame(0, index=range(len(neuronList)), columns=range(100+1))
-jj = 0
-for neuron in neuronList[:]:
+# df = pd.DataFrame(0, index=range(len(neuronList)), columns=range(100+1))
+jj = 429
+for neuron in neuronList[429:]:
     tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name']) 
     routesRaw = []
     for p in tree.terminals: 
@@ -86,7 +86,10 @@ for neuron in neuronList[:]:
     endT0 = time.time()
     print('Route num:',len(ang_),'='*5,'Time:',endT0 - startT,'s')
     axisIndArray = np.asarray(axisInd)
-    axisIndSet = sorted(set(list(axisIndArray.sum())))
+    temp = axisIndArray.flatten()
+    if np.shape(temp)[0] == np.shape(axisIndArray)[0]:
+        temp = axisIndArray.sum()    
+    axisIndSet = sorted(set(list(temp)))
     T_L_index = []
     for ind in axisIndSet:
         TS = 0; LS = 0

@@ -123,89 +123,89 @@ class TransLongSeparator:
             self.LongComponent.append(LongComponent)
             self.axisInd.append(axisInd)
         #    # In[1-1]
-            ii = 0
-            while ii < len(label):
-                edge0 = SwcLoader.Edge()
-                edge1 = SwcLoader.Edge()
-                line0 = []; line1 = []
-                if ii < len(label):
-                    while label[ii] == 1:
-                        line1.extend(r[ii*3:ii*3+3])
-                        point[2:5] = r[ii*3:ii*3+3]  
-                        p = SwcLoader.Point(point)                          
-                        edge1.addPoint(p)
-                        ii += 1
-                        if ii > len(label)-1:
-                            break
-                        if label[ii] == 0:
-                            line1.extend(r[ii*3:ii*3+3])
-                            point[2:5] = r[ii*3:ii*3+3]  
-                            p = SwcLoader.Point(point)                          
-                            edge1.addPoint(p)                            
-                    line1.extend(r[ii*3:ii*3+3])
-                    if len(line1) > 3:
-                        self.lines1.append(line1)
-                        self.edges1.append(edge1)
-                if ii < len(label):
-                    while label[ii] == 0:
-                        line0.extend(r[ii*3:ii*3+3])
-                        point[2:5] = r[ii*3:ii*3+3]   
-                        p = SwcLoader.Point(point)
-                        edge0.addPoint(p)
-                        ii += 1
-                        if ii > len(label)-1:
-                            break
-                        if label[ii] == 1:
-                            line0.extend(r[ii*3:ii*3+3])
-                            point[2:5] = r[ii*3:ii*3+3]  
-                            p = SwcLoader.Point(point)                          
-                            edge0.addPoint(p)
-                    line0.extend(r[ii*3:ii*3+3])
-                    if len(line0) > 3:
-                        self.lines0.append(line0) 
-                        self.edges0.append(edge0)   
-        #    # In[1-2]
-            ii = 0
-            while ii < len(label_):
-                edge0 = SwcLoader.Edge()
-                edge1 = SwcLoader.Edge()
-                line0 = []; line1 = []
-                if ii < len(label_):
-                    while label_[ii] == 1:
-                        line1.extend(r[ii*3:ii*3+3])
-                        point[2:5] = r[ii*3:ii*3+3]  
-                        p = SwcLoader.Point(point)                          
-                        edge1.addPoint(p)
-                        ii += 1
-                        if ii > len(label_)-1:
-                            break
-                        if label[ii] == 0:
-                            line1.extend(r[ii*3:ii*3+3])
-                            point[2:5] = r[ii*3:ii*3+3]  
-                            p = SwcLoader.Point(point)                          
-                            edge1.addPoint(p)     
-                    line1.extend(r[ii*3:ii*3+3])
-                    if len(line1) > 3:
-                        self.lines1_.append(line1)
-                        self.edges1_.append(edge1)
-                if ii < len(label_):
-                    while label_[ii] == 0:
-                        line0.extend(r[ii*3:ii*3+3])
-                        point[2:5] = r[ii*3:ii*3+3]   
-                        p = SwcLoader.Point(point)
-                        edge0.addPoint(p)
-                        ii += 1
-                        if ii > len(label_)-1:
-                            break
-                        if label[ii] == 1:
-                            line0.extend(r[ii*3:ii*3+3])
-                            point[2:5] = r[ii*3:ii*3+3]  
-                            p = SwcLoader.Point(point)                          
-                            edge0.addPoint(p)
-                    line0.extend(r[ii*3:ii*3+3])
-                    if len(line0) > 3:
-                        self.lines0_.append(line0)  
-                        self.edges0_.append(edge0)          
+        #     ii = 0
+        #     while ii < len(label):
+        #         edge0 = SwcLoader.Edge()
+        #         edge1 = SwcLoader.Edge()
+        #         line0 = []; line1 = []
+        #         if ii < len(label):
+        #             while label[ii] == 1:
+        #                 line1.extend(r[ii*3:ii*3+3])
+        #                 point[2:5] = r[ii*3:ii*3+3]  
+        #                 p = SwcLoader.Point(point)                          
+        #                 edge1.addPoint(p)
+        #                 ii += 1
+        #                 if ii > len(label)-1:
+        #                     break
+        #                 if label[ii] == 0:
+        #                     line1.extend(r[ii*3:ii*3+3])
+        #                     point[2:5] = r[ii*3:ii*3+3]  
+        #                     p = SwcLoader.Point(point)                          
+        #                     edge1.addPoint(p)                            
+        #             line1.extend(r[ii*3:ii*3+3])
+        #             if len(line1) > 3:
+        #                 self.lines1.append(line1)
+        #                 self.edges1.append(edge1)
+        #         if ii < len(label):
+        #             while label[ii] == 0:
+        #                 line0.extend(r[ii*3:ii*3+3])
+        #                 point[2:5] = r[ii*3:ii*3+3]   
+        #                 p = SwcLoader.Point(point)
+        #                 edge0.addPoint(p)
+        #                 ii += 1
+        #                 if ii > len(label)-1:
+        #                     break
+        #                 if label[ii] == 1:
+        #                     line0.extend(r[ii*3:ii*3+3])
+        #                     point[2:5] = r[ii*3:ii*3+3]  
+        #                     p = SwcLoader.Point(point)                          
+        #                     edge0.addPoint(p)
+        #             line0.extend(r[ii*3:ii*3+3])
+        #             if len(line0) > 3:
+        #                 self.lines0.append(line0) 
+        #                 self.edges0.append(edge0)   
+        # #    # In[1-2]
+        #     ii = 0
+        #     while ii < len(label_):
+        #         edge0 = SwcLoader.Edge()
+        #         edge1 = SwcLoader.Edge()
+        #         line0 = []; line1 = []
+        #         if ii < len(label_):
+        #             while label_[ii] == 1:
+        #                 line1.extend(r[ii*3:ii*3+3])
+        #                 point[2:5] = r[ii*3:ii*3+3]  
+        #                 p = SwcLoader.Point(point)                          
+        #                 edge1.addPoint(p)
+        #                 ii += 1
+        #                 if ii > len(label_)-1:
+        #                     break
+        #                 if label[ii] == 0:
+        #                     line1.extend(r[ii*3:ii*3+3])
+        #                     point[2:5] = r[ii*3:ii*3+3]  
+        #                     p = SwcLoader.Point(point)                          
+        #                     edge1.addPoint(p)     
+        #             line1.extend(r[ii*3:ii*3+3])
+        #             if len(line1) > 3:
+        #                 self.lines1_.append(line1)
+        #                 self.edges1_.append(edge1)
+        #         if ii < len(label_):
+        #             while label_[ii] == 0:
+        #                 line0.extend(r[ii*3:ii*3+3])
+        #                 point[2:5] = r[ii*3:ii*3+3]   
+        #                 p = SwcLoader.Point(point)
+        #                 edge0.addPoint(p)
+        #                 ii += 1
+        #                 if ii > len(label_)-1:
+        #                     break
+        #                 if label[ii] == 1:
+        #                     line0.extend(r[ii*3:ii*3+3])
+        #                     point[2:5] = r[ii*3:ii*3+3]  
+        #                     p = SwcLoader.Point(point)                          
+        #                     edge0.addPoint(p)
+        #             line0.extend(r[ii*3:ii*3+3])
+        #             if len(line0) > 3:
+        #                 self.lines0_.append(line0)  
+        #                 self.edges0_.append(edge0)          
         return self.edges0, self.edges1, self.edges0_, self.edges1_, self.ang_,\
             self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_,\
             self.TransComponent, self.LongComponent, self.axisInd   
