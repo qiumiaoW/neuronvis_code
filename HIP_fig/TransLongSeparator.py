@@ -252,7 +252,7 @@ class TransLongSeparator:
     
     def renderEdges(self,edges0 = [],edges1 = [],pngName = '',lineWidth = 1, axis_ = True):
         # In[2] render  
-        neuronvis = nv.neuronVis((800,600), root = False)  
+        neuronvis = nv.neuronVis((800,600))  
         neuronvis.addRegion(self.regionNameColor[0],self.regionNameColor[1])
         if edges0:
             newneuron=SwcLoader.NeuronTree()
@@ -292,6 +292,7 @@ class TransLongSeparator:
             ga.geometry.addIndex(1)
             neuronvis.render.addGeometry(ga.geometry)
         
+        neuronvis.clear(root=True,neurons=False,regions=False)
         neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
         neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_dorsal.png')
         neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left

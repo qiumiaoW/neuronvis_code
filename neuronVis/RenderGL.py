@@ -270,7 +270,7 @@ class RenderGL:
 		if not glfw.init():
 			sys.exit()
 		self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-		glfw.window_hint(glfw.SAMPLES,4)
+		glfw.window_hint(glfw.SAMPLES,16)
 		# Create a windowed mode window and its OpenGL context
 		self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
 		if not self.window:
@@ -304,7 +304,8 @@ class RenderGL:
 		glLineWidth(width)
 		pass
 	def savepng(self,filename):
-		width, height = glfw.get_framebuffer_size(self.window)
+		width =self.size[0]
+		height = self.size[1]
 		ratio = width / float(height)
 		glViewport(0, 0, width, height)
 		glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT)
@@ -355,7 +356,15 @@ class RenderGL:
 				glDisable(GL_DEPTH_TEST)
 				
 			if geo.Geometry.drawModel=='lines' :
+				if geo.Geometry.width>1:
+					glEnable(GL_POLYGON_OFFSET_FILL)
+					glPolygonOffset(-1,1)
+				# glLineWidth(3)
+				glLineWidth(geo.Geometry.width)
+
 				glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
+				if geo.Geometry.width>1:
+					glDisable(GL_POLYGON_OFFSET_FILL)
 			elif geo.Geometry.drawModel=='triangles' :
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			elif geo.Geometry.drawModel=='points' :
@@ -450,8 +459,23 @@ if __name__ == '__main__':
 	ga = GeometryAdapter.GeometryAdapter()
 	ga.geometry.addPoint([10000,10000,10000],[0.0,0.0,1.0])
 	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,.0])
+	ga.geometry.addPoint([5000,0.000,15000],[1.0,1.0,.0])
+	ga.geometry.addPoint([5.000,0.000,15000],[1.0,1.0,.0])
+	ga.geometry.addPoint([5000,0.000,1.5000],[1.0,1.0,.0])
+	ga.geometry.addPoint([1000,0.000,1500],[1.0,1.0,.0])
 	ga.geometry.addIndex(0)
 	ga.geometry.addIndex(1)
+	ga.geometry.addIndex(1)
+	ga.geometry.addIndex(2)
+	ga.geometry.addIndex(2)
+	ga.geometry.addIndex(0)
+
+	ga.geometry.addIndex(3)
+	ga.geometry.addIndex(4)
+	ga.geometry.addIndex(4)
+	ga.geometry.addIndex(5)
+	ga.geometry.addIndex(5)
+	ga.geometry.addIndex(3)
 	ga.geometry.drawModel='lines'
 	render.setPointSize(2)
 	render.addGeometry(ga.geometry)

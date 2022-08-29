@@ -16,9 +16,9 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 
 class neuronVis:
-	def __init__(self,size=(800,600),renderModel=0, root = True):
+	def __init__(self,size=(800,600),renderModel=0):
 		if pf.system()=='Windows' or pf.system()=='Linux':
-			self.render = RenderGL(size=size,renderModel=renderModel, root = root)
+			self.render = RenderGL(size=size,renderModel=renderModel)
 		elif pf.system()=='Darwin':
 			self.render = Render(size=size)
 
@@ -55,7 +55,7 @@ class neuronVis:
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 	
-	def addNeuron(self,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False):
+	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
@@ -66,7 +66,7 @@ class neuronVis:
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuronTree(self,neuronTree,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,somaHide=False):
+	def addNeuronTree(self,neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,somaHide=False):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
@@ -80,7 +80,7 @@ class neuronVis:
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 
-	def addRegion(self,name,color=[1.0,1.0,1.0]):
+	def addRegion(self,name='name',color=[1.0,1.0,1.0]):
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
 		# regionFileName = CURRENT_FILE_PATH+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
@@ -91,7 +91,7 @@ class neuronVis:
 		pass
 	def clear(self,root=False,neurons=True,regions=True):
 		if root:
-			self.regions['root'].setHide(True)
+			self.regions['root'].Geometry.setHide(True)
 		if neurons:
 			# del self.neurons
 			removeneuron=[]
