@@ -411,6 +411,7 @@ class RenderGL:
 			glfw.swap_buffers(self.window)
 			# Poll for and process events
 			glfw.poll_events()
+		self.closeWindow()
 
 	def closeWindow(self):
 		glfw.destroy_window(self.window)
