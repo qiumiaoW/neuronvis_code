@@ -128,7 +128,7 @@ class neuronVis:
 if __name__=="__main__":
 	import Visual as nv
 	import json
-	neuronvis = nv.neuronVis(size=(1600,1200),renderModel=1)
+	neuronvis = nv.neuronVis(renderModel=1)
 
 	neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
 	# neuronvis.addRegion('CA1',[0.5,1.0,0.5])
@@ -136,7 +136,7 @@ if __name__=="__main__":
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
-	neurons=iondata.getNeuronListBySampleID('211985')
+	neurons=iondata.getNeuronListBySampleID('202455')
 	
 	neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
 	for neuron in neurons[36:37]:
