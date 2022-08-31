@@ -1,0 +1,6 @@
+pynrrd
+navis
+pyglm
+pyopengl
+glfw
+trimesh
