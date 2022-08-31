@@ -27,7 +27,7 @@ class TransLongSeparator:
               
         xls = pd.ExcelFile("../resource/Trans-Long_demo/HIP_UID1080.right.axis.xlsx")
         longAxis = pd.read_excel(xls)
-        self.longAxis_ = longAxis.values.tolist()
+        self.longAxis_ = longAxis.values.tolist()[::-1]
 
     def distance(self, p1, p2):
         return ((p1[0]-p2[0])**2 + (p1[1]-p2[1])**2 + (p1[2]-p2[2])**2 )**0.5
@@ -90,11 +90,20 @@ class TransLongSeparator:
                     if dist < dist0:
                         dist0 = dist
                         ind = jj                        
-                p2 = self.longAxis_[ind]
-                if ind < np.shape(self.longAxis_)[0] - 1:
+                # p2 = self.longAxis_[ind]
+                # if ind < np.shape(self.longAxis_)[0] - 1:
+                #     p3 = self.longAxis_[ind+1]
+                # else:
+                #     p3 = self.longAxis_[ind-1]
+                if 0 < ind < np.shape(self.longAxis_)[0]-1:
+                    p2 = self.longAxis_[ind-1]
+                    p3 = self.longAxis_[ind+1]
+                elif ind == 0:
+                    p2 = self.longAxis_[ind]
                     p3 = self.longAxis_[ind+1]
                 else:
-                    p3 = self.longAxis_[ind-1]
+                    p2 = self.longAxis_[ind]
+                    p3 = self.longAxis_[ind-1]                    
                 vec1 = np.array(p1)-np.array(p0)    
                 vec2 = np.array(p2)-np.array(p3) 
                 ang = self.angle(vec1, vec2, deg=True)
@@ -114,7 +123,8 @@ class TransLongSeparator:
                     label_.append(0)
                 elif ang > 60:
                     label_.append(1)
-            label.append(1-label[-1])
+            if label:
+                label.append(1-label[-1])
             if label_:
                 label_.append(1-label_[-1])
             self.ang_.append(ang_)
