@@ -23,29 +23,32 @@ import pandas as pd
 import seaborn	as sns
 from matplotlib import cm
 from matplotlib.colors import LinearSegmentedColormap
-
+from matplotlib.backends.backend_pdf import PdfPages
+import matplotlib
+matplotlib.rcParams['pdf.fonttype'] = 42
 
 tls = TLS.TransLongSeparator()
 routeFile = 'all_files/all_CA3_df_21_points.pkl'
 dirName, routes, somaInd, terminalRegion, neuronId = tls.loadRoute(routeFile)
-targList0 = np.array(np.where(np.asarray(terminalRegion)=='CA3'))
+# targList0 = np.array(np.where(np.asarray(terminalRegion)=='CA3'))
 # targList1 = np.array(np.where(np.asarray(terminalRegion)=='CA1'))
 # targList2 = np.array(np.where(np.asarray(terminalRegion)=='CA2'))
 # targList = np.concatenate((targList0, targList1, targList2),axis=1)
-targList = targList0
-routes_ = list(np.asarray(routes)[targList])
-somaInd_ = list(np.asarray(somaInd)[targList])
-neuronId_ = list(np.asarray(neuronId)[targList])
+# targList = targList0
+# routes_ = list(np.asarray(routes)[targList])
+# somaInd_ = list(np.asarray(somaInd)[targList])
+# neuronId_ = list(np.asarray(neuronId)[targList])
 # routes_ = list(np.asarray(routes)[np.where(np.asarray(terminalRegion)=='CA3')])
 # somaInd_ = list(np.asarray(somaInd)[np.where(np.asarray(terminalRegion)=='CA3')])
 # neuronId_ = list(np.asarray(neuronId)[np.where(np.asarray(terminalRegion)=='CA3')])
 # routes__ = list(np.asarray(routes_)[np.where(np.asarray(somaInd_)<50)])
 # neuronId__ = list(np.asarray(neuronId_)[np.where(np.asarray(somaInd_)<50)])
-routes__ = routes_[0]; neuronId__ = neuronId_[0]
+# routes__ = routes_[0]; neuronId__ = neuronId_[0]
 # routes___ = list(np.asarray(routes__)[np.where(np.asarray(neuronId__)==neuronId__[100])])
 
 # In[0]
-neuronSet = sorted(set(neuronId__))
+# neuronSet = sorted(set(neuronId__))
+neuronSet = sorted(set(neuronId))
 
 neuronList = []
 for n in neuronSet:
@@ -80,9 +83,10 @@ for neuron in neuronList[:]:
             p.z = 11400 - p.z
         routeRaw = []
         while p.parentIndex != -1:
-            regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
-            if regionID in subRegionID:
-                routeRaw.extend(p.xyz)
+            if p.z > 5700:
+                regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+                if regionID in subRegionID:
+                    routeRaw.extend(p.xyz)
             p = p.parent 
         routeRaw.extend(p.xyz) # include soma
         routesRaw.append(routeRaw)
@@ -106,24 +110,41 @@ for neuron in neuronList[:]:
         T_L_index.append((TS-LS)/(TS+LS))
     
     df.loc[jj,axisIndSet] = T_L_index
-    df.loc[jj, 100] = axisInd[ii][-1]
+    somaLoc = []
+    for ii in range(len(axisInd)):
+        if axisInd[ii]:
+            somaLoc.append(axisInd[ii][-1])  
+    df.loc[jj, 100] = np.median(np.asarray(somaLoc))
     jj += 1
-
-## In[0-2] save df
+with open(dirName+routeFile+'_/'+'T-L_index.pkl','wb') as f:
+    pickle.dump(df,f)
+# In[0-2] save df
 df.index = neuronSet
-somaInd_ = df.pop(100)
+somaInd_ = df.pop('Soma index')
 df['Soma index'] = somaInd_
-df.sort_values(by='Soma index',ascending=False) # sort soma position in long axis
-df.to_csv(dirName+routeFile+'_/'+'T-L_index.csv')
-# with open(dirName+routeFile+'_/'+'T-L_index.pkl','wb') as f:
-#     pickle.dump(df,f)
+ndf = df.sort_values(by='Soma index',ascending=False,axis = 0) # sort soma position in long axis
+somaInd_ = ndf.pop('Soma index')
+ndf_r = ndf[ndf.columns[::-1]]
+ndf_r.columns = range(100)
+somaInd__ = 99-somaInd_
+ndf_r['Soma index'] = somaInd__
+ndf_r.to_csv(dirName+routeFile+'_/'+'T-L_index.csv')
+with open(dirName+routeFile+'_/'+'T-L_index.pkl','wb') as f:
+    pickle.dump(ndf_r,f)
+# with open(dirName+routeFile+'_/'+'T-L_index.pkl','rb') as f:
+#     dff = pickle.load(f)
 
 # In[0-3] show heatmap of T-L_index
-somaInd_ = df.pop('Soma index')
+somaInd_r = ndf_r.pop('Soma index')
+
 color_list = ['r','w','g']
 my_cmap = LinearSegmentedColormap.from_list('RG', color_list)
 cm.register_cmap(cmap=my_cmap)
-sns.heatmap(df,vmin=-1, vmax=1,cmap=my_cmap)
+g = sns.heatmap(ndf_r,vmin=-1, vmax=1,cmap=my_cmap,center=0)
+g.scatter(somaInd_r,range(len(somaInd_r)),s=0.5,c='k')
+g.figure.savefig(dirName+routeFile+'_/'+'axonInCA3_T-L_index.png')
+g.figure.savefig(dirName+routeFile+'_/'+'axonInCA3_T-L_index.pdf',format='pdf')
+
 
 # In[1-0]    
 for nId in neuronSet[:]:
