@@ -1,8 +1,8 @@
 import numpy as np
 import glm
-import os
+import os,sys,random
 from PIL import Image
-from IPython import get_ipython
+# from IPython import get_ipython
 from vispy import app, gloo, visuals,io
 
 from vispy.gloo import gl,Program, VertexBuffer, IndexBuffer
@@ -11,22 +11,30 @@ from vispy.geometry import create_cube,MeshData
 
 from GeometryAdapter import *
 import Node
+
+if hasattr(sys.modules[__name__], '__file__'):
+	_file_name = __file__
+else:
+	_file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+
+
 # app.use_app('jupyter_rfb')
 # print(vispy.sys_info())
 
-def type_of_script():
-    try:
-        ipy_str = str(type(get_ipython()))
-        if 'zmqshell' in ipy_str:
-            return 'jupyter'
-        if 'terminal' in ipy_str:
-            return 'ipython'
-    except:
-        return 'terminal'
-if type_of_script()=='jupyter':
-	app.use_app('jupyter_rfb')
-else:
-	app.use_app('pyqt5')
+# def type_of_script():
+# 	try:
+# 		ipy_str = str(type(get_ipython()))
+# 		if 'zmqshell' in ipy_str:
+# 			return 'jupyter'
+# 		if 'terminal' in ipy_str:
+# 			return 'ipython'
+# 	except:
+# 		return 'terminal'
+# if type_of_script()=='jupyter':
+# 	app.use_app('jupyter_rfb')
+# else:
+# 	app.use_app('pyqt5')
 
 neuronVertShader = """
 uniform mat4 model;
@@ -38,8 +46,8 @@ varying vec4 v_color;
 
 void main (void) {
 	v_color =vec4(color,1.0);
-    vec4 pos  = projection * view * model * vec4(position,1.0);
-    gl_Position=pos;
+	vec4 pos  = projection * view * model * vec4(position,1.0);
+	gl_Position=pos;
 }
 """
 
@@ -47,14 +55,26 @@ neuronFragShader = """
 varying vec4 v_color;
 void main()
 {
-    gl_FragColor = v_color;
+	gl_FragColor = v_color;
 }
 """
-
+colormap=[
+[1,0,0],[0,1,0],[0,0,1],
+[1,1,0],[0,1,1],[1,0,1],
+[0.5,0.5,0.5],[0,0,0],
+[0.5,1,0],[1,0.5,0],[0,0.5,1]
+]
+class GeometryHandle():
+	def __init__(self):
+		self.program=None
+		self.index=None
+	def setGeometry(self,geometry):
+		self.Geometry = geometry
+		pass
 class Render(app.Canvas):
 
 
-	def __init__(self):
+	def __init__(self,size=(800, 600)):
 		self.vertShader="""
 					uniform mat4 model;
 					uniform mat4 view;
@@ -68,9 +88,9 @@ class Render(app.Canvas):
 					void main()
 					{
 						vec4 pos_in_camera = view*model * vec4(position, 1.0);
-					    v_color =vec4(color,0.5);
-					    gl_Position =projection*pos_in_camera;
-					    tnorm = normalize((view*model*vec4(normal.xyz, 0.0)).xyz);
+						v_color =vec4(color,0.5);
+						gl_Position =projection*pos_in_camera;
+						tnorm = normalize((view*model*vec4(normal.xyz, 0.0)).xyz);
 						view_direction = normalize(pos_in_camera.xyz);
 
 					}
@@ -93,7 +113,7 @@ class Render(app.Canvas):
 					}
 					"""
 
-		app.Canvas.__init__(self, size=(800, 600), title='Neuron Render',
+		app.Canvas.__init__(self, size=size, title='Neuron Render',
 				keys='interactive')
 		gloo.set_viewport(0, 0, self.physical_size[0], self.physical_size[1])
 		self.saveimg=False
@@ -104,13 +124,13 @@ class Render(app.Canvas):
 		self.xaxis=[0,0,1,0]
 		self.yaxis=[0,1,0,0]
 
-		self.rootMesh = self.loadGeometry(os.path.dirname(__file__)+"/../resource/allobj/997.obj")
+		self.rootMesh = self.loadGeometry(CURRENT_FILE_PATH+"/../resource/allobj/997.obj")
 		self.rootMesh.name='root'
 		bounds=self.rootMesh.bound
 		self.center = glm.vec3(bounds[0][1]+bounds[0][0],bounds[1][1]+bounds[1][0],bounds[2][1]+bounds[2][0])/2.0
 		# self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000.0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0)))
 		self.setView('anterior')
-		self.geometries={}
+		self.geometries=[]
 
 		program=  Program(self.vertShader, self.fragShder)
 		self.model = translate(-self.center)
@@ -120,18 +140,24 @@ class Render(app.Canvas):
 		program['normal'] =   self.rootMesh.normal
 		program['color'] =   [1.0,1.0,1.0]
 		self.rootindex = IndexBuffer(self.rootMesh.index)
-		self.geometries[self.rootMesh]=[program,self.rootindex]
+		gh =GeometryHandle()
+		gh.setGeometry(self.rootMesh)
+		gh.program = program
+		gh.index=self.rootindex
+		self.geometries.append(gh)
+		# self.geometries[self.rootMesh]=[program,self.rootindex]
 
 		gloo.set_state(clear_color=(0.0, 0.0, 0.0, 1.00),blend=True,blend_func=('src_alpha', 'one_minus_src_alpha'),  depth_test=False)
-
+		gloo.set_state(samples=4)
 		self.activate_zoom()
 		self.prepos=[0,0]
 		self.show()
+		self.colorIndex = int(random.random()*10)
 		pass
 	def setBackgroundColor(self,color):
 		gloo.set_state(clear_color=color)
 
-	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(-1,0,0)):
+	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(1,0,0)):
 		self.view=glm.transpose(glm.lookAt(eye,center,up))
 
 		pass
@@ -139,30 +165,33 @@ class Render(app.Canvas):
 		if type=='dorsal':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
 		if type=='vontral':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
 		if type=='left':
 			self.xaxis=[0,1,0,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
 		if type=='right':
 			self.xaxis=[0,1,0,0]
 			self.yaxis=[1,0,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(1.0,0.0,0.0)))
 		if type=='anterior':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[0,1,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,1.0,0.0)))
 		if type=='posterior':
 			self.xaxis=[0,0,1,0]
 			self.yaxis=[0,1,0,0]
-			self.view=glm.transpose(glm.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0)))
+			self.view=glm.transpose(glm.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,1.0,0.0)))
 
 		pass
-	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
+	def addGeometry(self,geometry,color=None):
+		if color is None:
+			color=colormap[self.colorIndex]
+			self.colorIndex=(self.colorIndex+1)%len(colormap)
 		program=None
 		index = IndexBuffer(geometry.index)
 
@@ -176,7 +205,11 @@ class Render(app.Canvas):
 		program['position'] =  geometry.vertex
 		program['color'] =   color
 		program['projection'] = self.projection
-		self.geometries[geometry]=[program,index]
+		gh =GeometryHandle()
+		gh.setGeometry(geometry)
+		gh.program = program
+		gh.index=index
+		self.geometries.append(gh)
 		for geo in geometry.children:
 			self.addGeometry(geo,color)
 
@@ -215,10 +248,15 @@ class Render(app.Canvas):
 	def on_draw(self, event):
 
 		gloo.clear(color=True, depth=True)
-		for geo,value in self.geometries.items():
-			value[0]['view'] = self.view
-			if not geo.hide:
-				value[0].draw(geo.drawModel, value[1]) # draw the colorbar
+		
+		for gh in self.geometries:
+			gh.program['view'] = self.view
+			if not gh.Geometry.hide:
+				if gh.Geometry.drawModel=='triangles' and gh.Geometry.type==-1:
+					gloo.set_state(depth_test=False)
+				else:
+					gloo.set_state(depth_test=True)
+				gh.program.draw(gh.Geometry.drawModel, gh.index) # draw the colorbar
 
 		if self.saveimg:
 			print("save "+self.filename)
@@ -245,8 +283,8 @@ class Render(app.Canvas):
 		else:
 			self.projection = ortho(-width*r, width*r, width,-width, -150000, 150000)
 
-		for geo,region in self.geometries.items():
-			region[0]['projection'] = self.projection
+		for gh in self.geometries:
+			gh.program['projection'] = self.projection
 
 	def on_mouse_move(self, event):
 		if event.button==1:
@@ -263,8 +301,8 @@ class Render(app.Canvas):
 			tempmodel = np.dot(np.dot(translatemat2,self.rotate),scalemat)
 			self.model=tempmodel
 
-			for geo,region in self.geometries.items():
-				region[0]['model'] = self.model
+			for gh in self.geometries:
+				gh.program['model'] = self.model
 
 			self.update()
 		self.prepos=event.pos
@@ -280,11 +318,13 @@ class Render(app.Canvas):
 
 		scalemat = scale((self.scale,self.scale,self.scale))
 		self.model = np.dot(np.dot(translatemat2,self.rotate),scalemat)
-		for geo,region in self.geometries.items():
-			region[0]['model'] = self.model
+		for gh in self.geometries:
+			gh.program['model'] = self.model
 
 		self.update()
 		pass
+	def run(self):
+		app.run()
 
 if __name__=="__main__":
 	win = Render()

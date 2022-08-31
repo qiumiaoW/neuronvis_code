@@ -18,6 +18,7 @@ import numpy as np
 import Visual as nv
 import GeometryAdapter
 import SwcLoader
+import math
 
 class TransLongSeparator:
     def __init__(self):
@@ -26,7 +27,7 @@ class TransLongSeparator:
               
         xls = pd.ExcelFile("../resource/Trans-Long_demo/HIP_UID1080.right.axis.xlsx")
         longAxis = pd.read_excel(xls)
-        self.longAxis_ = longAxis.values.tolist()
+        self.longAxis_ = longAxis.values.tolist()[::-1]
 
     def distance(self, p1, p2):
         return ((p1[0]-p2[0])**2 + (p1[1]-p2[1])**2 + (p1[2]-p2[2])**2 )**0.5
@@ -40,15 +41,22 @@ class TransLongSeparator:
         return _angle
     
     def loadRoute(self,routeFile = 'CA3_sample_df_21_points_0.pkl'):
+        if not os.path.exists(self.dirName+routeFile+'_/'):
+            os.mkdir(self.dirName+routeFile+'_/')
         self.routeFile = routeFile
         with open(self.dirName + routeFile,'rb') as f: 
            self.route = pickle.load(f)
-        return self.dirName 
+        self.route_ = self.route['arrs']
+        self.somaInd = self.route['somata_index']
+        self.terminalRegion = self.route['terminal_subhip']
+        self.neuronId = self.route['neuron_id']
+        return self.dirName, self.route_, self.somaInd, self.terminalRegion, self.neuronId
            
-    def seperateRoute(self):         
+    def seperateRoute(self,route_ = []):         
         # In[1] seperate route
         point = np.zeros(7); point[1] = 12
-        route_ = self.route['arrs']
+        if not route_:
+            route_ = self.route_
         self.ang_ = []
         self.len_ = []
         self.lines0 = [] # < 45 degree
@@ -57,12 +65,22 @@ class TransLongSeparator:
         self.edges1 = [] # >= 45 degree
         self.lines0_ = [] # < 30 degree
         self.lines1_ = [] # > 60 degree
+        self.edges0_ = [] # < 30 degree
+        self.edges1_ = [] # > 60 degree
+        self.TransComponent = []
+        self.LongComponent = []
+        self.axisInd = []
         for r in route_:
             label = []
             label_ = []
             ang_ = []
             len_ = []
-            for ii in range(int(len(r)/3)-1):
+            TransComponent = []
+            LongComponent = []
+            axisInd = []
+            
+            pNum = int(len(r)/3)
+            for ii in range(pNum-1):
                 p0 = r[ii*3:ii*3+3]
                 p1 = r[(ii+1)*3:(ii+1)*3+3]
                 dist0 = 10000
@@ -71,87 +89,136 @@ class TransLongSeparator:
                     dist = self.distance(p, p0)
                     if dist < dist0:
                         dist0 = dist
-                        ind = jj
-                        
-                p2 = self.longAxis_[ind]
-                if ind < np.shape(self.longAxis_)[0] - 1:
+                        ind = jj                        
+                # p2 = self.longAxis_[ind]
+                # if ind < np.shape(self.longAxis_)[0] - 1:
+                #     p3 = self.longAxis_[ind+1]
+                # else:
+                #     p3 = self.longAxis_[ind-1]
+                if 0 < ind < np.shape(self.longAxis_)[0]-1:
+                    p2 = self.longAxis_[ind-1]
+                    p3 = self.longAxis_[ind+1]
+                elif ind == 0:
+                    p2 = self.longAxis_[ind]
                     p3 = self.longAxis_[ind+1]
                 else:
-                    p3 = self.longAxis_[ind-1]
+                    p2 = self.longAxis_[ind]
+                    p3 = self.longAxis_[ind-1]                    
                 vec1 = np.array(p1)-np.array(p0)    
                 vec2 = np.array(p2)-np.array(p3) 
                 ang = self.angle(vec1, vec2, deg=True)
                 if ang > 90:
                     ang = 180 - ang
                 ang_.append(ang)
-                len_.append(self.distance(p0, p1))
+                dist_= self.distance(p0, p1)
+                len_.append(dist_)
+                TransComponent.append(dist_*abs(math.sin(np.deg2rad(ang))))
+                LongComponent.append(dist_*abs(math.cos(np.deg2rad(ang))))
+                axisInd.append(ind)
                 if ang < 45:
                     label.append(0)
                 else:
-                    label.append(1)
-                    
+                    label.append(1)                    
                 if ang < 30:
                     label_.append(0)
                 elif ang > 60:
                     label_.append(1)
-            label.append(label[-1])
+            if label:
+                label.append(1-label[-1])
+            if label_:
+                label_.append(1-label_[-1])
             self.ang_.append(ang_)
             self.len_.append(len_)
+            self.TransComponent.append(TransComponent)
+            self.LongComponent.append(LongComponent)
+            self.axisInd.append(axisInd)
         #    # In[1-1]
-            ii = 0
-            while ii < len(label)-1:
-                edge0 = SwcLoader.Edge()
-                edge1 = SwcLoader.Edge()
-                line0 = []; line1 = []
-                if ii < len(label)-1:
-                    while label[ii] == 1:
-                        line1.extend(r[ii*3:ii*3+3])
-                        point[2:5] = r[ii*3:ii*3+3]  
-                        p = SwcLoader.Point(point)                          
-                        edge1.addPoint(p)
-                        ii += 1
-                        if ii > len(label)-1:
-                            break
-                    line1.extend(r[ii*3:ii*3+3])
-                    if len(line1) > 3:
-                        self.lines1.append(line1)
-                        self.edges1.append(edge1)
-                if ii < len(label)-1:
-                    while label[ii] == 0:
-                        line0.extend(r[ii*3:ii*3+3])
-                        point[2:5] = r[ii*3:ii*3+3]   
-                        p = SwcLoader.Point(point)
-                        edge0.addPoint(p)
-                        ii += 1
-                        if ii > len(label)-1:
-                            break
-                    line0.extend(r[ii*3:ii*3+3])
-                    if len(line0) > 3:
-                        self.lines0.append(line0) 
-                        self.edges0.append(edge0)   
-        #    # In[1-2]
-            ii = 0
-            while ii < len(label_)-1:
-                line0 = []; line1 = []
-                if ii < len(label_)-1:
-                    while label_[ii] == 1:
-                        line1.extend(r[ii*3:ii*3+3])
-                        ii += 1
-                        if ii > len(label_)-1:
-                            break
-                    line1.extend(r[ii*3:ii*3+3])
-                    if len(line1) > 3:
-                        self.lines1_.append(line1)
-                if ii < len(label_)-1:
-                    while label_[ii] == 0:
-                        line0.extend(r[ii*3:ii*3+3])
-                        ii += 1
-                        if ii > len(label_)-1:
-                            break
-                    line0.extend(r[ii*3:ii*3+3])
-                    if len(line0) > 3:
-                        self.lines0_.append(line0)           
-        return self.edges0, self.edges1, self.ang_, self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_   
+        #     ii = 0
+        #     while ii < len(label):
+        #         edge0 = SwcLoader.Edge()
+        #         edge1 = SwcLoader.Edge()
+        #         line0 = []; line1 = []
+        #         if ii < len(label):
+        #             while label[ii] == 1:
+        #                 line1.extend(r[ii*3:ii*3+3])
+        #                 point[2:5] = r[ii*3:ii*3+3]  
+        #                 p = SwcLoader.Point(point)                          
+        #                 edge1.addPoint(p)
+        #                 ii += 1
+        #                 if ii > len(label)-1:
+        #                     break
+        #                 if label[ii] == 0:
+        #                     line1.extend(r[ii*3:ii*3+3])
+        #                     point[2:5] = r[ii*3:ii*3+3]  
+        #                     p = SwcLoader.Point(point)                          
+        #                     edge1.addPoint(p)                            
+        #             line1.extend(r[ii*3:ii*3+3])
+        #             if len(line1) > 3:
+        #                 self.lines1.append(line1)
+        #                 self.edges1.append(edge1)
+        #         if ii < len(label):
+        #             while label[ii] == 0:
+        #                 line0.extend(r[ii*3:ii*3+3])
+        #                 point[2:5] = r[ii*3:ii*3+3]   
+        #                 p = SwcLoader.Point(point)
+        #                 edge0.addPoint(p)
+        #                 ii += 1
+        #                 if ii > len(label)-1:
+        #                     break
+        #                 if label[ii] == 1:
+        #                     line0.extend(r[ii*3:ii*3+3])
+        #                     point[2:5] = r[ii*3:ii*3+3]  
+        #                     p = SwcLoader.Point(point)                          
+        #                     edge0.addPoint(p)
+        #             line0.extend(r[ii*3:ii*3+3])
+        #             if len(line0) > 3:
+        #                 self.lines0.append(line0) 
+        #                 self.edges0.append(edge0)   
+        # #    # In[1-2]
+        #     ii = 0
+        #     while ii < len(label_):
+        #         edge0 = SwcLoader.Edge()
+        #         edge1 = SwcLoader.Edge()
+        #         line0 = []; line1 = []
+        #         if ii < len(label_):
+        #             while label_[ii] == 1:
+        #                 line1.extend(r[ii*3:ii*3+3])
+        #                 point[2:5] = r[ii*3:ii*3+3]  
+        #                 p = SwcLoader.Point(point)                          
+        #                 edge1.addPoint(p)
+        #                 ii += 1
+        #                 if ii > len(label_)-1:
+        #                     break
+        #                 if label[ii] == 0:
+        #                     line1.extend(r[ii*3:ii*3+3])
+        #                     point[2:5] = r[ii*3:ii*3+3]  
+        #                     p = SwcLoader.Point(point)                          
+        #                     edge1.addPoint(p)     
+        #             line1.extend(r[ii*3:ii*3+3])
+        #             if len(line1) > 3:
+        #                 self.lines1_.append(line1)
+        #                 self.edges1_.append(edge1)
+        #         if ii < len(label_):
+        #             while label_[ii] == 0:
+        #                 line0.extend(r[ii*3:ii*3+3])
+        #                 point[2:5] = r[ii*3:ii*3+3]   
+        #                 p = SwcLoader.Point(point)
+        #                 edge0.addPoint(p)
+        #                 ii += 1
+        #                 if ii > len(label_)-1:
+        #                     break
+        #                 if label[ii] == 1:
+        #                     line0.extend(r[ii*3:ii*3+3])
+        #                     point[2:5] = r[ii*3:ii*3+3]  
+        #                     p = SwcLoader.Point(point)                          
+        #                     edge0.addPoint(p)
+        #             line0.extend(r[ii*3:ii*3+3])
+        #             if len(line0) > 3:
+        #                 self.lines0_.append(line0)  
+        #                 self.edges0_.append(edge0)          
+        return self.edges0, self.edges1, self.edges0_, self.edges1_, self.ang_,\
+            self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_,\
+            self.TransComponent, self.LongComponent, self.axisInd   
             
     def saveResult(self):
         # In[1-2] save lines
@@ -193,51 +260,55 @@ class TransLongSeparator:
         # neuronvis.render.closeWindow()
         return neuronvis
     
-    def renderEdges(self,edges0,edges1):
+    def renderEdges(self,edges0 = [],edges1 = [],pngName = '',lineWidth = 1, axis_ = True):
         # In[2] render  
-        neuronvis = nv.neuronVis((800,600), root = False)  
+        neuronvis = nv.neuronVis((800,600))  
         neuronvis.addRegion(self.regionNameColor[0],self.regionNameColor[1])
-        newneuron=SwcLoader.NeuronTree()
-        newneuron.edges = edges0
-        newneuron.rootAxonEdge = edges0[0]
-        newneuron.root = edges0[0].data[0]
-        neuronvis.addNeuronTree(newneuron,'temp',color=[1,0,0],somaHide=True)
-        newneuron=SwcLoader.NeuronTree()
-        newneuron.edges = edges1
-        newneuron.rootAxonEdge = edges1[0]
-        newneuron.root = edges1[0].data[0]
-        neuronvis.addNeuronTree(newneuron,'temp',color=[0,1,0],somaHide=True)
-        neuronvis.render.setLineWidth(1)
+        if edges0:
+            newneuron=SwcLoader.NeuronTree()
+            newneuron.edges = edges0
+            newneuron.rootAxonEdge = edges0[0]
+            newneuron.root = edges0[0].data[0]
+            neuronvis.addNeuronTree(newneuron,'temp',color=[1,0,0],somaHide=True)
+        if edges1:
+            newneuron=SwcLoader.NeuronTree()
+            newneuron.edges = edges1
+            newneuron.rootAxonEdge = edges1[0]
+            newneuron.root = edges1[0].data[0]
+            neuronvis.addNeuronTree(newneuron,'temp',color=[0,1,0],somaHide=True)
+        neuronvis.render.setLineWidth(lineWidth)
         neuronvis.render.setBackgroundColor([1,1,1])
         
-        ga = GeometryAdapter.GeometryAdapter() # axis-x
-        ga.geometry.drawModel='lines'
-        ga.geometry.addPoint([2000,5000,6000],color = [1,0,0])
-        ga.geometry.addPoint([3500,5000,6000],color = [1,0,0])
-        ga.geometry.addIndex(0)
-        ga.geometry.addIndex(1)
-        neuronvis.render.addGeometry(ga.geometry)
-        ga = GeometryAdapter.GeometryAdapter() # axis-y
-        ga.geometry.drawModel='lines'
-        ga.geometry.addPoint([2000,5000,6000],color = [0,1,0])
-        ga.geometry.addPoint([2000,6500,6000],color = [0,1,0])
-        ga.geometry.addIndex(0)
-        ga.geometry.addIndex(1)
-        neuronvis.render.addGeometry(ga.geometry)
-        ga = GeometryAdapter.GeometryAdapter() # axis-z
-        ga.geometry.drawModel='lines'
-        ga.geometry.addPoint([2000,5000,6000],color = [0,0,1])
-        ga.geometry.addPoint([2000,5000,7500],color = [0,0,1])
-        ga.geometry.addIndex(0)
-        ga.geometry.addIndex(1)
-        neuronvis.render.addGeometry(ga.geometry)
+        if axis_:
+            ga = GeometryAdapter.GeometryAdapter() # axis-x
+            ga.geometry.drawModel='lines'
+            ga.geometry.addPoint([2000,5000,6000],color = [1,0,0])
+            ga.geometry.addPoint([3500,5000,6000],color = [1,0,0])
+            ga.geometry.addIndex(0)
+            ga.geometry.addIndex(1)
+            neuronvis.render.addGeometry(ga.geometry)
+            ga = GeometryAdapter.GeometryAdapter() # axis-y
+            ga.geometry.drawModel='lines'
+            ga.geometry.addPoint([2000,5000,6000],color = [0,1,0])
+            ga.geometry.addPoint([2000,6500,6000],color = [0,1,0])
+            ga.geometry.addIndex(0)
+            ga.geometry.addIndex(1)
+            neuronvis.render.addGeometry(ga.geometry)
+            ga = GeometryAdapter.GeometryAdapter() # axis-z
+            ga.geometry.drawModel='lines'
+            ga.geometry.addPoint([2000,5000,6000],color = [0,0,1])
+            ga.geometry.addPoint([2000,5000,7500],color = [0,0,1])
+            ga.geometry.addIndex(0)
+            ga.geometry.addIndex(1)
+            neuronvis.render.addGeometry(ga.geometry)
         
+        neuronvis.clear(root=True,neurons=False,regions=False)
         neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_dorsal.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_dorsal.png')
         neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_left.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_left.png')
         neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_posterior.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_posterior.png')
         # neuronvis.render.run()
         # neuronvis.render.closeWindow()
         return neuronvis
