@@ -23,10 +23,6 @@ import NeuronProcess, RegionProcess
 class ProjectionAna:
     
     def __init__(self):
-        # self.layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
-        # self.layerName = ['L1','L2/3','L4','L5','L6']
-        self.popList = True
-        
         self.br = BR.BrainRegion()
         self.br.praseJson()
         self.iondata = IONData.IONData()
@@ -128,28 +124,32 @@ class ProjectionAna:
     def getNeuronList(self,neuronList_=[],prop_='terminal',checkSwc=False,side='bilateral',thresholdNum=0):
         if not neuronList_:
             neuronList_ = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc) 
+        if 'targetRegion' not in dir(self):
+            print('Number of neurons:',len(self.nList))
+            self.nList = neuronList_
+            return self.nList
         if self.sourceRegion == self.targetRegion:
-            self.neuronList__ = neuronList_
+            self.nList = neuronList_
         else:
-            self.neuronList__ = []
+            self.nList = []
             for neuron in neuronList_:
                 self.setProperty(neuron, prop_)
                 ipsi, contra = self.getPropertyBiRegion(self.targetRegion)
                 if 'bi' in side:
                     if ipsi + contra > thresholdNum:
-                        self.neuronList__.append(neuron)
+                        self.nList.append(neuron)
                 elif 'ip' in side:
                     if ipsi > thresholdNum:
-                        self.neuronList__.append(neuron)
+                        self.nList.append(neuron)
                 elif 'co' in side:
                     if contra > thresholdNum:
-                        self.neuronList__.append(neuron)
-        return self.neuronList__
+                        self.nList.append(neuron)
+        print('Number of neurons:',len(self.nList))
+        return self.nList
     
     def getSomaPosition(self, neuronList = [], st_level = 9):
         if not neuronList:
-            neuronList = self.neuronList__
-        self.nList = neuronList
+            neuronList = self.nList
         self.somaPosition = []
         self.somaRegion = []
         for neuron in neuronList:
@@ -167,32 +167,23 @@ class ProjectionAna:
         print('Soma point in:',self.sourceRegion)
         return self.somaPosition, self.somaRegion
         
-    def popNeuron(self,somaDepth = [], popId = []):
-        if somaDepth:
-            delInd = list(np.where(np.asarray(somaDepth)==0))[0]
-            if self.popList:
-                nList_ = [i for num,i in enumerate(self.nList) if num not in delInd]
-                somaPosition_ = [i for num,i in enumerate(self.somaPosition) if num not in delInd]
-                self.nList = nList_
-                self.somaPosition = somaPosition_
-            else:
-                self.popList = True
-            somaDepth_ = [i for num,i in enumerate(somaDepth) if num not in delInd]
-            self.somaDepth = somaDepth_
+    def popNeuron(self,popId = []):        
         if popId:
-            if self.popList:
+            if 'nList' in dir(self):
                 nList_ = [i for num,i in enumerate(self.nList) if num not in popId]
-                somaPosition_ = [i for num,i in enumerate(self.somaPosition) if num not in popId]
-                somaDepth_ = [i for num,i in enumerate(self.somaDepth) if num not in popId]
                 self.nList = nList_
+            if 'somaPosition' in dir(self):
+                somaPosition_ = [i for num,i in enumerate(self.somaPosition) if num not in popId]
                 self.somaPosition = somaPosition_
+            if 'somaDepth' in dir(self):
+                somaDepth_ = [i for num,i in enumerate(self.somaDepth) if num not in popId]
                 self.somaDepth = somaDepth_
-            else:
-                self.popList = True
-            endPosition_ = [i for num,i in enumerate(self.endPosition) if num not in popId]
-            endDepth_ = [i for num,i in enumerate(self.endDepth) if num not in popId]
-            self.endPosition = endPosition_  
-            self.endDepth = endDepth_
+            if 'endPosition' in dir(self):
+                endPosition_ = [i for num,i in enumerate(self.endPosition) if num not in popId]
+                self.endPosition = endPosition_
+            if 'endDepth' in dir(self):    
+                endDepth_ = [i for num,i in enumerate(self.endDepth) if num not in popId]  
+                self.endDepth = endDepth_
         print('Neuron number:', len(self.nList))
     
     def getSomaDepth(self, somaPosition = [], neuronList = []):
@@ -200,17 +191,53 @@ class ProjectionAna:
             self.getSomaPosition(neuronList)
         if not somaPosition:
             somaPosition = self.somaPosition
-        else:
-            self.popList = False
         self.somaDepth = self.p2d(somaPosition)
-        self.popNeuron(somaDepth = self.somaDepth)
+        popId = list(np.where(np.asarray(self.somaDepth)==0))[0]
+        self.popNeuron(popId)
         print('Soma depth in:',self.sourceRegion)
         return self.somaDepth
-        
+    
+    def getEndPosition(self, regionName = [], neuronList = []):    
+        if neuronList:
+            nList = neuronList
+        else:
+            nList = self.nList
+        if regionName:
+            brName = regionName
+        else:
+            brName = self.targetRegion
+        subRegionID = self.getSubRegionId(brName)
+        self.endPosition = []
+        # self.endNum = []
+        popId = []
+        ii = 0
+        for neuron in nList:
+            tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])                
+            # num = 0
+            endPosition_ = []
+            for p in tree.terminals: 
+                if p.x > 13200 or p.y > 8000 or p.z > 11400 or p.type == 3:
+                    # print(p)
+                    continue
+                regionID = self.annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+                if regionID in subRegionID:
+                    if tree.root.z < 5700: # mirror to right
+                        p.xyz[2] = 11400 - p.xyz[2]  
+                        p.z = 11400 - p.z
+                    endPosition_.append(p)
+                    # num += 1 
+            # self.endNum.append(num)           
+            self.endPosition.append(endPosition_)
+            if len(endPosition_) == 0 :
+                popId.append(ii)
+            ii += 1
+        self.popNeuron(popId = popId)
+        print('End point in:',brName)
+        return self.endPosition
+    
     def getEndDepth(self, regionName = [], neuronList = []):
         if neuronList:
             nList = neuronList
-            self.popList = False
         else:
             nList = self.nList
         if regionName:
@@ -228,7 +255,7 @@ class ProjectionAna:
             # num = 0
             endPosition_ = []
             for p in tree.terminals: 
-                if p.x > 13200 or p.y > 8000 or p.z > 11400:
+                if p.x > 13200 or p.y > 8000 or p.z > 11400 or p.type == 3:
                     # print(p)
                     continue
                 regionID = self.annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
