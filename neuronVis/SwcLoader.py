@@ -86,7 +86,7 @@ class NeuronTree:
         for key,point in self.swc.items():
             self.xyz.append(point.xyz)
             self.points.append(point)
-            if point.parentIndex==-1:
+            if point.parentIndex==-1 and not self.root:
                 self.root=point
         self.getEdges()
         for edge in self.edges:
