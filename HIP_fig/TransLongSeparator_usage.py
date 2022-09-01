@@ -70,35 +70,48 @@ for sub_ in subRegion:
 # In[0-1]  T-L_index
 df = pd.DataFrame(0, index=range(len(neuronList)), columns=range(100+1))
 jj = 0
-for neuron in neuronList[:]:
+for neuron in neuronList[0:1]:
     tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name']) 
-    routesRaw = []
-    for p in tree.terminals: 
-        if p.x > 13200 or p.y > 8000 or p.z > 11400 or p.type == 3:
-            continue
-        # regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
-        # if regionID in subRegionID:
-        if tree.root.z < 5700: # mirror to right
-            p.xyz[2] = 11400 - p.xyz[2]  
-            p.z = 11400 - p.z
+    routesRaw = []            
+    # for p in tree.terminals: 
+    #     if p.x > 13200 or p.y > 8000 or p.z > 11400 or p.type == 3:
+    #         continue
+    #     # regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+    #     # if regionID in subRegionID:
+    #     routeRaw = []
+    #     while p.parentIndex != -1:
+    #         if tree.root.z < 5700: # mirror to right
+    #             p.xyz[2] = 11400 - p.xyz[2]  
+    #             p.z = 11400 - p.z
+    #         if p.z > 5700:
+    #             regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+    #             if regionID in subRegionID:
+    #                 routeRaw.extend(p.xyz)
+    #         p = p.parent 
+    #     routeRaw.extend(p.xyz) # include soma
+    for edge in tree.edges:
         routeRaw = []
-        while p.parentIndex != -1:
+        for p in edge.data:
+            if tree.root.z < 5700: # mirror to right
+                p.xyz[2] = 11400 - p.xyz[2]  
+                p.z = 11400 - p.z
             if p.z > 5700:
                 regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
                 if regionID in subRegionID:
                     routeRaw.extend(p.xyz)
-            p = p.parent 
-        routeRaw.extend(p.xyz) # include soma
-        routesRaw.append(routeRaw)
+        if len(routeRaw) > 3:
+            routesRaw.append(routeRaw)
     startT = time.time()
     edges0, edges1, edges0_, edges1_, ang_, _, _, _, _, _,TransC,LongC,axisInd = tls.seperateRoute(routesRaw)
     endT0 = time.time()
     print('\nRoute num:',len(ang_),'='*5,'Time:',endT0 - startT,'s','Neuron No.:',jj,'\n')
     axisIndArray = np.asarray(axisInd)
-    temp = axisIndArray.flatten()
-    if np.shape(temp)[0] == np.shape(axisIndArray)[0]:
-        temp = axisIndArray.sum()    
-    axisIndSet = sorted(set(list(temp)))
+    axisIndFlatten = axisIndArray.flatten()
+    if np.shape(axisIndFlatten)[0] == np.shape(axisIndArray)[0]:
+        axisIndFlatten = axisIndArray.sum() 
+        if not np.shape(np.asarray(axisIndFlatten)):
+            axisIndFlatten = axisIndArray.flatten()
+    axisIndSet = sorted(set(list(axisIndFlatten)))
     T_L_index = []
     for ind in axisIndSet:
         TS = 0; LS = 0
@@ -114,36 +127,38 @@ for neuron in neuronList[:]:
     for ii in range(len(axisInd)):
         if axisInd[ii]:
             somaLoc.append(axisInd[ii][-1])  
-    df.loc[jj, 100] = np.median(np.asarray(somaLoc))
+    # df.loc[jj, 100] = np.median(np.asarray(somaLoc))
+    df.loc[jj, 100] = axisIndFlatten[0]
     jj += 1
-with open(dirName+routeFile+'_/'+'T-L_index.pkl','wb') as f:
-    pickle.dump(df,f)
+# with open(dirName+routeFile+'_/'+'edgeInIpsiCA3_T-L_index.pkl','wb') as f:
+#     pickle.dump(df,f)
 # In[0-2] save df
 df.index = neuronSet
-somaInd_ = df.pop('Soma index')
+somaInd_ = df.pop(100)
 df['Soma index'] = somaInd_
 ndf = df.sort_values(by='Soma index',ascending=False,axis = 0) # sort soma position in long axis
 somaInd_ = ndf.pop('Soma index')
-ndf_r = ndf[ndf.columns[::-1]]
-ndf_r.columns = range(100)
-somaInd__ = 99-somaInd_
-ndf_r['Soma index'] = somaInd__
-ndf_r.to_csv(dirName+routeFile+'_/'+'T-L_index.csv')
-with open(dirName+routeFile+'_/'+'T-L_index.pkl','wb') as f:
-    pickle.dump(ndf_r,f)
-# with open(dirName+routeFile+'_/'+'T-L_index.pkl','rb') as f:
+# ndf_r = ndf[ndf.columns[::-1]]
+# ndf_r.columns = range(100)
+# somaInd__ = 99-somaInd_
+# ndf_r['Soma index'] = somaInd__
+ndf.to_csv(dirName+routeFile+'_/'+'withinIpsiCA3_T-L_index.csv')
+with open(dirName+routeFile+'_/'+'withinIpsiCA3_T-L_index.pkl','wb') as f:
+    pickle.dump(ndf,f)
+# with open(dirName+routeFile+'_/'+'T-L_index_ipsi.pkl','rb') as f:
 #     dff = pickle.load(f)
-
+# for ii in range(874,1056):
+#     df.loc[ii] = dff.loc[ii]
 # In[0-3] show heatmap of T-L_index
-somaInd_r = ndf_r.pop('Soma index')
+# somaInd_r = ndf_r.pop('Soma index')
 
 color_list = ['r','w','g']
 my_cmap = LinearSegmentedColormap.from_list('RG', color_list)
 cm.register_cmap(cmap=my_cmap)
-g = sns.heatmap(ndf_r,vmin=-1, vmax=1,cmap=my_cmap,center=0)
-g.scatter(somaInd_r,range(len(somaInd_r)),s=0.5,c='k')
-g.figure.savefig(dirName+routeFile+'_/'+'axonInCA3_T-L_index.png')
-g.figure.savefig(dirName+routeFile+'_/'+'axonInCA3_T-L_index.pdf',format='pdf')
+g = sns.heatmap(ndf,vmin=-1, vmax=1,cmap=my_cmap,center=0)
+g.scatter(somaInd_,range(len(somaInd_)),s=0.5,c='k')
+g.figure.savefig(dirName+routeFile+'_/'+'axonInIpsiCA3_T-L_index.png')
+g.figure.savefig(dirName+routeFile+'_/'+'axonInIpsiCA3_T-L_index.pdf',format='pdf')
 
 
 # In[1-0]    
