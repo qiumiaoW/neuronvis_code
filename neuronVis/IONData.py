@@ -36,7 +36,7 @@ class IONData:
         res=requests.get(url) #返回一个消息实体
         return  json.loads(res.text)
         pass
-    def getExactNeuronListBySomaRegion(self,regionName):
+    def getExactNeuronListBySomaRegion(self,regionName,checkSwc=False):
         br = BR.BrainRegion()
         br.praseJson()
         _,FP = IONData.getAnnotation(self)
@@ -50,10 +50,14 @@ class IONData:
         neuronList_ = []
         for neuron in neuronList:
             if neuron['sampleid'] != '000001' and neuron['sampleid'] != '000002':
-                property_ = IONData.getNeuronPropertyByID( self,
-                    neuron['sampleid'], neuron['name']) # neuron in neuronList:
-                rootxyz = property_['somapoint']
-                regionID = annotation[int(rootxyz[0]/10),int(rootxyz[1]/10),int(rootxyz[2]/10)]
+                if checkSwc:
+                    tree = self.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+                    regionID = annotation[int(tree.root.x/10),int(tree.root.y/10),int(tree.root.z/10)]
+                else:
+                    property_ = IONData.getNeuronPropertyByID( self,
+                        neuron['sampleid'], neuron['name']) # neuron in neuronList:
+                    rootxyz = property_['somapoint']
+                    regionID = annotation[int(rootxyz[0]/10),int(rootxyz[1]/10),int(rootxyz[2]/10)]
                 if regionID in subRegionID0:
                     neuronList_.append(neuron)
         return neuronList_
