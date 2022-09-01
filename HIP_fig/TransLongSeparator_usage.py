@@ -70,7 +70,7 @@ for sub_ in subRegion:
 # In[0-1]  T-L_index
 df = pd.DataFrame(0, index=range(len(neuronList)), columns=range(100+1))
 jj = 0
-for neuron in neuronList[0:1]:
+for neuron in neuronList[:]:
     tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name']) 
     routesRaw = []            
     # for p in tree.terminals: 
@@ -92,10 +92,10 @@ for neuron in neuronList[0:1]:
     for edge in tree.edges:
         routeRaw = []
         for p in edge.data:
-            if tree.root.z < 5700: # mirror to right
-                p.xyz[2] = 11400 - p.xyz[2]  
-                p.z = 11400 - p.z
-            if p.z > 5700:
+            if tree.root.z < 5695: # mirror to right
+                p.xyz[2] = 5695*2 - p.xyz[2]  
+                p.z = 5695*2 - p.z
+            if p.z > 5695:
                 regionID = annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
                 if regionID in subRegionID:
                     routeRaw.extend(p.xyz)
