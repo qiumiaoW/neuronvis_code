@@ -31,7 +31,8 @@ layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVi
 layerName = ['L1','L2/3','L4','L5','L6']
 # regionNameColor = ['SS',[0,0,1]]
 regionNameColor_s = pa.setSourceRegion('VIS',color = [0, 1, 0])
-regionNameColor_t = pa.setTargetRegion('SS',color = [1, 0, 1])
+regionNameColor_t = pa.setTargetRegion('VIS',color = [1, 0, 1])
+# In[0]
 # dirName = '../resource/SS_2_VIS/'
 dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):

@@ -127,20 +127,23 @@ class ProjectionAna:
             
     def getNeuronList(self,neuronList_=[],prop_='terminal',checkSwc=False,side='bilateral',thresholdNum=0):
         if not neuronList_:
-            neuronList_ = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc)         
-        self.neuronList__ = []
-        for neuron in neuronList_:
-            self.setProperty(neuron, prop_)
-            ipsi, contra = self.getPropertyBiRegion(self.targetRegion)
-            if 'bi' in side:
-                if ipsi + contra > thresholdNum:
-                    self.neuronList__.append(neuron)
-            elif 'ip' in side:
-                if ipsi > thresholdNum:
-                    self.neuronList__.append(neuron)
-            elif 'co' in side:
-                if contra > thresholdNum:
-                    self.neuronList__.append(neuron)
+            neuronList_ = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc) 
+        if self.sourceRegion == self.targetRegion:
+            self.neuronList__ = neuronList_
+        else:
+            self.neuronList__ = []
+            for neuron in neuronList_:
+                self.setProperty(neuron, prop_)
+                ipsi, contra = self.getPropertyBiRegion(self.targetRegion)
+                if 'bi' in side:
+                    if ipsi + contra > thresholdNum:
+                        self.neuronList__.append(neuron)
+                elif 'ip' in side:
+                    if ipsi > thresholdNum:
+                        self.neuronList__.append(neuron)
+                elif 'co' in side:
+                    if contra > thresholdNum:
+                        self.neuronList__.append(neuron)
         return self.neuronList__
     
     def getSomaPosition(self, neuronList = [], st_level = 9):
