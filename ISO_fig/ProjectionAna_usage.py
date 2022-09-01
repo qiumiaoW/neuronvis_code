@@ -29,13 +29,14 @@ pa = PA.ProjectionAna()
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
 layerName = ['L1','L2/3','L4','L5','L6']
-regionNameColor = ['SS',[0,0,1]]
-dirName = '../resource/SSp_2_SSs/'
+# regionNameColor = ['SS',[0,0,1]]
+regionNameColor_s = pa.setSourceRegion('VIS',color = [0, 1, 0])
+regionNameColor_t = pa.setTargetRegion('SS',color = [1, 0, 1])
+# dirName = '../resource/SS_2_VIS/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
-regionNameColor_s = pa.setSourceRegion('SSp',color = [1, 0, 1])
-regionNameColor_t = pa.setTargetRegion('SSs',color = [0, 1, 0])
-neuronList = pa.getNeuronList(checkSwc = False)
+neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 
 # pa.setTargetRegion('VIS',color = [0, 1, 0])
 # neuronList1 = pa.getNeuronList(neuronList)
@@ -44,7 +45,8 @@ neuronList = pa.getNeuronList(checkSwc = False)
 # pa.setTargetRegion('SSs',color = [0, 1, 0])
 # neuronList2 = pa.getNeuronList()+neuronList
 
-# In[1] get depth
+
+# In[1] get depth    
 somaPoint, somaRegion = pa.getSomaPosition(neuronList)
 somaD = pa.getSomaDepth()
 endP, endD, somaD = pa.getEndDepth()
@@ -65,7 +67,7 @@ ax.set_xlabel("Depth of soma (mm)")
 ax.set_ylabel("Median depth of terminals (mm)")
 ax.scatter(somaD, endDepthMedian)
 r_value, p_value = pearsonr(somaD, endDepthMedian)
-ax.text(1000, 150, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
+ax.text(800, 150, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
         fontdict={'va':'center', 'ha':'left', 'fontsize':10}) 
 fig.savefig((dirName+'somaD_vs_medianEndD_{:d}neuronds.png').format(len(somaD)))
 fig.savefig((dirName+'somaD_vs_medianEndD_{:d}neuronds.pdf').format(len(somaD)),format='pdf')
@@ -130,6 +132,7 @@ df.index = ['Layer 1','Layer 23','Layer 4','Layer 5','Layer 6','Depth of soma',
             'Layer of soma','Number of terminal']
 ndf = df.drop(columns=outLierID)
 terminalDepthMedian = [i for num,i in enumerate(endDepthMedian) if num not in outLierID]
+somaD_ = [i for num,i in enumerate(somaD) if num not in outLierID]
 nListID_ = [i for num,i in enumerate(nListID) if num not in outLierID]
 nList_ = [i for num,i in enumerate(nList) if num not in outLierID]
 ndf.columns = nListID_
@@ -143,9 +146,9 @@ fig = plt.figure()
 ax = fig.add_subplot(1, 1, 1)  
 ax.set_xlabel("Depth of soma (mm)")
 ax.set_ylabel("Median depth of terminals (mm)")
-ax.scatter(somaDepth, terminalDepthMedian)
-r_value, p_value = pearsonr(somaDepth, terminalDepthMedian)
-ax.text(1000, 150, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
+ax.scatter(somaD_, terminalDepthMedian)
+r_value, p_value = pearsonr(somaD_, terminalDepthMedian)
+ax.text(800, 400, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
         fontdict={'va':'center', 'ha':'left', 'fontsize':10}) 
 fig.savefig((dirName+'somaD_vs_medianEndD_{:d}neuronds.png').format(len(nListID_)))
 fig.savefig((dirName+'somaD_vs_medianEndD_{:d}neuronds.pdf').format(len(nListID_)),format='pdf')
@@ -184,20 +187,25 @@ c_cluster = cluster_.map(lut2)
 g = sns.clustermap(ndf, method='ward', metric='euclidean',cmap='plasma',
                    row_cluster=False,col_cluster=True,col_colors=[c_cluster,c_layer])
 
-species = pd.Series(data = c_layer)
-lut = dict(zip(pd.Series(somaLayer).unique(), species.unique()))
-handles = [Patch(facecolor=lut[Key]) for Key in lut]
-plt.legend(handles, lut, title='Layer of soma',
-            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
-
-# species = pd.Series(data = c_cluster)
-# lut = dict(zip(pd.Series(cluster_).unique(), species.unique()))
+# species = pd.Series(data = c_layer)
+# lut = dict(zip(pd.Series(somaLayer).unique(), species.unique()))
 # handles = [Patch(facecolor=lut[Key]) for Key in lut]
-# plt.legend(handles, lut, title='Cluster',
+# plt.legend(handles, lut, title='Layer of soma',
 #             bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 
-g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_cluster_layerLegend.png').format(len(nListID_)))
-g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_cluster_layerLegend.pdf').format(len(nListID_)),format='pdf')
+species = pd.Series(data = c_cluster)
+lut = dict(zip(pd.Series(cluster_).unique(), species.unique()))
+handles = [Patch(facecolor=lut[Key]) for Key in lut]
+plt.legend(handles, lut, title='Cluster',
+            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
+
+g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_cluster_clusterLegend.png').format(len(nListID_)))
+g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_cluster_clusterLegend.pdf').format(len(nListID_)),format='pdf')
+
+g = sns.clustermap(ndf, method='ward', metric='euclidean',cmap='plasma',
+                   row_cluster=False,col_cluster=False,col_colors=c_layer)
+g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_layerLegend.png').format(len(nListID_)))
+g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_layerLegend.pdf').format(len(nListID_)),format='pdf')
 
 # In[6-1] cluster vis
 clusterSorted = cluster_.sort_values()
@@ -206,7 +214,7 @@ clusterSortedDf.reset_index(inplace=True)
 
 neuronvis = nv.neuronVis((800,600))
 jj = 0
-for tag in clusterTag:
+for tag in clusterTag[:]:
     print('cluster:',tag)
     clusterNeuronList =[]
     for ii in range(jj,len(clusterSorted)):

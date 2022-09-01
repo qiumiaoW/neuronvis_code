@@ -125,15 +125,22 @@ class ProjectionAna:
         print('Targer region:', self.targetRegion)
         return [regionName,color]
             
-    def getNeuronList(self, neuronList_ = [], prop_ = 'terminal', swc = False):
+    def getNeuronList(self,neuronList_=[],prop_='terminal',checkSwc=False,side='bilateral',thresholdNum=0):
         if not neuronList_:
-            neuronList_ = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion)         
+            neuronList_ = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc)         
         self.neuronList__ = []
         for neuron in neuronList_:
             self.setProperty(neuron, prop_)
             ipsi, contra = self.getPropertyBiRegion(self.targetRegion)
-            if ipsi + contra > 0:
-                self.neuronList__.append(neuron)
+            if 'bi' in side:
+                if ipsi + contra > thresholdNum:
+                    self.neuronList__.append(neuron)
+            elif 'ip' in side:
+                if ipsi > thresholdNum:
+                    self.neuronList__.append(neuron)
+            elif 'co' in side:
+                if contra > thresholdNum:
+                    self.neuronList__.append(neuron)
         return self.neuronList__
     
     def getSomaPosition(self, neuronList = [], st_level = 9):
@@ -152,6 +159,8 @@ class ProjectionAna:
                 br = copy.deepcopy(self.br)
                 brainRegion = br.getRegion(id=brainRegion.parentID)            
             self.somaRegion.append(brainRegion.name)
+            if brainRegion.name == 'VISa':
+                print(tree.root)
         print('Soma point in:',self.sourceRegion)
         return self.somaPosition, self.somaRegion
         

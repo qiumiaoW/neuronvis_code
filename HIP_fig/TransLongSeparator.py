@@ -25,8 +25,8 @@ class TransLongSeparator:
         self.regionNameColor = ['HIP', [0.5,0.5,1.0]]
         self.dirName = '../resource/Trans-Long_demo/'
               
-        xls = pd.ExcelFile("../resource/Trans-Long_demo/HIP_UID1080.right.axis.xlsx")
-        longAxis = pd.read_excel(xls)
+        f = "../resource/Trans-Long_demo/HIP_UID1080.right.axis.csv"
+        longAxis = pd.read_csv(f)
         self.longAxis_ = longAxis.values.tolist()[::-1]
 
     def distance(self, p1, p2):
