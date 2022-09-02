@@ -15,7 +15,10 @@ import BrainRegion as BR
 import seaborn as sns
 import matplotlib.pyplot as plt
 import json
-import numpy as npfrom matplotlib.patches import Patch
+import numpy as np
+from matplotlib.patches import Patch
+import matplotlib
+matplotlib.rcParams['pdf.fonttype'] = 42
 
 
 
@@ -150,13 +153,13 @@ parent_ = dfAllMean.pop('Parent')
 fig = plt.figure(figsize=[6,8])
 ax = plt.axes((0.2,0.1,0.6,0.88))
 scatter_ = ax.scatter([range(dfAllMean.shape[1])]*dfAllMean.shape[0],[range(dfAllMean.shape[0])]*dfAllMean.shape[1],
-                 s = dfAllMean.T[dfAllMean.T>1])
+                 s = dfAllMean.T[dfAllMean.T>1].fillna())
 plt.xticks(ticks=range(dfAllMean.shape[1]),labels=dfAllMean.columns,rotation=30)
 plt.yticks(ticks=range(dfAllMean.shape[0]),labels=dfAllMean.index)
 plt.xlim([0-0.5,dfAllMean.shape[1]-0.5])
 plt.ylim([0-1,dfAllMean.shape[0]])
-# kw = dict(prop="sizes", num=5)
-# ax.legend(scatter_.legend_elements(**kw), loc="upper right", title="Terminal number")
+kw = dict(prop="sizes", num=4)
+ax.legend(scatter_.legend_elements(**kw), loc="upper right", title="Terminal number")
 # labels = {0:min(scatter_._sizes),1:max(scatter_._sizes)}
 # handles = [Patch(size=labels[Key]) for Key in labels]
 # ax.legend(handles,labels, loc="upper right", title="Terminal number")
@@ -187,4 +190,4 @@ for ln in layerName:
     ymin = ymax
     ii += 1
 
-# plt.savefig(dirName+regionNameColor[0]+'_clusterHeatmap_scatter.pdf')
+# plt.savefig(dirName+regionNameColor[0]+'_clusterHeatmap_scatter.pdf',format='pdf')
