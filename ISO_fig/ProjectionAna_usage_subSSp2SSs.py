@@ -68,6 +68,7 @@ c_set = [[1, 1, 0], [1, 0, 1], [0, 1, 0], [1, 0, 0], [1, 1 ,1], [0, 1, 1], [0, 0
 c_setName = ['y','m','g','r','w','c','b']
 ii = 0; jj = 0; neuronNum = []
 for endP in endP_all:
+    neuronvis.addRegion(subbrList[jj],c_set[jj])
     neuronNum.append(len(endP))
     for points in endP:
         for p in points:        
@@ -77,18 +78,18 @@ for endP in endP_all:
                 ga.geometry.addIndex(ii)
             ii += 1
     jj += 1
-neuronvis.render.addGeometry(ga.geometry)
+# neuronvis.render.addGeometry(ga.geometry)
 neuronvis.render.setPointSize(4)
 # neuronvis.render.setBackgroundColor([1,1,1])
 # neuronvis.clear(root=True,neurons=False,regions=False)
-neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-neuronvis.render.savepng(dirName+'allEnd_dorsal.png')
-neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
-neuronvis.render.savepng(dirName+'allEnd_right.png')
-neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-neuronvis.render.savepng(dirName+'allEnd_posterior.png')
+# neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+# neuronvis.render.savepng(dirName+'SSp_subRegionAll_dorsal.png')
+# neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+# neuronvis.render.savepng(dirName+'SSp_subRegionAll_right.png')
+# neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+# neuronvis.render.savepng(dirName+'SSp_subRegionAll_posterior.png')
 neuronvis.render.run()  
-neuronvis.render.savepng(dirName+'allEnd_.png')
+# neuronvis.render.savepng(dirName+'SSp_subRegionAll_.png')
 neuronvis.render.closeWindow()
 
 # In[3] save color set
