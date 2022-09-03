@@ -31,21 +31,15 @@ layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVi
 layerName = ['L1','L2/3','L4','L5','L6']
 # regionNameColor = ['SS',[0,0,1]]
 regionNameColor_s = pa.setSourceRegion('VIS',color = [0, 1, 0])
-regionNameColor_t = pa.setTargetRegion('VIS',color = [1, 0, 1])
+regionNameColor_t = pa.setTargetRegion('SS',color = [1, 0, 1])
 # In[0]
+neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
+
+# In[0-1]
 # dirName = '../resource/SS_2_VIS/'
 dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
-neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
-
-# pa.setTargetRegion('VIS',color = [0, 1, 0])
-# neuronList1 = pa.getNeuronList(neuronList)
-
-# pa.setSourceRegion('VIS',color = [1, 0, 1])
-# pa.setTargetRegion('SSs',color = [0, 1, 0])
-# neuronList2 = pa.getNeuronList()+neuronList
-
 
 # In[1] get depth    
 somaPoint, somaRegion = pa.getSomaPosition(neuronList)
