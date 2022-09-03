@@ -179,10 +179,12 @@ def UpSampleFromNeuronTree(neuronTree,space=1.0,outputname=None):
 		o.close()
 	return neuron
 
-def getCentroid(neuronTree,brainRegion=None):
+def getCentroid(neuronTree,brainRegion=None,ipsi = True):
 	newneuron=UpSampleFromNeuronTree(neuronTree)
 	if brainRegion is not None:
-		points = brainRegion.pointsIn(newneuron.points)
+		points = brainRegion.pointsIn(newneuron.points,ipsi)
+	if points is None:
+		return
 
 	centroid=np.array([0,0,0])
 	for p in points:

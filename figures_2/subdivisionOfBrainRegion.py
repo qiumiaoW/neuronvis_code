@@ -1,0 +1,504 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Thu Jul 14 09:44:13 2022
+
+@author: Xie
+"""
+
+import sys
+import os
+sys.path.append(os.getcwd()+"/../neuronVis")
+import IONData
+import BrainRegion as BR 
+import numpy as np
+import nrrd
+import time
+from scipy.stats import spearmanr
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+import json
+from scipy.cluster import hierarchy
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from skimage import measure
+import trimesh
+from mayavi import mlab
+# from matplotlib.colors import ListedColormap
+# from matplotlib import tri
+
+
+# In[0]
+iondata = IONData.IONData()
+neuronList = iondata.getNeuronListBySomaRegion('SS')
+neuronList_SS = []
+for neuron in neuronList:
+    if neuron['sampleid'] != '000002' and neuron['sampleid'] != 'sample':
+        neuronList_SS.append(neuron)
+neuronList = iondata.getNeuronListBySomaRegion('VIS')
+neuronList_VIS = []
+for neuron in neuronList:
+    if neuron['sampleid'] != '000002' and neuron['sampleid'] != 'sample':
+        neuronList_VIS.append(neuron)
+neuronList = iondata.getNeuronListBySomaRegion('AUD')
+neuronList_AUD = []
+for neuron in neuronList:
+    if neuron['sampleid'] != '000002' and neuron['sampleid'] != 'sample':
+        neuronList_AUD.append(neuron)
+neuronList_All = neuronList_SS + neuronList_VIS + neuronList_AUD 
+
+# In[1] initialization
+br = BR.BrainRegion()
+br.praseJson()
+br1= br.getRegion('STR')
+br1.annotation()
+allBr = br1.readdata.astype(np.uint8) 
+xyz = np.where(allBr == 1)
+ipsi = True
+
+# neuronList_ = neuronList_SS
+# regionNameColor = ['SS', [0.5,1.0,0.5]]
+
+neuronList_ = neuronList_VIS
+regionNameColor = ['VIS', [1.0,0.5,0.5]]
+cutTree = 8
+
+subSize = [20, 20, 20] # in 10 microns
+
+treeList = []
+for neuron in neuronList_:
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    pointsin = br1.pointsIn(tree.points)
+    tree.points = pointsin
+    if len(pointsin) != 0:
+        treeList.append(tree)
+    
+def distance_(p1,p2):
+    return ((p1.x-p2.x)**2+(p1.y-p2.y)**2+(p1.z-p2.z)**2)**0.5
+
+dirName = '../resource/'+regionNameColor[0]+'_subdivision/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+    
+# In[2] subdivision of TH
+
+startT = time.time()    
+x1 = np.min(np.array(xyz[0]))
+x2 = np.max(np.array(xyz[0]))
+y1 = np.min(np.array(xyz[1]))
+y2 = np.max(np.array(xyz[1]))
+z1 = np.min(np.array(xyz[2]))
+z2 = np.max(np.array(xyz[2]))
+
+subdivisionNum = 0
+treeInlenALLSub = []
+subdivisionInd = []
+for ii in range((x2-x1)//subSize[0]+1):
+    for jj in range((y2-y1)//subSize[1]+1):
+        for kk in range((z2-z1)//subSize[2]+1):
+            subdivision = np.zeros(br1.readdata.shape).astype(np.uint8)
+            subdivision[x1+ii*subSize[0]:x1+(ii+1)*subSize[0],
+                        y1+jj*subSize[1]:y1+(jj+1)*subSize[1],
+                        z1+kk*subSize[2]:z1+(kk+1)*subSize[2]] = 1
+            subdivisionNum += 1
+            treeInlen = []
+            for tree in treeList:
+                rootz = tree.root.z
+                pointsin = []
+                axonInLen = 0
+                if len(tree.points) == 0:
+                    treeInlen.append(axonInLen)
+                    continue
+                for point in tree.points:
+                    if ipsi:
+                        z=int(point.z/10) if subdivision.shape[2]>rootz else subdivision.shape[2]*2-int(point.z/10) # ipsi
+                    else:
+                        z=int(point.z/10) if subdivision.shape[2]<rootz else subdivision.shape[2]*2-int(point.z/10) # contra
+                    if int(point.x/10) >= subdivision.shape[0] or int(point.y/10) >= subdivision.shape[1] or z >= subdivision.shape[2]:
+                        continue 
+                    if subdivision[int(point.x/10),int(point.y/10),z]:
+                        if pointsin != []:
+                            for pointsin_ in reversed(pointsin):
+                                if pointsin_.index == point.parent.index or pointsin_.parent.index == point.index:
+                                    axonInLen += distance_(pointsin_,point)
+                                    break                            
+                        pointsin.append(point)
+                treeInlen.append(axonInLen)
+            if np.sum(np.array(treeInlen)) != 0:
+                treeInlenALLSub.append(treeInlen)
+                subdivisionInd.append([ii,jj,kk])
+
+endT = time.time()
+print(endT-startT)   
+with open (dirName+'STR_treeInlenALLSub.json','w') as ft:    
+    json.dump(treeInlenALLSub,ft)  
+with open (dirName+'STR_subdivisionInd.json','w') as ft:    
+    json.dump(subdivisionInd,ft)      
+# nrrd.write(dirName+'TH_subdivision.nrrd', subdivision)
+
+# In[2-1]
+with open (dirName+'STR_treeInlenALLSub.json','r') as ft: 
+    treeInlenALLSub = json.load(ft)
+with open (dirName+'STR_subdivisionInd.json','r') as ft: 
+    subdivisionInd = json.load(ft)  
+
+# In[3] Spearman rank correlation
+arr_ = np.array(treeInlenALLSub)
+# arr_ = arr_/arr_*arr_ # 0 to nan
+rho, p = spearmanr(arr_,axis=1, nan_policy='omit')
+
+df = pd.DataFrame(rho)
+g = sns.clustermap(df, fmt="d", metric='euclidean', method='average', cmap='plasma',
+                   xticklabels=False, yticklabels=False)
+fig = g.fig
+# fig.savefig(dirName+'STR_subdivision_axonLenSpearmanR_clusterHeatmap.pdf')
+
+# In[5] cluster
+dfT = df.T
+Z = hierarchy.linkage(dfT,  method='average',
+                      metric='euclidean', optimal_ordering=False)
+fig = plt.figure(figsize=(12, 9), dpi=300)
+ax = fig.add_subplot(2, 2, 1) 
+ax.set_ylabel("Distance") 
+hierarchy.dendrogram(Z, labels=(dfT.index))
+# plt.show()
+# # In[5-1] Silhouette Coefficient
+score = []
+clusterNum = []
+temp = Z[375:,2]
+height_ = []
+for ii in range(0,len(temp),10):
+    height_.append(temp[ii])
+    cluster = hierarchy.cut_tree(Z, height=temp[ii])
+    clusterTag = sorted(np.unique(cluster))
+    clusterNum.append(len(clusterTag))
+    kmeans = KMeans(n_clusters = len(clusterTag))	
+    result_list = kmeans.fit_predict(dfT)
+    score.append( silhouette_score(dfT, result_list) )
+
+ax = fig.add_subplot(2, 2, 2)  
+ax.set_xlabel("Distance")
+ax.set_ylabel("Silhouette Coefficient")
+ax.plot(height_,score)
+ax = fig.add_subplot(2, 2, 4)
+ax.set_xlabel("Cluster number")
+ax.set_ylabel("Silhouette Coefficient")  
+ax.plot(clusterNum,score)
+ax = fig.add_subplot(2, 2, 3)  
+ax.set_xlabel("Cluster number")
+ax.set_ylabel("Distance")  
+ax.scatter(clusterNum,height_)
+# fig.savefig(dirName+'STR_subdivision_clusterScore.pdf')
+plt.show()
+
+# In[5-2]
+temp = max(score)
+maxScoreInd = score.index(temp)
+print(Z[maxScoreInd+1,2])
+# cluster = hierarchy.cut_tree(Z, height=Z[maxScoreInd+1,2]) # automatic
+cluster = hierarchy.cut_tree(Z, height=cutTree) # Customized, height=6.5 for SS, height=8 for VIS
+dfT['Cluster'] = cluster
+clusterTag = sorted(np.unique(cluster))
+print(clusterTag)
+cluster_ = dfT.pop("Cluster")
+# In[6]
+x1 = np.min(np.array(xyz[0]))
+x2 = np.max(np.array(xyz[0]))
+y1 = np.min(np.array(xyz[1]))
+y2 = np.max(np.array(xyz[1]))
+z1 = np.min(np.array(xyz[2]))
+z2 = np.max(np.array(xyz[2]))
+
+subCluster0 = np.zeros(br1.readdata.shape).astype(np.uint8)
+subCluster1 = np.zeros(br1.readdata.shape).astype(np.uint8)
+subCluster2 = np.zeros(br1.readdata.shape).astype(np.uint8)
+subCluster3 = np.zeros(br1.readdata.shape).astype(np.uint8)
+subCluster4 = np.zeros(br1.readdata.shape).astype(np.uint8)
+subCluster5 = np.zeros(br1.readdata.shape).astype(np.uint8)
+subCluster6 = np.zeros(br1.readdata.shape).astype(np.uint8)
+subClusterx = np.zeros(br1.readdata.shape).astype(np.uint8)
+for ii in range((x2-x1)//subSize[0]+1):
+    for jj in range((y2-y1)//subSize[1]+1):
+        for kk in range((z2-z1)//subSize[2]+1):
+            subdivision = np.zeros(br1.readdata.shape).astype(np.uint8)
+            subdivision[x1+ii*subSize[0]:x1+(ii+1)*subSize[0],
+                        y1+jj*subSize[1]:y1+(jj+1)*subSize[1],
+                        z1+kk*subSize[2]:z1+(kk+1)*subSize[2]] = 1
+            if [ii,jj,kk] in subdivisionInd:
+                ind = subdivisionInd.index([ii,jj,kk])
+                if cluster[ind] == 0:
+                    print(ind,'='*5,0)
+                    subCluster0 += subdivision
+                elif cluster[ind] == 1:
+                    print(ind,'='*5,1)
+                    subCluster1 += subdivision
+                elif cluster[ind] == 2:
+                    print(ind,'='*5,2)
+                    subCluster2 += subdivision
+                elif cluster[ind] == 3:
+                    print(ind,'='*5,3)
+                    subCluster3 += subdivision
+                elif cluster[ind] == 4:
+                    print(ind,'='*5,4)
+                    subCluster4 += subdivision
+                elif cluster[ind] == 5:
+                    print(ind,'='*5,5)
+                    subCluster5 += subdivision
+                elif cluster[ind] == 6:
+                    print(ind,'='*5,6)
+                    subCluster6 += subdivision
+            # else:
+                # print([ii,jj,kk],'='*5,'x')
+                # subClusterx += subdivision
+del subdivision
+# In[6-1]
+subCluster0 = subCluster0.astype(np.uint8)+allBr
+subCluster0[np.where(subCluster0==1)] = 0
+subCluster0[np.where(subCluster0==2)] = 1
+subCluster1 = subCluster1.astype(np.uint8)+allBr
+subCluster1[np.where(subCluster1==1)] = 0
+subCluster1[np.where(subCluster1==2)] = 1
+subCluster2 = subCluster2.astype(np.uint8)+allBr
+subCluster2[np.where(subCluster2==1)] = 0
+subCluster2[np.where(subCluster2==2)] = 1
+subCluster3 = subCluster3.astype(np.uint8)+allBr
+subCluster3[np.where(subCluster3==1)] = 0
+subCluster3[np.where(subCluster3==2)] = 1
+subCluster4 = subCluster4.astype(np.uint8)+allBr
+subCluster4[np.where(subCluster4==1)] = 0
+subCluster4[np.where(subCluster4==2)] = 1
+subCluster5 = subCluster5.astype(np.uint8)+allBr
+subCluster5[np.where(subCluster5==1)] = 0
+subCluster5[np.where(subCluster5==2)] = 1
+subCluster6 = subCluster6.astype(np.uint8)+allBr
+subCluster6[np.where(subCluster6==1)] = 0
+subCluster6[np.where(subCluster6==2)] = 1
+subClusterx = subClusterx.astype(np.uint8)+allBr
+subClusterx[np.where(subClusterx==1)] = 0
+subClusterx[np.where(subClusterx==2)] = 1
+subClusterx = allBr-subCluster0-subCluster1-subCluster2-subCluster3-subCluster4-subCluster5-subCluster6
+# In[6-2]                  
+nrrd.write(dirName+"subCluster0_1.nrrd", subCluster0)     
+nrrd.write(dirName+"subCluster1_1.nrrd", subCluster1)     
+nrrd.write(dirName+"subCluster2_1.nrrd", subCluster2)    
+nrrd.write(dirName+"subCluster3_1.nrrd", subCluster3)    
+nrrd.write(dirName+"subCluster4_1.nrrd", subCluster4)    
+nrrd.write(dirName+"subCluster5_1.nrrd", subCluster5)   
+nrrd.write(dirName+"subCluster6_1.nrrd", subCluster6)   
+nrrd.write(dirName+"subClusterx_1.nrrd", subClusterx) 
+# nrrd.write(dirName+"STR.nrrd", allBr)                      
+# In[6-3]
+regionNameColor = ['VIS', [1.0,0.5,0.5]]
+dirName = '../resource/'+regionNameColor[0]+'_subdivision/'
+subCluster0,_ = nrrd.read(dirName+"subCluster0_1.nrrd") 
+subCluster1,_ = nrrd.read(dirName+"subCluster1_1.nrrd") 
+subCluster2,_ = nrrd.read(dirName+"subCluster2_1.nrrd") 
+subCluster3,_ = nrrd.read(dirName+"subCluster3_1.nrrd") 
+subCluster4,_ = nrrd.read(dirName+"subCluster4_1.nrrd") 
+subCluster5,_ = nrrd.read(dirName+"subCluster5_1.nrrd") 
+subCluster6,_ = nrrd.read(dirName+"subCluster6_1.nrrd") 
+subClusterx,_ = nrrd.read(dirName+"subClusterx_1.nrrd")  
+# subClusterCombine,_ = nrrd.read(dirName+"subClusterCombine.nrrd")    
+# allBr,_ = nrrd.read(dirName+"STR.nrrd")           
+# In[7]
+# subCluster0[np.where(subCluster0==1)] = 1
+# subCluster1[np.where(subCluster1==1)] = 2
+# subCluster2[np.where(subCluster2==1)] = 3
+# subCluster3[np.where(subCluster3==1)] = 4
+# subCluster4[np.where(subCluster4==1)] = 5
+# subCluster5[np.where(subCluster5==1)] = 6
+# subCluster6[np.where(subCluster6==1)] = 7
+# subClusterx[np.where(subClusterx==1)] = 8
+# subClusterCombine = subCluster0+subCluster1+subCluster2+subCluster3+\
+#     subCluster4+subCluster5+subCluster6+subClusterx
+# nrrd.write(dirName+"subClusterCombine.nrrd", subClusterCombine) 
+# In[7-1]
+verts0, faces0, _, _ = measure.marching_cubes(subCluster0, 0,method='lorensen')
+verts1, faces1, _, _ = measure.marching_cubes(subCluster1, 0,method='lorensen')
+verts2, faces2, _, _ = measure.marching_cubes(subCluster2, 0,method='lorensen')
+verts3, faces3, _, _ = measure.marching_cubes(subCluster3, 0,method='lorensen')
+verts4, faces4, _, _ = measure.marching_cubes(subCluster4, 0,method='lorensen')
+verts5, faces5, _, _ = measure.marching_cubes(subCluster5, 0,method='lorensen')
+verts6, faces6, _, _ = measure.marching_cubes(subCluster6, 0,method='lorensen')
+vertsx, facesx, _, _ = measure.marching_cubes(subClusterx, 0,method='lorensen')
+# mesh = trimesh.Trimesh(vertices=verts0, faces=faces0, process = False)
+# mesh.show()
+# In[7-2]
+mlab.triangular_mesh([vert[0] for vert in verts0],
+                        [vert[1] for vert in verts0],
+                        [vert[2] for vert in verts0],
+                        faces0,color = (1,0,0))
+mlab.triangular_mesh([vert[0] for vert in verts1],
+                        [vert[1] for vert in verts1],
+                        [vert[2] for vert in verts1],
+                        faces1,color = (0,1,0))
+
+mlab.triangular_mesh([vert[0] for vert in verts2],
+                        [vert[1] for vert in verts2],
+                        [vert[2] for vert in verts2],
+                        faces2,color = (0,0,1))
+mlab.triangular_mesh([vert[0] for vert in verts3],
+                        [vert[1] for vert in verts3],
+                        [vert[2] for vert in verts3],
+                        faces3,color = (1,1,0))
+                        
+mlab.triangular_mesh([vert[0] for vert in verts4],
+                        [vert[1] for vert in verts4],
+                        [vert[2] for vert in verts4],
+                        faces4,color = (1,0,1))
+mlab.triangular_mesh([vert[0] for vert in verts5],
+                        [vert[1] for vert in verts5],
+                        [vert[2] for vert in verts5],
+                        faces5,color = (0,1,1))
+                        
+mlab.triangular_mesh([vert[0] for vert in verts6],
+                        [vert[1] for vert in verts6],
+                        [vert[2] for vert in verts6],
+                        faces6,color = (1,1,1))
+mlab.triangular_mesh([vert[0] for vert in vertsx],
+                        [vert[1] for vert in vertsx],
+                        [vert[2] for vert in vertsx],
+                        facesx,color = (0.5,0.5,0.5))
+# In[8]
+nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
+average_template = nrrdContext[0]
+# nrrd.write('../resource/average_template_10_8bit_coronal.nrrd', average_template.T)
+# In[8-1]
+APList = [1.7, 1.1, 0.74, 0.38, -0.1, -0.58, -1.06, -1.46] # in mm
+# fig = plt.figure(figsize=(1.5, 3), dpi=300)
+ii = 1
+for AP in APList[3:4]:
+    x = int( (-1000*AP + 5472)/10 )
+    slice_ = average_template[x,:,:]
+    
+    subSlice0 = subCluster0[x,:,:]
+    ind0 = np.where(subSlice0 == 1)
+    subSlice1 = subCluster1[x,:,:]
+    ind1 = np.where(subSlice1 == 1)
+    subSlice2 = subCluster2[x,:,:]
+    ind2 = np.where(subSlice2 == 1)
+    subSlice3 = subCluster3[x,:,:]
+    ind3 = np.where(subSlice3 == 1)
+    subSlice4 = subCluster4[x,:,:]
+    ind4 = np.where(subSlice4 == 1)
+    subSlice5 = subCluster5[x,:,:]
+    ind5 = np.where(subSlice5 == 1)
+    subSlice6 = subCluster6[x,:,:]
+    ind6 = np.where(subSlice6 == 1)
+    subSlicex = subClusterx[x,:,:]
+    indx = np.where(subSlicex == 1)
+    
+    fig = plt.figure()
+    # ax = fig.add_subplot(4, 2, ii) 
+    ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
+    
+    plt.scatter(ind0[1],ind0[0],s=0.06,c=[1,0,0],marker=',',zorder=2)
+    plt.scatter(ind1[1],ind1[0],s=0.06,c=[0,1,0],marker=',',zorder=3)
+    plt.scatter(ind2[1],ind2[0],s=0.06,c=[0,0,1],marker=',',zorder=4)
+    plt.scatter(ind3[1],ind3[0],s=0.06,c=[1,1,0],marker=',',zorder=5)
+    plt.scatter(ind4[1],ind4[0],s=0.06,c=[1,0,0],marker=',',zorder=6)
+    plt.scatter(ind5[1],ind5[0],s=0.06,c=[0,1,1],marker=',',zorder=7)
+    plt.scatter(ind6[1],ind6[0],s=0.06,c=[1,1,1],marker=',',zorder=8)
+    # plt.scatter(indx[1],indx[0],s=0.06,c=[0.5,0.5,0.5],marker=',',zorder=1)
+    plt.box(on=False)
+    plt.xticks(ticks=[])
+    plt.yticks(ticks=[])
+    plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
+    ii += 1
+    fig.savefig(dirName+'STR_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
+
+# fig.savefig(dirName+'STR_slice.pdf')
+
+# # In[9] Superfacets
+# regionNameColor = ['VIS', [1.0,0.5,0.5]]
+# dirName = '../resource/'+regionNameColor[0]+'_subdivision/'
+# br = BR.BrainRegion()
+# br.praseJson()
+# br1= br.getRegion('VIS')
+# br1.annotation()
+# allBr = br1.readdata.astype(np.uint8) 
+# # allBr_ = allBr[0::5,0::5,0::5]
+# # verts, faces, _, _ = measure.marching_cubes(allBr_, 0,method='lorensen')
+# # verts0, faces0, _, _ = measure.marching_cubes(subCluster0, 0,method='lorensen')
+
+# # In[9-3]  Get superficial part from the surface
+# iondata = IONData.IONData()
+# _,boundaryPath=iondata.getFileFromServer('isocortex_boundary_10.nrrd')
+# boundary,_ = nrrd.read(boundaryPath,index_order='F')
+# mask_combined = allBr
+# # [ROW, COL, SLICE] = mask_combined.shape
+# # verts, faces, _, _ = measure.marching_cubes(mask_combined, 0,method='lorensen')
+# # mesh = trimesh.Trimesh(vertices=verts,faces=faces)
+# # x,y,z=np.where(boundary==1)
+# # boundaryvert = np.hstack((x.reshape(-1,1),y.reshape(-1,1),z.reshape(-1,1)))
+# # verts = mesh.vertices.astype(np.uint64)
+# # faces = mesh.faces
+
+# # vertsflat=verts[:,0]+verts[:,1]*ROW+verts[:,2]*ROW*COL
+# # boundaryvertflat=boundaryvert[:,0]+boundaryvert[:,1]*ROW+boundaryvert[:,2]*ROW*COL
+# # # vertsback = np.array([(vertsflat%ROW).astype(np.Uint64),((vertsflat/ROW).astype(np.Uint64)%COL).astype(np.Uint64),((vertsflat/COL).astype(np.Uint64)/ROW).astype(np.Uint64)])
+# # flag_vertex_superficial=np.in1d(vertsflat,boundaryvertflat)
+# # faceflag=flag_vertex_superficial[mesh.faces]
+# # flag_face_superficial=sum(faceflag.T)==3
+
+# # index=faces[flag_face_superficial==1,:]
+# # # In[9-4]
+# # vertsUp = verts[index,:]
+# # vertsUp = []
+# # for ii in index:
+# #     vertsUp.extend(verts[ii,:])
+# # vertsUpStr = []    
+# # for v in vertsUp:
+# #     vertsUpStr.append(str(v)[1:-2])
+    
+# # vertsUpStr = sorted(set(vertsUpStr))
+# # vertsUp_ = []
+# # for v in vertsUpStr:
+# #     strList = v.split()
+# #     num_ = []
+# #     for s in strList:
+# #         num_.append(int(s))        
+# #     vertsUp_.append(num_)
+
+# # vertsUp = np.array(vertsUp_)
+# # In[9-3-1]
+# maskUp = mask_combined + boundary[:,:,0:570].astype(np.uint8)
+# maskUp[np.where(maskUp==1)] = 0
+# maskUp[np.where(maskUp==2)] = 1
+# maskUp[np.where(maskUp>1)] = 0
+# x,y,z = np.where(maskUp==1)
+# # In[9-5]
+# vertsUp, facesUp, _, _ = measure.marching_cubes(maskUp, 0,method='lorensen')
+# mlab.triangular_mesh([vert[0] for vert in vertsUp],
+#                         [vert[1] for vert in vertsUp],
+#                         [vert[2] for vert in vertsUp],
+#                         facesUp,color = (1,0,0))
+# # fig = plt.figure()
+# # ax = fig.add_subplot(111, projection = '3d')
+# # ax.scatter(x,y,z)
+
+# # In[9-1] creat .tri file
+# # v0 = verts[0,:];    v1 = verts[1,:];    v2 = verts[2,:];
+
+# verts_ = verts/np.max(verts)
+# faces_ = index
+# with open(dirName+"VIS10up1.tri","w") as f:
+#     f.write('{:.0f}\n'.format(len(verts_)))
+#     for v in verts_:
+#         f.write(str(v)[1:-2]+'\n')
+#     f.write('{:.0f}\n'.format(len(faces_)))
+#     for v in faces_:
+#         f.write(str(v)[1:-2]+'\n')
+# # In[9-2] creat .tri file
+# verts_ = verts0/np.max(verts0)
+# faces_ = faces0
+# with open(dirName+"subCluster0.tri","w") as f:
+#     f.write('{:.0f}\n'.format(len(verts_)))
+#     for v in verts_:
+#         f.write(str(v)[1:-2]+'\n')
+#     f.write('{:.0f}\n'.format(len(faces_)))
+#     for v in faces_:
+#         f.write(str(v)[1:-2]+'\n')        
+    
+
+

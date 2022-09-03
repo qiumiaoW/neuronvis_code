@@ -11,16 +11,22 @@ import numpy as np
 import os
 iondata =IONData.IONData()
 iondata.downloadfile("http://10.10.48.110/bap/neuronVis/rmgr-ssim.exe",filename="../Resource/ssim/rmgr-ssim.exe")
-def plotNeuronMPR(neuronlist,outputdir='../Resource/png',smooth=False):
+def plotNeuronMPR(neuronlist,outputdir='../resource/png',smooth=False,swcPath='../resource/rostral_swc_hip/'):
     Path(outputdir).mkdir(parents=True, exist_ok=True)
     iondata =IONData.IONData()
     tree = None
     for neuronid in neuronlist:
         if tree is not None:
             del tree
-        tree = iondata.getNeuronTreeByID(neuronid['sampleid'],neuronid['name'])
-        print(sys.getrefcount(tree))
-        filename = '../Resource/png/'+neuronid['sampleid']+'-'+neuronid['name']+'.png'
+        # print(neuronid)
+        if isinstance(neuronid,str):
+            tree = SwcLoader.NeuronTree()
+            tree.readFile(swcPath+neuronid)
+            filename = '../resource/png/'+neuronid+'.png'
+        else:              
+            tree = iondata.getNeuronTreeByID(neuronid['sampleid'],neuronid['name'])
+            print(sys.getrefcount(tree))
+            filename = '../resource/png/'+neuronid['sampleid']+'_'+neuronid['name']+'.png'
         tree.plotMPR(filename)
         # if smooth:
         #     img = cv2.imread(filename)
@@ -33,12 +39,12 @@ def calculateDist(neuronlist):
     for i in range(len(neuronlist)):
         neuronid = neuronlist[i]
         submap=[]
-        filename = '../Resource/png/'+neuronid['sampleid']+'-'+neuronid['name']+'.png'
+        filename = '../resource/png/'+neuronid['sampleid']+'_'+neuronid['name']+'.png'
         npImg1 = cv2.imread(filename)
         img1 = torch.from_numpy(np.rollaxis(npImg1, 2)).float().unsqueeze(0)/255.0
         for j in range(i,len(neuronlist)):
             neuronid2 = neuronlist[j]
-            filename2 = '../Resource/png/'+neuronid2['sampleid']+'-'+neuronid2['name']+'.png'
+            filename2 = '../resource/png/'+neuronid2['sampleid']+'_'+neuronid2['name']+'.png'
             npImg2 = cv2.imread(filename2)
             img2 = torch.from_numpy(np.rollaxis(npImg2, 2)).float().unsqueeze(0)/255.0
 
@@ -49,7 +55,7 @@ def calculateDist(neuronlist):
             img2 = Variable( img2)
             ssim_value = pytorch_ssim.ssim(img1, img2)
             map[i,j]=ssim_value
-            print(neuronid['name'],neuronid2['name'],"Initial ssim:", ssim_value)
+            # print(neuronid['name'],neuronid2['name'],"Initial ssim:", ssim_value)
     return map
 
 def calculateDistByPlugin(neuronlist):
@@ -57,19 +63,19 @@ def calculateDistByPlugin(neuronlist):
     for i in range(len(neuronlist)):
         neuronid = neuronlist[i]
         submap=[]
-        filename = '../Resource/png/'+neuronid['sampleid']+'-'+neuronid['name']+'.png'
+        filename = '../resource/png/'+neuronid['sampleid']+'_'+neuronid['name']+'.png'
 
         for j in range(i,len(neuronlist)):
             neuronid2 = neuronlist[j]
-            filename2 = '../Resource/png/'+neuronid2['sampleid']+'-'+neuronid2['name']+'.png'
-            result = os.popen('..\\Resource\\ssim\\rmgr-ssim.exe -0 '+filename+' '+filename2)
+            filename2 = '../resource/png/'+neuronid2['sampleid']+'_'+neuronid2['name']+'.png'
+            result = os.popen('..\\resource\\ssim\\rmgr-ssim.exe -0 '+filename+' '+filename2)
             res = result.read()
             ssim_value =0
             for line in res.splitlines():
                 ssim_value=line
             
             map[i,j]=ssim_value
-            print(neuronid['name'],neuronid2['name'],"Initial ssim:", ssim_value)
+            # print(neuronid['name'],neuronid2['name'],"Initial ssim:", ssim_value)
     return map
 
 

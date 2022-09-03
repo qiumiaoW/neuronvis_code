@@ -128,7 +128,7 @@ class GeometryAdapter:
 
 				xyz = point.xyz.copy()
 				if mirror:
-					xyz[2]=11400-xyz[2]
+					xyz[2]=11400-xyz[2];
 				if depthIntensity:
 					intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
 					# axon.addPoint(xyz,color=[intensity,intensity,intensity])

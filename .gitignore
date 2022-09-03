@@ -14,14 +14,8 @@
 /.ipynb_checkpoints
 /__pycache__
 /neuronVis/__pycache__
-/neuronVis/pytorch_ssim/__pycache__
-/neuronVis/resource
 /.spyproject
 *.nrrd
 *.pyproj
 .DS_Store
 /.vs/neuronVis/v14
-*.swc
-*.json
-*.zip
-*.obj

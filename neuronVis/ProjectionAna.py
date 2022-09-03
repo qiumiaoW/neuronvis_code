@@ -1,0 +1,357 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Aug 23 12:43:27 2022
+
+@author: Xie
+"""
+
+import sys,copy,os,inspect
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
+import BrainRegion as BR 
+import IONData
+# import Flatmap
+import BoundLaplace
+import nrrd
+import numpy as np
+import NeuronProcess, RegionProcess
+
+class ProjectionAna:
+    
+    def __init__(self):
+        self.br = BR.BrainRegion()
+        self.br.praseJson()
+        self.iondata = IONData.IONData()
+        _,FP = self.iondata.getAnnotation()
+        self.annotation, _ = nrrd.read(FP)
+        
+        # self.flatenPara=Flatmap.createSurfaceGraph()
+        _,gridpath = self.iondata.getFileFromServer("boundlaplace20.nrrd")
+        self.grid,_ = nrrd.read(gridpath)
+        _,dv0Path = self.iondata.getFileFromServer('dv0.nrrd')
+        dv0,_ = nrrd.read(dv0Path)
+        _,dv1Path = self.iondata.getFileFromServer('dv1.nrrd')
+        dv1,_ = nrrd.read(dv1Path)
+        _,dv2Path = self.iondata.getFileFromServer('dv2.nrrd')
+        dv2,_ = nrrd.read(dv2Path)
+        self.dv0=dv0.astype(np.float32)/1000-1
+        self.dv1=dv1.astype(np.float32)/1000-1
+        self.dv2=dv2.astype(np.float32)/1000-1
+    
+    def p2d(self, pointPosition):
+        point = []
+        self.pointjson = []
+        self.pointDepth = []
+        if pointPosition:
+            temp = {}
+            for p in pointPosition:
+                z =float(p.z)/20
+                if z > 285:
+                    z = 570 - z
+                point.append([float(p.x)/20,float(p.y)/20,z])
+                temp['xyz'] = point
+                self.pointjson.append(temp)        
+                
+            out = BoundLaplace.ComputeStreamlines(self.grid,self.dv0,self.dv1,self.dv2,point)
+            
+            index=0
+            for p in out:
+                # p2d = Flatmap.map2Flatmap(self.flatenPara,np.array(p[1])*2,True)
+                # print("point:",index,p2d)
+                # self.pointjson[index]['flatmap']=p2d
+                self.pointjson[index]['depth']=out[index][0]*20 # in um
+                self.pointDepth.append(out[index][0]*20) # in um
+                index+=1
+        return self.pointDepth
+    
+    def setProperty(self, neuron, prop_ = 'terminal'):     # prop_ = 'project' : axon length   
+        self.property_ = self.iondata.getNeuronPropertyByID(
+            neuron['sampleid'], neuron['name']) # neuron in neuronList:            
+        self.brpropertyLeft = BR.RegionProperty(copy.deepcopy(self.br))
+        self.brpropertyRight = BR.RegionProperty(copy.deepcopy(self.br))
+        self.brpropertyLeft.setProperty(self.property_[prop_+'leftregion'])
+        self.brpropertyRight.setProperty(self.property_[prop_+'rightregion'])
+        
+    def getPropertyBiRegion(self, regionName):
+        """
+        import IONData as IONData
+        import BrainRegion as BR
+        iondata = IONData.IONData()
+        br = BR.BrainRegion()
+        br.praseJson()
+        brpropertyLeft = BR.RegionProperty(copy.deepcopy(br))
+        brpropertyRight = BR.RegionProperty(copy.deepcopy(br))
+        property_ = iondata.getNeuronPropertyByID(
+            neuron['sampleid'], neuron['name']) # neuron in neuronList:
+        brpropertyLeft.setProperty(property_['projectleftregion'])
+        brpropertyRight.setProperty(property_['projectrightregion'])
+        """
+        leftSum = self.brpropertyLeft.getSumProperty(regionName)
+        rightSum = self.brpropertyRight.getSumProperty(regionName)
+        if self.property_['somapoint'][2] < 5700:
+            self.ipsi = leftSum
+            self.contra = rightSum
+        else:
+            self.ipsi = rightSum
+            self.contra = leftSum
+        return self.ipsi, self.contra
+    
+    def getSubRegionId(self,regionName):
+        subRegion = self.br.getRegionList(regionName)
+        self.subRegionID = []
+        for sub_ in subRegion:
+            self.subRegionID.append(sub_[-1])  
+        return self.subRegionID
+    
+    def setSourceRegion(self, regionName, color = [1,0,1]):
+        self.sourceRegion = regionName
+        self.sourceRegionColor = color
+        self.sourceRegionID = self.getSubRegionId(regionName)
+        print('Source region:', self.sourceRegion)
+        return [regionName,color]
+        
+    def setTargetRegion(self, regionName, color = [0,1,0]):
+        self.targetRegion = regionName
+        self.targetRegionColor = color
+        self.targetRegionID = self.getSubRegionId(regionName)
+        print('Targer region:', self.targetRegion)
+        return [regionName,color]
+            
+    def getNeuronList(self,neuronList_=[],prop_='terminal',checkSwc=False,side='bilateral',thresholdNum=0):
+        if not neuronList_:
+            neuronList_ = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc) 
+        if 'targetRegion' not in dir(self):
+            print('Number of neurons:',len(self.nList))
+            self.nList = neuronList_
+            return self.nList
+        if self.sourceRegion == self.targetRegion:
+            self.nList = neuronList_
+        else:
+            self.nList = []
+            for neuron in neuronList_:
+                self.setProperty(neuron, prop_)
+                ipsi, contra = self.getPropertyBiRegion(self.targetRegion)
+                if 'bi' in side:
+                    if ipsi + contra > thresholdNum:
+                        self.nList.append(neuron)
+                elif 'ip' in side:
+                    if ipsi > thresholdNum:
+                        self.nList.append(neuron)
+                elif 'co' in side:
+                    if contra > thresholdNum:
+                        self.nList.append(neuron)
+        print('Number of neurons:',len(self.nList))
+        return self.nList
+    
+    def getSomaPosition(self, neuronList = [], st_level = 9):
+        if not neuronList:
+            neuronList = self.nList
+        self.somaPosition = []
+        self.somaRegion = []
+        for neuron in neuronList:
+            br = copy.deepcopy(self.br)
+            tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+            self.somaPosition.append(tree.root)
+            regionID = self.annotation[int(tree.root.x/10),int(tree.root.y/10),int(tree.root.z/10)]
+            brainRegion = br.getRegion(id=regionID)
+            while brainRegion.st_level > st_level:
+                br = copy.deepcopy(self.br)
+                brainRegion = br.getRegion(id=brainRegion.parentID)            
+            self.somaRegion.append(brainRegion.name)
+            if brainRegion.name == 'VISa':
+                print(tree.root)
+        print('Soma point in:',self.sourceRegion)
+        return self.somaPosition, self.somaRegion
+        
+    def popNeuron(self,popId = []):        
+        if popId:
+            if 'nList' in dir(self):
+                nList_ = [i for num,i in enumerate(self.nList) if num not in popId]
+                self.nList = nList_
+            if 'somaPosition' in dir(self):
+                somaPosition_ = [i for num,i in enumerate(self.somaPosition) if num not in popId]
+                self.somaPosition = somaPosition_
+            if 'somaDepth' in dir(self):
+                somaDepth_ = [i for num,i in enumerate(self.somaDepth) if num not in popId]
+                self.somaDepth = somaDepth_
+            if 'endPosition' in dir(self):
+                endPosition_ = [i for num,i in enumerate(self.endPosition) if num not in popId]
+                self.endPosition = endPosition_
+            if 'endDepth' in dir(self):    
+                endDepth_ = [i for num,i in enumerate(self.endDepth) if num not in popId]  
+                self.endDepth = endDepth_
+        print('Neuron number:', len(self.nList))
+    
+    def getSomaDepth(self, somaPosition = [], neuronList = []):
+        if neuronList:
+            self.getSomaPosition(neuronList)
+        if not somaPosition:
+            somaPosition = self.somaPosition
+        self.somaDepth = self.p2d(somaPosition)
+        popId = list(np.where(np.asarray(self.somaDepth)==0))[0]
+        self.popNeuron(popId)
+        print('Soma depth in:',self.sourceRegion)
+        return self.somaDepth
+    
+    def getEndPosition(self, regionName = [], neuronList = []):    
+        if neuronList:
+            nList = neuronList
+        else:
+            nList = self.nList
+        if regionName:
+            brName = regionName
+        else:
+            brName = self.targetRegion
+        subRegionID = self.getSubRegionId(brName)
+        self.endPosition = []
+        # self.endNum = []
+        popId = []
+        ii = 0
+        for neuron in nList:
+            tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])                
+            # num = 0
+            endPosition_ = []
+            for p in tree.terminals: 
+                if p.x > 13200 or p.y > 8000 or p.z > 11400 or p.type == 3:
+                    # print(p)
+                    continue
+                regionID = self.annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+                if regionID in subRegionID:
+                    if tree.root.z < 5700: # mirror to right
+                        p.xyz[2] = 11400 - p.xyz[2]  
+                        p.z = 11400 - p.z
+                    endPosition_.append(p)
+                    # num += 1 
+            # self.endNum.append(num)           
+            self.endPosition.append(endPosition_)
+            if len(endPosition_) == 0 :
+                popId.append(ii)
+            ii += 1
+        self.popNeuron(popId = popId)
+        print('End point in:',brName)
+        return self.endPosition
+    
+    def getEndDepth(self, regionName = [], neuronList = []):
+        if neuronList:
+            nList = neuronList
+        else:
+            nList = self.nList
+        if regionName:
+            brName = regionName
+        else:
+            brName = self.targetRegion
+        subRegionID = self.getSubRegionId(brName)
+        self.endPosition = []
+        self.endDepth = []
+        # self.endNum = []
+        popId = []
+        ii = 0
+        for neuron in nList:
+            tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])                
+            # num = 0
+            endPosition_ = []
+            for p in tree.terminals: 
+                if p.x > 13200 or p.y > 8000 or p.z > 11400 or p.type == 3:
+                    # print(p)
+                    continue
+                regionID = self.annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+                if regionID in subRegionID:
+                    if tree.root.z < 5700: # mirror to right
+                        p.xyz[2] = 11400 - p.xyz[2]  
+                        p.z = 11400 - p.z
+                    endPosition_.append(p)
+                    # num += 1 
+            # self.endNum.append(num)           
+            self.endPosition.append(endPosition_)
+            endDepth_ = self.p2d(endPosition_)
+            delInd = list(np.where(np.asarray(endDepth_)==0))[0]
+            endDepth__ = [i for num,i in enumerate(endDepth_) if num not in delInd]
+            self.endDepth.append(endDepth__)
+            if len(endPosition_) == 0 or len(endDepth__) == 0:
+                popId.append(ii)
+            ii += 1
+        self.popNeuron(popId = popId)
+        print('End depth in:',brName)
+        return self.endPosition, self.endDepth, self.somaDepth
+    
+    def getLatestNeuronList(self):
+        return self.nList   
+                
+    def getArborLength(self, neuronList = [], regionName = []):
+        if not neuronList:
+            neuronList = self.nList
+        if regionName:
+            brName = regionName
+        else:
+            brName = self.targetRegion
+        self.arborIpsi = []; self.arborContra = []
+        for neuron in neuronList:
+            self.setProperty(neuron, prop_ = 'project')
+            ipsi, contra = self.getPropertyBiRegion(brName)
+            self.arborIpsi.append(ipsi)
+            self.arborContra.append(contra)
+        print('Axo length in:',brName)
+        return self.arborIpsi, self.arborContra
+    
+    def getArborCentroid(self, neuronList = [], regionName = [], ipsi=True):
+        if not neuronList:
+            neuronList = self.nList
+        self.centroidList = []
+        self.nList_ = []
+        if regionName:
+            brName = regionName
+        else:
+            brName = self.targetRegion
+        br_= self.br.getRegion(brName)
+        for neuron in neuronList:
+            tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+            centroid = NeuronProcess.getCentroid(tree,br_,ipsi)
+            if centroid is None:
+                print(centroid)
+            elif np.isnan(centroid[0]):
+                print(centroid)
+            else:
+                self.centroidList.append([np.array(tree.root.xyz),centroid])
+                self.nList_.append(neuron)
+        print('Array[0]: soma xyz in',self.sourceRegion, '\nArray[1]: centroid in',brName)
+        return self.centroidList
+    
+    def getIntersectionFace(self, region1, region2, um = []):
+        br1 = self.br.getRegion(region1)
+        br2 = self.br.getRegion(region2) # PLA: Pallidum
+        # mergebr = RegionProcess.mergeRegion(br1,br2)
+        self.IFpoints = RegionProcess.getIntersectionFacePoints(br1,br2)        
+        if um: # 1, 10, 100 micron
+            image_br = np.zeros([int(13200/um), int(8000/um), int(5700/um)])
+            for p in self.IFpoint:
+                p = [int(i) for i in np.divide(p, um)]
+                image_br[p[0]][p[1]][p[2]] = 1            
+            fn = ('../resource/intersectionFace_of_{:s}And{:s}_{:0>d}um.nrrd').format(region1,region2,um)
+            nrrd.write(fn,image_br)
+            print('Points have been written in',fn)
+        print('Points in the intersection face of',region1,'and',region2)
+        return self.IFpoints
+    
+    def getMinDistance(self, points = [], facePoints = []):
+        if not points:
+            points = self.centroidList
+        if not facePoints:
+            facePoints = self.IFpoints
+        distance_ = []
+        for neuronP in points:
+            mindist=1000000
+            for p in facePoints:
+                dist = np.sqrt(np.sum(np.square(np.array(neuronP[1])-p)))
+                mindist = dist if dist < mindist else mindist
+            distance_.append(mindist)
+    
+    
+    
+    
+    
+    
+    
