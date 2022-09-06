@@ -1,5 +1,6 @@
 import json,time
-def createScene(neuronlist,filename):
+import random
+def createScene(neuronlist,filename,color=None):
     # f=open('../resource/template.nv', encoding='gbk')
 
     # templatescene =  json.load(f)
@@ -10,14 +11,18 @@ def createScene(neuronlist,filename):
     neurons=[]
     for neuron in neuronlist:
         neu={}
-        neu["color"]={"r":"255","g":"255","b":"255"}
+        if color is None :
+            
+            neu["color"]={"r":str(random.randint(0, 255)),"g":str(random.randint(0, 255)),"b":str(random.randint(0, 255))}
+        else:
+            neu["color"]=color
         neu["name"]=neuron['name']
         neu["sampleid"]=neuron['sampleid']
         neurons.append(neu)
     test["Neurons"]=neurons
     with open (filename,'w') as f:
         json.dump(test,f)
-    pass
+    
 def scene2List(filename):
     f=open(filename, encoding='gbk')
 
