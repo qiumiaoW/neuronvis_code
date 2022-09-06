@@ -26,6 +26,7 @@ class GeometryAdapter:
 		self.somaColor=None
 		self.axonColor=None
 		self.dendriteColor=None
+		self.width=1
 	def setMirrorToRight(self,mirrorToRight):
 		self.mirrorToRight=mirrorToRight
 
@@ -62,6 +63,7 @@ class GeometryAdapter:
 		self.geometry.drawModel='triangles'
 		self.geometry.type=0
 		self.geometry.hide = neuron.somaHide
+		self.geometry.width = neuron.width
 		if self.somaColor is not None:
 			self.geometry.uniformColor = self.somaColor
 
@@ -69,6 +71,7 @@ class GeometryAdapter:
 		axon.drawModel='lines'
 		axon.hide = neuron.axonHide
 		axon.type=1
+		axon.width = neuron.width
 		if self.axonColor is not None:
 			axon.uniformColor=self.axonColor
 		self.geometry.addChild(axon)
@@ -76,6 +79,8 @@ class GeometryAdapter:
 		dendrite.drawModel='lines'
 		dendrite.hide = neuron.dendriteHide
 		dendrite.type=1
+		dendrite.width = neuron.width
+
 		if self.dendriteColor is not None:
 			dendrite.uniformColor=self.dendriteColor
 		self.geometry.addChild(dendrite)

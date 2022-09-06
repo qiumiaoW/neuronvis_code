@@ -2,7 +2,7 @@ import numpy as np
 import glm
 import os,sys,random
 from PIL import Image
-from IPython import get_ipython
+# from IPython import get_ipython
 from vispy import app, gloo, visuals,io
 
 from vispy.gloo import gl,Program, VertexBuffer, IndexBuffer
@@ -34,8 +34,7 @@ def type_of_script():
 if type_of_script()=='jupyter':
 	app.use_app('jupyter_rfb')
 else:
-	pass
-	# app.use_app('pyqt5')
+	app.use_app('pyqt5')
 
 neuronVertShader = """
 uniform mat4 model;

@@ -45,7 +45,7 @@ class neuronVis:
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 	
-	def addNeuron(self,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False):
+	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
@@ -56,7 +56,7 @@ class neuronVis:
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuronTree(self,neuronTree,name,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,):
+	def addNeuronTree(self,neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
@@ -69,7 +69,7 @@ class neuronVis:
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 
-	def addRegion(self,name,color=[1.0,1.0,1.0]):
+	def addRegion(self,name='name',color=[1.0,1.0,1.0]):
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
 		# regionFileName = CURRENT_FILE_PATH+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
@@ -80,7 +80,7 @@ class neuronVis:
 		pass
 	def clear(self,root=False,neurons=True,regions=True):
 		if root:
-			self.regions['root'].setHide(True)
+			self.regions['root'].Geometry.setHide(True)
 		if neurons:
 			# del self.neurons
 			removeneuron=[]
@@ -118,7 +118,7 @@ class neuronVis:
 if __name__=="__main__":
 	import Visual as nv
 	import json
-	neuronvis = nv.neuronVis(size=(1600,1200),renderModel=1)
+	neuronvis = nv.neuronVis(renderModel=1)
 
 	neuronvis.render.setBackgroundColor((1.0,1.0,1.0,1.0))
 	# neuronvis.addRegion('CA1',[0.5,1.0,0.5])
@@ -126,7 +126,7 @@ if __name__=="__main__":
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
-	neurons=iondata.getNeuronListBySampleID('211985')
+	neurons=iondata.getNeuronListBySampleID('202455')
 	
 	neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
 	for neuron in neurons[36:37]:
