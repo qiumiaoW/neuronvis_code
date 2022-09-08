@@ -41,8 +41,8 @@ class TransLongSeparator:
         return _angle
     
     def loadRoute(self,routeFile = 'CA3_sample_df_21_points_0.pkl'):
-        if not os.path.exists(self.dirName+routeFile+'_/'):
-            os.mkdir(self.dirName+routeFile+'_/')
+        if not os.path.exists(self.dirName+routeFile+'_1/'):
+            os.mkdir(self.dirName+routeFile+'_1/')
         self.routeFile = routeFile
         with open(self.dirName + routeFile,'rb') as f: 
            self.route = pickle.load(f)
