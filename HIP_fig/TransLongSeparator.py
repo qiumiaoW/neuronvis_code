@@ -27,6 +27,7 @@ class TransLongSeparator:
               
         f = "../resource/Trans-Long_demo/HIP_UID1080.right.axis.csv"
         longAxis = pd.read_csv(f)
+        # longAxis.iloc[:,2] = 5695*2 - longAxis.iloc[:,2] # mirror to contra
         self.longAxis_ = longAxis.values.tolist()[::-1]
 
     def distance(self, p1, p2):
@@ -41,8 +42,8 @@ class TransLongSeparator:
         return _angle
     
     def loadRoute(self,routeFile = 'CA3_sample_df_21_points_0.pkl'):
-        if not os.path.exists(self.dirName+routeFile+'_1/'):
-            os.mkdir(self.dirName+routeFile+'_1/')
+        if not os.path.exists(self.dirName+routeFile+'_CA/'):
+            os.mkdir(self.dirName+routeFile+'_CA/')
         self.routeFile = routeFile
         with open(self.dirName + routeFile,'rb') as f: 
            self.route = pickle.load(f)
@@ -52,7 +53,7 @@ class TransLongSeparator:
         self.neuronId = self.route['neuron_id']
         return self.dirName, self.route_, self.somaInd, self.terminalRegion, self.neuronId
            
-    def seperateRoute(self,route_ = []):         
+    def seperateRoute(self,route_ = [],lenThres = 0):         
         # In[1] seperate route
         point = np.zeros(7); point[1] = 12
         if not route_:
@@ -132,90 +133,127 @@ class TransLongSeparator:
             self.TransComponent.append(TransComponent)
             self.LongComponent.append(LongComponent)
             self.axisInd.append(axisInd)
-        #    # In[1-1]
-        #     ii = 0
-        #     while ii < len(label):
-        #         edge0 = SwcLoader.Edge()
-        #         edge1 = SwcLoader.Edge()
-        #         line0 = []; line1 = []
-        #         if ii < len(label):
-        #             while label[ii] == 1:
-        #                 line1.extend(r[ii*3:ii*3+3])
-        #                 point[2:5] = r[ii*3:ii*3+3]  
-        #                 p = SwcLoader.Point(point)                          
-        #                 edge1.addPoint(p)
-        #                 ii += 1
-        #                 if ii > len(label)-1:
-        #                     break
-        #                 if label[ii] == 0:
-        #                     line1.extend(r[ii*3:ii*3+3])
-        #                     point[2:5] = r[ii*3:ii*3+3]  
-        #                     p = SwcLoader.Point(point)                          
-        #                     edge1.addPoint(p)                            
-        #             line1.extend(r[ii*3:ii*3+3])
-        #             if len(line1) > 3:
-        #                 self.lines1.append(line1)
-        #                 self.edges1.append(edge1)
-        #         if ii < len(label):
-        #             while label[ii] == 0:
-        #                 line0.extend(r[ii*3:ii*3+3])
-        #                 point[2:5] = r[ii*3:ii*3+3]   
-        #                 p = SwcLoader.Point(point)
-        #                 edge0.addPoint(p)
-        #                 ii += 1
-        #                 if ii > len(label)-1:
-        #                     break
-        #                 if label[ii] == 1:
-        #                     line0.extend(r[ii*3:ii*3+3])
-        #                     point[2:5] = r[ii*3:ii*3+3]  
-        #                     p = SwcLoader.Point(point)                          
-        #                     edge0.addPoint(p)
-        #             line0.extend(r[ii*3:ii*3+3])
-        #             if len(line0) > 3:
-        #                 self.lines0.append(line0) 
-        #                 self.edges0.append(edge0)   
-        # #    # In[1-2]
-        #     ii = 0
-        #     while ii < len(label_):
-        #         edge0 = SwcLoader.Edge()
-        #         edge1 = SwcLoader.Edge()
-        #         line0 = []; line1 = []
-        #         if ii < len(label_):
-        #             while label_[ii] == 1:
-        #                 line1.extend(r[ii*3:ii*3+3])
-        #                 point[2:5] = r[ii*3:ii*3+3]  
-        #                 p = SwcLoader.Point(point)                          
-        #                 edge1.addPoint(p)
-        #                 ii += 1
-        #                 if ii > len(label_)-1:
-        #                     break
-        #                 if label[ii] == 0:
-        #                     line1.extend(r[ii*3:ii*3+3])
-        #                     point[2:5] = r[ii*3:ii*3+3]  
-        #                     p = SwcLoader.Point(point)                          
-        #                     edge1.addPoint(p)     
-        #             line1.extend(r[ii*3:ii*3+3])
-        #             if len(line1) > 3:
-        #                 self.lines1_.append(line1)
-        #                 self.edges1_.append(edge1)
-        #         if ii < len(label_):
-        #             while label_[ii] == 0:
-        #                 line0.extend(r[ii*3:ii*3+3])
-        #                 point[2:5] = r[ii*3:ii*3+3]   
-        #                 p = SwcLoader.Point(point)
-        #                 edge0.addPoint(p)
-        #                 ii += 1
-        #                 if ii > len(label_)-1:
-        #                     break
-        #                 if label[ii] == 1:
-        #                     line0.extend(r[ii*3:ii*3+3])
-        #                     point[2:5] = r[ii*3:ii*3+3]  
-        #                     p = SwcLoader.Point(point)                          
-        #                     edge0.addPoint(p)
-        #             line0.extend(r[ii*3:ii*3+3])
-        #             if len(line0) > 3:
-        #                 self.lines0_.append(line0)  
-        #                 self.edges0_.append(edge0)          
+            # In[1-1]
+            ii = 0
+            self.somaLabel = label[0]
+            while ii < len(label):
+                edge0 = SwcLoader.Edge()
+                edge1 = SwcLoader.Edge()
+                line0 = []; line1 = []
+                if ii < len(label):
+                    while label[ii] == 1:
+                        line1.extend(r[ii*3:ii*3+3])
+                        point[2:5] = r[ii*3:ii*3+3]  
+                        p = SwcLoader.Point(point)                          
+                        edge1.addPoint(p)
+                        ii += 1
+                        if ii > len(label)-1:
+                            break
+                        if label[ii] == 0:
+                            line1.extend(r[ii*3:ii*3+3])
+                            point[2:5] = r[ii*3:ii*3+3]  
+                            p = SwcLoader.Point(point)                          
+                            edge1.addPoint(p)                            
+                    line1.extend(r[ii*3:ii*3+3])
+                    if len(line1) > 3:
+                        length_ = 0
+                        for jj in range(int(len(line1)/3)-1):
+                            p0 = line1[jj*3:jj*3+3]
+                            p1 = line1[(jj+1)*3:(jj+1)*3+3]
+                            length_ += self.distance(p0, p1)
+                            if length_ > lenThres:
+                                self.lines1.append(line1)
+                                self.edges1.append(edge1)
+                            else:
+                                self.lines0.append(line1) 
+                                self.edges0.append(edge1) 
+                if ii < len(label):
+                    while label[ii] == 0:
+                        line0.extend(r[ii*3:ii*3+3])
+                        point[2:5] = r[ii*3:ii*3+3]   
+                        p = SwcLoader.Point(point)
+                        edge0.addPoint(p)
+                        ii += 1
+                        if ii > len(label)-1:
+                            break
+                        if label[ii] == 1:
+                            line0.extend(r[ii*3:ii*3+3])
+                            point[2:5] = r[ii*3:ii*3+3]  
+                            p = SwcLoader.Point(point)                          
+                            edge0.addPoint(p)
+                    line0.extend(r[ii*3:ii*3+3])
+                    if len(line0) > 3:
+                        length_ = 0
+                        for jj in range(int(len(line0)/3)-1):
+                            p0 = line0[jj*3:jj*3+3]
+                            p1 = line0[(jj+1)*3:(jj+1)*3+3]
+                            length_ += self.distance(p0, p1)
+                            if length_ > lenThres:
+                                self.lines0.append(line0) 
+                                self.edges0.append(edge0) 
+                            else:
+                                self.lines1.append(line0) 
+                                self.edges1.append(edge0) 
+        #    # In[1-2]
+            ii = 0
+            while ii < len(label_):
+                edge0 = SwcLoader.Edge()
+                edge1 = SwcLoader.Edge()
+                line0 = []; line1 = []
+                if ii < len(label_):
+                    while label_[ii] == 1:
+                        line1.extend(r[ii*3:ii*3+3])
+                        point[2:5] = r[ii*3:ii*3+3]  
+                        p = SwcLoader.Point(point)                          
+                        edge1.addPoint(p)
+                        ii += 1
+                        if ii > len(label_)-1:
+                            break
+                        if label[ii] == 0:
+                            line1.extend(r[ii*3:ii*3+3])
+                            point[2:5] = r[ii*3:ii*3+3]  
+                            p = SwcLoader.Point(point)                          
+                            edge1.addPoint(p)     
+                    line1.extend(r[ii*3:ii*3+3])
+                    if len(line1) > 3:
+                        length_ = 0
+                        for jj in range(int(len(line1)/3)-1):
+                            p0 = line1[jj*3:jj*3+3]
+                            p1 = line1[(jj+1)*3:(jj+1)*3+3]
+                            length_ += self.distance(p0, p1)
+                            if length_ > lenThres:
+                                self.lines1_.append(line1)
+                                self.edges1_.append(edge1)
+                            else:
+                                self.lines0.append(line1) 
+                                self.edges0.append(edge1) 
+                if ii < len(label_):
+                    while label_[ii] == 0:
+                        line0.extend(r[ii*3:ii*3+3])
+                        point[2:5] = r[ii*3:ii*3+3]   
+                        p = SwcLoader.Point(point)
+                        edge0.addPoint(p)
+                        ii += 1
+                        if ii > len(label_)-1:
+                            break
+                        if label[ii] == 1:
+                            line0.extend(r[ii*3:ii*3+3])
+                            point[2:5] = r[ii*3:ii*3+3]  
+                            p = SwcLoader.Point(point)                          
+                            edge0.addPoint(p)
+                    line0.extend(r[ii*3:ii*3+3])
+                    if len(line0) > 3:
+                        length_ = 0
+                        for jj in range(int(len(line0)/3)-1):
+                            p0 = line0[jj*3:jj*3+3]
+                            p1 = line0[(jj+1)*3:(jj+1)*3+3]
+                            length_ += self.distance(p0, p1)
+                            if length_ > lenThres:
+                                self.lines0_.append(line0)  
+                                self.edges0_.append(edge0)  
+                            else:
+                                self.lines1.append(line0) 
+                                self.edges1.append(edge0)         
         return self.edges0, self.edges1, self.edges0_, self.edges1_, self.ang_,\
             self.len_, self.lines0, self.lines1, self.lines0_, self.lines1_,\
             self.TransComponent, self.LongComponent, self.axisInd   
@@ -262,6 +300,12 @@ class TransLongSeparator:
     
     def renderEdges(self,edges0 = [],edges1 = [],pngName = '',lineWidth = 1, axis_ = True):
         # In[2] render  
+        if self.somaLabel == 0:
+            somaHide0 = True
+            somaHide1 = False
+        else:
+            somaHide0 = False
+            somaHide1 = True
         neuronvis = nv.neuronVis((800,600))  
         neuronvis.addRegion(self.regionNameColor[0],self.regionNameColor[1])
         if edges0:
@@ -269,13 +313,13 @@ class TransLongSeparator:
             newneuron.edges = edges0
             newneuron.rootAxonEdge = edges0[0]
             newneuron.root = edges0[0].data[0]
-            neuronvis.addNeuronTree(newneuron,'temp',color=[1,0,0],somaHide=True)
+            neuronvis.addNeuronTree(newneuron,'temp',color=[1,0,0],somaHide=somaHide0,somaColor=[0,0,1])
         if edges1:
             newneuron=SwcLoader.NeuronTree()
             newneuron.edges = edges1
             newneuron.rootAxonEdge = edges1[0]
             newneuron.root = edges1[0].data[0]
-            neuronvis.addNeuronTree(newneuron,'temp',color=[0,1,0],somaHide=True)
+            neuronvis.addNeuronTree(newneuron,'temp',color=[0,1,0],somaHide=somaHide1,somaColor=[0,0,1])
         neuronvis.render.setLineWidth(lineWidth)
         neuronvis.render.setBackgroundColor([1,1,1])
         
@@ -304,11 +348,11 @@ class TransLongSeparator:
         
         neuronvis.clear(root=True,neurons=False,regions=False)
         neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_dorsal.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_CA/'+pngName+'_dorsal.png')
         neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_left.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_CA/'+pngName+'_left.png')
         neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_/'+pngName+'_posterior.png')
+        neuronvis.render.savepng(self.dirName+self.routeFile+'_CA/'+pngName+'_posterior.png')
         # neuronvis.render.run()
         # neuronvis.render.closeWindow()
         return neuronvis
