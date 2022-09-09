@@ -31,18 +31,18 @@ import nrrd
 pa = PA.ProjectionAna()
 
 # regionNameColor = ['SS',[0,0,1]]
-regionNameColor_s = pa.setSourceRegion('ACAv',color = [0, 1, 0])
-regionNameColor_t = pa.setTargetRegion('ACAv',color = [1, 0, 1])
+regionNameColor_s = pa.setSourceRegion('ACAd',color = [0, 1, 0])
+regionNameColor_t = pa.setTargetRegion('STR',color = [1, 0, 1])
 # In[0]
 # AP2x[-1000*float(p['B'])+5472], DV2y[1000*float(p['D'])], ML2z[float(p['L'])*1000+5700]
 lim = [[-1000*float(1.4)+5472,0,0],[-1000*float(1.0)+5472,8000,11400]] # [[0,0,0],[13200,8000,11400]]
 neuronList = pa.getNeuronList(checkSwc=False,side='contra',thresholdNum=0,somaLim=lim)
-regionNameColor_t = pa.setTargetRegion('STR',color = [1, 0, 1])
+regionNameColor_t = pa.setTargetRegion('ACAd',color = [1, 0, 1])
 neuronList2 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='contra',thresholdNum=0,somaLim=lim)
 
 # In[0-1]
-dirName = '../resource/ACAv_2_contraACAv/'
-# dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
+# dirName = '../resource/ACAv_2_contraACAv/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -69,34 +69,34 @@ g.figure.savefig((dirName+'End_distribution_{:d}neurons_parentLegend_'+rootBR+'.
 g.figure.savefig((dirName+'End_distribution_{:d}neurons_parentLegend_'+rootBR+'.pdf').format(len(neuronIDList)),format='pdf')
 
 # In[3] get depth    
-somaPoint, somaRegion = pa.getSomaPosition(neuronList)
-endP_STR= pa.getEndPosition(regionName='STR',neuronList=neuronList)
-endP_ACAv= pa.getEndPosition(regionName='ACAv',neuronList=neuronList)
-endP= pa.getEndPosition(regionName='root',neuronList=neuronList)
+somaPoint, somaRegion = pa.getSomaPosition(neuronList2)
+endP_STR= pa.getEndPosition(regionName='STR',neuronList=neuronList2)
+endP_ACAd= pa.getEndPosition(regionName='ACAd',neuronList=neuronList2)
+# endP= pa.getEndPosition(regionName='root',neuronList=neuronList)
 
 # In[8]
 nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
 average_template = nrrdContext[0]
 # In[8-1]
-# xyz = []
-# for points in endP_STR:
-#     for p in points:
-#         xyz.append(list(np.asarray(p.xyz)/10))
-# xyz1 = []
-# for points in endP_ACAv:
-#     for p in points:
-#         xyz1.append(list(np.asarray(p.xyz)/10))
 xyz = []
-for points in endP:
+for points in endP_STR:
     for p in points:
         xyz.append(list(np.asarray(p.xyz)/10))
+xyz1 = []
+for points in endP_ACAd:
+    for p in points:
+        xyz1.append(list(np.asarray(p.xyz)/10))
+# xyz = []
+# for points in endP:
+#     for p in points:
+#         xyz.append(list(np.asarray(p.xyz)/10))
 xyz2 = []
 for p in somaPoint:
     xyz2.append(list(np.asarray(p.xyz)/10))
 # with open(dirName+'endXYZ_'+regionNameColor[0]+'.pkl','wb') as f:
 #     pickle.dump(xyz, f)
-# APList = [1.94, 1.54,1.34, 1.18, 0.98, 0.62, 0.14, -0.22, -0.58, -0.94, -1.34, -1.7, -2.06, -2.3] # in mm
-APList = np.asarray(range(-15,8))*0.5# in mm
+APList = [1.94, 1.54,1.34, 1.18, 0.98, 0.62, 0.14, -0.22, -0.58, -0.94, -1.34, -1.7, -2.06, -2.3] # in mm
+# APList = np.asarray(range(-15,8))*0.5# in mm
 # fig = plt.figure(figsize=(1.5, 3), dpi=300)
 ii = 1
 for AP in APList:
@@ -107,9 +107,9 @@ for AP in APList:
         if p[0]-10 < x < p[0]+10:
             xyz_.append(p)
     xyz1_ = []
-    # for p in xyz1:
-    #     if p[0]-10 < x < p[0]+10:
-    #         xyz1_.append(p)
+    for p in xyz1:
+        if p[0]-10 < x < p[0]+10:
+            xyz1_.append(p)
     xyz2_ = []
     for p in xyz2:
         if p[0]-10 < x < p[0]+10:
