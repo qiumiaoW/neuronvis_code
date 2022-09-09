@@ -19,6 +19,8 @@ import BoundLaplace
 import nrrd
 import numpy as np
 import NeuronProcess, RegionProcess
+import pandas as pd
+
 
 class ProjectionAna:
     
@@ -121,31 +123,105 @@ class ProjectionAna:
         print('Targer region:', self.targetRegion)
         return [regionName,color]
             
-    def getNeuronList(self,neuronList_=[],prop_='terminal',checkSwc=False,side='bilateral',thresholdNum=0):
-        if not neuronList_:
-            neuronList_ = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc) 
+    def getNeuronList(self,neuronList=[],prop_='terminal',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=[]):
+        print('Soma limit xyz:',somaLim)
+        if not neuronList:
+            neuronList = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc,somaLim) 
         if 'targetRegion' not in dir(self):
+            self.nList = neuronList
             print('Number of neurons:',len(self.nList))
-            self.nList = neuronList_
             return self.nList
-        if self.sourceRegion == self.targetRegion:
-            self.nList = neuronList_
-        else:
-            self.nList = []
-            for neuron in neuronList_:
-                self.setProperty(neuron, prop_)
-                ipsi, contra = self.getPropertyBiRegion(self.targetRegion)
-                if 'bi' in side:
-                    if ipsi + contra > thresholdNum:
-                        self.nList.append(neuron)
-                elif 'ip' in side:
-                    if ipsi > thresholdNum:
-                        self.nList.append(neuron)
-                elif 'co' in side:
-                    if contra > thresholdNum:
-                        self.nList.append(neuron)
+        # if self.sourceRegion == self.targetRegion:
+        #     self.nList = neuronList
+        # else:
+        self.nList = []
+        for neuron in neuronList:
+            self.setProperty(neuron, prop_)
+            ipsi, contra = self.getPropertyBiRegion(self.targetRegion)
+            if 'bi' in side:
+                if ipsi + contra > thresholdNum:
+                    self.nList.append(neuron)
+            elif 'ip' in side:
+                if ipsi > thresholdNum:
+                    self.nList.append(neuron)
+            elif 'co' in side:
+                if contra > thresholdNum:
+                    self.nList.append(neuron)
         print('Number of neurons:',len(self.nList))
         return self.nList
+    
+    def getTargetRegion(self, neuronList = [], st_level = 6,root='root'):
+        if not neuronList:
+            neuronList = self.nList
+        subbr = []
+        for neuron in neuronList:
+            property_ = self.iondata.getNeuronPropertyByID(
+                neuron['sampleid'], neuron['name']) # neuron in neuronList:
+            brproperty=BR.RegionProperty(copy.deepcopy(self.br))
+            brproperty.setProperty(property_['terminalregion'])
+            subbr.extend(list(property_['terminalregion'].keys()))
+        subbrUnique = sorted(set(subbr))
+        subbr_ =[]
+        for sub in subbrUnique:
+            if self.br.getRegion(sub) is None:
+                continue
+            while self.br.getRegion(sub).st_level > st_level:
+                sub = self.br.getRegion(id = self.br.getRegion(sub).parentID).name    
+            if self.br.getRegion(sub).st_level < st_level:
+                continue
+            # print(sub,self.br.getRegion(sub).st_level,self.br.getRegion(id = self.br.getRegion(sub).parentID).name )
+            # if 'root' not in root:
+            sub_ = copy.deepcopy(sub)
+            while 'root' not in sub_ :
+                sub_ = self.br.getRegion(id = self.br.getRegion(sub_).parentID).name  
+                if root in sub_:                    
+                    subbr_.append(sub)               
+        self.subbrUnique_ = sorted(set(subbr_))
+        
+        parentbr = []
+        for sub in self.subbrUnique_ :
+            parentbr.append(self.br.getRegion(id = self.br.getRegion(sub).parentID).name)   
+        self.parentbrUnique = sorted(set(parentbr))
+        regionList = self.subbrUnique_[:]
+        list_ = []
+        for ii in range(len(regionList)):
+            list_.append([parentbr[ii],regionList[ii]])
+        list_.sort()
+        self.parentbrIpsi = [];      self.parentbrContra = []
+        self.regionListIpsi = [];    self.regionListContra = []
+        self.regionList_ =[];        self.parentbr_ = []
+        for list__ in list_:
+            self.parentbrIpsi.append(list__[0]+'-ipsi')
+            self.parentbrContra.append(list__[0]+'-contra')
+            self.parentbr_.append(list__[0])
+            self.regionListIpsi.append(list__[1]+'-ipsi')
+            self.regionListContra.append(list__[1]+'-contra')
+            self.regionList_.append(list__[1])
+        
+        return self.subbrUnique_, self.parentbrUnique            
+    
+    def getTargetProperty(self,neuronList = [], prop_ = 'terminal'):
+        if not neuronList:
+            neuronList = self.nList
+        df = pd.DataFrame()
+        for neuron in neuronList:
+            self.setProperty(neuron, prop_)            
+            propIpsi = [];    propContra = []
+            for regionName in self.regionList_:
+                ipsi, contra = self.getPropertyBiRegion(regionName)
+                propIpsi.append(ipsi)
+                propContra.append(contra)
+            prop = propIpsi + propContra
+            df[neuron['sampleid']+"-"+neuron['name']] = prop
+            
+        df.set_index(pd.Index(self.regionListIpsi + self.regionListContra),
+                      inplace=True, drop=True)   
+        # df=(np.log2(df/1000+1))
+        df['Parent'] = self.parentbrIpsi + self.parentbrContra
+        # print(df)
+        self.df = df
+        self.parent_ = df.pop('Parent')
+        return df
     
     def getSomaPosition(self, neuronList = [], st_level = 9):
         if not neuronList:
@@ -168,6 +244,7 @@ class ProjectionAna:
         return self.somaPosition, self.somaRegion
         
     def popNeuron(self,popId = []):        
+        print('Remove neuron Id:',popId)
         if popId:
             if 'nList' in dir(self):
                 nList_ = [i for num,i in enumerate(self.nList) if num not in popId]
@@ -192,7 +269,9 @@ class ProjectionAna:
         if not somaPosition:
             somaPosition = self.somaPosition
         self.somaDepth = self.p2d(somaPosition)
-        popId = list(np.where(np.asarray(self.somaDepth)==0))[0]
+        popId = list(np.where(np.asarray(self.somaDepth)==0)[0])
+        # import pdb
+        # pdb.set_trace()
         self.popNeuron(popId)
         print('Soma depth in:',self.sourceRegion)
         return self.somaDepth
@@ -200,6 +279,7 @@ class ProjectionAna:
     def getEndPosition(self, regionName = [], neuronList = []):    
         if neuronList:
             nList = neuronList
+            self.nList = nList
         else:
             nList = self.nList
         if regionName:
@@ -268,7 +348,9 @@ class ProjectionAna:
             # self.endNum.append(num)           
             self.endPosition.append(endPosition_)
             endDepth_ = self.p2d(endPosition_)
-            delInd = list(np.where(np.asarray(endDepth_)==0))[0]
+            delInd = list(np.where(np.asarray(endDepth_)==0)[0])
+            # import pdb
+            # pdb.set_trace()
             endDepth__ = [i for num,i in enumerate(endDepth_) if num not in delInd]
             self.endDepth.append(endDepth__)
             if len(endPosition_) == 0 or len(endDepth__) == 0:
