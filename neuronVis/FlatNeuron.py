@@ -39,7 +39,7 @@ def getStreamLine():
     
     return grid,dv0,dv1,dv2
 
-def flatneuron(neurontree,grid,dv0,dv1,dv2,offset=0):
+def flatneuron(neurontree,grid,dv0,dv1,dv2,layerlabel=False):
     
 
     index=0
@@ -71,16 +71,23 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,offset=0):
         newedges.append(newedge)
     if maxx-minx>0:
         plt.subplots(figsize=((maxx-minx)/20,7))
+        
         ax = plt.subplot(111)  
+        
+        ax.spines['top'].set_visible(False)
+        ax.spines['bottom'].set_visible(False)
+        ax.spines['right'].set_visible(False)
+        ax.spines['left'].set_visible(False)
         ax.invert_yaxis()
         plt.xlim(minx,maxx)
         for edge in newedges:
             
             if len(edge):
                 ax.plot(np.array(edge)[:,0],np.array(edge)[:,1],ls='-',linewidth=0.5,c='k',zorder=0) 
-        for i in range(len(layer)):
-            plt.axhline(y=layer[i]/20,ls="-",c="black", linewidth=0.5)
-            plt.text(minx-18,layer[i]/20,layerName[i],fontsize=20)
+        if layerlabel:
+            for i in range(len(layer)):
+                plt.axhline(y=layer[i]/20,ls="-",c="black", linewidth=0.5)
+                plt.text(minx-18,layer[i]/20,layerName[i],fontsize=20)
         plt.yticks([])
         plt.xticks([])
     # ax = plt.subplot(122)  
