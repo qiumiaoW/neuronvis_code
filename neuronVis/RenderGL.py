@@ -487,7 +487,7 @@ class RenderGL:
 		if type=='dorsal':
 			self.view=glutils.lookAt(glm.vec3(0.,18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='vontral':
-			self.view=glutils.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,-18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='left':
 			self.view=glutils.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 		if type=='right':
