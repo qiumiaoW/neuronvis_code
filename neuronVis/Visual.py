@@ -127,20 +127,9 @@ if __name__=="__main__":
 	# neurons = json.load(f)
 	neurons=iondata.getNeuronListBySampleID('202455')
 	
-	neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
-	for neuron in neurons[36:37]:
-		neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-		# NeuronProcess.CalculateBranchMaxDepth(neuronT)
-		neuronvis.addNeuronTree(neuronT,'200313-083.swc',somaColor=[1,0,0],axonColor=[0,1,0],dendriteColor=[0,0,1])
-		# neuronvis.addNeuronByID('200313','083.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
-		# neuronvis.render.setView('left')
-		neuronvis.render.savepng('../resource/'+neuron['sampleid']+ neuron['name']+'.png')
-		# neuronvis.clear()
-	# neuronvis.render.setView('dorsal')
-	# neuronvis.render.savepng('../resource/test4.png')
-	# neuronvis.clear()
-	# neuronvis.render.setBackgroundColor([1.0,1.0,1.0])
-	# neuronvis.render.savepng('../resource/test4.png')
+	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
+	neuronvis.addNeuronByID('210994','030.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
+
 
 	neuronvis.render.run()
 
