@@ -55,7 +55,7 @@ for i in range(len(cealist)):
     if rootmoduleid>0:
         num_neuron_cube[rootmoduleid]=num_neuron_cube[rootmoduleid]+1
     for edge in neurontree.edges:
-        for p in edge:
+        for p in edge.data:
             tmppz=p.z
             if hemi=='right':
                 tmppz=11400-tmppz

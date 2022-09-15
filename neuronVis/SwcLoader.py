@@ -53,7 +53,7 @@ class NeuronTree:
         self.terminals=[]
         self.swc={}
         self.xyz=[]
-        self.somaRadius=100
+        self.somaRadius=10
         self.somaHide=False
         self.axonHide=False
         self.dendriteHide=False
@@ -86,8 +86,9 @@ class NeuronTree:
         for key,point in self.swc.items():
             self.xyz.append(point.xyz)
             self.points.append(point)
-            if point.parentIndex==-1 and not self.root:
-                self.root=point
+            if point.parentIndex==-1:
+                if self.root is None:
+                    self.root=point
         self.getEdges()
         for edge in self.edges:
             if self.rootAxonEdge is None and (edge.data[0]==self.root or edge.data[0].type==3)and (edge.data[1].type==0 or edge.data[1].type==2):
@@ -157,6 +158,7 @@ class NeuronTree:
     def plotMPR(self,filename=None):
         dpi = 100
         fig = plt.figure(figsize=(1200/dpi, 400/dpi), dpi=dpi)
+        
         axes0 = plt.subplot(131)
         plt.axis('off')
         axes0.set_xlim(0, 11400)

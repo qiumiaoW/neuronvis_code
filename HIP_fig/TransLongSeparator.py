@@ -298,7 +298,7 @@ class TransLongSeparator:
         # neuronvis.render.closeWindow()
         return neuronvis
     
-    def renderEdges(self,edges0 = [],edges1 = [],pngName = '',lineWidth = 1, axis_ = True):
+    def renderEdges(self,edges0 = [],edges1 = [],pngName = '',lineWidth = 1, axis_ = True, neuronvis = []):
         # In[2] render  
         if self.somaLabel == 0:
             somaHide0 = True
@@ -306,8 +306,9 @@ class TransLongSeparator:
         else:
             somaHide0 = False
             somaHide1 = True
-        neuronvis = nv.neuronVis((800,600))  
-        neuronvis.addRegion(self.regionNameColor[0],self.regionNameColor[1])
+        if not neuronvis:
+            neuronvis = nv.neuronVis((800,600))  
+            neuronvis.addRegion(self.regionNameColor[0],self.regionNameColor[1])
         if edges0:
             newneuron=SwcLoader.NeuronTree()
             newneuron.edges = edges0
@@ -323,6 +324,15 @@ class TransLongSeparator:
         neuronvis.render.setLineWidth(lineWidth)
         neuronvis.render.setBackgroundColor([1,1,1])
         
+        neuronvis.clear(root=True,neurons=False,regions=False)
+        if len(pngName) > 0:
+            neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+            neuronvis.render.savepng(self.dirName+self.routeFile+'_CA_1/'+pngName+'_dorsal.png')
+            neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+            neuronvis.render.savepng(self.dirName+self.routeFile+'_CA_1/'+pngName+'_left.png')
+            neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+            neuronvis.render.savepng(self.dirName+self.routeFile+'_CA_1/'+pngName+'_posterior.png')
+            
         if axis_:
             ga = GeometryAdapter.GeometryAdapter() # axis-x
             ga.geometry.drawModel='lines'
@@ -346,13 +356,6 @@ class TransLongSeparator:
             ga.geometry.addIndex(1)
             neuronvis.render.addGeometry(ga.geometry)
         
-        neuronvis.clear(root=True,neurons=False,regions=False)
-        neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_CA/'+pngName+'_dorsal.png')
-        neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_CA/'+pngName+'_left.png')
-        neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-        neuronvis.render.savepng(self.dirName+self.routeFile+'_CA/'+pngName+'_posterior.png')
         # neuronvis.render.run()
         # neuronvis.render.closeWindow()
         return neuronvis
