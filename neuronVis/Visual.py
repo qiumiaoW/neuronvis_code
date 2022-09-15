@@ -69,15 +69,18 @@ class neuronVis:
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 
-	def addRegion(self,name='name',color=[1.0,1.0,1.0]):
+	def addRegion(self,name=None,color=[1.0,1.0,1.0],regionFileName=None):
 		iondata = IONData()
-		regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
+		if regionFileName is None and name is not None:
+			response,regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
 		# regionFileName = CURRENT_FILE_PATH+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
-		geo  = self.render.loadGeometry(regionFileName[1])
+		if regionFileName is None:
+			return
+		geo  = self.render.loadGeometry(regionFileName)
 		geo.name=name
 		self.regions[name]=geo
 		self.render.addGeometry(geo,color)
-		pass
+
 	def clear(self,root=False,neurons=True,regions=True):
 		if root:
 			self.regions['root'].Geometry.setHide(True)
@@ -120,7 +123,8 @@ if __name__=="__main__":
 	neuronvis = nv.neuronVis(renderModel=1)
 
 	neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
-	# neuronvis.addRegion('CA1',[0.5,1.0,0.5])
+	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
+	# neuronvis.addRegion( color=[0.5, 1.0, 0.5],regionFileName="D:/neuron-vis/resource/allobj/Layer3.obj")
 	iondata = IONData()
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
