@@ -1,0 +1,136 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Aug 23 13:55:07 2022
+
+@author: Xie
+"""
+import sys,os,inspect
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
+import ProjectionAna as PA
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib
+matplotlib.rcParams['pdf.fonttype'] = 42
+from scipy.stats.stats import pearsonr
+import pandas as pd
+import seaborn as sns
+from matplotlib.patches import Patch
+from scipy.cluster import hierarchy
+import Visual as nv
+import json
+import seaborn as sns
+import matplotlib.pyplot as plt
+import nrrd
+
+
+pa = PA.ProjectionAna()
+
+# regionNameColor = ['SS',[0,0,1]]
+regionNameColor_s = pa.setSourceRegion('ACAd',color = [0, 1, 0])
+regionNameColor_t = pa.setTargetRegion('STR',color = [1, 0, 1])
+# In[0]
+# AP2x[-1000*float(p['B'])+5472], DV2y[1000*float(p['D'])], ML2z[float(p['L'])*1000+5700]
+lim = [[-1000*float(1.4)+5472,0,0],[-1000*float(1.0)+5472,8000,11400]] # [[0,0,0],[13200,8000,11400]]
+neuronList = pa.getNeuronList(checkSwc=False,side='contra',thresholdNum=0,somaLim=lim)
+regionNameColor_t = pa.setTargetRegion('ACAd',color = [1, 0, 1])
+neuronList2 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='contra',thresholdNum=0,somaLim=lim)
+
+# In[0-1]
+# dirName = '../resource/ACAv_2_contraACAv/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+
+# In[1] get property data frame
+rootBR = 'TH'
+subBr, parentBr = pa.getTargetRegion(st_level=8,root=rootBR)  
+df = pa.getTargetProperty()
+ndf = df.loc[:,~(df==0).all(axis=0)]
+ndf = (np.log2(ndf+1))
+neuronIDList = list(ndf)
+# In[2] heat map
+lut1 = dict(zip(pa.parent_.unique(), sns.color_palette("tab10",len(parentBr))*2))
+c_parent = pa.parent_.map(lut1)
+g = sns.clustermap(ndf, fmt="d", metric='euclidean', method='ward', cmap='plasma',
+                   xticklabels=False, yticklabels=True, row_cluster=False, 
+                   col_cluster=True, row_colors=c_parent,vmax=10)
+species = pd.Series(data = c_parent)
+lut = dict(zip(pd.Series(parentBr).unique(), species.unique()))
+handles = [Patch(facecolor=lut[Key]) for Key in lut]
+plt.legend(handles, lut, title='Parent',
+           bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
+fig = g.fig
+g.figure.savefig((dirName+'End_distribution_{:d}neurons_parentLegend_'+rootBR+'.png').format(len(neuronIDList)))
+g.figure.savefig((dirName+'End_distribution_{:d}neurons_parentLegend_'+rootBR+'.pdf').format(len(neuronIDList)),format='pdf')
+
+# In[3] get depth    
+somaPoint, somaRegion = pa.getSomaPosition(neuronList2)
+endP_STR= pa.getEndPosition(regionName='STR',neuronList=neuronList2)
+endP_ACAd= pa.getEndPosition(regionName='ACAd',neuronList=neuronList2)
+# endP= pa.getEndPosition(regionName='root',neuronList=neuronList)
+
+# In[8]
+nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
+average_template = nrrdContext[0]
+# In[8-1]
+xyz = []
+for points in endP_STR:
+    for p in points:
+        xyz.append(list(np.asarray(p.xyz)/10))
+xyz1 = []
+for points in endP_ACAd:
+    for p in points:
+        xyz1.append(list(np.asarray(p.xyz)/10))
+# xyz = []
+# for points in endP:
+#     for p in points:
+#         xyz.append(list(np.asarray(p.xyz)/10))
+xyz2 = []
+for p in somaPoint:
+    xyz2.append(list(np.asarray(p.xyz)/10))
+# with open(dirName+'endXYZ_'+regionNameColor[0]+'.pkl','wb') as f:
+#     pickle.dump(xyz, f)
+APList = [1.94, 1.54,1.34, 1.18, 0.98, 0.62, 0.14, -0.22, -0.58, -0.94, -1.34, -1.7, -2.06, -2.3] # in mm
+# APList = np.asarray(range(-15,8))*0.5# in mm
+# fig = plt.figure(figsize=(1.5, 3), dpi=300)
+ii = 1
+for AP in APList:
+    x = int( (-1000*AP + 5472)/10 )
+    slice_ = average_template[x,:,:]
+    xyz_ = []
+    for p in xyz:
+        if p[0]-10 < x < p[0]+10:
+            xyz_.append(p)
+    xyz1_ = []
+    for p in xyz1:
+        if p[0]-10 < x < p[0]+10:
+            xyz1_.append(p)
+    xyz2_ = []
+    for p in xyz2:
+        if p[0]-10 < x < p[0]+10:
+            if p[2] < 570: 
+                p[2] = 1140 - p[2] # mirror to right
+            xyz2_.append(p)
+       
+    fig = plt.figure()
+    # ax = fig.add_subplot(4, 2, ii) 
+    ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
+    if xyz_ != []:
+        plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=[1,0,1],marker=',',zorder=1)
+    if xyz1_ != []:
+        plt.scatter(np.asarray(xyz1_)[:,2],np.asarray(xyz1_)[:,1],s=2,c=[0,1,0],marker=',',zorder=2)
+    if xyz2_ != []:
+        plt.scatter(np.asarray(xyz2_)[:,2],np.asarray(xyz2_)[:,1],s=2,c=[1,1,1],marker=',',zorder=3)       
+
+    plt.box(on=False)
+    plt.xticks(ticks=[])
+    plt.yticks(ticks=[])
+    plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
+    ii += 1
+    # fig.savefig(dirName+'slice_AP_{:.2f}_mm_2.pdf'.format(AP),format='pdf')
+    fig.savefig(dirName+'slice_AP_{:.2f}_mm_2.png'.format(AP))

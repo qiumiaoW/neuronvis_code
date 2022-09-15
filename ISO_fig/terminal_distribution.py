@@ -153,7 +153,7 @@ plt.yticks(ticks=range(dfAllMean.shape[0]),labels=dfAllMean.index)
 plt.xlim([0-0.5,dfAllMean.shape[1]-0.5])
 plt.ylim([0-1,dfAllMean.shape[0]])
 #kw = dict(prop="sizes", num=5)
-ax.legend(*scatter_.legend_elements("sizes",4), loc="upper right", title="Terminal number")
+ax.legend(*scatter_.legend_elements("sizes",4), loc="upper right", title="Terminal number") #!!!!!!!!!!
 # labels = {0:min(scatter_._sizes),1:max(scatter_._sizes)}
 # handles = [Patch(size=labels[Key]) for Key in labels]
 # ax.legend(handles,labels, loc="upper right", title="Terminal number")

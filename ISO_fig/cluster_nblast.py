@@ -5,7 +5,7 @@ Created on Thu Aug 18 09:25:48 2022
 @author: Xie
 """
 
-import sys,copy,os
+import sys,copy,os,inspect
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -21,15 +21,26 @@ from io import StringIO
 import navis
 from functools import reduce
 import time
+from scipy.cluster import hierarchy
+import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from matplotlib.patches import Patch
+import Visual as nv
+import json
+import matplotlib.pyplot as plt
+import seaborn as sns
+import matplotlib
+matplotlib.rcParams['pdf.fonttype'] = 42
 
 ## In[0] initialization
-# regionNameColor = ['AUD', [0.5,0.5,1.0]] # 12 neurons 
-# regionNameColor = ['VIS', [0.5,1.0,0.5]] # 81 neurons
-regionNameColor = ['SS', [1.0,0.5,1.0]] # 377 neurons
-cutTree = 7
+# regionNameColor = ['AUD', [0.5,0.5,1.0]] # 13 neurons 
+# regionNameColor = ['VIS', [0.5,1.0,0.5]] # 84 neurons
+regionNameColor = ['SS', [1.0,0.5,1.0]] # 437 neurons
+cutTree = 60
 dirName = '../resource/'+regionNameColor[0]+'_nblast/'
-# if not os.path.exists(dirName):
-#     os.mkdir(dirName)
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
 ## In[0-1]
 # br = BR.BrainRegion()
 # br.praseJson()
@@ -80,7 +91,7 @@ for neuron in neuronList:
 neurons = reduce(lambda x, y: x+y,treeList)
 neurons_um = neurons/100
 dps = navis.make_dotprops(neurons_um, k=20, resample=0.1)
-# In[2_1]
+# In[2_1] need press F9 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 startT = time.time()
 aba = navis.nblast_allbyall(dps,n_cores=24, progress=False,normalized=True)
 endT = time.time()
@@ -93,45 +104,38 @@ aba_mean = (aba + aba.T) / 2
 aba_dist = 1 - aba_mean
 aba_dist = aba_dist.reset_index(drop = True)
 
-from scipy.spatial.distance import squareform
-from scipy.cluster.hierarchy import linkage, dendrogram, set_link_color_palette
+# from scipy.spatial.distance import squareform
+# from scipy.cluster.hierarchy import linkage, dendrogram, set_link_color_palette
 
-import matplotlib.pyplot as plt
-import matplotlib.colors as mcl
-import seaborn as sns
+# import matplotlib.pyplot as plt
+# import matplotlib.colors as mcl
+# import seaborn as sns
 
-set_link_color_palette([mcl.to_hex(c) for c in sns.color_palette('muted', 10)])
+# set_link_color_palette([mcl.to_hex(c) for c in sns.color_palette('muted', 10)])
 
-# To generate a linkage, we have to bring the matrix from square-form to vector-form
-aba_vec = squareform(aba_dist, checks=False)
-# In[3_1]
-# Generate linkage
-Z_ward = linkage(aba_vec, method='ward')
+# # To generate a linkage, we have to bring the matrix from square-form to vector-form
+# aba_vec = squareform(aba_dist, checks=False)
+# # In[3_1]
+# # Generate linkage
+# Z_ward = linkage(aba_vec, method='ward')
 
-# Plot a dendrogram
-# dn = dendrogram(Z_ward, labels=aba_mean.columns)
-dn = dendrogram(Z_ward, no_labels=True)
+# # Plot a dendrogram
+# # dn = dendrogram(Z_ward, labels=aba_mean.columns)
+# dn = dendrogram(Z_ward, no_labels=True, color_threshold = cutTree)
 
-ax = plt.gca()
-ax.set_xticklabels(ax.get_xticklabels(), rotation=30, ha='right')
+# ax = plt.gca()
+# ax.set_xticklabels(ax.get_xticklabels(), rotation=30, ha='right')
 
-sns.despine(trim=True, bottom=True)
-ax.set_ylabel("Distance") 
-plt.show()
-fig = plt.gcf()
-# fig.savefig(dirName+regionNameColor[0]+'dendrogram.pdf')
+# sns.despine(trim=True, bottom=True)
+# ax.set_ylabel("Distance") 
+# plt.show()
+# fig = plt.gcf()
+# # fig.savefig(dirName+regionNameColor[0]+'dendrogram.pdf')
 
 # In[5]
-from scipy.cluster import hierarchy
-import numpy as np
-from sklearn.cluster import KMeans
-from sklearn.metrics import silhouette_score
-from matplotlib.patches import Patch
-import Visual as nv
-import json
 dfT = aba_dist.T
 dfT = dfT.reset_index(drop = True)
-Z = hierarchy.linkage(dfT,  method='average',
+Z = hierarchy.linkage(dfT,  method='ward',
                       metric='euclidean', optimal_ordering=False)
 # fig = plt.figure(figsize=(12, 9), dpi=300)
 # ax = fig.add_subplot(2, 2, 1) 
@@ -139,41 +143,42 @@ fig = plt.figure()
 ax = fig.add_subplot(1, 1, 1)
 ax.set_ylabel("Distance") 
 # hierarchy.dendrogram(Z, labels=(dfT.index))
-hierarchy.dendrogram(Z,no_labels=True)
-# fig.savefig(dirName+regionNameColor[0]+'dendrogram.pdf')
+dn = hierarchy.dendrogram(Z,no_labels=True, color_threshold = cutTree)
+# fig.savefig(dirName+regionNameColor[0]+'_dendrogram.png')
+# fig.savefig(dirName+regionNameColor[0]+'_dendrogram.pdf',format='pdf')
 # plt.show()
 # In[5-1] Silhouette Coefficient
-score = []
-clusterNum = []
-for height_ in Z[1:,2]:
-    cluster = hierarchy.cut_tree(Z, height=height_)
-    clusterTag = sorted(np.unique(cluster))
-    clusterNum.append(len(clusterTag))
-    kmeans = KMeans(n_clusters = len(clusterTag))	
-    result_list = kmeans.fit_predict(dfT)
-    score.append( silhouette_score(dfT, result_list) )
+# score = []
+# clusterNum = []
+# for height_ in Z[1:,2]:
+#     cluster = hierarchy.cut_tree(Z, height=height_)
+#     clusterTag = sorted(np.unique(cluster))
+#     clusterNum.append(len(clusterTag))
+#     kmeans = KMeans(n_clusters = len(clusterTag))	
+#     result_list = kmeans.fit_predict(dfT)
+#     score.append( silhouette_score(dfT, result_list) )
 
-ax = fig.add_subplot(2, 2, 2)  
-ax.set_xlabel("Distance")
-ax.set_ylabel("Silhouette coefficient")
-ax.plot(Z[1:,2],score)
-ax = fig.add_subplot(2, 2, 4)
-ax.set_xlabel("Cluster number")
-ax.set_ylabel("Silhouette coefficient")  
-ax.plot(clusterNum,score)
-ax = fig.add_subplot(2, 2, 3)  
-ax.set_xlabel("Cluster number")
-ax.set_ylabel("Distance")  
-ax.scatter(clusterNum,Z[1:,2])
-# fig.savefig(dirName+regionNameColor[0]+'clusterScore.pdf')
-plt.show()
+# ax = fig.add_subplot(2, 2, 2)  
+# ax.set_xlabel("Distance")
+# ax.set_ylabel("Silhouette coefficient")
+# ax.plot(Z[1:,2],score)
+# ax = fig.add_subplot(2, 2, 4)
+# ax.set_xlabel("Cluster number")
+# ax.set_ylabel("Silhouette coefficient")  
+# ax.plot(clusterNum,score)
+# ax = fig.add_subplot(2, 2, 3)  
+# ax.set_xlabel("Cluster number")
+# ax.set_ylabel("Distance")  
+# ax.scatter(clusterNum,Z[1:,2])
+# # fig.savefig(dirName+regionNameColor[0]+'clusterScore.pdf')
+# plt.show()
 
 # In[5-2]
 # temp = max(score)
 # maxScoreInd = score.index(temp)
 # print(Z[maxScoreInd+1,2])
 # cluster = hierarchy.cut_tree(Z, height=Z[maxScoreInd+1,2]) # automatic
-cluster = hierarchy.cut_tree(Z_ward, height=cutTree) # Customized, height=6.5 for SS, height=8 for VIS
+cluster = hierarchy.cut_tree(Z, height=cutTree) # Customized, height=6.5 for SS, height=8 for VIS
 dfT['Cluster'] = cluster
 clusterTag = sorted(np.unique(cluster))
 print(clusterTag)
@@ -189,7 +194,7 @@ cc.remove(cc[c_cent]);  cc.remove(cc[c_cent-1]);  cc.remove(cc[c_cent-1])
 cc = cc[0::2]
 lut2 = dict(zip(cluster_.unique(),cc))
 c_cluster = cluster_.map(lut2)
-g = sns.clustermap(aba_dist, fmt="d", metric='euclidean', method='average', cmap='plasma',
+g = sns.clustermap(dfT, fmt="d", metric='euclidean', method='ward', cmap='plasma',
                    xticklabels=False, yticklabels=False, row_cluster=True, 
                    col_colors=c_cluster)
 
