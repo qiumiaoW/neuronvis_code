@@ -276,7 +276,7 @@ class ProjectionAna:
         print('Soma depth in:',self.sourceRegion)
         return self.somaDepth
     
-    def getEndPosition(self, regionName = [], neuronList = []):    
+    def getEndPosition(self, regionName = [], neuronList = [],side='bilateral',thresholdNum=0):    
         if neuronList:
             nList = neuronList
             self.nList = nList
@@ -291,7 +291,8 @@ class ProjectionAna:
         # self.endNum = []
         popId = []
         ii = 0
-        for neuron in nList:
+        from tqdm import tqdm
+        for neuron in tqdm(nList):
             tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])                
             # num = 0
             endPosition_ = []
@@ -304,11 +305,18 @@ class ProjectionAna:
                     if tree.root.z < 5700: # mirror to right
                         p.xyz[2] = 11400 - p.xyz[2]  
                         p.z = 11400 - p.z
-                    endPosition_.append(p)
+                    if 'bi' in side:
+                        endPosition_.append(p)
+                    if 'ip' in side:
+                        if p.z > 5700:
+                            endPosition_.append(p)
+                    if 'co' in side:
+                        if p.z < 5700:
+                            endPosition_.append(p)
                     # num += 1 
             # self.endNum.append(num)           
             self.endPosition.append(endPosition_)
-            if len(endPosition_) == 0 :
+            if len(endPosition_) <= thresholdNum :
                 popId.append(ii)
             ii += 1
         self.popNeuron(popId = popId)
