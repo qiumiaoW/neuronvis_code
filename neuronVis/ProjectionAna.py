@@ -20,6 +20,7 @@ import nrrd
 import numpy as np
 import NeuronProcess, RegionProcess
 import pandas as pd
+from tqdm import tqdm
 
 
 class ProjectionAna:
@@ -291,7 +292,6 @@ class ProjectionAna:
         # self.endNum = []
         popId = []
         ii = 0
-        from tqdm import tqdm
         for neuron in tqdm(nList):
             tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])                
             # num = 0
