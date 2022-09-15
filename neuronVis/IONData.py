@@ -165,8 +165,8 @@ class IONData:
             if res.status_code != 200:
                 print('requests :',res.status_code,url,'try again')
                 time.sleep(0.2)
-                self.getNeuronByID(sampleid,neuronid)
-                return
+                return self.getNeuronByID(sampleid,neuronid)
+                
             with open(pathstr+neuronid,'w+') as f:
                 print('write ',pathstr+neuronid)
                 f.write(res.text)

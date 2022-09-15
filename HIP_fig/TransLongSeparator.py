@@ -27,8 +27,10 @@ class TransLongSeparator:
               
         f = "../resource/Trans-Long_demo/HIP_UID1080.right.axis.csv"
         longAxis = pd.read_csv(f)
+        # longAxis.iloc[:,2] = 5695*2 - longAxis.iloc[:,2] # mirror to contra
         self.longAxis_ = longAxis.values.tolist()[::-1]
-
+        # import pdb
+        # pdb.set_trace()
     def distance(self, p1, p2):
         return ((p1[0]-p2[0])**2 + (p1[1]-p2[1])**2 + (p1[2]-p2[2])**2 )**0.5
     
@@ -132,7 +134,7 @@ class TransLongSeparator:
             self.TransComponent.append(TransComponent)
             self.LongComponent.append(LongComponent)
             self.axisInd.append(axisInd)
-        #    # In[1-1]
+        #     # In[1-1]
         #     ii = 0
         #     while ii < len(label):
         #         edge0 = SwcLoader.Edge()

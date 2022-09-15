@@ -255,6 +255,7 @@ class RenderGL:
 		self.backGroundColor = [0.0,0.0,0.0]
 		self.clipEnable=False
 		self.clipPlane=[0,0,1,-5700]
+		self.linewidth=1
 		pass
 	
 	def setPointSize(self,size):
@@ -306,7 +307,8 @@ class RenderGL:
 			self.addGeometry(geo,color)
 		pass
 	def setLineWidth(self,width):
-		glLineWidth(width)
+		self.linewidth=width
+		glLineWidth(self.linewidth)
 		pass
 	def savepng(self,filename):
 		width =self.size[0]
@@ -372,7 +374,10 @@ class RenderGL:
 					glEnable(GL_POLYGON_OFFSET_FILL)
 					glPolygonOffset(-1,1)
 				# glLineWidth(3)
-				glLineWidth(geo.Geometry.width)
+				if self.linewidth>geo.Geometry.width:
+					glLineWidth(self.linewidth)
+				else:
+					glLineWidth(geo.Geometry.width)
 
 				glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 				if geo.Geometry.width>1:
@@ -483,7 +488,7 @@ class RenderGL:
 		if type=='dorsal':
 			self.view=glutils.lookAt(glm.vec3(0.,18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='vontral':
-			self.view=glutils.lookAt(glm.vec3(0.,-15000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,-18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='left':
 			self.view=glutils.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 		if type=='right':
