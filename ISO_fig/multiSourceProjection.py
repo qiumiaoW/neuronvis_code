@@ -20,7 +20,8 @@ import json
 import copy
 from tqdm import tqdm
 
-threshold = 5 # terminal number
+threshold_t = 5 # terminal number
+threshold_c = 4 # cell number
 pa0 = PA.ProjectionAna()
 pa1 = copy.deepcopy(pa0)
 pa2 = copy.deepcopy(pa0)
@@ -48,25 +49,29 @@ all_list = [regionTarget0, regionTarget1, regionTarget2]
 regionIntersection = sorted(set.intersection(*map(set,all_list)))
 
 # In[2]
-regionIntersection_ipsi = []
-for regi in tqdm(regionIntersection[:]):
+with open((dirName+'regionIntersection_ipsi.json'), 'r') as f:
+    regionIntersection_ipsi = json.load(f)
+regionIntersection_ipsi_ = []
+for regi in tqdm(regionIntersection_ipsi[:]):
     pa2.setTargetRegion(regi)
-    endP = pa2.getEndPosition(neuronList=neuronList2,side='ipsi',thresholdNum=threshold)
-    if len(endP) == 0:
+    endP = pa2.getEndPosition(neuronList=neuronList2,side='ipsi',thresholdNum=threshold_t)
+    if len(endP) <= threshold_c:
         continue
     pa1.setTargetRegion(regi)
-    endP = pa1.getEndPosition(neuronList=neuronList1,side='ipsi',thresholdNum=threshold)
-    if len(endP) == 0:
+    endP = pa1.getEndPosition(neuronList=neuronList1,side='ipsi',thresholdNum=threshold_t)
+    if len(endP) <= threshold_c:
         continue
     pa0.setTargetRegion(regi)
-    endP = pa0.getEndPosition(neuronList=neuronList0,side='ipsi',thresholdNum=threshold)
-    if len(endP) == 0:
+    endP = pa0.getEndPosition(neuronList=neuronList0,side='ipsi',thresholdNum=threshold_t)
+    if len(endP) <= threshold_c:
         continue
-    regionIntersection_ipsi.append(regi)
-    
+    regionIntersection_ipsi_.append(regi)
+print(regionIntersection_ipsi_)
+
+with open((dirName+'regionIntersection_ipsi_least5c.json'), 'w') as f:
+    json.dump(regionIntersection_ipsi_, f)
             
-    
-    
+
     
     
     
