@@ -1,5 +1,6 @@
 
 import matplotlib.pyplot as plt
+from skimage import draw, io
 import matplotlib
 import BoundLaplace
 import copy
@@ -37,13 +38,13 @@ def getStreamLine():
     dv1=dv1.astype(np.float32)/1000-1
     dv2=dv2.astype(np.float32)/1000-1
     
-    return grid,dv0,dv1,dv2
+    return grid,dv0,dv1,dv2,flatenPara
 
-def flatneuron(neurontree,grid,dv0,dv1,dv2,layerlabel=False):
+def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,layerlabel=False):
     
-
     index=0
-    newedges=[]
+    newedgesh=[]
+    newedgesv=[]
     minx =99999
     maxx =0
     for edge in neurontree.edges:
@@ -56,7 +57,8 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,layerlabel=False):
         points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
         out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,
                                         dv2,copy.deepcopy(points))
-        newedge = []
+        newedgeh = []
+        newedgev = []
         
         ii = 0
         for p in out:
@@ -66,21 +68,23 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,layerlabel=False):
                     minx = points[ii][0]
                 if maxx<points[ii][0]:
                     maxx = points[ii][0]
-                newedge.append([points[ii][0],depth,points[ii][2]])
+                newedgeh.append([points[ii][0],depth,points[ii][2]])
+                newedgev.append(out[ii][1])
             ii += 1
-        newedges.append(newedge)
+        if len(newedgeh)>0:
+            newedgesh.append(newedgeh)
+            newedgesv.append(newedgev)
+
     if maxx-minx>0:
         plt.subplots(figsize=((maxx-minx)/20,7))
-        
         ax = plt.subplot(111)  
-        
         ax.spines['top'].set_visible(False)
         ax.spines['bottom'].set_visible(False)
         ax.spines['right'].set_visible(False)
         ax.spines['left'].set_visible(False)
         ax.invert_yaxis()
         plt.xlim(minx,maxx)
-        for edge in newedges:
+        for edge in newedgesh:
             
             if len(edge):
                 ax.plot(np.array(edge)[:,0],np.array(edge)[:,1],ls='-',linewidth=0.5,c='k',zorder=0) 
@@ -90,7 +94,19 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,layerlabel=False):
                 plt.text(minx-18,layer[i]/20,layerName[i],fontsize=20)
         plt.yticks([])
         plt.xticks([])
-    # ax = plt.subplot(122)  
+
+    img = io.imread(r'../resource/flatmapedge.png')
+    fig,ax = plt.subplots(figsize=(16,17))
+ 
+    for edge in newedgesv:
+        prePoint = None
+        for p in edge:
+            p2d = Flatmap.map2Flatmap(flatenPara,np.array(p)*2,True)
+            if prePoint is not None:
+                rr,cc = draw.line(int(prePoint[1]),int(prePoint[0]),int(p2d[1]),int(p2d[0]))
+                img[rr,cc] = [0,0,255,255]
+            prePoint =p2d
+    io.imshow(img)
     # for edge in neurontree.edges:
     #     points=[]
     #     for point in edge.data:
@@ -102,7 +118,7 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,layerlabel=False):
 if __name__ == '__main__':
     import IONData 
 
-    grid,dv0,dv1,dv2 = getStreamLine()
+    grid,dv0,dv1,dv2,flatenPara = getStreamLine()
 
     iondata =IONData.IONData()
 
@@ -111,4 +127,4 @@ if __name__ == '__main__':
     neurontree = iondata.getNeuronTreeByID('192106','001.swc')
 
 
-    flatneuron(neurontree,grid,dv0,dv1,dv2,240)
+    flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara)
