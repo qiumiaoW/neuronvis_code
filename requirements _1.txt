@@ -1,6 +1,12 @@
+numpy
+matplotlib
+pandas
 pynrrd
-navis
+sklearn
+seaborn
+vispy
 pyglm
 pyopengl
 glfw
 trimesh
+navis
