@@ -26,6 +26,8 @@ from tqdm import tqdm
 class ProjectionAna:
     
     def __init__(self):
+        self.layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
+        self.layerName = ['L1','L2/3','L4','L5','L6']
         self.br = BR.BrainRegion()
         self.br.praseJson()
         self.iondata = IONData.IONData()
@@ -182,12 +184,12 @@ class ProjectionAna:
         parentbr = []
         for sub in self.subbrUnique_ :
             parentbr.append(self.br.getRegion(id = self.br.getRegion(sub).parentID).name)   
-        self.parentbrUnique = sorted(set(parentbr))
+        self.parentbrUnique = list(set(parentbr))
+        self.parentbrUnique.sort(key=parentbr.index)
         regionList = self.subbrUnique_[:]
         list_ = []
         for ii in range(len(regionList)):
             list_.append([parentbr[ii],regionList[ii]])
-        list_.sort()
         self.parentbrIpsi = [];      self.parentbrContra = []
         self.regionListIpsi = [];    self.regionListContra = []
         self.regionList_ =[];        self.parentbr_ = []
@@ -199,13 +201,39 @@ class ProjectionAna:
             self.regionListContra.append(list__[1]+'-contra')
             self.regionList_.append(list__[1])
         
-        return self.subbrUnique_, self.parentbrUnique            
+        return self.subbrUnique_, self.parentbrUnique 
+
+    def getParentbr(self,subbrUnique_=[]):
+        if not subbrUnique_:
+            subbrUnique_ = self.subbrUnique_
+        self.subbrUnique_ = subbrUnique_
+        parentbr = []
+        for sub in subbrUnique_ :
+            parentbr.append(self.br.getRegion(id = self.br.getRegion(sub).parentID).name)   
+        self.parentbrUnique = list(set(parentbr))
+        self.parentbrUnique.sort(key=parentbr.index)
+        regionList = subbrUnique_[:]
+        list_ = []
+        for ii in range(len(regionList)):
+            list_.append([parentbr[ii],regionList[ii]])
+        self.parentbrIpsi = [];      self.parentbrContra = []
+        self.regionListIpsi = [];    self.regionListContra = []
+        self.regionList_ =[];        self.parentbr_ = []
+        for list__ in list_:
+            self.parentbrIpsi.append(list__[0]+'-ipsi')
+            self.parentbrContra.append(list__[0]+'-contra')
+            self.parentbr_.append(list__[0])
+            self.regionListIpsi.append(list__[1]+'-ipsi')
+            self.regionListContra.append(list__[1]+'-contra')
+            self.regionList_.append(list__[1])
+        
+        return self.parentbrUnique                   
     
     def getTargetProperty(self,neuronList = [], prop_ = 'terminal'):
         if not neuronList:
             neuronList = self.nList
         df = pd.DataFrame()
-        for neuron in neuronList:
+        for neuron in tqdm(neuronList):
             self.setProperty(neuron, prop_)            
             propIpsi = [];    propContra = []
             for regionName in self.regionList_:
@@ -229,7 +257,7 @@ class ProjectionAna:
             neuronList = self.nList
         self.somaPosition = []
         self.somaRegion = []
-        for neuron in neuronList:
+        for neuron in tqdm(neuronList):
             br = copy.deepcopy(self.br)
             tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
             self.somaPosition.append(tree.root)
