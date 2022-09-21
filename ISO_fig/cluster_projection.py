@@ -45,7 +45,7 @@ neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 
 # In[0-1]
-cutTree = 20
+cutTree = 40
 pa = copy.deepcopy(pa0)
 regionNameColor = regionNameColor_s0
 neuronList = neuronList0
@@ -300,5 +300,5 @@ for tag in clusterTag[2:3]:
         ymin = ymax
         ii += 1
         
-    fig.savefig((dirName+'cluster_{:0>3d}_layerDistribution.pdf').format(tag),format='pdf')
-    fig.savefig((dirName+'cluster_{:0>3d}_layerDistribution.png').format(tag))
+    fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.pdf').format(tag,len(somaDepth_)),format='pdf')
+    fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.png').format(tag,len(somaDepth_)))
