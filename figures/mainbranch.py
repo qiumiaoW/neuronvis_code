@@ -21,29 +21,29 @@ def GetFirstOrderEdges(edgesForCluster,parentedge):
                 edge.addPoint(SwcLoader.Point([p.index,p.type,p.x,p.y,p.z,p.ratio,p.parentIndex]))
             child.maxDepth=1
             GetFirstOrderEdges(edgesForCluster,child)
-#In[0]
+#In[1]
 
 
 import Visual as nv
 import json
-neuronvis = nv.neuronVis(renderModel=1)
+neuronvis = nv.neuronVis(renderModel=0)
 
-neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
-neuronvis.addRegion('IB',[0.5,1.0,0.5])
+neuronvis.render.setBackgroundColor((0.0,0.0,0.,1.0))
+# neuronvis.addRegion('IB',[0.5,1.0,0.5])
 # neuronvis.addRegion('MP',[0.5,.0,0.5])
-neuronvis.addRegion('P',[0.9,1.0,0.5])
+# neuronvis.addRegion('P',[0.9,1.0,0.5])
 # neuronvis.addRegion('MY',[0.5,1.0,0.9])
 iondata = IONData.IONData()
 # f=open('../resource/pfcsubtype60.json', encoding='gbk')
 # neurons=[]
 # neurons = json.load(f)
 # neurons=iondata.getNeuronListBySampleID('211190')
-neurons= Scene.scene2List('../resource/scene/cluster5_spcd20220628_spcd.nv')
-neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
+neurons= Scene.scene2List('../resource/scene/iso.nv')
+# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
 
 edgesForCluster=[]
 
-for neuron in neurons[0:10]:
+for neuron in neurons[20:27]:
     print(neuron['sampleid'], neuron['name'])
     neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
     neuronT.dendriteHide=True
@@ -70,13 +70,16 @@ for neuron in neurons[0:10]:
             if child.order!=0:
                 GetFirstOrderEdges(edgesForCluster,child)
 
-newneuron=SwcLoader.NeuronTree()
-if len(mainbranch):
-    newneuron.edges= edgesForCluster
-    newneuron.rootAxonEdge = neuronT.rootAxonEdge
-    newneuron.root=neuronT.root
-# neuronvis.addNeuronTree(newneuron,'neuronname',depthIntensity=False)
+    newneuron=SwcLoader.NeuronTree()
+    if len(mainbranch):
+        newneuron.edges= mainbranch
+        newneuron.rootAxonEdge = neuronT.rootAxonEdge
+        newneuron.root=neuronT.root
+    neuronvis.addNeuronTree(newneuron,'neuronname',depthIntensity=False)
 # neuronvis.clear()
+neuronvis.render.run()
+
+#In[2]
 data = []
 for edge in edgesForCluster:
     xyz=[]
@@ -110,12 +113,12 @@ neuronvis.render.savepng('../resource/test42.png')
 # neuronvis.render.run()
 
 
-#In[1]
+#In[3]
 res,path = iondata.getFileFromServer("IB_MP_P_MY.nrrd")
 import nrrd
 IB_MP_P_MYmap,header = nrrd.read(path)
 
-#In[2]
+#In[4]
 clusterLength={}
 for c in range(5):
     clusterLength[c]={0:0,313:0,354:0,771:0,1129:0}
