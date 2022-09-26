@@ -34,6 +34,7 @@ class Edge:
         self.angle=0
         self.maxDepth=-1
         self.children=[]
+        self.parent=None
         self.len=0
     def addPoint(self,point):
         self.data.append(point)
@@ -100,6 +101,7 @@ class NeuronTree:
                 for edge0 in self.edges:
                     if tail==edge0.data[1]:
                         edge.children.append(edge0)
+                        edge0.parent = edge
     def getDendrite(self):
         if len(self.dendrites)==0:
             for edge in self.edges:

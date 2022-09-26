@@ -11,6 +11,21 @@ import NeuronProcess
 from sklearn.cluster import KMeans
 import numpy as np
 import joblib
+import pandas as pd
+
+def loadClusterCSV(filename,cluster=None):
+    neurons = pd.read_csv(filename)
+    neuronsArray= neurons.to_numpy()
+    neuronScene=[]
+    for neuron in neuronsArray:
+        # print(str(neuron[2])[0])
+        neurondict={}
+        neurondict['cluster'] = neuron[1]
+        neurondict['sampleid'] = str(neuron[2])[0:6]
+        neurondict['name']=str(neuron[2])[6:]+'.swc'
+        if cluster ==neuron[1] or cluster ==None:
+            neuronScene.append(neurondict)
+    return neuronScene
 
 def GetFirstOrderEdges(edgesForCluster,parentedge):
     for child in parentedge.children:
@@ -38,12 +53,14 @@ iondata = IONData.IONData()
 # neurons=[]
 # neurons = json.load(f)
 # neurons=iondata.getNeuronListBySampleID('211190')
-neurons= Scene.scene2List('../resource/scene/iso.nv')
-# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
+
+neurons = loadClusterCSV('../resource/cluster_eachNeuron/cluster_eachNeuron_spcd.csv',cluster=10)
+# neurons= Scene.scene2List('../resource/cluster_eachNeuron/iso.nv')
+neuronvis.render.setLookAt((5000,-15000,0),(5000,0,0),(0,0,-1))
 
 edgesForCluster=[]
 
-for neuron in neurons[20:27]:
+for neuron in neurons[:]:
     print(neuron['sampleid'], neuron['name'])
     neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
     neuronT.dendriteHide=True
@@ -76,6 +93,8 @@ for neuron in neurons[20:27]:
         newneuron.rootAxonEdge = neuronT.rootAxonEdge
         newneuron.root=neuronT.root
     neuronvis.addNeuronTree(newneuron,'neuronname',depthIntensity=False)
+neuronvis.render.savepng('../resource/mainbranch/cluster_'+str(neuron['cluster'])+'.png')
+neuronvis.clear()
 # neuronvis.clear()
 neuronvis.render.run()
 

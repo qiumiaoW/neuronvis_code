@@ -309,6 +309,8 @@ class RenderGL:
 		self.linewidth=width
 		glLineWidth(self.linewidth)
 		pass
+	def addMask(self,mask):
+		pass
 	def savepng(self,filename):
 		width =self.size[0]
 		height = self.size[1]
