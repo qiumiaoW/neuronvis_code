@@ -81,7 +81,7 @@ class ProjectionAna:
         self.brpropertyLeft.setProperty(self.property_[prop_+'leftregion'])
         self.brpropertyRight.setProperty(self.property_[prop_+'rightregion'])
         
-    def getPropertyBiRegion(self, regionName):
+    def getPropertyBiRegion(self, regionName, somaSide='unknown'):
         """
         import IONData as IONData
         import BrainRegion as BR
@@ -97,12 +97,20 @@ class ProjectionAna:
         """
         leftSum = self.brpropertyLeft.getSumProperty(regionName)
         rightSum = self.brpropertyRight.getSumProperty(regionName)
-        if self.property_['somapoint'][2] < 5700:
+        if 'un' in somaSide:
+            if self.property_['somapoint'][2] < 5700:
+                self.ipsi = leftSum
+                self.contra = rightSum
+            else:
+                self.ipsi = rightSum
+                self.contra = leftSum
+        if 'left' in somaSide:
             self.ipsi = leftSum
             self.contra = rightSum
-        else:
+        if 'right' in somaSide:
             self.ipsi = rightSum
             self.contra = leftSum
+            
         return self.ipsi, self.contra
     
     def getSubRegionId(self,regionName):
@@ -126,7 +134,7 @@ class ProjectionAna:
         print('Targer region:', self.targetRegion)
         return [regionName,color]
             
-    def getNeuronList(self,neuronList=[],prop_='terminal',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=[]):
+    def getNeuronList(self,neuronList=[],prop_='terminal',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=[],somaSide='unknown'):
         print('Soma limit xyz:',somaLim)
         if not neuronList:
             neuronList = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc,somaLim) 
@@ -138,9 +146,9 @@ class ProjectionAna:
         #     self.nList = neuronList
         # else:
         self.nList = []
-        for neuron in neuronList:
+        for neuron in tqdm(neuronList):
             self.setProperty(neuron, prop_)
-            ipsi, contra = self.getPropertyBiRegion(self.targetRegion)
+            ipsi, contra = self.getPropertyBiRegion(self.targetRegion,somaSide=somaSide)
             if 'bi' in side:
                 if ipsi + contra > thresholdNum:
                     self.nList.append(neuron)
@@ -157,7 +165,7 @@ class ProjectionAna:
         if not neuronList:
             neuronList = self.nList
         subbr = []
-        for neuron in neuronList:
+        for neuron in tqdm(neuronList):
             property_ = self.iondata.getNeuronPropertyByID(
                 neuron['sampleid'], neuron['name']) # neuron in neuronList:
             brproperty=BR.RegionProperty(copy.deepcopy(self.br))
@@ -184,12 +192,20 @@ class ProjectionAna:
         parentbr = []
         for sub in self.subbrUnique_ :
             parentbr.append(self.br.getRegion(id = self.br.getRegion(sub).parentID).name)   
+        regionList = self.subbrUnique_[:]
+        df = pd.DataFrame()
+        df['p'] = parentbr
+        df['s'] = regionList
+        ndf = df.sort_values(by='p',ascending=False,axis = 0)
+        parentbr = list(ndf.pop('p'))
+        regionList = list(ndf.pop('s'))  
+        self.subbrUnique_  = regionList
         self.parentbrUnique = list(set(parentbr))
         self.parentbrUnique.sort(key=parentbr.index)
-        regionList = self.subbrUnique_[:]
         list_ = []
         for ii in range(len(regionList)):
             list_.append([parentbr[ii],regionList[ii]])
+        # breakpoint()
         self.parentbrIpsi = [];      self.parentbrContra = []
         self.regionListIpsi = [];    self.regionListContra = []
         self.regionList_ =[];        self.parentbr_ = []
@@ -200,7 +216,7 @@ class ProjectionAna:
             self.regionListIpsi.append(list__[1]+'-ipsi')
             self.regionListContra.append(list__[1]+'-contra')
             self.regionList_.append(list__[1])
-        
+        print(self.subbrUnique_); print(self.parentbrUnique)
         return self.subbrUnique_, self.parentbrUnique 
 
     def getParentbr(self,subbrUnique_=[]):
@@ -210,9 +226,16 @@ class ProjectionAna:
         parentbr = []
         for sub in subbrUnique_ :
             parentbr.append(self.br.getRegion(id = self.br.getRegion(sub).parentID).name)   
-        self.parentbrUnique = list(set(parentbr))
-        self.parentbrUnique.sort(key=parentbr.index)
         regionList = subbrUnique_[:]
+        df = pd.DataFrame()
+        df['p'] = parentbr
+        df['s'] = regionList
+        ndf = df.sort_values(by='p',ascending=False,axis = 0)
+        parentbr = list(ndf.pop('p'))
+        regionList = list(ndf.pop('s'))  
+        self.subbrUnique_  = regionList
+        self.parentbrUnique = list(set(parentbr))
+        self.parentbrUnique.sort(key=parentbr.index)   
         list_ = []
         for ii in range(len(regionList)):
             list_.append([parentbr[ii],regionList[ii]])
@@ -226,10 +249,10 @@ class ProjectionAna:
             self.regionListIpsi.append(list__[1]+'-ipsi')
             self.regionListContra.append(list__[1]+'-contra')
             self.regionList_.append(list__[1])
-        
+        print(self.parentbrUnique)
         return self.parentbrUnique                   
     
-    def getTargetProperty(self,neuronList = [], prop_ = 'terminal'):
+    def getTargetProperty(self,neuronList = [], prop_ = 'terminal',somaSide='unknown'):
         if not neuronList:
             neuronList = self.nList
         df = pd.DataFrame()
@@ -237,7 +260,7 @@ class ProjectionAna:
             self.setProperty(neuron, prop_)            
             propIpsi = [];    propContra = []
             for regionName in self.regionList_:
-                ipsi, contra = self.getPropertyBiRegion(regionName)
+                ipsi, contra = self.getPropertyBiRegion(regionName,somaSide=somaSide)
                 propIpsi.append(ipsi)
                 propContra.append(contra)
             prop = propIpsi + propContra
@@ -399,7 +422,7 @@ class ProjectionAna:
     def getLatestNeuronList(self):
         return self.nList   
                 
-    def getArborLength(self, neuronList = [], regionName = []):
+    def getArborLength(self, neuronList = [], regionName = [],somaSide='unknown'):
         if not neuronList:
             neuronList = self.nList
         if regionName:
@@ -409,7 +432,7 @@ class ProjectionAna:
         self.arborIpsi = []; self.arborContra = []
         for neuron in neuronList:
             self.setProperty(neuron, prop_ = 'project')
-            ipsi, contra = self.getPropertyBiRegion(brName)
+            ipsi, contra = self.getPropertyBiRegion(brName,somaSide=somaSide)
             self.arborIpsi.append(ipsi)
             self.arborContra.append(contra)
         print('Axo length in:',brName)

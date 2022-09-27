@@ -301,7 +301,7 @@ class HieracyAnalysis():
             return self.process_data(mode=0,min_num=0,iteration=100,vmin=-0.1,vmax=0.1,power=1,if_generate_reward=False,if_update_reward=False,clusters=-1,if_draw=if_draw,save_path=save_path)
 ############################## I am the brother of the beautiful  seperation line! ##################################
 if __name__=="__main__":
-    matplotlib.use('TkAgg')
+    matplotlib.use('Agg')
 #########################very suggested using pre-generated flatten_map, if already generated, just skip this part####################
     flatenPara = joblib.load('../resource/flatenPara.pkl')
     Flatmap.createFlatmap(flatenPara)

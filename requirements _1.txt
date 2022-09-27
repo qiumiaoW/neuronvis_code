@@ -10,3 +10,4 @@ pyopengl
 glfw
 trimesh
 navis
+opencv-python
