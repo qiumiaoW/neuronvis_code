@@ -33,7 +33,7 @@ def createSurfaceGraph():
                             )
         x,y,z=np.where(boundary==1)
         boundaryvert = np.hstack((x.reshape(-1,1),y.reshape(-1,1),z.reshape(-1,1)))
-        verts = mesh.vertices.astype(np.Uint64)
+        verts = mesh.vertices.astype(np.uint64)
         faces = mesh.faces
 
         print('step3: Get superficial part from the surface')
@@ -176,7 +176,7 @@ if __name__=="__main__":
 
     flatenPara=createSurfaceGraph()
 
-    # createFlatmap(flatenPara)
+    createFlatmap(flatenPara)
 
 #In[2] test map2Flatmap
     # p2d = map2Flatmap(flatenPara,np.array([1024,228,3000]))
