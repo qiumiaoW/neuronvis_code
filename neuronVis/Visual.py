@@ -143,7 +143,7 @@ if __name__=="__main__":
 	neurons=iondata.getNeuronListBySampleID('202455')
 	
 	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
-	neuronvis.addNeuronByID('210994','030.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
+	neuronvis.addNeuronByID('220102','030.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
 
 
 	neuronvis.render.run()

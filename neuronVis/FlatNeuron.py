@@ -47,6 +47,9 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,layerlabel=False):
     newedgesv=[]
     minx =99999
     maxx =0
+    for p in neurontree.points:
+        if p.z>5700:
+            p.xyz[2]=11400-p.xyz[2]
     for edge in neurontree.edges:
         # print(index)
         index+=1
@@ -102,10 +105,11 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,layerlabel=False):
         prePoint = None
         for p in edge:
             p2d = Flatmap.map2Flatmap(flatenPara,np.array(p)*2,True)
-            if prePoint is not None:
+            if prePoint is not None and len(p2d)==2:
                 rr,cc = draw.line(int(prePoint[1]),int(prePoint[0]),int(p2d[1]),int(p2d[0]))
                 img[rr,cc] = [0,0,255,255]
-            prePoint =p2d
+            if len(p2d)==2:
+                prePoint =p2d
     io.imshow(img)
     # for edge in neurontree.edges:
     #     points=[]
@@ -124,7 +128,8 @@ if __name__ == '__main__':
 
     fig,ax = plt.subplots(figsize=(11,7))
     
-    neurontree = iondata.getNeuronTreeByID('192106','001.swc')
+    neurontree = iondata.getNeuronTreeByID('210098','004.swc')
 
 
     flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara)
+    plt.savefig('../resource/thsample/flatmap/test.png', format='png', dpi=300)
