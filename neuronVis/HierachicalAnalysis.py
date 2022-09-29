@@ -138,7 +138,7 @@ class HieracyAnalysis():
         Y = []
         for i in X:
             if i.xyz[1] > 5700:
-                Y.append([i.xyz[0],11400-i.xyz[1],i.xyz[2],1])
+                Y.append([i.xyz[0],i.xyz[1],11400-i.xyz[2],1])
             else:
                 Y.append([i.xyz[0],i.xyz[1],i.xyz[2],0])
         Y = np.array(Y)
