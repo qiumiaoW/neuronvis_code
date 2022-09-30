@@ -94,37 +94,18 @@ nList = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side=side,threshol
 # print('Number of neurons:',len(nList),side,regionName)
 
 # In[0-1] swc in TH
-br1= br.getRegion('TH')
-br1.annotation()
-allBr = br1.readdata.astype(np.uint8) 
-# xyz = np.where(allBr == 1)
+re.setRegion(regionName,regionColor)
+allBr = re.getRegionMask()
 
 # In[0-1-1]
-re.setRegion(regionName,regionColor)
 ii = 0
 for neuron in tqdm(neuronList[:]):
     pngName = neuronList_ID[ii]
     tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-    edges = []
-    for edge in tree.edges:
-        if edge.data[0].type == 3:
-            continue
-        edge_ = SwcLoader.Edge()
-        for p in edge.data:
-            x = int(p.x/10); y = int(p.y/10); z = int(p.z/10)
-            if x >= allBr.shape[0] or y >= allBr.shape[1] or z >= allBr.shape[2]:
-                continue
-            if allBr[x,y,z] == 1:
-                edge_.addPoint(p)
-            else:
-                if edge_.data:
-                    edges.append(edge_)
-                edge_ = SwcLoader.Edge()
-        if edge_.data:
-            edges.append(edge_)
+    edges = re.tree2edges(tree,side='bilateral')
     if edges:   
-        re.buildNeuron(edges,somaHide=True)
-        neuronvis = re.renderEdges(lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],
+        re.buildTree(edges,somaHide=True)
+        neuronvis = re.renderTree(lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],
                                    backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[])
         # re.render3D()
         re.save3View(dirName, pngName)
@@ -274,7 +255,7 @@ for tag in tqdm(clusterTag):
                     json.dump(clusterNeuronList, result_file) 
                 neuronvis.addNeuronByList(clusterNeuronList,mirrorToRight=False,color=colormap[colorIndex])                
                 colorIndex = (colorIndex+1) % len(colormap)
-                neuronvis.addRegion(regionName,regionColor)
+                neuronvis.addRegion(regionName,[0.5,0.5,0.5])
                 neuronvis.render.setLineWidth(1)
                 neuronvis.render.setBackgroundColor([1,1,1])
                 neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
@@ -289,7 +270,7 @@ for tag in tqdm(clusterTag):
                 json.dump(clusterNeuronList, result_file)   
             neuronvis.addNeuronByList(clusterNeuronList,mirrorToRight=False,color=colormap[colorIndex])                
             colorIndex = (colorIndex+1) % len(colormap)
-            neuronvis.addRegion(regionName,regionColor)
+            neuronvis.addRegion(regionName,[0.5,0.5,0.5])
             neuronvis.render.setLineWidth(1)
             neuronvis.render.setBackgroundColor([1,1,1])
             neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
@@ -328,36 +309,20 @@ for tag in tqdm(clusterTag):
                 for neuron in tqdm(clusterNeuronList[:]):
                     pngName = neuronList_ID[ii]
                     tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-                    edges = []
-                    for edge in tree.edges:
-                        if edge.data[0].type == 3:
-                            continue
-                        edge_ = SwcLoader.Edge()
-                        for p in edge.data:
-                            x = int(p.x/10); y = int(p.y/10); z = int(p.z/10)
-                            if x >= allBr.shape[0] or y >= allBr.shape[1] or z >= allBr.shape[2]:
-                                continue
-                            if allBr[x,y,z] == 1:
-                                edge_.addPoint(p)
-                            else:
-                                if edge_.data:
-                                    edges.append(edge_)
-                                edge_ = SwcLoader.Edge()
-                        if edge_.data:
-                            edges.append(edge_)
+                    edges = re.tree2edges(tree,side='bilateral')
                     if edges:   
-                        re.buildNeuron(edges,somaHide=True)
-                        neuronvis = re.renderEdges(lineWidth=1,color=colormap[colorIndex],somaColor=[1,1,1],
+                        re.buildTree(edges,somaHide=True)
+                        neuronvis = re.renderTree(lineWidth=1,color=colormap[colorIndex],somaColor=[1,1,1],
                                                    backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
                                
                 colorIndex = (colorIndex+1) % len(colormap)
-                neuronvis.addRegion(regionName,regionColor)
+                neuronvis.addRegion(regionName,[0.9,0.9,0.9])
                 neuronvis.render.setLookAt(eye=(0,-10000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-                neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_dorsal.png').format(tag))
+                neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inBiTH_dorsal.png').format(tag))
                 neuronvis.render.setLookAt(eye=(0,0,-10000),center=(0,0,0),up=(-1,0,0)) # left
-                neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_left.png').format(tag))
+                neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inBiTH_left.png').format(tag))
                 neuronvis.render.setLookAt(eye=(10000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-                neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_posterior.png').format(tag))
+                neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inBiTH_posterior.png').format(tag))
                 neuronvis.clear() 
         else:
             with open((dirName+regionName+'_neuronList_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
@@ -366,36 +331,20 @@ for tag in tqdm(clusterTag):
             for neuron in tqdm(clusterNeuronList[:]):
                 pngName = neuronList_ID[ii]
                 tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-                edges = []
-                for edge in tree.edges:
-                    if edge.data[0].type == 3:
-                        continue
-                    edge_ = SwcLoader.Edge()
-                    for p in edge.data:
-                        x = int(p.x/10); y = int(p.y/10); z = int(p.z/10)
-                        if x >= allBr.shape[0] or y >= allBr.shape[1] or z >= allBr.shape[2]:
-                            continue
-                        if allBr[x,y,z] == 1:
-                            edge_.addPoint(p)
-                        else:
-                            if edge_.data:
-                                edges.append(edge_)
-                            edge_ = SwcLoader.Edge()
-                    if edge_.data:
-                        edges.append(edge_)
+                edges = re.tree2edges(tree,side='bilateral')
                 if edges:   
-                    re.buildNeuron(edges,somaHide=True)
-                    neuronvis = re.renderEdges(lineWidth=1,color=colormap[colorIndex],somaColor=[1,1,1],
+                    re.buildTree(edges,somaHide=True)
+                    neuronvis = re.renderTree(lineWidth=1,color=colormap[colorIndex],somaColor=[1,1,1],
                                                backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
                            
             colorIndex = (colorIndex+1) % len(colormap)
-            neuronvis.addRegion(regionName,regionColor)
+            neuronvis.addRegion(regionName,[0.9,0.9,0.9])
             neuronvis.render.setLookAt(eye=(0,-10000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-            neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_dorsal.png').format(tag))
+            neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inBiTH_dorsal.png').format(tag))
             neuronvis.render.setLookAt(eye=(0,0,-10000),center=(0,0,0),up=(-1,0,0)) # left
-            neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_left.png').format(tag))
+            neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inBiTH_left.png').format(tag))
             neuronvis.render.setLookAt(eye=(10000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-            neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_posterior.png').format(tag))
+            neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inBiTH_posterior.png').format(tag))
             neuronvis.clear() 
             jj += 1
             break
