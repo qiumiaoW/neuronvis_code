@@ -26,8 +26,11 @@ import seaborn as sns
 from scipy.cluster import hierarchy
 from matplotlib.patches import Patch
 import json
+import SwcLoader
+import RenderEdges
 
 
+re = RenderEdges.RenderEdges()
 iondata = IONData.IONData()
 br = BR.BrainRegion()
 br.praseJson()
@@ -53,7 +56,6 @@ dirName = '../resource/spinalcord2TH_cluster/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)    
 # In[0]
-cutTree = 7
 prop_ =  'project'
 regionName = 'TH'
 regionColor = [1,0.5,1]
@@ -91,6 +93,45 @@ nList = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side=side,threshol
 #     ii += 1
 # print('Number of neurons:',len(nList),side,regionName)
 
+# In[0-1] swc in TH
+br1= br.getRegion('TH')
+br1.annotation()
+allBr = br1.readdata.astype(np.uint8) 
+# xyz = np.where(allBr == 1)
+
+# In[0-1-1]
+re.setRegion(regionName,regionColor)
+ii = 0
+for neuron in tqdm(neuronList[:]):
+    pngName = neuronList_ID[ii]
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    edges = []
+    for edge in tree.edges:
+        if edge.data[0].type == 3:
+            continue
+        edge_ = SwcLoader.Edge()
+        for p in edge.data:
+            x = int(p.x/10); y = int(p.y/10); z = int(p.z/10)
+            if x >= allBr.shape[0] or y >= allBr.shape[1] or z >= allBr.shape[2]:
+                continue
+            if allBr[x,y,z] == 1:
+                edge_.addPoint(p)
+            else:
+                if edge_.data:
+                    edges.append(edge_)
+                edge_ = SwcLoader.Edge()
+        if edge_.data:
+            edges.append(edge_)
+    if edges:   
+        re.buildNeuron(edges,somaHide=True)
+        neuronvis = re.renderEdges(lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],
+                                   backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[])
+        # re.render3D()
+        re.save3View(dirName, pngName)
+        neuronvis.render.closeWindow()
+    ii += 1              
+    
+
 # In[1] show single neuron
 neuronvis = nv.neuronVis((800,600))
 neuronvis.addRegion(regionName,regionColor)
@@ -117,10 +158,11 @@ for neuron in tqdm(neuronList[:]):
 neuronvis.render.closeWindow()
 
 # In[2]
-pa.getTargetRegion(neuronList=nList, st_level=9,root='TH')
+pa.getTargetRegion(neuronList=nList, st_level=8,root='TH')
 df = pa.getTargetProperty(neuronList=nList, prop_=prop_,somaSide='right')  
 
 # In[2-1]
+cutTree = 14
 ndf=(np.log2(df/1000+1))
 # ndf = copy.deepcopy(df)
 ndf['Parent'] = pa.parentbrIpsi + pa.parentbrContra
@@ -179,7 +221,7 @@ print(clusterTag)
 cluster_ = dfT.pop("Cluster")
 
 # In[2-3]
-lut1 = dict(zip(parent_.unique(), sns.color_palette("tab10",len(pa.parentbrUnique))*2))
+lut1 = dict(zip(parent_.unique(), sns.color_palette("tab20",len(pa.parentbrUnique))*2))
 c_parent = parent_.map(lut1)
 # c_cent = (len(clusterTag)+3)//2
 # cc = sns.diverging_palette(10,100, s=80, l=30, n=len(clusterTag)+3)
@@ -193,7 +235,7 @@ g = sns.clustermap(nndf, fmt="d", metric='euclidean', method='ward', cmap='plasm
                    col_colors=c_cluster, row_colors=c_parent)
 
 species = pd.Series(data = c_parent)
-lut = dict(zip(pd.Series(parent_).unique(), species.unique()))
+lut = dict(zip(pd.Series(pa.parentbrUnique).unique(), species.unique()))
 handles = [Patch(facecolor=lut[Key]) for Key in lut]
 plt.legend(handles, lut, title='Parent',
            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
@@ -207,6 +249,7 @@ plt.legend(handles, lut, title='Cluster',
             bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 fig = g.fig
 fig.savefig(dirName+regionName+'clusterHeatmap_clusterLegend.pdf',format='pdf')
+
 
 # In[6] show neuron
 clusterSorted = cluster_.sort_values()
@@ -260,51 +303,148 @@ for tag in tqdm(clusterTag):
             break
 neuronvis.render.closeWindow()
 
+# In[6-1] show neuron in TH
+clusterSorted = cluster_.sort_values()
+neuronvis = nv.neuronVis((800,600))
+colorIndex = 0
+# colormap = [ [(0.7, 0, 0)], [(0, 0.7, 0)], [(0, 0, 0.7)],
+#     [(0.7,0.7, 0)], [(0, 0.7, 0.7)], [(0.7, 0, 0.7)], [(0.3, 0.3, 0.3)] ]
+jj = 0
+for tag in tqdm(clusterTag):
+    clusterNeuronList =[]
+    for ii in tqdm(range(jj,len(clusterSorted))):
+        print(ii)
+        if clusterSorted[ii] == tag:
+            sampleid, name = clusterSorted.index[ii].split('-')
+            temp = {}
+            temp['sampleid'] = sampleid
+            temp['name'] = name
+            clusterNeuronList.append(temp)
+            jj = ii
+            if ii == len(clusterSorted)-1:
+                with open((dirName+regionName+'_neuronList_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
+                    json.dump(clusterNeuronList, result_file) 
+                re.setRegion(regionName=[], regionColor=[])
+                for neuron in tqdm(clusterNeuronList[:]):
+                    pngName = neuronList_ID[ii]
+                    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+                    edges = []
+                    for edge in tree.edges:
+                        if edge.data[0].type == 3:
+                            continue
+                        edge_ = SwcLoader.Edge()
+                        for p in edge.data:
+                            x = int(p.x/10); y = int(p.y/10); z = int(p.z/10)
+                            if x >= allBr.shape[0] or y >= allBr.shape[1] or z >= allBr.shape[2]:
+                                continue
+                            if allBr[x,y,z] == 1:
+                                edge_.addPoint(p)
+                            else:
+                                if edge_.data:
+                                    edges.append(edge_)
+                                edge_ = SwcLoader.Edge()
+                        if edge_.data:
+                            edges.append(edge_)
+                    if edges:   
+                        re.buildNeuron(edges,somaHide=True)
+                        neuronvis = re.renderEdges(lineWidth=1,color=colormap[colorIndex],somaColor=[1,1,1],
+                                                   backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
+                               
+                colorIndex = (colorIndex+1) % len(colormap)
+                neuronvis.addRegion(regionName,regionColor)
+                neuronvis.render.setLookAt(eye=(0,-10000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+                neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_dorsal.png').format(tag))
+                neuronvis.render.setLookAt(eye=(0,0,-10000),center=(0,0,0),up=(-1,0,0)) # left
+                neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_left.png').format(tag))
+                neuronvis.render.setLookAt(eye=(10000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+                neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_posterior.png').format(tag))
+                neuronvis.clear() 
+        else:
+            with open((dirName+regionName+'_neuronList_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
+                json.dump(clusterNeuronList, result_file) 
+            re.setRegion(regionName=[], regionColor=[])  
+            for neuron in tqdm(clusterNeuronList[:]):
+                pngName = neuronList_ID[ii]
+                tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+                edges = []
+                for edge in tree.edges:
+                    if edge.data[0].type == 3:
+                        continue
+                    edge_ = SwcLoader.Edge()
+                    for p in edge.data:
+                        x = int(p.x/10); y = int(p.y/10); z = int(p.z/10)
+                        if x >= allBr.shape[0] or y >= allBr.shape[1] or z >= allBr.shape[2]:
+                            continue
+                        if allBr[x,y,z] == 1:
+                            edge_.addPoint(p)
+                        else:
+                            if edge_.data:
+                                edges.append(edge_)
+                            edge_ = SwcLoader.Edge()
+                    if edge_.data:
+                        edges.append(edge_)
+                if edges:   
+                    re.buildNeuron(edges,somaHide=True)
+                    neuronvis = re.renderEdges(lineWidth=1,color=colormap[colorIndex],somaColor=[1,1,1],
+                                               backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
+                           
+            colorIndex = (colorIndex+1) % len(colormap)
+            neuronvis.addRegion(regionName,regionColor)
+            neuronvis.render.setLookAt(eye=(0,-10000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+            neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_dorsal.png').format(tag))
+            neuronvis.render.setLookAt(eye=(0,0,-10000),center=(0,0,0),up=(-1,0,0)) # left
+            neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_left.png').format(tag))
+            neuronvis.render.setLookAt(eye=(10000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+            neuronvis.render.savepng((dirName+regionName+'_cluster_{:0>3d}_inTH_posterior.png').format(tag))
+            neuronvis.clear() 
+            jj += 1
+            break
+neuronvis.render.closeWindow()
+
 # In[7] terminal distribution
-pa.getParentbr(subbrUnique_=sub)
-dfAllMean = pd.DataFrame()
+# pa.getParentbr(subbrUnique_=sub)
+# clusterTag = [0,1,2,3,4,5]
+dfAllMean1 = pd.DataFrame()
 for tag in clusterTag:
     with open((dirName+regionName+'_neuronList_cluster_{:0>3d}.json').format(tag), 'r') as result_file:
         neuronList_ = json.load(result_file)   
         print(len(neuronList_))
-    df = pa.getTargetProperty(neuronList=neuronList_, prop_='terminal')  
+    df1 = pa.getTargetProperty(neuronList=neuronList_, prop_='terminal')  
     name_ = 'dfCluster '+'{:0>2d}'.format(tag)
-    locals()[name_] = df   
-    dfMean = np.mean(df,axis=1)
+    locals()[name_] = df1   
+    dfMean = np.mean(df1,axis=1)
     dfMean = pd.DataFrame(dfMean)
     dfMean.columns = [name_[2:]]
-    dfAllMean[name_[2:]] = dfMean[name_[2:]]
-dfAllMean['Parent'] = pa.parentbrIpsi + pa.parentbrContra
+    dfAllMean1[name_[2:]] = dfMean[name_[2:]]
+dfAllMean1['Parent'] = pa.parentbrIpsi + pa.parentbrContra
+dfAllMean = dfAllMean1.iloc[::-1]
 parent_ = dfAllMean.pop('Parent')
 
 # In[7-1]
 fig = plt.figure(figsize=[6,8])
 ax = plt.axes((0.2,0.1,0.6,0.88))
-scatter_ = ax.scatter([range(dfAllMean.shape[1])]*dfAllMean.shape[0],[range(dfAllMean.shape[0])]*dfAllMean.shape[1],
-                 s = dfAllMean.T[dfAllMean.T>1].fillna(0))
+scatter_ = ax.scatter(np.asarray([range(dfAllMean.shape[1])]*dfAllMean.shape[0]),
+                      np.asarray([range(dfAllMean.shape[0])]*dfAllMean.shape[1]).T,
+                      s = dfAllMean[dfAllMean>1].fillna(0))
 
 plt.xticks(ticks=range(dfAllMean.shape[1]),labels=dfAllMean.columns,rotation=30)
 plt.yticks(ticks=range(dfAllMean.shape[0]),labels=dfAllMean.index)
 plt.xlim([0-0.5,dfAllMean.shape[1]-0.5])
 plt.ylim([0-1,dfAllMean.shape[0]])
-#kw = dict(prop="sizes", num=5)
-ax.legend(*scatter_.legend_elements("sizes",4), loc="upper right", title="Terminal number") #!!!!!!!!!!
-# labels = {0:min(scatter_._sizes),1:max(scatter_._sizes)}
-# handles = [Patch(size=labels[Key]) for Key in labels]
-# ax.legend(handles,labels, loc="upper right", title="Terminal number")
 ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2-0.5,dfAllMean.shape[0]/2-0.5],'--')
 
 # In[7-2] br shade
 layerName = []
-for ln in pa.parentbrUnique:
-    layerName.append(ln+'-ipsi')
-for ln in pa.parentbrUnique:
+for ln in pa.parentbrUnique[::-1]:
     layerName.append(ln+'-contra')
-layerName_ = pa.parentbrIpsi + pa.parentbrContra
+for ln in pa.parentbrUnique[::-1]:
+    layerName.append(ln+'-ipsi')
+# layerName_ = pa.parentbrIpsi + pa.parentbrContra
+layerName_ = list(parent_)
 fontsize = 10
 ii = 0
 ymin = 0 - 0.5
-tx = ax.get_xlim()[1]*1.01
+tx = ax.get_xlim()[1]*1.02
 
 for ln in layerName[:len(pa.parentbrUnique)]:
     layer = layerName_.index(ln)+layerName_.count(ln)-1+0.5
@@ -331,5 +471,7 @@ for ln in layerName[len(pa.parentbrUnique):]:
         ax.text(tx, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
     ymin = ymax
     ii += 1
-plt.savefig(dirName+regionName+'_terminalNum_scatter.pdf',format='pdf')
-plt.savefig(dirName+regionName+'_terminalNum_scatter.png')
+
+# ax.legend(*scatter_.legend_elements("sizes",5), loc="upper right", title="Terminal number") #!!!!!!!!!!
+# plt.savefig(dirName+regionName+'_terminalNum_scatter.pdf',format='pdf')
+# plt.savefig(dirName+regionName+'_terminalNum_scatter.png')

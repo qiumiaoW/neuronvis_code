@@ -178,8 +178,8 @@ class ProjectionAna:
                 continue
             while self.br.getRegion(sub).st_level > st_level:
                 sub = self.br.getRegion(id = self.br.getRegion(sub).parentID).name    
-            if self.br.getRegion(sub).st_level < st_level:
-                continue
+            # if self.br.getRegion(sub).st_level < st_level:
+            #     continue
             # print(sub,self.br.getRegion(sub).st_level,self.br.getRegion(id = self.br.getRegion(sub).parentID).name )
             # if 'root' not in root:
             sub_ = copy.deepcopy(sub)
