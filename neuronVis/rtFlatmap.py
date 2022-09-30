@@ -93,9 +93,9 @@ def map2Flatmap(flatenPara,point,findNearest=False):
     index = np.where((verts == point).all(axis=1))[0]
     
     if index.size<1:
-        print("not in boundary")
+        # print("not in boundary")
         if not findNearest:
-            return 
+            return
         else:
             dist = np.sum((verts-point)**2,axis=1)
             iVertex = np.argmin(dist)
@@ -107,7 +107,7 @@ def map2Flatmap(flatenPara,point,findNearest=False):
     tmpRow=verts[iVertex,0]
     tmpCol=verts[iVertex,1]
     tmpSlice=verts[iVertex,2]
-    d = np.sqrt((anchor_center[0] - tmpRow)**2 + (anchor_center[2] - tmpSlice)**2);
+    d = np.sqrt((anchor_center[0] - tmpRow)**2 + (anchor_center[1] - tmpCol)**2);
     p2d=[]
     if d == 0:
         p2d= [400, 400]
@@ -115,7 +115,7 @@ def map2Flatmap(flatenPara,point,findNearest=False):
     # print(iVertex)
     if iVertex not in length or length[iVertex] > 1000:
         return p2d
-    tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
+    tmpCoordinate = [length[iVertex]/d*(tmpCol-anchor_center[1]), length[iVertex]/d*(tmpRow -anchor_center[0])]
     p2d = [tmpCoordinate[0] + 400, tmpCoordinate[1] + 400]
     return p2d
  
@@ -145,10 +145,7 @@ def createFlatmap(flatenPara):
         # print(iVertex)
         if iVertex not in length or length[iVertex] > 1000:
             continue;
-        dx = np.sqrt((anchor_center[2] - tmpSlice)**2 + (anchor_center[1] - tmpCol)**2);
-
         tmpCoordinate = [length[iVertex]/d*(tmpCol-anchor_center[1]), length[iVertex]/d*(tmpRow -anchor_center[0])]
-
 
         coordinate_flatmap[iVertex, :] = [tmpCoordinate[0] + 400, tmpCoordinate[1] + 400]
         # print(tmpRow,tmpCol,tmpSlice)

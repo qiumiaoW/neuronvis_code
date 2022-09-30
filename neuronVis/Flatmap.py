@@ -93,7 +93,7 @@ def map2Flatmap(flatenPara,point,findNearest=False):
     index = np.where((verts == point).all(axis=1))[0]
     
     if index.size<1:
-        print("not in boundary")
+        # print("not in boundary")
         if not findNearest:
             return 
         else:
