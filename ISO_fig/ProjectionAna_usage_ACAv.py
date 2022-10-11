@@ -33,7 +33,6 @@ pa = PA.ProjectionAna()
 # regionNameColor = ['SS',[0,0,1]]
 regionNameColor_s = pa.setSourceRegion('ACA',color = [0, 1, 0])
 regionNameColor_t = pa.setTargetRegion('CP',color = [1, 0, 1])
-regionNameColor_t = pa.setTargetRegion('ACA',color = [1, 0, 1])
 # In[0]
 # AP2x[-1000*float(p['B'])+5472], DV2y[1000*float(p['D'])], ML2z[float(p['L'])*1000+5700]
 lim = [[-1000*float(1.4)+5472,0,0],[-1000*float(1.0)+5472,8000,11400]] # [[0,0,0],[13200,8000,11400]]
@@ -41,7 +40,8 @@ neuronList = pa.getNeuronList(prop_='project',checkSwc=False,side='bilateral',th
 neuronList1 = pa.getNeuronList(prop_='terminal',checkSwc=False,side='onlybilateral',thresholdNum=0,somaLim=lim)
 neuronList2 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='onlyipsi',thresholdNum=0,somaLim=lim)
 neuronList3 = pa.getNeuronList(prop_='terminal',checkSwc=False,side='onlycontra',thresholdNum=0,somaLim=lim)
-neuronList4 = pa.getNeuronList(neuronList=neuronList,prop_='project',checkSwc=False,side='onlybi',thresholdNum=0,somaLim=lim)
+regionNameColor_t = pa.setTargetRegion('ACA',color = [1, 0, 1])
+neuronList4 = pa.getNeuronList(neuronList=neuronList,prop_='project',checkSwc=False,side='contra',thresholdNum=0,somaLim=lim)
 # regionNameColor_t = pa.setTargetRegion('ACAd',color = [1, 0, 1])
 # neuronList2 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='contra',thresholdNum=0,somaLim=lim)
 
@@ -75,12 +75,12 @@ fig = g.fig
 
 # In[3] get depth    
 somaPoint, somaRegion = pa.getSomaPosition(neuronList2)
-endP_STR= pa.getEndPosition(regionName='STR',neuronList=neuronList2)
-endP_ACAd= pa.getEndPosition(regionName='ACAd',neuronList=neuronList2)
+endP_STR= pa.getEndPosition(regionName='CP',neuronList=neuronList4_3)
+endP_ACAd= pa.getEndPosition(regionName='ACA',neuronList=neuronList4_3)
 # endP= pa.getEndPosition(regionName='root',neuronList=neuronList)
-somaPoint1,_ = pa.getSomaPosition(neuronList1)
-somaPoint2,_ = pa.getSomaPosition(neuronList2)
-somaPoint3,_ = pa.getSomaPosition(neuronList3)
+somaPoint1,_ = pa.getSomaPosition(neuronList4_1)
+somaPoint2,_ = pa.getSomaPosition(neuronList4_2)
+somaPoint3,_ = pa.getSomaPosition(neuronList4_3)
 # In[4]
 nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
 average_template = nrrdContext[0]
@@ -123,11 +123,11 @@ for AP in APList:
     # ax = fig.add_subplot(4, 2, ii) 
     ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
     if xyz1_ != []:
-        plt.scatter(np.asarray(xyz1_)[:,2],np.asarray(xyz1_)[:,1],s=2,c=[1,0,1],marker=',',zorder=2)
+        plt.scatter(np.asarray(xyz1_)[:,2],np.asarray(xyz1_)[:,1],s=2,c=[(0.7,0,0)],marker=',',zorder=1)
     if xyz2_ != []:
-        plt.scatter(np.asarray(xyz2_)[:,2],np.asarray(xyz2_)[:,1],s=2,c=[0,1,0],marker=',',zorder=1)
+        plt.scatter(np.asarray(xyz2_)[:,2],np.asarray(xyz2_)[:,1],s=2,c=[(0,0.7,0)],marker=',',zorder=2)
     if xyz3_ != []:
-        plt.scatter(np.asarray(xyz3_)[:,2],np.asarray(xyz3_)[:,1],s=2,c=[0,0,1],marker=',',zorder=3)       
+        plt.scatter(np.asarray(xyz3_)[:,2],np.asarray(xyz3_)[:,1],s=2,c=[(0,0,0.7)],marker=',',zorder=3)       
 
     plt.box(on=False)
     plt.xticks(ticks=[])
@@ -135,7 +135,7 @@ for AP in APList:
     plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
     ii += 1
     # fig.savefig(dirName+'slice_AP_{:.2f}_mm.pdf'.format(AP),format='pdf')
-    fig.savefig(dirName+'slice_AP_{:.2f}_mm.png'.format(AP))
+    fig.savefig(dirName+'slice_AP_{:.2f}_mm_1.png'.format(AP))
 # In[4-1]
 xyz = []
 for points in endP_STR:
@@ -150,15 +150,15 @@ for points in endP_ACAd:
 #     for p in points:
 #         xyz.append(list(np.asarray(p.xyz)/10))
 xyz2 = []
-for p in somaPoint:
+for p in somaPoint3:
     xyz2.append(list(np.asarray(p.xyz)/10))
 # with open(dirName+'endXYZ_'+regionNameColor[0]+'.pkl','wb') as f:
 #     pickle.dump(xyz, f)
-APList = [1.94, 1.54,1.34, 1.18, 0.98, 0.62, 0.14, -0.22, -0.58, -0.94, -1.34, -1.7, -2.06, -2.3] # in mm
+APList = [1.94, 1.54,1.34, 1.18, 0.98, 0.62, 0.14, -0.22, -0.58, -0.94] # in mm
 # APList = np.asarray(range(-15,8))*0.5# in mm
 # fig = plt.figure(figsize=(1.5, 3), dpi=300)
 ii = 1
-for AP in APList:
+for AP in APList[:]:
     x = int( (-1000*AP + 5472)/10 )
     slice_ = average_template[x,:,:]
     xyz_ = []
@@ -180,11 +180,11 @@ for AP in APList:
     # ax = fig.add_subplot(4, 2, ii) 
     ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
     if xyz_ != []:
-        plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=[1,0,1],marker=',',zorder=1)
+        plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=[(1,0,1)],marker=',',zorder=1)
     if xyz1_ != []:
-        plt.scatter(np.asarray(xyz1_)[:,2],np.asarray(xyz1_)[:,1],s=2,c=[0,1,0],marker=',',zorder=2)
+        plt.scatter(np.asarray(xyz1_)[:,2],np.asarray(xyz1_)[:,1],s=2,c=[(1,0,1)],marker=',',zorder=2)
     if xyz2_ != []:
-        plt.scatter(np.asarray(xyz2_)[:,2],np.asarray(xyz2_)[:,1],s=2,c=[1,1,1],marker=',',zorder=3)       
+        plt.scatter(np.asarray(xyz2_)[:,2],np.asarray(xyz2_)[:,1],s=2,c=[(1,1,1)],marker=',',zorder=3)       
 
     plt.box(on=False)
     plt.xticks(ticks=[])
@@ -195,8 +195,9 @@ for AP in APList:
     fig.savefig(dirName+'slice_AP_{:.2f}_mm_2.png'.format(AP))
 
 # In[5]
+tag = 2
 pa.getParentbr(['CP','ACA','grey'])
-df = pa.getTargetProperty(neuronList=neuronList4,prop_='project')
+df = pa.getTargetProperty(neuronList=neuronList4_3,prop_='project')
 ndf = df.loc[:,~(df==0).all(axis=0)]
 ndf = (np.log2(ndf+1))
 # total_ = ndf.T['grey-ipsi']+ndf.T['grey-contra']
@@ -205,9 +206,9 @@ neuronIDList = list(ndf)
 # nndf = ndf.drop('ACA-ipsi', axis=0)
 
 # In[5-1]
-fig = plt.figure()
-ax = plt.axes(projection='3d')
-ax.scatter3D(ndf.T['ACA-contra'],ndf.T['CP-ipsi'],ndf.T['CP-contra'])
+# fig = plt.figure()
+# ax = plt.axes(projection='3d')
+ax.scatter3D(ndf.T['ACA-contra'],ndf.T['CP-ipsi'],ndf.T['CP-contra'],c=colormap[tag])
 ax.set_xlabel('ACA-contra')
 ax.set_ylabel('CP-ipsi')
 ax.set_zlabel('CP-contra')
@@ -219,21 +220,25 @@ neuronList4_2 = pa.getNeuronList(neuronList=neuronList4,prop_='project',checkSwc
 neuronList4_3 = pa.getNeuronList(neuronList=neuronList4,prop_='project',checkSwc=False,side='onlycontra',thresholdNum=0,somaLim=lim)
 
 # In[6-1]
-tag = 1
+colormap = [ [(0.7, 0, 0)], [(0, 0.7, 0)], [(0, 0, 0.7)],
+    [(0.7,0.7, 0)], [(0, 0.7, 0.7)], [(0.7, 0, 0.7)], [(0.3, 0.3, 0.3)] ]
 neuronvis = nv.neuronVis((800,600))
-neuronvis.addNeuronByList(neuronList4_1,mirrorToRight=True,color=[0.7,0,0.7])            
-neuronvis.addRegion('ACA',[0.5,0.5,0.5])
-neuronvis.addRegion('CP',[0.5,0.5,0.5])
+# In[6-2]
+tag = 0
+neuronList_ = neuronList4_1
+neuronvis.addNeuronByList(neuronList_,mirrorToRight=True,color=colormap[tag],somaColor=[(0,0.7,0.7)])            
+neuronvis.addRegion('ACA',[(0,0,0)])
+neuronvis.addRegion('CP',[(0,0,0)])
 neuronvis.render.setLineWidth(1)
 neuronvis.render.setBackgroundColor([1,1,1])
 neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-neuronvis.render.savepng((dirName+'cluster_{:0>3d}_dorsal.png').format(tag))
+neuronvis.render.savepng((dirName+'cluster_{:0>3d}_num{:0>3d}_dorsal.png').format(tag,len(neuronList_)))
 neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-neuronvis.render.savepng((dirName+'cluster_{:0>3d}_left.png').format(tag))
+neuronvis.render.savepng((dirName+'cluster_{:0>3d}_num{:0>3d}_left.png').format(tag,len(neuronList_)))
 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-neuronvis.render.savepng((dirName+'cluster_{:0>3d}_posterior.png').format(tag))
+neuronvis.render.savepng((dirName+'cluster_{:0>3d}_num{:0>3d}_posterior.png').format(tag,len(neuronList_)))
 neuronvis.clear() 
 
-
+# neuronvis.render.closeWindow()
 
 

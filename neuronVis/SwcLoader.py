@@ -54,7 +54,7 @@ class NeuronTree:
         self.terminals=[]
         self.swc={}
         self.xyz=[]
-        self.somaRadius=10
+        self.somaRadius=100
         self.somaHide=False
         self.axonHide=False
         self.dendriteHide=False
