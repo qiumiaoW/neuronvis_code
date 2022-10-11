@@ -28,6 +28,7 @@ from matplotlib.patches import Patch
 import json
 import SwcLoader
 import RenderEdges
+import NeuronProcess 
 
 
 re = RenderEdges.RenderEdges()
@@ -36,6 +37,7 @@ br = BR.BrainRegion()
 br.praseJson()
 pa = PA.ProjectionAna()
 
+# In[0-0]
 f = "../spinal_fig/neuronlist_manual_438.csv"
 neuronList_ID = list(pd.read_csv(f)['ID'])
 neuronList = []
@@ -45,9 +47,10 @@ for n in neuronList_ID:
     neuronid = {}
     neuronid['sampleid'] = n[:6]
     neuronid['name'] = n[6:]
-    if '210728' in neuronid['sampleid']:
-        popID.append(ii)
-        continue
+    # if '210728' in neuronid['sampleid']:
+    #     popID.append(ii)
+    #     ii += 1
+    #     continue
     neuronList.append(neuronid)
     ii += 1
     
@@ -57,43 +60,14 @@ if not os.path.exists(dirName):
     os.mkdir(dirName)    
 # In[0]
 prop_ =  'project'
-regionName = 'TH'
+regionName = 'VP'
 regionColor = [1,0.5,1]
-side = 'bilateral'#'bilateral'
+side = 'contra'#'bilateral'
 thresholdNum = 0
 pa.setTargetRegion(regionName=regionName,color=regionColor)
 nList = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side=side,thresholdNum=thresholdNum,prop_=prop_,somaSide='right')
 
-# nList = []
-# nList_ID = []
-# ii = 0
-# for neuron in tqdm(neuronList):
-#     property_ = iondata.getNeuronPropertyByID(
-#         neuron['sampleid'], neuron['name'])
-#     brpropertyLeft = BR.RegionProperty(copy.deepcopy(br))
-#     brpropertyRight = BR.RegionProperty(copy.deepcopy(br))
-#     brpropertyLeft.setProperty(property_[prop_+'leftregion'])
-#     brpropertyRight.setProperty(property_[prop_+'rightregion'])
-#     leftSum = brpropertyLeft.getSumProperty(regionName)
-#     rightSum = brpropertyRight.getSumProperty(regionName)
-#     ipsi = rightSum
-#     contra = leftSum
-#     if 'bi' in side:
-#         if ipsi + contra > thresholdNum:
-#             nList.append(neuron)
-#             nList_ID.append(neuronList_ID[ii])
-#     elif 'ip' in side:
-#         if ipsi > thresholdNum:
-#             nList.append(neuron)
-#             nList_ID.append(neuronList_ID[ii])
-#     elif 'co' in side:
-#         if contra > thresholdNum:
-#             nList.append(neuron)
-#             nList_ID.append(neuronList_ID[ii])
-#     ii += 1
-# print('Number of neurons:',len(nList),side,regionName)
-
-# In[0-1] swc in TH
+# In[0-1] show axon in TH
 re.setRegion(regionName,regionColor)
 allBr = re.getRegionMask()
 
@@ -138,7 +112,7 @@ for neuron in tqdm(neuronList[:]):
     
 neuronvis.render.closeWindow()
 
-# In[2]
+# In[2] cluster in TH
 pa.getTargetRegion(neuronList=nList, st_level=8,root='TH')
 df = pa.getTargetProperty(neuronList=nList, prop_=prop_,somaSide='right')  
 
@@ -232,7 +206,7 @@ fig = g.fig
 fig.savefig(dirName+regionName+'clusterHeatmap_clusterLegend.pdf',format='pdf')
 
 
-# In[6] show neuron
+# In[3] show clustered neuron
 clusterSorted = cluster_.sort_values()
 neuronvis = nv.neuronVis((800,600))
 colorIndex = 0
@@ -284,7 +258,7 @@ for tag in tqdm(clusterTag):
             break
 neuronvis.render.closeWindow()
 
-# In[6-1] show neuron in TH
+# In[3-1] show clustered neuron in TH
 clusterSorted = cluster_.sort_values()
 neuronvis = nv.neuronVis((800,600))
 colorIndex = 0
@@ -350,7 +324,7 @@ for tag in tqdm(clusterTag):
             break
 neuronvis.render.closeWindow()
 
-# In[7] terminal distribution
+# In[4] terminal distribution
 # pa.getParentbr(subbrUnique_=sub)
 # clusterTag = [0,1,2,3,4,5]
 dfAllMean1 = pd.DataFrame()
@@ -369,7 +343,7 @@ dfAllMean1['Parent'] = pa.parentbrIpsi + pa.parentbrContra
 dfAllMean = dfAllMean1.iloc[::-1]
 parent_ = dfAllMean.pop('Parent')
 
-# In[7-1]
+# In[4-1]
 fig = plt.figure(figsize=[6,8])
 ax = plt.axes((0.2,0.1,0.6,0.88))
 scatter_ = ax.scatter(np.asarray([range(dfAllMean.shape[1])]*dfAllMean.shape[0]),
@@ -382,7 +356,7 @@ plt.xlim([0-0.5,dfAllMean.shape[1]-0.5])
 plt.ylim([0-1,dfAllMean.shape[0]])
 ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2-0.5,dfAllMean.shape[0]/2-0.5],'--')
 
-# In[7-2] br shade
+# In[4-2] br shade
 layerName = []
 for ln in pa.parentbrUnique[::-1]:
     layerName.append(ln+'-contra')
@@ -424,3 +398,27 @@ for ln in layerName[len(pa.parentbrUnique):]:
 # ax.legend(*scatter_.legend_elements("sizes",5), loc="upper right", title="Terminal number") #!!!!!!!!!!
 # plt.savefig(dirName+regionName+'_terminalNum_scatter.pdf',format='pdf')
 # plt.savefig(dirName+regionName+'_terminalNum_scatter.png')
+
+# In[5] get occupy volume in TH
+# regionName = 'VP'
+br1= br.getRegion(regionName)
+occupyVolume = []
+pointNum = []
+for neuron in tqdm(nList):
+    neuronTree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    newNeuronTree = NeuronProcess.UpSampleFromNeuronTree(neuronTree,space=10)
+    v,num,_ = NeuronProcess.getOccupyVolume(newNeuronTree,br1,occupyRange=20,ipsi=False,somaSide='right')
+    occupyVolume.append(v)
+    pointNum.append(num)
+    
+# In[5-1]
+data = pd.DataFrame(occupyVolume, columns=['volume'])
+fig = plt.figure()
+ax1 = fig.add_subplot(1, 1, 1)  
+ax1 = sns.kdeplot(data=data,x='volume')
+ax1.set_xlabel("Volume ($\mu$m$^3$)")  
+ax1.set_xlim([0,0.4*1e8])
+# ax1.invert_yaxis()    
+ax1.set_title('Axon in '+regionName)
+plt.savefig(dirName+regionName+'_occupy_Volume.pdf',format='pdf')
+plt.savefig(dirName+regionName+'_occupy_Volume.png')

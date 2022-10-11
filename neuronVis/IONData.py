@@ -61,6 +61,8 @@ class IONData:
                 else:
                     property_ = IONData.getNeuronPropertyByID( self,
                         neuron['sampleid'], neuron['name']) # neuron in neuronList:
+                    if not property_:
+                        continue
                     rootxyz = property_['somapoint']
                     if somaLim: # somaLim = [[0,0,0],[13200,8000,11400]]
                         if rootxyz[0] < somaLim[0][0] or rootxyz[0] > somaLim[1][0] \
@@ -90,7 +92,10 @@ class IONData:
                 # print('exist ',pathstr+neuronid+'.json')
                 swccontext=f.read()
                 f.close()
-                return json.loads(swccontext)
+                if swccontext:
+                    return json.loads(swccontext)
+                else:
+                    return None
         else:
             Path(pathstr).mkdir(parents=True, exist_ok=True)
             url='http://'+self.ip+'/neuronbrowser/api/user/neuronProperty?sampleid='+sampleid+'&&neuronid='+neuronid
@@ -107,7 +112,10 @@ class IONData:
                 swccontext = codecs.decode(swccontext,'unicode_escape')
                 f.write(swccontext)
                 f.close()
-                return json.loads(swccontext)
+                if swccontext:
+                    return json.loads(swccontext)
+                else:
+                    return None
         pass
     def getPropertiesDF(self,neurons,savetocsv=False):
         propertyJson={}
