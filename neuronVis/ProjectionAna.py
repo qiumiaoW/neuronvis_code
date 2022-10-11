@@ -149,15 +149,27 @@ class ProjectionAna:
         for neuron in tqdm(neuronList):
             self.setProperty(neuron, prop_)
             ipsi, contra = self.getPropertyBiRegion(self.targetRegion,somaSide=somaSide)
-            if 'bi' in side:
-                if ipsi + contra > thresholdNum:
-                    self.nList.append(neuron)
-            elif 'ip' in side:
-                if ipsi > thresholdNum:
-                    self.nList.append(neuron)
-            elif 'co' in side:
-                if contra > thresholdNum:
-                    self.nList.append(neuron)
+            if 'only' in side:
+                if 'onlybi' in side:
+                    if contra > thresholdNum and ipsi > thresholdNum:
+                        self.nList.append(neuron)
+                elif 'onlyip' in side:
+                    if ipsi > thresholdNum and contra <= thresholdNum:
+                        self.nList.append(neuron)
+                elif 'onlyco' in side:
+                    if contra > thresholdNum and ipsi <= thresholdNum:
+                        self.nList.append(neuron)
+            else:
+                if 'bi' in side:
+                    if ipsi + contra > thresholdNum:
+                        self.nList.append(neuron)
+                elif 'ip' in side:
+                    if ipsi > thresholdNum:
+                        self.nList.append(neuron)
+                elif 'co' in side:
+                    if contra > thresholdNum:
+                        self.nList.append(neuron)
+            
         print('Number of neurons:',len(self.nList))
         return self.nList
     
