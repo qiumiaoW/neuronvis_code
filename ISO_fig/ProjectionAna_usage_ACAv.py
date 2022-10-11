@@ -241,4 +241,21 @@ neuronvis.clear()
 
 # neuronvis.render.closeWindow()
 
+# In[7]
+thres_length = 1000
+prop_ = 'project'
+subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList4,st_level=8,root='root',higherLevel=False)
+df = pa.getTargetProperty(neuronList=neuronList4, prop_=prop_)  
+df['Parent'] = pa.parentbrIpsi + pa.parentbrContra
+parent_ = df.pop('Parent')
+parent__ = parent_.loc[~(df<=thres_length).all(axis=1)]
+ndf = df.loc[~(df<=thres_length).all(axis=1),:]
+ndf = (np.log2(ndf+1))
+neuronIDList = list(ndf)
+
+# In[7-1]
+g = sns.clustermap(ndf, fmt="d", metric='euclidean', method='ward', cmap='plasma',
+                   xticklabels=False, yticklabels=True, row_cluster=False, col_cluster=True)
+fig = g.fig
+fig.savefig(dirName+'cluster_heatmap.pdf',format='pdf')
 
