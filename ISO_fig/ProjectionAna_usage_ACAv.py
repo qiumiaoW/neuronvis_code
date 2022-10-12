@@ -28,6 +28,8 @@ import matplotlib.pyplot as plt
 import nrrd
 
 
+colormap = [ [(0.7, 0, 0)], [(0, 0.7, 0)], [(0, 0, 0.7)],
+    [(0.7,0.7, 0)], [(0, 0.7, 0.7)], [(0.7, 0, 0.7)], [(0.3, 0.3, 0.3)] ]
 pa = PA.ProjectionAna()
 
 # regionNameColor = ['SS',[0,0,1]]
@@ -37,13 +39,17 @@ regionNameColor_t = pa.setTargetRegion('CP',color = [1, 0, 1])
 # AP2x[-1000*float(p['B'])+5472], DV2y[1000*float(p['D'])], ML2z[float(p['L'])*1000+5700]
 lim = [[-1000*float(1.4)+5472,0,0],[-1000*float(1.0)+5472,8000,11400]] # [[0,0,0],[13200,8000,11400]]
 neuronList = pa.getNeuronList(prop_='project',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=lim)
-neuronList1 = pa.getNeuronList(prop_='terminal',checkSwc=False,side='onlybilateral',thresholdNum=0,somaLim=lim)
-neuronList2 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='onlyipsi',thresholdNum=0,somaLim=lim)
-neuronList3 = pa.getNeuronList(prop_='terminal',checkSwc=False,side='onlycontra',thresholdNum=0,somaLim=lim)
+# neuronList1 = pa.getNeuronList(prop_='terminal',checkSwc=False,side='onlybilateral',thresholdNum=0,somaLim=lim)
+# neuronList2 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='onlyipsi',thresholdNum=0,somaLim=lim)
+# neuronList3 = pa.getNeuronList(prop_='terminal',checkSwc=False,side='onlycontra',thresholdNum=0,somaLim=lim)
 regionNameColor_t = pa.setTargetRegion('ACA',color = [1, 0, 1])
 neuronList4 = pa.getNeuronList(neuronList=neuronList,prop_='project',checkSwc=False,side='contra',thresholdNum=0,somaLim=lim)
 # regionNameColor_t = pa.setTargetRegion('ACAd',color = [1, 0, 1])
 # neuronList2 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='contra',thresholdNum=0,somaLim=lim)
+regionNameColor_t = pa.setTargetRegion('CP',color = [1, 0, 1])
+neuronList4_1 = pa.getNeuronList(neuronList=neuronList4,prop_='project',checkSwc=False,side='onlybilateral',thresholdNum=0,somaLim=lim)
+neuronList4_2 = pa.getNeuronList(neuronList=neuronList4,prop_='project',checkSwc=False,side='onlyipsi',thresholdNum=0,somaLim=lim)
+neuronList4_3 = pa.getNeuronList(neuronList=neuronList4,prop_='project',checkSwc=False,side='onlycontra',thresholdNum=0,somaLim=lim)
 
 # In[0-1]
 # dirName = '../resource/ACAv_2_contraACAv/'
@@ -74,7 +80,7 @@ fig = g.fig
 # g.figure.savefig((dirName+'AxonLength_in_{:d}neurons_parentLegend_'+rootBR+'.pdf').format(len(neuronIDList)),format='pdf')
 
 # In[3] get depth    
-somaPoint, somaRegion = pa.getSomaPosition(neuronList2)
+somaPoint, somaRegion = pa.getSomaPosition(neuronList4)
 endP_STR= pa.getEndPosition(regionName='CP',neuronList=neuronList4_3)
 endP_ACAd= pa.getEndPosition(regionName='ACA',neuronList=neuronList4_3)
 # endP= pa.getEndPosition(regionName='root',neuronList=neuronList)
@@ -214,14 +220,6 @@ ax.set_ylabel('CP-ipsi')
 ax.set_zlabel('CP-contra')
 
 # In[6]
-regionNameColor_t = pa.setTargetRegion('CP',color = [1, 0, 1])
-neuronList4_1 = pa.getNeuronList(neuronList=neuronList4,prop_='project',checkSwc=False,side='onlybilateral',thresholdNum=0,somaLim=lim)
-neuronList4_2 = pa.getNeuronList(neuronList=neuronList4,prop_='project',checkSwc=False,side='onlyipsi',thresholdNum=0,somaLim=lim)
-neuronList4_3 = pa.getNeuronList(neuronList=neuronList4,prop_='project',checkSwc=False,side='onlycontra',thresholdNum=0,somaLim=lim)
-
-# In[6-1]
-colormap = [ [(0.7, 0, 0)], [(0, 0.7, 0)], [(0, 0, 0.7)],
-    [(0.7,0.7, 0)], [(0, 0.7, 0.7)], [(0.7, 0, 0.7)], [(0.3, 0.3, 0.3)] ]
 neuronvis = nv.neuronVis((800,600))
 # In[6-2]
 tag = 0
@@ -242,20 +240,44 @@ neuronvis.clear()
 # neuronvis.render.closeWindow()
 
 # In[7]
-thres_length = 1000
+thres_length = 0
 prop_ = 'project'
 subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList4,st_level=8,root='root',higherLevel=False)
 df = pa.getTargetProperty(neuronList=neuronList4, prop_=prop_)  
-df['Parent'] = pa.parentbrIpsi + pa.parentbrContra
-parent_ = df.pop('Parent')
+parent_ = pa.parent_
 parent__ = parent_.loc[~(df<=thres_length).all(axis=1)]
 ndf = df.loc[~(df<=thres_length).all(axis=1),:]
-ndf = (np.log2(ndf+1))
+# ndf = (np.log2(ndf+1))
 neuronIDList = list(ndf)
 
+mdf = pd.DataFrame()
+mdf['mean'] = np.nanmean(df,axis=1)
+mdf['sem'] = np.nanstd(np.asarray(df),axis=1)/((len(neuronList4))**0.5)
+mdf_ipsi = mdf.iloc[:int(df.shape[0]/2),:]
+mdf_contra = mdf.iloc[int(df.shape[0]/2):,:]
+
+nmdf_ipsi = mdf_ipsi.sort_values(by='mean',axis=0,ascending=False)
+nmdf_contra = mdf_contra.sort_values(by='mean',axis=0,ascending=False)
 # In[7-1]
 g = sns.clustermap(ndf, fmt="d", metric='euclidean', method='ward', cmap='plasma',
                    xticklabels=False, yticklabels=True, row_cluster=False, col_cluster=True)
 fig = g.fig
 fig.savefig(dirName+'cluster_heatmap.pdf',format='pdf')
 
+# In[7-2]
+brNum = 10
+fig, ax = plt.subplots()
+ax.barh(y=range(brNum),width=nmdf_contra['mean'][:brNum],xerr=nmdf_contra['sem'][:brNum],
+        tick_label=nmdf_contra.index[:brNum],align='center',ecolor='black',capsize=5)
+ax.set_xlabel('Axon length ($\mu$m)')
+plt.tight_layout()
+plt.savefig(dirName+'barPlot_axonLength_contra.pdf',format='pdf')
+plt.savefig(dirName+'barPlot_axonLength_contra.png')
+
+fig, ax = plt.subplots()
+ax.barh(y=range(brNum),width=nmdf_ipsi['mean'][:brNum],xerr=nmdf_ipsi['sem'][:brNum],
+        tick_label=nmdf_ipsi.index[:brNum],align='center',ecolor='black',capsize=5)
+ax.set_xlabel('Axon length ($\mu$m)')
+plt.tight_layout()
+plt.savefig(dirName+'barPlot_axonLength_ipsi.pdf',format='pdf')
+plt.savefig(dirName+'barPlot_axonLength_ipsi.png')
