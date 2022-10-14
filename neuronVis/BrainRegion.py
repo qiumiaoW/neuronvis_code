@@ -75,6 +75,8 @@ class BrainRegion:
 				continue 
 			if self.readdata[int(point.x/10),int(point.y/10),z]:
 				pointsin.append(point)
+# 		import pdb
+# 		pdb.set_trace()
 		return pointsin
 
 

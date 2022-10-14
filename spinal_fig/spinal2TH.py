@@ -55,7 +55,7 @@ for n in neuronList_ID:
     ii += 1
     
 neuronList_ID = [i for num,i in enumerate(neuronList_ID) if num not in popID] 
-dirName = '../resource/spinalcord2TH_cluster/'
+dirName = '../resource/spinalcord2TH_1/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)    
 # In[0]
@@ -63,9 +63,10 @@ prop_ =  'project'
 regionName = 'VP'
 regionColor = [1,0.5,1]
 side = 'contra'#'bilateral'
+somaSide='right'
 thresholdNum = 0
 pa.setTargetRegion(regionName=regionName,color=regionColor)
-nList = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side=side,thresholdNum=thresholdNum,prop_=prop_,somaSide='right')
+nList = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side=side,thresholdNum=thresholdNum,prop_=prop_,somaSide=somaSide)
 
 # In[0-1] show axon in TH
 re.setRegion(regionName,regionColor)
@@ -114,7 +115,7 @@ neuronvis.render.closeWindow()
 
 # In[2] cluster in TH
 pa.getTargetRegion(neuronList=nList, st_level=8,root='TH')
-df = pa.getTargetProperty(neuronList=nList, prop_=prop_,somaSide='right')  
+df = pa.getTargetProperty(neuronList=nList, prop_=prop_,somaSide=somaSide)  
 
 # In[2-1]
 cutTree = 14
@@ -403,22 +404,36 @@ for ln in layerName[len(pa.parentbrUnique):]:
 # regionName = 'VP'
 br1= br.getRegion(regionName)
 occupyVolume = []
-pointNum = []
-for neuron in tqdm(nList):
+axonLength = []
+for neuron in tqdm(nList[4:5]):
+    pa.setProperty(neuron, prop_)
+    ipsi,contra = pa.getPropertyBiRegion(regionName,somaSide=somaSide)
+    axonLength.append(contra)
     neuronTree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
     newNeuronTree = NeuronProcess.UpSampleFromNeuronTree(neuronTree,space=10)
-    v,num,_ = NeuronProcess.getOccupyVolume(newNeuronTree,br1,occupyRange=20,ipsi=False,somaSide='right')
+    v,mask = NeuronProcess.getOccupyVolume(newNeuronTree,br1,occupyRange=20,ipsi=False,somaSide=somaSide)
     occupyVolume.append(v)
-    pointNum.append(num)
     
 # In[5-1]
-data = pd.DataFrame(occupyVolume, columns=['volume'])
-fig = plt.figure()
-ax1 = fig.add_subplot(1, 1, 1)  
-ax1 = sns.kdeplot(data=data,x='volume')
+data = pd.DataFrame(occupyVolume, columns=['Volume'])
+data['Length'] = axonLength
+data['Axon density'] = np.asarray(axonLength) / np.asarray(occupyVolume)
+fig1 = plt.figure()
+ax1 = fig1.add_subplot(1, 1, 1)  
+# ax1 = sns.kdeplot(data=data,x='Volume')
+ax1 = sns.histplot(data=data,x='Volume',bins=20,kde=True)
 ax1.set_xlabel("Volume ($\mu$m$^3$)")  
-ax1.set_xlim([0,0.4*1e8])
+ax1.set_xlim([0,0.3*1e8])
 # ax1.invert_yaxis()    
 ax1.set_title('Axon in '+regionName)
 plt.savefig(dirName+regionName+'_occupy_Volume.pdf',format='pdf')
 plt.savefig(dirName+regionName+'_occupy_Volume.png')
+# In[5-2]
+fig2 = plt.figure()
+ax2 = fig2.add_subplot(1, 1, 1)  
+ax2 = sns.histplot(data=data,x='Axon density',bins=20,kde=True)
+ax2.set_xlabel("Axon density ($\mu$m$^-$$^2$)")  
+# ax2.set_xlim([0,0.3*1e8])
+ax2.set_title('Axon in '+regionName)
+plt.savefig(dirName+regionName+'_axon_density.pdf',format='pdf')
+plt.savefig(dirName+regionName+'_axon_density.png')
