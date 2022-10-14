@@ -173,7 +173,7 @@ class ProjectionAna:
         print('Number of neurons:',len(self.nList))
         return self.nList
     
-    def getTargetRegion(self, neuronList = [], st_level = 6,root='root'):
+    def getTargetRegion(self,neuronList=[],st_level=6,root='root'):
         if not neuronList:
             neuronList = self.nList
         subbr = []

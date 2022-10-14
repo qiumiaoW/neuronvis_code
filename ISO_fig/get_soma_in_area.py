@@ -5,7 +5,7 @@ Created on Fri Aug 19 13:00:16 2022
 @author: Xie
 """
 
-import sys,copy,os
+import sys,copy,os,inspect
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
