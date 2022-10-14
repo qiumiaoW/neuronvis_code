@@ -21,6 +21,8 @@ import numpy as np
 import NeuronProcess, RegionProcess
 import pandas as pd
 from tqdm import tqdm
+# import pdb
+# pdb.set_trace()
 
 
 class ProjectionAna:
@@ -73,7 +75,7 @@ class ProjectionAna:
                 index+=1
         return self.pointDepth
     
-    def setProperty(self, neuron, prop_ = 'terminal'):     # prop_ = 'project' : axon length   
+    def setProperty(self, neuron, prop_ = 'project'):     # prop_ = 'project' : axon length   
         self.property_ = self.iondata.getNeuronPropertyByID(
             neuron['sampleid'], neuron['name']) # neuron in neuronList:            
         self.brpropertyLeft = BR.RegionProperty(copy.deepcopy(self.br))
@@ -134,7 +136,7 @@ class ProjectionAna:
         print('Targer region:', self.targetRegion)
         return [regionName,color]
             
-    def getNeuronList(self,neuronList=[],prop_='terminal',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=[],somaSide='unknown'):
+    def getNeuronList(self,neuronList=[],prop_='project',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=[],somaSide='unknown'):
         print('Soma limit xyz:',somaLim)
         if not neuronList:
             neuronList = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc,somaLim) 
@@ -173,7 +175,7 @@ class ProjectionAna:
         print('Number of neurons:',len(self.nList))
         return self.nList
     
-    def getTargetRegion(self,neuronList=[],st_level=6,root='root'):
+    def getTargetRegion(self, neuronList = [], st_level = 6,root='root',higherLevel=False):
         if not neuronList:
             neuronList = self.nList
         subbr = []
@@ -181,8 +183,10 @@ class ProjectionAna:
             property_ = self.iondata.getNeuronPropertyByID(
                 neuron['sampleid'], neuron['name']) # neuron in neuronList:
             brproperty=BR.RegionProperty(copy.deepcopy(self.br))
-            brproperty.setProperty(property_['terminalregion'])
-            subbr.extend(list(property_['terminalregion'].keys()))
+            brproperty.setProperty(property_['projectregion'])
+            # import pdb
+            # pdb.set_trace()
+            subbr.extend(list(property_['projectregion'].keys()))
         subbrUnique = sorted(set(subbr))
         subbr_ =[]
         for sub in subbrUnique:
@@ -190,8 +194,9 @@ class ProjectionAna:
                 continue
             while self.br.getRegion(sub).st_level > st_level:
                 sub = self.br.getRegion(id = self.br.getRegion(sub).parentID).name    
-            # if self.br.getRegion(sub).st_level < st_level:
-            #     continue
+            if not higherLevel: # remove brain region of smaller st_level
+                if self.br.getRegion(sub).st_level < st_level:
+                    continue
             # print(sub,self.br.getRegion(sub).st_level,self.br.getRegion(id = self.br.getRegion(sub).parentID).name )
             # if 'root' not in root:
             sub_ = copy.deepcopy(sub)
@@ -264,7 +269,7 @@ class ProjectionAna:
         print(self.parentbrUnique)
         return self.parentbrUnique                   
     
-    def getTargetProperty(self,neuronList = [], prop_ = 'terminal',somaSide='unknown'):
+    def getTargetProperty(self,neuronList = [], prop_ = 'project',somaSide='unknown'):
         if not neuronList:
             neuronList = self.nList
         df = pd.DataFrame()

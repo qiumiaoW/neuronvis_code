@@ -197,8 +197,8 @@ def getCentroid(neuronTree,brainRegion=None,ipsi = True):
 def getOccupyVolume(newNeuronTree,brainRegion=None,occupyRange=20,ipsi=True,somaSide=[]):
 	if brainRegion is not None:
 		points = brainRegion.pointsIn(newNeuronTree.points,ipsi=ipsi,somaSide=somaSide)
-	if points is None:
-		return 0
+	if not points:
+		return 0,[]
 	size_ = np.shape(brainRegion.readdata)
 	mask = np.zeros(size_).astype(int)
 	for p in points:
@@ -209,7 +209,9 @@ def getOccupyVolume(newNeuronTree,brainRegion=None,occupyRange=20,ipsi=True,soma
 		minZ = int((p.z-occupyRange)/10) if p.z > occupyRange else 0
 		maxZ = int((p.z+occupyRange)/10) if int((p.z+occupyRange)/10) < mask.shape[2] else mask.shape[2]
 		mask[minX:maxX,minY:maxY,minZ:maxZ] = 1	
-	return np.sum(mask[:])*1000, points, mask
+# 	import pdb
+# 	pdb.set_trace()
+	return np.sum(mask[:])*1000, mask
 	
 def densityEstimation3D(neuronTree,offset=[2000,2000,3000],step=75,size=(60,60,60)):
 	points = np.array(neuronTree.xyz)
