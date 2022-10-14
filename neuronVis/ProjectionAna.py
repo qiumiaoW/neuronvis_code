@@ -49,7 +49,7 @@ class ProjectionAna:
         self.dv1=dv1.astype(np.float32)/1000-1
         self.dv2=dv2.astype(np.float32)/1000-1
     
-    def p2d(self, pointPosition):
+    def p2d(self,pointPosition):
         point = []
         self.pointjson = []
         self.pointDepth = []
@@ -75,7 +75,7 @@ class ProjectionAna:
                 index+=1
         return self.pointDepth
     
-    def setProperty(self, neuron, prop_ = 'project'):     # prop_ = 'project' : axon length   
+    def setProperty(self,neuron,prop_='project'):     # prop_ = 'project' : axon length   
         self.property_ = self.iondata.getNeuronPropertyByID(
             neuron['sampleid'], neuron['name']) # neuron in neuronList:            
         self.brpropertyLeft = BR.RegionProperty(copy.deepcopy(self.br))
@@ -83,7 +83,7 @@ class ProjectionAna:
         self.brpropertyLeft.setProperty(self.property_[prop_+'leftregion'])
         self.brpropertyRight.setProperty(self.property_[prop_+'rightregion'])
         
-    def getPropertyBiRegion(self, regionName, somaSide='unknown'):
+    def getPropertyBiRegion(self,regionName,somaSide='unknown'):
         """
         import IONData as IONData
         import BrainRegion as BR
@@ -122,14 +122,14 @@ class ProjectionAna:
             self.subRegionID.append(sub_[-1])  
         return self.subRegionID
     
-    def setSourceRegion(self, regionName, color = [1,0,1]):
+    def setSourceRegion(self,regionName,color=[1,0,1]):
         self.sourceRegion = regionName
         self.sourceRegionColor = color
         self.sourceRegionID = self.getSubRegionId(regionName)
         print('Source region:', self.sourceRegion)
         return [regionName,color]
         
-    def setTargetRegion(self, regionName, color = [0,1,0]):
+    def setTargetRegion(self,regionName,color=[0,1,0]):
         self.targetRegion = regionName
         self.targetRegionColor = color
         self.targetRegionID = self.getSubRegionId(regionName)
@@ -175,7 +175,7 @@ class ProjectionAna:
         print('Number of neurons:',len(self.nList))
         return self.nList
     
-    def getTargetRegion(self, neuronList = [], st_level = 6,root='root',higherLevel=False):
+    def getTargetRegion(self,neuronList=[],st_level=6,root='root',higherLevel=False):
         if not neuronList:
             neuronList = self.nList
         subbr = []
@@ -269,7 +269,7 @@ class ProjectionAna:
         print(self.parentbrUnique)
         return self.parentbrUnique                   
     
-    def getTargetProperty(self,neuronList = [], prop_ = 'project',somaSide='unknown'):
+    def getTargetProperty(self,neuronList=[],prop_='project',somaSide='unknown'):
         if not neuronList:
             neuronList = self.nList
         df = pd.DataFrame()
@@ -292,7 +292,7 @@ class ProjectionAna:
         self.parent_ = df.pop('Parent')
         return df
     
-    def getSomaPosition(self, neuronList = [], st_level = 9):
+    def getSomaPosition(self,neuronList=[], st_level=9):
         if not neuronList:
             neuronList = self.nList
         self.somaPosition = []
@@ -312,7 +312,7 @@ class ProjectionAna:
         print('Soma point in:',self.sourceRegion)
         return self.somaPosition, self.somaRegion
         
-    def popNeuron(self,popId = []):        
+    def popNeuron(self,popId=[]):        
         print('Remove neuron Id:',popId)
         if popId:
             if 'nList' in dir(self):
@@ -332,7 +332,7 @@ class ProjectionAna:
                 self.endDepth = endDepth_
         print('Neuron number:', len(self.nList))
     
-    def getSomaDepth(self, somaPosition = [], neuronList = []):
+    def getSomaDepth(self,somaPosition=[], neuronList=[]):
         if neuronList:
             self.getSomaPosition(neuronList)
         if not somaPosition:
@@ -345,7 +345,7 @@ class ProjectionAna:
         print('Soma depth in:',self.sourceRegion)
         return self.somaDepth
     
-    def getEndPosition(self, regionName = [], neuronList = [],side='bilateral',thresholdNum=0):    
+    def getEndPosition(self,regionName=[],neuronList=[],side='bilateral',thresholdNum=0):    
         if neuronList:
             nList = neuronList
             self.nList = nList
@@ -391,7 +391,7 @@ class ProjectionAna:
         print('End point in:',brName)
         return self.endPosition
     
-    def getEndDepth(self, regionName = [], neuronList = []):
+    def getEndDepth(self,regionName=[],neuronList=[]):
         if neuronList:
             nList = neuronList
         else:
@@ -439,7 +439,7 @@ class ProjectionAna:
     def getLatestNeuronList(self):
         return self.nList   
                 
-    def getArborLength(self, neuronList = [], regionName = [],somaSide='unknown'):
+    def getArborLength(self,neuronList=[],regionName=[],somaSide='unknown'):
         if not neuronList:
             neuronList = self.nList
         if regionName:
@@ -455,7 +455,7 @@ class ProjectionAna:
         print('Axo length in:',brName)
         return self.arborIpsi, self.arborContra
     
-    def getArborCentroid(self, neuronList = [], regionName = [], ipsi=True):
+    def getArborCentroid(self,neuronList=[],regionName=[],ipsi=True):
         if not neuronList:
             neuronList = self.nList
         self.centroidList = []
@@ -478,7 +478,7 @@ class ProjectionAna:
         print('Array[0]: soma xyz in',self.sourceRegion, '\nArray[1]: centroid in',brName)
         return self.centroidList
     
-    def getIntersectionFace(self, region1, region2, um = []):
+    def getIntersectionFace(self,region1,region2,um=[]):
         br1 = self.br.getRegion(region1)
         br2 = self.br.getRegion(region2) # PLA: Pallidum
         # mergebr = RegionProcess.mergeRegion(br1,br2)
@@ -494,7 +494,7 @@ class ProjectionAna:
         print('Points in the intersection face of',region1,'and',region2)
         return self.IFpoints
     
-    def getMinDistance(self, points = [], facePoints = []):
+    def getMinDistance(self,points=[],facePoints=[]):
         if not points:
             points = self.centroidList
         if not facePoints:
