@@ -29,6 +29,7 @@ import json
 import SwcLoader
 import RenderEdges
 import NeuronProcess 
+import nrrd
 
 
 re = RenderEdges.RenderEdges()
@@ -414,6 +415,8 @@ for neuron in tqdm(nList[4:5]):
     v,mask = NeuronProcess.getOccupyVolume(newNeuronTree,br1,occupyRange=20,ipsi=False,somaSide=somaSide)
     occupyVolume.append(v)
     
+mask[mask==1] = 255
+nrrd.write(dirName+regionName+'_occupy_Volume.nrrd',mask)
 # In[5-1]
 data = pd.DataFrame(occupyVolume, columns=['Volume'])
 data['Length'] = axonLength
