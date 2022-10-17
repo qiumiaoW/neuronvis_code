@@ -5,7 +5,7 @@ Created on Wed Jul  6 20:54:18 2022
 @author: Xie
 """
 
-import sys,copy,os
+import sys,copy,os,inspect
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -29,15 +29,23 @@ import json
 # res,filepath = iondata.getAnnotation()
 # annotation, option = nrrd.read(filepath)
 # index = np.where(annotation == br1.ID)
-regionList = ['SSp-n', 'SSp-bfd', 'SSp-ll', 'SSp-m', 'SSp-ul', 'SSp-tr', 'SSp-un', 'SSs']
+# regionList = ['SSp-n', 'SSp-bfd', 'SSp-ll', 'SSp-m', 'SSp-ul', 'SSp-tr', 'SSp-un', 'SSs']
+regionList = ['MOs']
+dirName = "../resource/layerThickness/MOs/"
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
 # In[1] get intersection face
+fileName1 =  '1'
+fileName2 =  '2/3'
+# fileName =  fileName1+'_2_'+fileName2
+fileName =  fileName1+'_2_'+'2and3'
 br = BR.BrainRegion()
 br.praseJson()
 points = []
 for region in regionList:    
-    br1= br.getRegion(region+'6b')
+    br1= br.getRegion(region+fileName1)
     # br1.annotation()
-    br2= br.getRegion(region+'6b')
+    br2= br.getRegion(region+fileName2)
     point = RegionProcess.getIntersectionFacePoints(br1, br2)
     points.append(point)
     
@@ -87,32 +95,28 @@ for jj in range(len(points)):
         ii += 1
     pointDepth_all.append(pointDepth)
     # deapth_ = np.mean(np.array(pointDepth))
-        
-# In[3] histogram of pointDepth
-dirName = "../resource/layerThickness/SS/"
-if not os.path.exists(dirName):
-    os.mkdir(dirName)
-fileName =  'SS6b_'   
-
+with open(dirName+fileName+'.json', 'w') as result_file:
+    json.dump(pointDepth_all,result_file)
+# In[3] histogram of pointDepth   
 with open(dirName+fileName+'.json', 'r') as result_file:
     pointDepth_all = json.load(result_file)
     
-# fig = plt.figure()
-# ax = fig.add_subplot(1,1,1)
-# for pointDepth in pointDepth_all:
-#     pointDepth_ = []
-#     for item_ in pointDepth:
-#         if item_ != 0:
-#             pointDepth_.append(item_) 
-#     data = pd.DataFrame(pointDepth_, columns=['Depth'])
-#     ax = sns.kdeplot(data=data,y='Depth',legend=True)
-# ax.invert_yaxis() 
-# ax.legend(regionList)
+fig = plt.figure()
+ax = fig.add_subplot(1,1,1)
+for pointDepth in pointDepth_all:
+    pointDepth_ = []
+    for item_ in pointDepth:
+        if item_ != 0:
+            pointDepth_.append(item_) 
+    data = pd.DataFrame(pointDepth_, columns=['Depth'])
+    ax = sns.kdeplot(data=data,y='Depth',legend=True)
+ax.invert_yaxis() 
+ax.legend(regionList)
 
-# fig.savefig(dirName+fileName+'.pdf')
+fig.savefig(dirName+fileName+'.png')
 
-# with open(dirName+fileName+'.json', 'w') as result_file:
-#     json.dump(pointDepth_all, result_file)
+with open(dirName+fileName+'.json', 'w') as result_file:
+    json.dump(pointDepth_all, result_file)
 
 depthMean = {}
 depth_ = []
@@ -123,7 +127,7 @@ for pointDepth in pointDepth_all:
         if item_ != 0:
             pointDepth_.append(item_)
     depth_.append(np.mean(np.array(pointDepth_)))
-    depthMean[regionList[ii]+'_'+fileName[2:]] = depth_[ii]
+    depthMean[regionList[ii]+'_'+fileName[:]] = depth_[ii]
     ii += 1
 depthMean[fileName+'_all'] = (np.mean(np.array(depth_)))
     
@@ -138,7 +142,7 @@ with open(dirName+fileName+'_mean.json', 'w') as result_file:
 # with open(dirName+fileName+'.json', 'r') as result_file:
 #     depthMean = json.load(result_file)
     
-# print(depthMean)
+print('depthMean:',depthMean)
     
     
     

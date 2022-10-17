@@ -17,20 +17,21 @@ import numpy as np
 import matplotlib
 matplotlib.rcParams['pdf.fonttype'] = 42
 import seaborn as sns
-
+import matplotlib.pyplot as plt
+import Visual as nv
 
 
 pa = PA.ProjectionAna()
 
-regionNameColor_s = pa.setSourceRegion('MOs',color = [0, 1, 0])
-regionNameColor_t = pa.setTargetRegion('CP',color = [1, 0, 1])
+regionNameColor_s = pa.setSourceRegion('MOs',color = [1, 0, 1])
+regionNameColor_t = pa.setTargetRegion('CP',color = [0, 1, 0])
 prop_='project'
 thres_length = 0
 
 dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
-    
+
 # In[0]
 # AP2x[-1000*float(p['B'])+5472], DV2y[1000*float(p['D'])], ML2z[float(p['L'])*1000+5700]
 B1 = 1.7; B2 = 1.0; L1 = -1.2; L2 = 1.2; # in mm, from bregma
@@ -52,9 +53,75 @@ ndf = df.loc[~(df<=thres_length).all(axis=1),:]
 ndf = (np.log2(ndf+1))
 neuronIDList = list(ndf)
 
-# In[7-1]
+# In[1-2]
 g = sns.clustermap(ndf, fmt="d", metric='euclidean', method='ward', cmap='plasma',
                    xticklabels=False, yticklabels=True, row_cluster=False, col_cluster=True)
 fig = g.fig
 fig.savefig(dirName+'cluster_heatmap.pdf',format='pdf')
 fig.savefig(dirName+'cluster_heatmap.png')
+
+# In[2] show neuron
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addNeuronByList(neuronList,mirrorToRight=True,somaColor=[(1,1,1)],somaHide=False,dendriteHide=True)
+neuronvis.render.setLineWidth(1)
+neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng((dirName+regionNameColor_s[0]+'_num{:0>3d}_dorsal.png').format(len(neuronList)))
+neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # left
+neuronvis.render.savepng((dirName+regionNameColor_s[0]+'_num{:0>3d}_right.png').format(len(neuronList)))
+neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+neuronvis.render.savepng((dirName+regionNameColor_s[0]+'_num{:0>3d}_posterior.png').format(len(neuronList)))
+neuronvis.clear()
+neuronvis.addNeuronByList(neuronList,mirrorToRight=True,somaHide=False,dendriteHide=True,axonHide=True)
+neuronvis.addRegion(regionNameColor_s[0],regionNameColor_s[1])
+neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng((dirName+regionNameColor_s[0]+'_soma_num{:0>3d}_dorsal.png').format(len(neuronList)))
+neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # left
+neuronvis.render.savepng((dirName+regionNameColor_s[0]+'_soma_num{:0>3d}_right.png').format(len(neuronList)))
+neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+neuronvis.render.savepng((dirName+regionNameColor_s[0]+'_soma_num{:0>3d}_posterior.png').format(len(neuronList)))
+neuronvis.render.closeWindow()
+
+# In[3] soma depth
+somaP,_ = pa.getSomaPosition(neuronList)
+somaD = pa.getSomaDepth()
+
+# In[3-1]
+fig1 = plt.figure()
+ax1 = fig1.add_subplot(1, 1, 1)  
+# ax1 = sns.kdeplot(data=data,x='Volume')
+ax1 = sns.histplot(y=somaD,bins=15,kde=True,shrink=1)
+ax1.set_ylabel("Depth ($\mu$m)")  
+ax1.set_ylim([0,1400])
+ax1.invert_yaxis()    
+
+# In[3] layer shade
+layer = [125, 388, 870, 1390] # in micron, MOs results employing ../neuronVis/LayerThickness.py
+layerName = ['L1','L2/3','L5','L6']
+fontsize = 10
+ii = 0
+ymin = 0
+tx1 = ax1.get_xlim()[1]*(1.05)
+# tx2 = ax2.get_xlim()[1]*(1.05)
+
+for ln in layerName:
+    ymax = layer[ii]
+    ymean = (ymin + ymax) / 2    
+    if (ii % 2) == 0:
+        ax1.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+        # ax2.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+    # else:
+    #     ax1.axhspan(ymin, ymax, color='grey', alpha=0.1, linewidth=0)
+    if fontsize>0:
+        ax1.text(tx1, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+        # ax2.text(tx2, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+    ymin = ymax
+    ii += 1
+
+plt.savefig(dirName+regionNameColor_s[0]+'_soma_depth.pdf',format='pdf')
+plt.savefig(dirName+regionNameColor_s[0]+'_soma_depth.png')
+
+
+
+
+
+
