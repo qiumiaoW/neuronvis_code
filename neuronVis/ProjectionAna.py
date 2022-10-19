@@ -21,8 +21,7 @@ import numpy as np
 import NeuronProcess, RegionProcess
 import pandas as pd
 from tqdm import tqdm
-# import pdb
-# pdb.set_trace()
+# import pdb; pdb.set_trace()
 
 
 class ProjectionAna:
@@ -434,7 +433,7 @@ class ProjectionAna:
             ii += 1
         self.popNeuron(popId = popId)
         print('End depth in:',brName)
-        return self.endPosition, self.endDepth, self.somaDepth
+        return self.endDepth
     
     def getLatestNeuronList(self):
         return self.nList   

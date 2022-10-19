@@ -30,6 +30,8 @@ import SwcLoader
 import RenderEdges
 import NeuronProcess 
 import nrrd
+from skimage import measure,io
+import trimesh
 
 
 re = RenderEdges.RenderEdges()
@@ -73,6 +75,20 @@ nList = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side=side,threshol
 re.setRegion(regionName,regionColor)
 allBr = re.getRegionMask()
 
+# In[0-1-2]
+# neuron = nList[192:193][0]
+# pngName = neuron['sampleid'] + neuron['name']
+# tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+# newNeuronTree = NeuronProcess.UpSampleFromNeuronTree(tree,space=20)
+# edges = re.tree2edges(newNeuronTree,side='left')
+# if edges:   
+#     re.buildTree(edges,somaHide=True)
+#     neuronvis = re.renderTree(lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],
+#                                backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[])
+#     re.render3D()
+#     re.save3View(dirName, pngName)
+#     neuronvis.render.closeWindow()
+
 # In[0-1-1]
 ii = 0
 for neuron in tqdm(neuronList[:]):
@@ -101,7 +117,7 @@ for neuron in tqdm(neuronList[:]):
     if '210728' in neuron['sampleid']:
         continue
     neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],color=[0,0.5,0],dendriteHide=True)
-    neuronvis.render.setLineWidth(2)
+    neuronvis.render.setLineWidth(10)
     # neuronvis.render.run()
     neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
     neuronvis.render.savepng(dirName+neuronList_ID[ii]+'_dorsal.png')
@@ -406,7 +422,7 @@ for ln in layerName[len(pa.parentbrUnique):]:
 br1= br.getRegion(regionName)
 occupyVolume = []
 axonLength = []
-for neuron in tqdm(nList[4:5]):
+for neuron in tqdm(nList[192:193]):
     pa.setProperty(neuron, prop_)
     ipsi,contra = pa.getPropertyBiRegion(regionName,somaSide=somaSide)
     axonLength.append(contra)
@@ -414,13 +430,37 @@ for neuron in tqdm(nList[4:5]):
     newNeuronTree = NeuronProcess.UpSampleFromNeuronTree(neuronTree,space=10)
     v,mask = NeuronProcess.getOccupyVolume(newNeuronTree,br1,occupyRange=20,ipsi=False,somaSide=somaSide)
     occupyVolume.append(v)
-    
-mask[mask==1] = 255
-nrrd.write(dirName+regionName+'_occupy_Volume.nrrd',mask)
+    # mask[mask==1] = 255
+    # nrrd.write(dirName+regionName+'_occupy_Volume_{}-{}.nrrd'.format(neuron['sampleid'], neuron['name']),mask)
+    verts,faces,_,_ = measure.marching_cubes(mask,0,method='lorensen',spacing=(10,10,10))
+    mesh = trimesh.Trimesh(vertices=verts,faces=faces)
+    objName = dirName+regionName+'_occupy_Volume_{}-{}.obj'.format(neuron['sampleid'], neuron['name'])
+    mesh.export(objName)
+# axonDensity = np.asarray(axonLength) / np.asarray(occupyVolume)
+# axonDensity[np.isinf(axonDensity)] = None
+# maxV_index = np.where(occupyVolume == np.max(np.asanyarray(occupyVolume)))[0]
+# maxD_index = np.where(axonDensity == np.max(np.asanyarray(axonDensity)))[0]
+
+# In[5-0] show mask obj in neuronvis
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion(regionName,regionColor)
+neuronvis.addRegion(name=None,color=[(0,0.7,0)],regionFileName=objName)
+neuronvis.render.setBackgroundColor([1,1,1])
+neuronvis.clear(root=True,regions=False)
+neuronvis.render.setLookAt(eye=(0,-10000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng((dirName+'{}_dorsal.png').format(objName.split('/')[-1]))
+neuronvis.render.setLookAt(eye=(0,0,10000),center=(0,0,0),up=(-1,0,0)) # right
+neuronvis.render.savepng((dirName+'{}_right.png').format(objName.split('/')[-1]))
+neuronvis.render.setLookAt(eye=(10000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+neuronvis.render.savepng((dirName+'{}_posterior.png').format(objName.split('/')[-1]))
+neuronvis.render.run()
+neuronvis.render.closeWindow()
+
 # In[5-1]
 data = pd.DataFrame(occupyVolume, columns=['Volume'])
 data['Length'] = axonLength
-data['Axon density'] = np.asarray(axonLength) / np.asarray(occupyVolume)
+data['Axon density'] = axonDensity
+data.replace(0, np.nan, inplace=True)
 fig1 = plt.figure()
 ax1 = fig1.add_subplot(1, 1, 1)  
 # ax1 = sns.kdeplot(data=data,x='Volume')

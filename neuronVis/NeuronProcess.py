@@ -211,6 +211,7 @@ def getOccupyVolume(newNeuronTree,brainRegion=None,occupyRange=20,ipsi=True,soma
 		mask[minX:maxX,minY:maxY,minZ:maxZ] = 1	
 # 	import pdb
 # 	pdb.set_trace()
+# 	mask = mask*brainRegion.readdata
 	return np.sum(mask[:])*1000, mask
 	
 def densityEstimation3D(neuronTree,offset=[2000,2000,3000],step=75,size=(60,60,60)):

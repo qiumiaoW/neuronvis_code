@@ -88,6 +88,8 @@ class neuronVis:
 		if regionFileName is None:
 			return
 		geo  = self.render.loadGeometry(regionFileName)
+		if name is None:
+			name = regionFileName.split('/')[-1]
 		geo.name=name
 		self.regions[name]=geo
 		self.render.addGeometry(geo,color)

@@ -19,6 +19,7 @@ matplotlib.rcParams['pdf.fonttype'] = 42
 import seaborn as sns
 import matplotlib.pyplot as plt
 import Visual as nv
+import nrrd
 
 
 pa = PA.ProjectionAna()
@@ -84,6 +85,7 @@ neuronvis.render.closeWindow()
 # In[3] soma depth
 somaP,_ = pa.getSomaPosition(neuronList)
 somaD = pa.getSomaDepth()
+endP = pa.getEndPosition(regionName='root',neuronList=neuronList)
 
 # In[3-1]
 fig1 = plt.figure()
@@ -120,8 +122,40 @@ for ln in layerName:
 plt.savefig(dirName+regionNameColor_s[0]+'_soma_depth.pdf',format='pdf')
 plt.savefig(dirName+regionNameColor_s[0]+'_soma_depth.png')
 
+# In[4]
+nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
+average_template = nrrdContext[0]
 
-
-
+# In[8-1]
+xyz = []
+for points in endP:
+    for p in points:
+        xyz.append(list(np.asarray(p.xyz)/10))
+# APList = [-0.58, -0.70, -0.94, -1.22, -1.46, -1.7, -1.94, -2.18, -2.3] # in mm
+APList = np.asarray(range(-15,8))*0.5# in mm
+# fig = plt.figure(figsize=(1.5, 3), dpi=300)
+ii = 1
+for AP in APList:
+    x = int( (-1000*AP + 5472)/10 )
+    slice_ = average_template[x,:,:]
+    xyz_ = []
+    for p in xyz:
+        if p[0]-10 < x < p[0]+10:
+            # if p[2] < 570:
+            #     p[2] = 1140 - p[2]
+            xyz_.append(p)
+       
+    fig = plt.figure()
+    # ax = fig.add_subplot(4, 2, ii) 
+    ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
+    if xyz_ != []:
+        plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=[(1,0,1)],marker=',',zorder=1)
+    plt.box(on=False)
+    plt.xticks(ticks=[])
+    plt.yticks(ticks=[])
+    plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
+    ii += 1
+    fig.savefig(dirName+regionNameColor_s[0]+'_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
+    fig.savefig(dirName+regionNameColor_s[0]+'_slice_AP_{:.2f}_mm_2.png'.format(AP))
 
 
