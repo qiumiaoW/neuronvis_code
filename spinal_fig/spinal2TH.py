@@ -40,7 +40,7 @@ br = BR.BrainRegion()
 br.praseJson()
 pa = PA.ProjectionAna()
 
-# In[0-0]
+#In[0-0]
 f = "../spinal_fig/neuronlist_manual_438.csv"
 neuronList_ID = list(pd.read_csv(f)['ID'])
 neuronList = []
@@ -58,10 +58,11 @@ for n in neuronList_ID:
     ii += 1
     
 neuronList_ID = [i for num,i in enumerate(neuronList_ID) if num not in popID] 
-dirName = '../resource/spinalcord2TH_1/'
+dirName = '../resource/spinalcord2VP_2/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)    
-# In[0]
+    
+#In[0]
 prop_ =  'project'
 regionName = 'VP'
 regionColor = [1,0.5,1]
@@ -423,12 +424,44 @@ br1= br.getRegion(regionName)
 occupyVolume = []
 axonLength = []
 for neuron in tqdm(nList[192:193]):
+    # neuron = nList[192]
     pa.setProperty(neuron, prop_)
     ipsi,contra = pa.getPropertyBiRegion(regionName,somaSide=somaSide)
     axonLength.append(contra)
     neuronTree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-    newNeuronTree = NeuronProcess.UpSampleFromNeuronTree(neuronTree,space=10)
-    v,mask = NeuronProcess.getOccupyVolume(newNeuronTree,br1,occupyRange=20,ipsi=False,somaSide=somaSide)
+    
+    neuronT = neuronTree
+    neuronT.dendriteHide=True
+    NeuronProcess.CalculateBranchMaxDepth(neuronT)
+    # In[5-0-0]
+    maxDepthRatio = 0.4 # (0:1)
+    # deapthThres = neuronT.rootAxonEdge.maxDepth*maxDepthRatio
+    # deapthThres = 4 # other branch including 4 3,2,1,0
+    deapthThres = min([4,neuronT.rootAxonEdge.maxDepth*maxDepthRatio])
+    mainbranch=[]
+    otherBranch = []
+    if neuronT.rootAxonEdge is None:
+        continue
+    for edge in neuronT.edges:
+        if edge.maxDepth>deapthThres:
+            edge.order=0
+            mainbranch.append(edge)
+        else:
+            otherBranch.append(edge)
+    newneuron=SwcLoader.NeuronTree()
+    if len(mainbranch):
+        newneuron.edges= otherBranch
+        newneuron.rootAxonEdge = neuronT.rootAxonEdge
+        newneuron.root=neuronT.root
+        newneuron.dendriteHide=True
+    neuronvis = nv.neuronVis((800,600))
+    neuronvis.addNeuronTree(newneuron,'otherBranch',[(0,1,0)],depthIntensity=False)
+    neuronvis.addNeuronTree(neuronT,'neuron',[(1,0,1)],depthIntensity=False)
+    neuronvis.render.run()
+    neuronvis.render.closeWindow()
+    # In[5-0-1]
+    newNeuron1 = NeuronProcess.UpSampleFromNeuronTree(newneuron,space=10)
+    v,mask = NeuronProcess.getOccupyVolume(newNeuron1,br1,occupyRange=20,ipsi=False,somaSide=somaSide)
     occupyVolume.append(v)
     # mask[mask==1] = 255
     # nrrd.write(dirName+regionName+'_occupy_Volume_{}-{}.nrrd'.format(neuron['sampleid'], neuron['name']),mask)
