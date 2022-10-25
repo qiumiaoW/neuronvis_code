@@ -21,6 +21,7 @@ import random
 from sklearn.cluster import KMeans
 import cv2 as cv
 import joblib
+from tqdm.notebook import tqdm as tool_bar
 ###################################### I am a beautiful  seperation line! ##########################################
 class HieracyAnalysis():
     def __init__(self,
@@ -104,31 +105,24 @@ class HieracyAnalysis():
             sample_rate = 2
         else:
             sample_rate = sample_rate/len(neuronlist)
-        while i<len(neuronlist):
+        for i in tool_bar(range(len(neuronlist))):
             if np.random.rand()>sample_rate:
-                i += 1
                 continue
             if neuronlist[i]['sampleid']=='000001':
-                i += 1
                 continue
-            try:
-                tmp = self.collect_information(self.iondata.getNeuronTreeByID(neuronlist[i]['sampleid'],neuronlist[i]['name']))
-                if tmp!=[]:
-                    X_num[self.custom_regions.index(int(tmp[0][0][0]))] += 1
-                    for j in tmp[1].astype(int):
-                        X[self.custom_regions.index(int(tmp[0][0][0])),self.custom_regions.index(j[0]),j[1]] += 1
-                i += 1
-                e = 0
-                print((i+1)/len(neuronlist)*100,'%')
-            except:
-                e = e+1
-                if e==3:
-                    i += 1
-                    e = 0
-                continue
+            e = 0
+            while e<3: 
+                try:
+                    tmp = self.collect_information(self.iondata.getNeuronTreeByID(neuronlist[i]['sampleid'],neuronlist[i]['name']))
+                    if tmp!=[]:
+                        X_num[self.custom_regions.index(int(tmp[0][0][0]))] += 1
+                        for j in tmp[1].astype(int):
+                            X[self.custom_regions.index(int(tmp[0][0][0])),self.custom_regions.index(j[0]),j[1]] += 1
+                    e = 3
+                except:
+                    e += 1
         self.X = X
         self.X_num = X_num
-        print('finished')
     def load_data(self,path_1,path_2):
         self.X = np.load(path_1)
         self.X_num = np.load(path_2)
@@ -147,7 +141,7 @@ class HieracyAnalysis():
         X = X.copy()
         X[:,:3] = X[:,:3]/20
         L = []
-        X = X[X[:,0]<660-1]
+        #X = X[X[:,0]<660-1]
         Y = self.claculate_flatten_position(X)
         Z = []
         for i in range(len(X)):
