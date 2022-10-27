@@ -294,6 +294,7 @@ class ProjectionAna:
     def getSomaPosition(self,neuronList=[], st_level=9):
         if not neuronList:
             neuronList = self.nList
+        self.nList = neuronList
         self.somaPosition = []
         self.somaRegion = []
         for neuron in tqdm(neuronList):
@@ -390,54 +391,31 @@ class ProjectionAna:
         print('End point in:',brName)
         return self.endPosition
     
-    def getEndDepth(self,regionName=[],neuronList=[]):
-        if neuronList:
-            nList = neuronList
-        else:
-            nList = self.nList
+    def getEndDepth(self,regionName=[],neuronList=[],side='bilateral',thresholdNum=0):
         if regionName:
             brName = regionName
         else:
             brName = self.targetRegion
-        subRegionID = self.getSubRegionId(brName)
-        self.endPosition = []
-        self.endDepth = []
-        # self.endNum = []
-        popId = []
+        if 'endPosition' in dir(self):
+            endPosition = self.endPosition
+        else:
+            endPosition = self.getEndPosition(regionName=regionName,neuronList=neuronList,
+                                          side=side,thresholdNum=thresholdNum)
         ii = 0
-        for neuron in nList:
-            tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])                
-            # num = 0
-            endPosition_ = []
-            for p in tree.terminals: 
-                if p.x > 13200 or p.y > 8000 or p.z > 11400 or p.type == 3:
-                    # print(p)
-                    continue
-                regionID = self.annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
-                if regionID in subRegionID:
-                    if tree.root.z < 5700: # mirror to right
-                        p.xyz[2] = 11400 - p.xyz[2]  
-                        p.z = 11400 - p.z
-                    endPosition_.append(p)
-                    # num += 1 
-            # self.endNum.append(num)           
-            self.endPosition.append(endPosition_)
+        popId = []
+        self.endDepth = []
+        for endPosition_ in tqdm(endPosition):            
             endDepth_ = self.p2d(endPosition_)
             delInd = list(np.where(np.asarray(endDepth_)==0)[0])
-            # import pdb
-            # pdb.set_trace()
             endDepth__ = [i for num,i in enumerate(endDepth_) if num not in delInd]
             self.endDepth.append(endDepth__)
-            if len(endPosition_) == 0 or len(endDepth__) == 0:
+            if len(endDepth__) <= thresholdNum:
                 popId.append(ii)
             ii += 1
         self.popNeuron(popId = popId)
         print('End depth in:',brName)
         return self.endDepth
     
-    def getLatestNeuronList(self):
-        return self.nList   
-                
     def getArborLength(self,neuronList=[],regionName=[],somaSide='unknown'):
         if not neuronList:
             neuronList = self.nList
@@ -459,6 +437,7 @@ class ProjectionAna:
             neuronList = self.nList
         self.centroidList = []
         self.nList_ = []
+        self.somaP_ = []
         if regionName:
             brName = regionName
         else:
@@ -474,6 +453,7 @@ class ProjectionAna:
             else:
                 self.centroidList.append([np.array(tree.root.xyz),centroid])
                 self.nList_.append(neuron)
+                self.somaP_.append(tree.root)
         print('Array[0]: soma xyz in',self.sourceRegion, '\nArray[1]: centroid in',brName)
         return self.centroidList
     

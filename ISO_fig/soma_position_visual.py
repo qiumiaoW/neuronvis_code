@@ -16,41 +16,22 @@ import BrainRegion as BR
 import IONData
 import nrrd
 import Visual as nv
+import ProjectionAna as PA
+pa0 = PA.ProjectionAna()
+
 
 # In[0] initialization
-# regionNameColor = ['AUD', [0.5,0.5,1.0]] # 12 neurons 
-# regionNameColor = ['VIS', [0.5,1.0,0.5]] # 97 neurons
-regionNameColor = ['SS', [1.0,0.5,1.0]] # 371 neurons
-dirName = '../resource/'+regionNameColor[0]+'_somaPosition/'
-# if not os.path.exists(dirName):
-    # os.mkdir(dirName)
-# In[0-1]
-br = BR.BrainRegion()
-br.praseJson()
-iondata = IONData.IONData()
-_,FP = iondata.getAnnotation()
-annotation, _ = nrrd.read(FP)
-
-def getExactNeuronListBySomaRegion(regionName):
-    subRegion0 = br.getRegionList(regionName)
-    subRegionID0 = []
-    for sub_ in subRegion0:
-        subRegionID0.append(sub_[-1])
+pa = copy.deepcopy(pa0)
+# regionNameColor = ['AUD', [(0.5,0.5,1.0)]] # 12 neurons 
+# regionNameColor = ['VIS', [(0.5,1.0,0.5)]] # 97 neurons
+regionNameColor = ['SS', [(1.0,0.5,1.0)]] # 371 neurons
+dirName = '../resource/'+regionNameColor[0]+'_somaPosition_20221025/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
     
-    neuronList = iondata.getNeuronListBySomaRegion(regionName)
-    neuronList_ = []
-    for neuron in neuronList:
-        if neuron['sampleid'] != '000001' and neuron['sampleid'] != '000002':
-            property_ = iondata.getNeuronPropertyByID(
-                neuron['sampleid'], neuron['name']) # neuron in neuronList:
-            rootxyz = property_['somapoint']
-            regionID = annotation[int(rootxyz[0]/10),int(rootxyz[1]/10),int(rootxyz[2]/10)]
-            if regionID in subRegionID0:
-                neuronList_.append(neuron)
-    return neuronList_
-            
 # In[1] get neuron list           
-neuronList_ = getExactNeuronListBySomaRegion(regionNameColor[0])    
+pa.setSourceRegion(regionNameColor[0],regionNameColor[1])
+neuronList_ = pa.getNeuronList(neuronList=[],checkSwc=False)
 
 # In[2] show soma
 neuronvis = nv.neuronVis((800,600))
@@ -58,8 +39,8 @@ neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
 neuronvis.addNeuronByList(neuronList_,mirrorToRight=True,axonHide=True,dendriteHide=True)
 neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
 neuronvis.render.savepng((dirName+'neuronNum_{:0>4d}_dorsal.png').format(len(neuronList_)))
-neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-neuronvis.render.savepng((dirName+'neuronNum_{:0>4d}_left.png').format(len(neuronList_)))
+neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+neuronvis.render.savepng((dirName+'neuronNum_{:0>4d}_right.png').format(len(neuronList_)))
 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
 neuronvis.render.savepng((dirName+'neuronNum_{:0>4d}_posterior.png').format(len(neuronList_)))
 neuronvis.render.run()
@@ -67,10 +48,19 @@ neuronvis.render.savepng((dirName+'neuronNum_{:0>4d}_manual.png').format(len(neu
 neuronvis.clear() 
 neuronvis.render.closeWindow()
 
-            
-            
-            
-            
-            
-            
-            
+# In[3] show single neuron
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
+neuronvis.render.setBackgroundColor([1,1,1])
+for neuron in neuronList_[20:50]:
+    neuronvis.addNeuronByID(neuron['sampleid'],neuron['name'],mirrorToRight=True,\
+                                color=[(0,0.7,0)],somaColor=[(0,0,0)],dendriteColor=[(1,0,0)])
+    neuronvis.render.setLineWidth(2)
+    neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+    neuronvis.render.savepng((dirName+'{}_{}_dorsal.png').format(neuron['sampleid'],neuron['name']))
+    neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+    neuronvis.render.savepng((dirName+'{}_{}_right.png').format(neuron['sampleid'],neuron['name']))
+    neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+    neuronvis.render.savepng((dirName+'{}_{}_posterior.png').format(neuron['sampleid'],neuron['name']))
+    neuronvis.clear(root=False,neurons=True,regions=False)
+neuronvis.render.closeWindow()

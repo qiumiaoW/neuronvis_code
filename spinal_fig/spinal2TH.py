@@ -58,13 +58,13 @@ for n in neuronList_ID:
     ii += 1
     
 neuronList_ID = [i for num,i in enumerate(neuronList_ID) if num not in popID] 
-dirName = '../resource/spinalcord2VP_2/'
+dirName = '../resource/spinalcord2TH_3/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)    
     
-#In[0]
+# In[0]
 prop_ =  'project'
-regionName = 'VP'
+regionName = 'MG'
 regionColor = [1,0.5,1]
 side = 'contra'#'bilateral'
 somaSide='right'
@@ -132,7 +132,7 @@ for neuron in tqdm(neuronList[:]):
 neuronvis.render.closeWindow()
 
 # In[2] cluster in TH
-pa.getTargetRegion(neuronList=nList, st_level=8,root='TH')
+pa.getTargetRegion(neuronList=nList, st_level=9,root='TH',higherLevel=True)
 df = pa.getTargetProperty(neuronList=nList, prop_=prop_,somaSide=somaSide)  
 
 # In[2-1]
@@ -147,7 +147,9 @@ for item_ in pa.parentbrContra:
     parentbr__.append(item_[-6:]+item_[-7]+item_[0:-7])
 ndf['Parent__'] = parentbr__
 # nndf = ndf.sort_values(by='Parent__',ascending=False,axis = 0)
-nndf = copy.deepcopy(ndf)
+# nndf = copy.deepcopy(ndf)
+nndf = ndf.iloc[int(df.shape[0]/2):,:]
+nndf.set_index(pd.Index(pa.subbrUnique_),inplace=True, drop=True)
 nndf.pop('Parent__')
 parent_ = nndf.pop('Parent')
 sub_ = list(nndf.index)
@@ -206,7 +208,7 @@ c_cluster = cluster_.map(lut2)
 # colors = pd.concat([c_parent, c_cluster],axis=1,ignore_index=False)
 g = sns.clustermap(nndf, fmt="d", metric='euclidean', method='ward', cmap='plasma',
                    xticklabels=False, yticklabels=True, row_cluster=False, 
-                   col_colors=c_cluster, row_colors=c_parent)
+                   row_colors=c_parent)
 
 species = pd.Series(data = c_parent)
 lut = dict(zip(pd.Series(pa.parentbrUnique).unique(), species.unique()))
@@ -216,14 +218,27 @@ plt.legend(handles, lut, title='Parent',
 fig = g.fig
 fig.savefig(dirName+regionName+'clusterHeatmap_parentLegend.pdf',format='pdf')
 
-species = pd.Series(data = c_cluster)
-lut = dict(sorted(zip(pd.Series(cluster_).unique(), species.unique())))
-handles = [Patch(facecolor=lut[Key]) for Key in lut]
-plt.legend(handles, lut, title='Cluster',
-            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
-fig = g.fig
-fig.savefig(dirName+regionName+'clusterHeatmap_clusterLegend.pdf',format='pdf')
+# species = pd.Series(data = c_cluster)
+# lut = dict(sorted(zip(pd.Series(cluster_).unique(), species.unique())))
+# handles = [Patch(facecolor=lut[Key]) for Key in lut]
+# plt.legend(handles, lut, title='Cluster',
+#             bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
+# fig = g.fig
+# fig.savefig(dirName+regionName+'clusterHeatmap_clusterLegend.pdf',format='pdf')
 
+# In[6] project region num
+brNum = nndf.shape[0]
+missBrNum = (nndf == 0).astype(int).sum(axis=0)
+targetBrNum = brNum - missBrNum
+data = pd.DataFrame(targetBrNum)
+data.columns = ['Num']
+
+fig1 = plt.figure()
+ax1 = fig1.add_subplot(1, 1, 1)  
+ax1 = sns.histplot(data=targetBrNum,bins=list(range(0,30,1)),kde=False)
+ax1.set_xlabel("Number of brain region")
+plt.savefig(dirName+regionName+'_brNum_distribution.pdf',format='pdf')
+plt.savefig(dirName+regionName+'_brNum_distribution.png')
 
 # In[3] show clustered neuron
 clusterSorted = cluster_.sort_values()
@@ -423,56 +438,65 @@ for ln in layerName[len(pa.parentbrUnique):]:
 br1= br.getRegion(regionName)
 occupyVolume = []
 axonLength = []
-for neuron in tqdm(nList[192:193]):
+for neuron in tqdm(nList[:]):
     # neuron = nList[192]
     pa.setProperty(neuron, prop_)
     ipsi,contra = pa.getPropertyBiRegion(regionName,somaSide=somaSide)
     axonLength.append(contra)
     neuronTree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
     
-    neuronT = neuronTree
-    neuronT.dendriteHide=True
-    NeuronProcess.CalculateBranchMaxDepth(neuronT)
-    # In[5-0-0]
-    maxDepthRatio = 0.4 # (0:1)
-    # deapthThres = neuronT.rootAxonEdge.maxDepth*maxDepthRatio
-    # deapthThres = 4 # other branch including 4 3,2,1,0
-    deapthThres = min([4,neuronT.rootAxonEdge.maxDepth*maxDepthRatio])
-    mainbranch=[]
-    otherBranch = []
-    if neuronT.rootAxonEdge is None:
-        continue
-    for edge in neuronT.edges:
-        if edge.maxDepth>deapthThres:
-            edge.order=0
-            mainbranch.append(edge)
-        else:
-            otherBranch.append(edge)
-    newneuron=SwcLoader.NeuronTree()
-    if len(mainbranch):
-        newneuron.edges= otherBranch
-        newneuron.rootAxonEdge = neuronT.rootAxonEdge
-        newneuron.root=neuronT.root
-        newneuron.dendriteHide=True
-    neuronvis = nv.neuronVis((800,600))
-    neuronvis.addNeuronTree(newneuron,'otherBranch',[(0,1,0)],depthIntensity=False)
-    neuronvis.addNeuronTree(neuronT,'neuron',[(1,0,1)],depthIntensity=False)
-    neuronvis.render.run()
-    neuronvis.render.closeWindow()
-    # In[5-0-1]
-    newNeuron1 = NeuronProcess.UpSampleFromNeuronTree(newneuron,space=10)
+    objName = dirName+regionName+'_occupy_Volume_{}-{}.obj'.format(neuron['sampleid'], neuron['name'])
+    # neuronT = neuronTree
+    # neuronT.dendriteHide=True
+    # NeuronProcess.CalculateBranchMaxDepth(neuronT)
+    # # In[5-0-0]
+    # maxDepthRatio = 0.4 # (0:1)
+    # # deapthThres = neuronT.rootAxonEdge.maxDepth*maxDepthRatio
+    # # deapthThres = 4 # other branch including 4 3,2,1,0
+    # deapthThres = min([4,neuronT.rootAxonEdge.maxDepth*maxDepthRatio])
+    # mainbranch=[]
+    # otherBranch = []
+    # # if neuronT.rootAxonEdge is None:
+    # #     continue
+    # for edge in neuronT.edges:
+    #     if edge.maxDepth>deapthThres:
+    #         edge.order=0
+    #         mainbranch.append(edge)
+    #     else:
+    #         otherBranch.append(edge)
+    # newneuron=SwcLoader.NeuronTree()
+    # if len(mainbranch):
+    #     newneuron.edges= otherBranch
+    #     newneuron.rootAxonEdge = neuronT.rootAxonEdge
+    #     newneuron.root=neuronT.root
+    #     newneuron.dendriteHide=True
+    # neuronvis = nv.neuronVis((800,600))
+    # neuronvis.addNeuronTree(newneuron,'otherBranch',[(0,1,0)],depthIntensity=False)
+    # neuronvis.addNeuronTree(neuronT,'neuron',[(1,0,0)],depthIntensity=False)
+    # neuronvis.addRegion(regionName,regionColor)
+    # # neuronvis.render.setBackgroundColor([1,1,1])
+    # # neuronvis.render.setLookAt(eye=(0,-30000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+    # # neuronvis.render.savepng((dirName+'mainBranch_{}_dorsal.png').format(objName.split('/')[-1]))
+    # # neuronvis.render.setLookAt(eye=(0,0,30000),center=(0,0,0),up=(-1,0,0)) # right
+    # # neuronvis.render.savepng((dirName+'mainBranch_{}_right.png').format(objName.split('/')[-1]))
+    # # neuronvis.render.setLookAt(eye=(30000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+    # # neuronvis.render.savepng((dirName+'mainBranch_{}_posterior.png').format(objName.split('/')[-1]))
+    # neuronvis.render.run()
+    # neuronvis.render.closeWindow()
+    #In[5-0-1]
+    newNeuron1 = NeuronProcess.UpSampleFromNeuronTree(neuronTree,space=10)
     v,mask = NeuronProcess.getOccupyVolume(newNeuron1,br1,occupyRange=20,ipsi=False,somaSide=somaSide)
     occupyVolume.append(v)
-    # mask[mask==1] = 255
-    # nrrd.write(dirName+regionName+'_occupy_Volume_{}-{}.nrrd'.format(neuron['sampleid'], neuron['name']),mask)
-    verts,faces,_,_ = measure.marching_cubes(mask,0,method='lorensen',spacing=(10,10,10))
-    mesh = trimesh.Trimesh(vertices=verts,faces=faces)
-    objName = dirName+regionName+'_occupy_Volume_{}-{}.obj'.format(neuron['sampleid'], neuron['name'])
-    mesh.export(objName)
-# axonDensity = np.asarray(axonLength) / np.asarray(occupyVolume)
-# axonDensity[np.isinf(axonDensity)] = None
-# maxV_index = np.where(occupyVolume == np.max(np.asanyarray(occupyVolume)))[0]
-# maxD_index = np.where(axonDensity == np.max(np.asanyarray(axonDensity)))[0]
+    # # mask[mask==1] = 255
+    # # nrrd.write(dirName+regionName+'_occupy_Volume_{}-{}.nrrd'.format(neuron['sampleid'], neuron['name']),mask)
+    # verts,faces,_,_ = measure.marching_cubes(mask,0,method='lorensen',spacing=(10,10,10))
+    # mesh = trimesh.Trimesh(vertices=verts,faces=faces)
+    # mesh.export(objName)
+    # In[5-0-2]
+axonDensity = np.asarray(axonLength) / np.asarray(occupyVolume)
+axonDensity[np.isinf(axonDensity)] = None
+maxV_index = np.where(occupyVolume == np.nanmax(np.asanyarray(occupyVolume)))[0]
+maxD_index = np.where(axonDensity == np.nanmax(np.asanyarray(axonDensity)))[0]
 
 # In[5-0] show mask obj in neuronvis
 neuronvis = nv.neuronVis((800,600))

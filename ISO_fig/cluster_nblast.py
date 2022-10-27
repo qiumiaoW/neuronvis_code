@@ -32,13 +32,18 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import matplotlib
 matplotlib.rcParams['pdf.fonttype'] = 42
+import ProjectionAna as PA
+pa0 = PA.ProjectionAna()
+from tqdm import tqdm
+
 
 ## In[0] initialization
+pa = copy.deepcopy(pa0)
 # regionNameColor = ['AUD', [0.5,0.5,1.0]] # 13 neurons 
 # regionNameColor = ['VIS', [0.5,1.0,0.5]] # 84 neurons
 regionNameColor = ['SS', [1.0,0.5,1.0]] # 437 neurons
-cutTree = 60
-dirName = '../resource/'+regionNameColor[0]+'_nblast/'
+cutTree = 40
+dirName = '../resource/'+regionNameColor[0]+'_nblast_20221025/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 ## In[0-1]
@@ -68,7 +73,8 @@ if not os.path.exists(dirName):
             
 ## In[1] get neuron list   
 iondata = IONData.IONData()        
-neuronList_ = iondata.getExactNeuronListBySomaRegion(regionNameColor[0])    
+pa.setSourceRegion(regionNameColor[0],regionNameColor[1])
+neuronList_ = pa.getNeuronList(neuronList=[],checkSwc=False)
 
 # In[2] 
 neuronList = copy.deepcopy(neuronList_[:])
@@ -137,15 +143,15 @@ dfT = aba_dist.T
 dfT = dfT.reset_index(drop = True)
 Z = hierarchy.linkage(dfT,  method='ward',
                       metric='euclidean', optimal_ordering=False)
-# fig = plt.figure(figsize=(12, 9), dpi=300)
-# ax = fig.add_subplot(2, 2, 1) 
-fig = plt.figure()
-ax = fig.add_subplot(1, 1, 1)
+fig = plt.figure(figsize=(3.5, 1.5), dpi=300)
+ax = fig.add_subplot(1, 1, 1) 
 ax.set_ylabel("Distance") 
-# hierarchy.dendrogram(Z, labels=(dfT.index))
-dn = hierarchy.dendrogram(Z,no_labels=True, color_threshold = cutTree)
+color_list = ['r','g','b','c','m','y','gray']
+hierarchy.set_link_color_palette(color_list)
+dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
+                          above_threshold_color='k')
 # fig.savefig(dirName+regionNameColor[0]+'_dendrogram.png')
-# fig.savefig(dirName+regionNameColor[0]+'_dendrogram.pdf',format='pdf')
+fig.savefig(dirName+regionNameColor[0]+'_dendrogram.pdf',format='pdf')
 # plt.show()
 # In[5-1] Silhouette Coefficient
 # score = []
@@ -173,12 +179,31 @@ dn = hierarchy.dendrogram(Z,no_labels=True, color_threshold = cutTree)
 # # fig.savefig(dirName+regionNameColor[0]+'clusterScore.pdf')
 # plt.show()
 
+# In[2-2-1]
+df_c = pd.DataFrame()
+df_c['leaves'] = dn['leaves']
+df_c['leaves_color_list'] = dn['leaves_color_list']
+df_c.index = np.asarray(dfT.index)[dn['leaves']]
+df_c = df_c.sort_values(by='leaves',ascending=True,axis = 0)
+
+color_list_dic = {}
+colormap = []
+ii = 0
+for c in color_list:
+    color_list_dic[c] = ii
+    colormap.append(matplotlib.colors.to_rgb(c))
+    ii += 1
+    
+cluster = []
+for i in df_c['leaves_color_list']:
+    cluster.append(color_list_dic.get(i)) 
+
 # In[5-2]
 # temp = max(score)
 # maxScoreInd = score.index(temp)
 # print(Z[maxScoreInd+1,2])
 # cluster = hierarchy.cut_tree(Z, height=Z[maxScoreInd+1,2]) # automatic
-cluster = hierarchy.cut_tree(Z, height=cutTree) # Customized, height=6.5 for SS, height=8 for VIS
+# cluster = hierarchy.cut_tree(Z, height=cutTree) # Customized, height=6.5 for SS, height=8 for VIS
 dfT['Cluster'] = cluster
 clusterTag = sorted(np.unique(cluster))
 print(clusterTag)
@@ -188,23 +213,25 @@ cluster_ = dfT.pop("Cluster")
 # c_cent = (len(clusterTag)+3)//2
 # cc = sns.diverging_palette(10,100, s=80, l=30, n=len(clusterTag)+3)
 # cc.remove(cc[c_cent]);  cc.remove(cc[c_cent-1]);  cc.remove(cc[c_cent-1])
-c_cent = (len(clusterTag)*2+3)//2
-cc = sns.diverging_palette(10,100, s=80, l=30, n=len(clusterTag)*2+3)
-cc.remove(cc[c_cent]);  cc.remove(cc[c_cent-1]);  cc.remove(cc[c_cent-1])
-cc = cc[0::2]
-lut2 = dict(zip(cluster_.unique(),cc))
+# c_cent = (len(clusterTag)*2+3)//2
+# cc = sns.diverging_palette(10,100, s=80, l=30, n=len(clusterTag)*2+3)
+# cc.remove(cc[c_cent]);  cc.remove(cc[c_cent-1]);  cc.remove(cc[c_cent-1])
+# cc = cc[0::2]
+# lut2 = dict(zip(cluster_.unique(),cc))
+# c_cluster = cluster_.map(lut2)
+lut2 = dict(zip(sorted(cluster_.unique()),color_list))
 c_cluster = cluster_.map(lut2)
 g = sns.clustermap(dfT, fmt="d", metric='euclidean', method='ward', cmap='plasma',
                    xticklabels=False, yticklabels=False, row_cluster=True, 
                    col_colors=c_cluster)
 
 species = pd.Series(data = c_cluster)
-lut = dict(zip(pd.Series(cluster_).unique(), species.unique()))
+lut = dict(sorted(zip(pd.Series(cluster_).unique(), species.unique())))
 handles = [Patch(facecolor=lut[Key]) for Key in lut]
 plt.legend(handles, lut, title='Cluster',
             bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 fig = g.fig
-# fig.savefig(dirName+regionNameColor[0]+'_clusterHeatmap_clusterLegend.pdf')
+fig.savefig(dirName+regionNameColor[0]+'_clusterHeatmap_clusterLegend.pdf')
 
 # In[6] show neuron
 # import pickle
@@ -214,9 +241,10 @@ fig = g.fig
 clusterSorted = cluster_.sort_values()
 clusterSortedDf=pd.DataFrame(clusterSorted)
 clusterSortedDf.reset_index(inplace=True)
-
 neuronvis = nv.neuronVis((800,600))
+colorIndex = 0
 jj = 0
+cellNum = []
 for tag in clusterTag:
     print('cluster:',tag)
     clusterNeuronList =[]
@@ -231,34 +259,159 @@ for tag in clusterTag:
             clusterNeuronList.append(neuronList[clusterSortedDf['index'][ii]])
             jj = ii
             if ii == len(clusterSorted)-1:
-                with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
+                with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').\
+                          format(tag,len(clusterNeuronList)), 'w') as result_file:
                     json.dump(clusterNeuronList, result_file) 
-                neuronvis.addNeuronByList(clusterNeuronList,somaColor=[1,1,1],mirrorToRight=True,dendriteHide=True)
+                neuronvis.addNeuronByList(clusterNeuronList,mirrorToRight=True,
+                                          color=colormap[colorIndex],somaColor=[(0.3,0.3,0.3)],dendriteHide=True)                
+                colorIndex = (colorIndex+1) % len(colormap)
                 neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
                 neuronvis.render.setLineWidth(1)
+                neuronvis.render.setBackgroundColor([1,1,1])
                 neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-                neuronvis.render.savepng((dirName+regionNameColor[0]+'_num{:0>3d}_cluster{:0>3d}_dorsal.png').format(len(clusterNeuronList),tag))
-                neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-                neuronvis.render.savepng((dirName+regionNameColor[0]+'_num{:0>3d}_cluster{:0>3d}_left.png').format(len(clusterNeuronList),tag))
+                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_dorsal.png').\
+                                         format(tag,len(clusterNeuronList)))
+                neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_right.png').\
+                                         format(tag,len(clusterNeuronList)))
                 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-                neuronvis.render.savepng((dirName+regionNameColor[0]+'_num{:0>3d}_cluster{:0>3d}_posterior.png').format(len(clusterNeuronList),tag))
+                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_posterior.png').\
+                                         format(tag,len(clusterNeuronList)))
                 neuronvis.clear() 
+                cellNum.append(len(clusterNeuronList))
         else:
-            with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
+            with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').\
+                      format(tag,len(clusterNeuronList)), 'w') as result_file:
                 json.dump(clusterNeuronList, result_file)   
-            neuronvis.addNeuronByList(clusterNeuronList,somaColor=[1,1,1],mirrorToRight=True,dendriteHide=True)
+            neuronvis.addNeuronByList(clusterNeuronList,mirrorToRight=True,
+                                      color=colormap[colorIndex],somaColor=[(0.3,0.3,0.3)],dendriteHide=True)                
+            colorIndex = (colorIndex+1) % len(colormap)
             neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
             neuronvis.render.setLineWidth(1)
+            neuronvis.render.setBackgroundColor([1,1,1])
             neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-            neuronvis.render.savepng((dirName+regionNameColor[0]+'_num{:0>3d}_cluster{:0>3d}_dorsal.png').format(len(clusterNeuronList),tag))
-            neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-            neuronvis.render.savepng((dirName+regionNameColor[0]+'_num{:0>3d}_cluster{:0>3d}_left.png').format(len(clusterNeuronList),tag))
+            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_dorsal.png').\
+                                     format(tag,len(clusterNeuronList)))
+            neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_right.png').\
+                                     format(tag,len(clusterNeuronList)))
             neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-            neuronvis.render.savepng((dirName+regionNameColor[0]+'_num{:0>3d}_cluster{:0>3d}_posterior.png').format(len(clusterNeuronList),tag))
+            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_posterior.png').\
+                                     format(tag,len(clusterNeuronList)))
             neuronvis.clear() 
+            cellNum.append(len(clusterNeuronList))
             jj += 1
-            print('breaked')
             break
 neuronvis.render.closeWindow()
 
+# In[7] terminal distribution
+subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=[],st_level=6,root='root',higherLevel=False)
+dfAllMean1 = pd.DataFrame()
+for tag in clusterTag:
+    with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').format(tag,cellNum[tag]), 'r') as result_file:
+        neuronList_ = json.load(result_file)   
+        print(len(neuronList_))
+    df = pa.getTargetProperty(neuronList=neuronList_, prop_='terminal')  
+    name_ = 'dfCluster '+'{:0>2d}'.format(tag)
+    locals()[name_] = df   
+    dfMean = np.mean(df,axis=1)
+    dfMean = pd.DataFrame(dfMean)
+    dfMean.columns = [name_[2:]]
+    dfAllMean1[name_[2:]] = dfMean[name_[2:]]
+dfAllMean1['Parent'] = pa.parentbrIpsi + pa.parentbrContra
+dfAllMean = dfAllMean1.iloc[::-1]
+parent_ = dfAllMean.pop('Parent')
+
+# In[7-1]
+fig = plt.figure(figsize=[6,8])
+ax = plt.axes((0.2,0.1,0.6,0.88))
+scatter_ = ax.scatter(np.asarray([range(dfAllMean.shape[1])]*dfAllMean.shape[0]),
+                      np.asarray([range(dfAllMean.shape[0])]*dfAllMean.shape[1]).T,
+                      s = dfAllMean[dfAllMean>1].fillna(0))
+
+plt.xticks(ticks=range(dfAllMean.shape[1]),labels=dfAllMean.columns,rotation=30)
+plt.yticks(ticks=range(dfAllMean.shape[0]),labels=dfAllMean.index)
+plt.xlim([0-0.5,dfAllMean.shape[1]-0.5])
+plt.ylim([0-1,dfAllMean.shape[0]])
+ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2-0.5,dfAllMean.shape[0]/2-0.5],'--')
+
+# In[7-2] br shade
+layerName = []
+for ln in pa.parentbrUnique[::-1]:
+    layerName.append(ln+'-contra')
+for ln in pa.parentbrUnique[::-1]:
+    layerName.append(ln+'-ipsi')
+# layerName_ = pa.parentbrIpsi + pa.parentbrContra
+layerName_ = list(parent_)
+fontsize = 10
+ii = 0
+ymin = 0 - 0.5
+tx = ax.get_xlim()[1]*1.02
+
+for ln in layerName[:len(pa.parentbrUnique)]:
+    layer = layerName_.index(ln)+layerName_.count(ln)-1+0.5
+    ymax = layer
+    ymean = (ymin + ymax) / 2    
+    if (ii % 2) == 0:
+        ax.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+    # else:
+    #     ax.axhspan(ymin, ymax, color='grey', alpha=0.1, linewidth=0)
+    if fontsize>0:
+        ax.text(tx, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+    ymin = ymax
+    ii += 1
+    
+for ln in layerName[len(pa.parentbrUnique):]:
+    layer = layerName_.index(ln)+layerName_.count(ln)-1+0.5
+    ymax = layer
+    ymean = (ymin + ymax) / 2    
+    if (ii % 2) == (len(pa.parentbrUnique) % 2):
+        ax.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+    # else:
+    #     ax.axhspan(ymin, ymax, color='grey', alpha=0.1, linewidth=0)
+    if fontsize>0:
+        ax.text(tx, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+    ymin = ymax
+    ii += 1
+
+ax.legend(*scatter_.legend_elements("sizes",4), loc="upper right", title="Terminal number") #!!!!!!!!!!
+plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.pdf',format='pdf')
+plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
+
+# In[8] soma depth
+for tag in clusterTag[:]:
+    with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').format(tag,cellNum[tag]), 'r') as result_file:
+        neuronList_ = json.load(result_file)   
+        print(len(neuronList_))
+    somaDepth_ = pa.getSomaDepth(neuronList=neuronList_)
+    data = pd.DataFrame(somaDepth_, columns=['Depth'])
+    fig = plt.figure()
+    ax1 = fig.add_subplot(1, 1, 1)  
+    ax1 = sns.kdeplot(data=data,y='Depth',shade='fill',color='r')
+    ax1.set_ylabel("Depth ($\mu$m)")  
+    ax1.set_ylim([0,1250])
+    ax1.invert_yaxis()    
+    ax1.set_title('Somas in '+regionNameColor[0])
+    
+    fontsize = 10
+    ii = 0
+    ymin = 0
+    tx1 = ax1.get_xlim()[1]*(1.05)
+    # tx2 = ax2.get_xlim()[1]*(1.05)
+    for ln in pa.layerName:
+        ymax = pa.layer[ii]
+        ymean = (ymin + ymax) / 2    
+        if (ii % 2) == 0:
+            ax1.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+            # ax2.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+        # else:
+        #     ax1.axhspan(ymin, ymax, color='grey', alpha=0.1, linewidth=0)
+        if fontsize>0:
+            ax1.text(tx1, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+            # ax2.text(tx2, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+        ymin = ymax
+        ii += 1
+        
+    fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.pdf').format(tag,len(somaDepth_)),format='pdf')
+    fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.png').format(tag,len(somaDepth_)))
 

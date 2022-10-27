@@ -4,7 +4,7 @@ Created on Tue Aug 23 13:55:07 2022
 
 @author: Xie
 """
-import sys,os,inspect
+import sys,os,inspect,copy
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -23,46 +23,60 @@ from matplotlib.patches import Patch
 from scipy.cluster import hierarchy
 import Visual as nv
 import json
+pa_0 = PA.ProjectionAna()
+import SwcLoader
 
-
-pa = PA.ProjectionAna()
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
 layerName = ['L1','L2/3','L4','L5','L6']
+
+# In[0-0]
+pa = copy.deepcopy(pa_0)
 # regionNameColor = ['SS',[0,0,1]]
-regionNameColor_s = pa.setSourceRegion('VIS',color = [0, 1, 0])
-regionNameColor_t = pa.setTargetRegion('SS',color = [1, 0, 1])
+regionNameColor_s = pa.setSourceRegion('SSp',color = [1, 0, 1])
+regionNameColor_t = pa.setTargetRegion('SSs',color = [0, 1, 0])
+thresholdNum = 5
 # In[0]
-neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
+neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=thresholdNum,prop_='terminal')
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221027/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
 # In[1] get depth    
-somaPoint, somaRegion = pa.getSomaPosition(neuronList)
-somaD = pa.getSomaDepth()
-endP, endD, somaD = pa.getEndDepth()
-nList = pa.getLatestNeuronList()
+pa.getSomaPosition(neuronList)
+pa.getSomaDepth()
+endD = pa.getEndDepth()
+nList = pa.nList
 nListID = []
 for n in nList:
     nListID.append(n['sampleid']+'_'+n['name'][:-4])
 
 # In[2] get median depth
 endDepthMedian = []
+endNum = []
 for d in endD:
     endDepthMedian.append(np.median(np.asarray(d)))
+    endNum.append(len(d))
+
+somaD = pa.somaDepth
+somaD = list(np.asarray(somaD)[np.asarray(endNum)>thresholdNum])
+endDepthMedian = list(np.asarray(endDepthMedian)[np.asarray(endNum)>thresholdNum])
+nList = list(np.asarray(nList)[np.asarray(endNum)>thresholdNum])
+pa.nList = nList
 
 # In[3] plot
 fig = plt.figure()
 ax = fig.add_subplot(1, 1, 1)  
-ax.set_xlabel("Depth of soma (mm)")
-ax.set_ylabel("Median depth of terminals (mm)")
+ax.set_xlabel("Depth of soma ($\mu$m)")
+ax.set_ylabel("Median depth of terminals ($\mu$m)")
+ax.set_xlim([0,1250])
+ax.set_ylim([0,1250])
 ax.scatter(somaD, endDepthMedian)
 r_value, p_value = pearsonr(somaD, endDepthMedian)
-ax.text(800, 150, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
+ax.text(1000, 150, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
         fontdict={'va':'center', 'ha':'left', 'fontsize':10}) 
 fig.savefig((dirName+'somaD_vs_medianEndD_{:d}neuronds.png').format(len(somaD)))
 fig.savefig((dirName+'somaD_vs_medianEndD_{:d}neuronds.pdf').format(len(somaD)),format='pdf')
@@ -139,11 +153,13 @@ terminalNum = dfT.pop('Number of terminal')
 # In[3-1] plot
 fig = plt.figure()
 ax = fig.add_subplot(1, 1, 1)  
-ax.set_xlabel("Depth of soma (mm)")
-ax.set_ylabel("Median depth of terminals (mm)")
+ax.set_xlabel("Depth of soma ($\mu$m)")
+ax.set_ylabel("Median depth of terminals ($\mu$m)")
+ax.set_xlim([0,1250])
+ax.set_ylim([0,1250])
 ax.scatter(somaD_, terminalDepthMedian)
 r_value, p_value = pearsonr(somaD_, terminalDepthMedian)
-ax.text(800, 400, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
+ax.text(1000, 150, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
         fontdict={'va':'center', 'ha':'left', 'fontsize':10}) 
 fig.savefig((dirName+'somaD_vs_medianEndD_{:d}neuronds.png').format(len(nListID_)))
 fig.savefig((dirName+'somaD_vs_medianEndD_{:d}neuronds.pdf').format(len(nListID_)),format='pdf')
@@ -199,6 +215,11 @@ g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_cluster_clusterLeg
 
 g = sns.clustermap(ndf, method='ward', metric='euclidean',cmap='plasma',
                    row_cluster=False,col_cluster=False,col_colors=c_layer)
+species = pd.Series(data = c_layer)
+lut = dict(zip(pd.Series(somaLayer).unique(), species.unique()))
+handles = [Patch(facecolor=lut[Key]) for Key in lut]
+plt.legend(handles, lut, title='Layer of soma',
+            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_layerLegend.png').format(len(nListID_)))
 g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_layerLegend.pdf').format(len(nListID_)),format='pdf')
 
@@ -259,6 +280,51 @@ for tag in clusterTag[:]:
             break
 neuronvis.render.closeWindow()
 
-# In[]
-# ipsi,contra = pa.getArborLength()
-# cenContra = pa.getArborCentroid(ipsi=True)
+
+# In[4] SSp 2 SSs
+pa = copy.deepcopy(pa_0)
+regionNameColor_s = pa.setSourceRegion('SSp',color = [1, 0, 1])
+regionNameColor_t = pa.setTargetRegion('SSs',color = [0, 1, 0])
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221027/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+thresholdNum = 2000 # in micron
+neuronList = pa.getNeuronList(checkSwc=False,side='ipsi',thresholdNum=thresholdNum,prop_='project')
+
+# In[5] soma depth
+pa.getSomaPosition()
+pa.getSomaDepth()
+
+# In[6] axon centroid in SSs
+axonC = pa.getArborCentroid()
+
+# In[6-1]
+point = np.zeros(7); point[1] = 12
+somaP_ = []
+axonC_ = []
+for item_ in axonC:
+    point[2:5] = item_[0]
+    p = SwcLoader.Point(point)
+    somaP_.append(p)
+    point[2:5] = item_[1]
+    p = SwcLoader.Point(point)
+    axonC_.append(p)
+axonD_ = pa.getSomaDepth(somaPosition=axonC_)
+somaD_ = pa.getSomaDepth(somaPosition=somaP_)
+# In[6-2]
+# pa.popNeuron([46])
+# somaD_ = pa.somaDepth
+
+# In[7] soma depth vs axon centroid depth
+fig = plt.figure()
+ax = plt.subplot(1,1,1)
+ax.scatter(somaD_,axonD_)
+ax.set_xlabel("Depth of soma ($\mu$m)")
+ax.set_ylabel("Depth of axon centroid ($\mu$m)")
+ax.set_xlim([0,1250])
+ax.set_ylim([0,1250])
+r_value, p_value = pearsonr(somaD_, axonD_)
+ax.text(1000, 150, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
+        fontdict={'va':'center', 'ha':'left', 'fontsize':10}) 
+fig.savefig((dirName+'somaD_vs_centroidD_{:d}neurondsEqTerminalD.png').format(len(somaD_)))
+fig.savefig((dirName+'somaD_vs_centroidD_{:d}neurondsEqTerminalD.pdf').format(len(somaD_)),format='pdf')
