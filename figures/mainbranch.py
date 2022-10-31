@@ -52,15 +52,15 @@ iondata = IONData.IONData()
 # f=open('../resource/pfcsubtype60.json', encoding='gbk')
 # neurons=[]
 # neurons = json.load(f)
-# neurons=iondata.getNeuronListBySampleID('211190')
+neurons=iondata.getNeuronListBySampleID('211468')
 
-neurons = loadClusterCSV('../resource/cluster_eachNeuron/cluster_eachNeuron_spcd.csv',cluster=10)
+#neurons = loadClusterCSV('../resource/cluster_eachNeuron/cluster_eachNeuron_spcd.csv',cluster=10)
 # neurons= Scene.scene2List('../resource/cluster_eachNeuron/iso.nv')
 neuronvis.render.setLookAt((5000,-15000,0),(5000,0,0),(0,0,-1))
 
 edgesForCluster=[]
 
-for neuron in neurons[:]:
+for neuron in neurons[51:62]:
     print(neuron['sampleid'], neuron['name'])
     neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
     neuronT.dendriteHide=True
@@ -70,7 +70,7 @@ for neuron in neurons[:]:
         continue
     for edge in neuronT.edges:
 
-        if edge.maxDepth>neuronT.rootAxonEdge.maxDepth*0.5:
+        if edge.maxDepth>neuronT.rootAxonEdge.maxDepth*0.5 or edge.maxLength>neuronT.rootAxonEdge.maxLength*0.1:
             edge.order=0
             mainbranch.append(edge)
     for edge in mainbranch:
@@ -93,8 +93,7 @@ for neuron in neurons[:]:
         newneuron.rootAxonEdge = neuronT.rootAxonEdge
         newneuron.root=neuronT.root
     neuronvis.addNeuronTree(newneuron,'neuronname',depthIntensity=False)
-neuronvis.render.savepng('../resource/mainbranch/cluster_'+str(neuron['cluster'])+'.png')
-neuronvis.clear()
+# neuronvis.render.savepng('../resource/mainbranch/cluster_'+str(neuron['cluster'])+'.png')
 # neuronvis.clear()
 neuronvis.render.run()
 

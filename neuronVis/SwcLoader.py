@@ -33,6 +33,7 @@ class Edge:
         self.order=-1
         self.angle=0
         self.maxDepth=-1
+        self.maxLength=-1
         self.children=[]
         self.parent=None
         self.len=0
