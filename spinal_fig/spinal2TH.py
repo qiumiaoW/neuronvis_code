@@ -148,7 +148,7 @@ for item_ in pa.parentbrContra:
 ndf['Parent__'] = parentbr__
 # nndf = ndf.sort_values(by='Parent__',ascending=False,axis = 0)
 # nndf = copy.deepcopy(ndf)
-nndf = ndf.iloc[int(df.shape[0]/2):,:]
+nndf = ndf.iloc[int(df.shape[0]/2):,:] # get contraqian
 nndf.set_index(pd.Index(pa.subbrUnique_),inplace=True, drop=True)
 nndf.pop('Parent__')
 parent_ = nndf.pop('Parent')
@@ -227,18 +227,36 @@ fig.savefig(dirName+regionName+'clusterHeatmap_parentLegend.pdf',format='pdf')
 # fig.savefig(dirName+regionName+'clusterHeatmap_clusterLegend.pdf',format='pdf')
 
 # In[6] project region num
+nnndf = copy.deepcopy(nndf)
+nnndf[nnndf<np.log2(2+1)] = 0 # remove < 2 mm
 brNum = nndf.shape[0]
-missBrNum = (nndf == 0).astype(int).sum(axis=0)
+missBrNum = (nnndf == 0).astype(int).sum(axis=0)
 targetBrNum = brNum - missBrNum
 data = pd.DataFrame(targetBrNum)
 data.columns = ['Num']
 
 fig1 = plt.figure()
 ax1 = fig1.add_subplot(1, 1, 1)  
-ax1 = sns.histplot(data=targetBrNum,bins=list(range(0,30,1)),kde=False)
+ax1 = sns.histplot(data=targetBrNum,bins=list(range(0,11,1)),kde=False)
 ax1.set_xlabel("Number of brain region")
-plt.savefig(dirName+regionName+'_brNum_distribution.pdf',format='pdf')
-plt.savefig(dirName+regionName+'_brNum_distribution.png')
+plt.savefig(dirName+regionName+'_brNum_distribution1.pdf',format='pdf')
+plt.savefig(dirName+regionName+'_brNum_distribution1.png')
+
+# In[6-1]
+sampleid = '210728'; neuronid = '037.swc'
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addNeuronByID(sampleid,neuronid,color=[(1,0,1)],dendriteHide=True)
+neuronvis.addRegion('VM',[(0,1,0)])
+neuronvis.addRegion('MD',[(0,0,1)])
+# neuronvis.addRegion('PO',[(0,1,0)])
+# neuronvis.addRegion('MD',[(0,1,0)])
+neuronvis.addRegion('PF',[(0,1,1)])
+neuronvis.render.setLineWidth(2)
+neuronvis.render.setBackgroundColor([1,1,1])
+neuronvis.render.run()
+neuronvis.render.savepng((dirName+'_{}_{}.png').format(sampleid,neuronid))
+neuronvis.render.closeWindow()
+
 
 # In[3] show clustered neuron
 clusterSorted = cluster_.sort_values()
@@ -438,7 +456,7 @@ for ln in layerName[len(pa.parentbrUnique):]:
 br1= br.getRegion(regionName)
 occupyVolume = []
 axonLength = []
-for neuron in tqdm(nList[:]):
+for neuron in tqdm(nList[86:87]):
     # neuron = nList[192]
     pa.setProperty(neuron, prop_)
     ipsi,contra = pa.getPropertyBiRegion(regionName,somaSide=somaSide)
@@ -489,9 +507,9 @@ for neuron in tqdm(nList[:]):
     occupyVolume.append(v)
     # # mask[mask==1] = 255
     # # nrrd.write(dirName+regionName+'_occupy_Volume_{}-{}.nrrd'.format(neuron['sampleid'], neuron['name']),mask)
-    # verts,faces,_,_ = measure.marching_cubes(mask,0,method='lorensen',spacing=(10,10,10))
-    # mesh = trimesh.Trimesh(vertices=verts,faces=faces)
-    # mesh.export(objName)
+    verts,faces,_,_ = measure.marching_cubes(mask,0,method='lorensen',spacing=(10,10,10))
+    mesh = trimesh.Trimesh(vertices=verts,faces=faces)
+    mesh.export(objName)
     # In[5-0-2]
 axonDensity = np.asarray(axonLength) / np.asarray(occupyVolume)
 axonDensity[np.isinf(axonDensity)] = None
@@ -521,7 +539,7 @@ data.replace(0, np.nan, inplace=True)
 fig1 = plt.figure()
 ax1 = fig1.add_subplot(1, 1, 1)  
 # ax1 = sns.kdeplot(data=data,x='Volume')
-ax1 = sns.histplot(data=data,x='Volume',bins=20,kde=True)
+ax1 = sns.histplot(data=data,x='Volume',bins=10,kde=True)
 ax1.set_xlabel("Volume ($\mu$m$^3$)")  
 ax1.set_xlim([0,0.3*1e8])
 # ax1.invert_yaxis()    
