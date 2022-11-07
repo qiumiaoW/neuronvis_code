@@ -21,6 +21,7 @@ import numpy as np
 import NeuronProcess, RegionProcess
 import pandas as pd
 from tqdm import tqdm
+import RenderEdges
 # import pdb; pdb.set_trace()
 
 
@@ -29,6 +30,7 @@ class ProjectionAna:
     def __init__(self):
         self.layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
         self.layerName = ['L1','L2/3','L4','L5','L6']
+        self.re = RenderEdges.RenderEdges()
         self.br = BR.BrainRegion()
         self.br.praseJson()
         self.iondata = IONData.IONData()
@@ -139,6 +141,23 @@ class ProjectionAna:
         print('Soma limit xyz:',somaLim)
         if not neuronList:
             neuronList = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc,somaLim) 
+        elif 'sourceRegion' in dir(self):
+            allBr = self.re.getRegionMask(self.sourceRegion)
+            neuronList_ = []
+            for neuron in tqdm(neuronList):
+                self.setProperty(neuron, prop_)
+                root = self.property_['somapoint'] 
+                rootz = int(root[2]/10) if allBr.shape[2]>=int(root[2]/10) else allBr.shape[2]*2-int(root[2]/10)
+                if rootz == allBr.shape[2]:
+                    rootz = rootz-1
+                if allBr[int(root[0]/10),int(root[1]/10),rootz]:
+                    if 'un' in somaSide:
+                        neuronList_.append(neuron)
+                    elif 'le' in somaSide and allBr.shape[2]>=int(root[2]/10):
+                        neuronList_.append(neuron)
+                    elif 'ri' in somaSide and allBr.shape[2]<int(root[2]/10):
+                        neuronList_.append(neuron)
+            neuronList = neuronList_
         if 'targetRegion' not in dir(self):
             self.nList = neuronList
             print('Number of neurons:',len(self.nList))

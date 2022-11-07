@@ -40,7 +40,7 @@ class RenderEdges:
         if regionName:
             br1.annotation()
             self.allBr = br1.readdata.astype(np.uint8) 
-            print('Region mask of:',regionName)
+            print('Region(left) mask of:',regionName)
             return self.allBr
         else:
             print('Please give the region name.')
