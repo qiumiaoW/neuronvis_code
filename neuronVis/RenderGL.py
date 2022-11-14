@@ -428,16 +428,16 @@ class RenderGL:
 		reset = False
 		if key == glfw.KEY_D:
 			reset=True
-			self.setView('dorsal')
+			self.setView('ventral')
 		if key == glfw.KEY_V:
 			reset=True
-			self.setView('vontral')
+			self.setView('dorsal')
 		if key == glfw.KEY_L:
 			reset=True
-			self.setView('left')
+			self.setView('right')
 		if key == glfw.KEY_R:
 			reset=True
-			self.setView('right')
+			self.setView('left')
 		if key == glfw.KEY_A:
 			reset=True
 			self.setView('anterior')
