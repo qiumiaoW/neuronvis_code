@@ -244,8 +244,14 @@ if __name__=="__main__":
     # BoundLaplace.computeGradients(grid,relaxation,dv0,dv1,dv2)
 
 #In[4] compute streamlines
+    point=[]
+    point.append( [6532.05/20,4240.84/20,(9684.73)/20])
+    point.append( [6532.05/20,4240.84/20,(11400-9684.73)/20])
+    # point
     out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,dv2,point)
     index=0
+
+
     for p in out:
         p2d = map2Flatmap(flatenPara,np.array(p[1])*2,True)
         print("point:",index,p2d)
