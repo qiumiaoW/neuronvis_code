@@ -309,7 +309,6 @@ class RenderGL:
 		pass
 	def setLineWidth(self,width):
 		self.linewidth=width
-		glLineWidth(self.linewidth)
 		pass
 	def addMask(self,mask):
 		pass
@@ -344,6 +343,7 @@ class RenderGL:
 		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 
 		# tri.render()
+		glLineWidth(self.linewidth)
 
 		# print(len(self.geometries))
 		for geo in self.geometries:
