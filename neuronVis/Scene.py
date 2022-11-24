@@ -13,13 +13,13 @@ def createScene(neuronlist,filename,color=None):
         neu={}
         if color is None :
             neu["color"]={"r":str(random.randint(0, 255)),"g":str(random.randint(0, 255)),"b":str(random.randint(0, 255))}
-        elif neuron['color']is not None:
+        elif 'color' in neuron.keys():
             neu["color"]=neuron['color']
         else:
             neu["color"]=color
         neu["name"]=neuron['name']
         neu["sampleid"]=neuron['sampleid']
-        if neuron['soma']is not None:
+        if 'soma' in neuron.keys():
             neu["soma"]=neuron['soma']
         neurons.append(neu)
     test["Neurons"]=neurons
