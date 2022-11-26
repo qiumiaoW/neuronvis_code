@@ -26,6 +26,7 @@ import json
 import GeometryAdapter
 import BrainRegion as BR 
 pa_0 = PA.ProjectionAna()
+import tensorflow as tf
 
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
@@ -35,7 +36,7 @@ layerName = ['L1','L2/3','L4','L5','L6']
 pa = copy.deepcopy(pa_0)
 regionNameColor = ['SSp',[1,0,1]]
 # In[0]
-dirName = '../resource/SSp_subRegion_2_SSs_20221026/'
+dirName = '../resource/SSp_subRegion_2_SSs_20221123/'
 # dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -107,4 +108,20 @@ df['RGB value'] = c_set
 df.to_csv(dirName+'subRegionName_neuronNum_colorSet.csv')
 # with open((dirName+'subRegionName_colorSet_neuronNum.json'), 'w') as f:
 #     json.dump([subbrList,'\n',c_setName,c_set,neuronNum], f) 
+
+# # In[4] machine learning
+# x = tf.keras.Input(shape=(2,))
+# y = tf.keras.layers.Dense(128,activation='relu')(x)
+# y = tf.keras.layers.Dense(256,activation='relu')(x)
+# y = tf.keras.layers.Dense(512,activation='relu')(x)
+# y = tf.keras.layers.Dense(1024,activation='relu')(x)
+# y = tf.keras.layers.Dense(3,activation='sigmoid')(y)
+# model = tf.keras.Model(x,y)
+
+
+
+# model.compile(optimizer="rmsprop",loss="MSE")
+# epochs = 100
+# model.fit(_X,_Y,epochs=epochs,batch_size=512,validation_split=0.0,shuffle=True)
+
 

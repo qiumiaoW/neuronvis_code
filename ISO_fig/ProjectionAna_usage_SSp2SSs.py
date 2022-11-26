@@ -35,13 +35,13 @@ pa = copy.deepcopy(pa_0)
 # regionNameColor = ['SS',[0,0,1]]
 regionNameColor_s = pa.setSourceRegion('SSp',color = [1, 0, 1])
 regionNameColor_t = pa.setTargetRegion('SSs',color = [0, 1, 0])
-thresholdNum = 5
+thresholdNum = 0
 # In[0]
-neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=thresholdNum,prop_='terminal')
+neuronList = pa.getNeuronList(checkSwc=False,side='ipsi',thresholdNum=thresholdNum,prop_='terminal')
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221027/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221123/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -50,9 +50,6 @@ pa.getSomaPosition(neuronList)
 pa.getSomaDepth()
 endD = pa.getEndDepth()
 nList = pa.nList
-nListID = []
-for n in nList:
-    nListID.append(n['sampleid']+'_'+n['name'][:-4])
 
 # In[2] get median depth
 endDepthMedian = []
@@ -66,6 +63,9 @@ somaD = list(np.asarray(somaD)[np.asarray(endNum)>thresholdNum])
 endDepthMedian = list(np.asarray(endDepthMedian)[np.asarray(endNum)>thresholdNum])
 nList = list(np.asarray(nList)[np.asarray(endNum)>thresholdNum])
 pa.nList = nList
+nListID = []
+for n in nList:
+    nListID.append(n['sampleid']+'_'+n['name'][:-4])
 
 # In[3] plot
 fig = plt.figure()
@@ -223,69 +223,69 @@ plt.legend(handles, lut, title='Layer of soma',
 g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_layerLegend.png').format(len(nListID_)))
 g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_layerLegend.pdf').format(len(nListID_)),format='pdf')
 
-# In[6-1] cluster vis
-clusterSorted = cluster_.sort_values()
-clusterSortedDf=pd.DataFrame(clusterSorted)
-clusterSortedDf.reset_index(inplace=True)
+# # In[6-1] cluster vis
+# clusterSorted = cluster_.sort_values()
+# clusterSortedDf=pd.DataFrame(clusterSorted)
+# clusterSortedDf.reset_index(inplace=True)
 
-neuronvis = nv.neuronVis((800,600))
-jj = 0
-for tag in clusterTag[:]:
-    print('cluster:',tag)
-    clusterNeuronList =[]
-    for ii in range(jj,len(clusterSorted)):
-        # print(ii)
-        if clusterSortedDf['Cluster'][ii] == tag:
-            print(ii)
-            sampleid, name = clusterSorted.index[ii].split('_')
-            temp = {}
-            temp['sampleid'] = sampleid
-            temp['name'] = name+'.swc'
-            clusterNeuronList.append(temp)
-            jj = ii
-            if ii == len(clusterSorted)-1:
-                _, somaRegion = pa.getSomaPosition(clusterNeuronList, st_level = 9)
-                print(somaRegion)
-                with open((dirName+'neuronList_somaRegion_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
-                    json.dump([clusterNeuronList,somaRegion], result_file) 
-                neuronvis.addNeuronByList(clusterNeuronList,somaColor=[1,1,1],mirrorToRight=True,dendriteHide=True)
-                neuronvis.addRegion(regionNameColor_s[0],regionNameColor_s[1])
-                neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
-                neuronvis.render.setLineWidth(1)
-                neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-                neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_dorsal.png').format(len(clusterNeuronList),tag))
-                neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-                neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_left.png').format(len(clusterNeuronList),tag))
-                neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-                neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_posterior.png').format(len(clusterNeuronList),tag))
-                neuronvis.clear() 
-        else:
-            _, somaRegion = pa.getSomaPosition(clusterNeuronList, st_level = 9)
-            print(somaRegion)
-            with open((dirName+'neuronList_somaRegion_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
-                json.dump([clusterNeuronList,somaRegion], result_file)  
-            neuronvis.addNeuronByList(clusterNeuronList,somaColor=[1,1,1],mirrorToRight=True,dendriteHide=True)
-            neuronvis.addRegion(regionNameColor_s[0],regionNameColor_s[1])
-            neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
-            neuronvis.render.setLineWidth(1)
-            neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-            neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_dorsal.png').format(len(clusterNeuronList),tag))
-            neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
-            neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_left.png').format(len(clusterNeuronList),tag))
-            neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-            neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_posterior.png').format(len(clusterNeuronList),tag))
-            neuronvis.clear() 
-            jj += 1
-            print('breaked')
-            break
-neuronvis.render.closeWindow()
+# neuronvis = nv.neuronVis((800,600))
+# jj = 0
+# for tag in clusterTag[:]:
+#     print('cluster:',tag)
+#     clusterNeuronList =[]
+#     for ii in range(jj,len(clusterSorted)):
+#         # print(ii)
+#         if clusterSortedDf['Cluster'][ii] == tag:
+#             print(ii)
+#             sampleid, name = clusterSorted.index[ii].split('_')
+#             temp = {}
+#             temp['sampleid'] = sampleid
+#             temp['name'] = name+'.swc'
+#             clusterNeuronList.append(temp)
+#             jj = ii
+#             if ii == len(clusterSorted)-1:
+#                 _, somaRegion = pa.getSomaPosition(clusterNeuronList, st_level = 9)
+#                 print(somaRegion)
+#                 with open((dirName+'neuronList_somaRegion_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
+#                     json.dump([clusterNeuronList,somaRegion], result_file) 
+#                 neuronvis.addNeuronByList(clusterNeuronList,somaColor=[1,1,1],mirrorToRight=True,dendriteHide=True)
+#                 neuronvis.addRegion(regionNameColor_s[0],regionNameColor_s[1])
+#                 neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+#                 neuronvis.render.setLineWidth(1)
+#                 neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+#                 neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_dorsal.png').format(len(clusterNeuronList),tag))
+#                 neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+#                 neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_left.png').format(len(clusterNeuronList),tag))
+#                 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+#                 neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_posterior.png').format(len(clusterNeuronList),tag))
+#                 neuronvis.clear() 
+#         else:
+#             _, somaRegion = pa.getSomaPosition(clusterNeuronList, st_level = 9)
+#             print(somaRegion)
+#             with open((dirName+'neuronList_somaRegion_cluster_{:0>3d}.json').format(tag), 'w') as result_file:
+#                 json.dump([clusterNeuronList,somaRegion], result_file)  
+#             neuronvis.addNeuronByList(clusterNeuronList,somaColor=[1,1,1],mirrorToRight=True,dendriteHide=True)
+#             neuronvis.addRegion(regionNameColor_s[0],regionNameColor_s[1])
+#             neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+#             neuronvis.render.setLineWidth(1)
+#             neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+#             neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_dorsal.png').format(len(clusterNeuronList),tag))
+#             neuronvis.render.setLookAt(eye=(0,0,-20000),center=(0,0,0),up=(-1,0,0)) # left
+#             neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_left.png').format(len(clusterNeuronList),tag))
+#             neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+#             neuronvis.render.savepng((dirName+'NeuronNum{:0>3d}_cluster{:0>3d}_posterior.png').format(len(clusterNeuronList),tag))
+#             neuronvis.clear() 
+#             jj += 1
+#             print('breaked')
+#             break
+# neuronvis.render.closeWindow()
 
 
 # In[4] SSp 2 SSs
 pa = copy.deepcopy(pa_0)
 regionNameColor_s = pa.setSourceRegion('SSp',color = [1, 0, 1])
 regionNameColor_t = pa.setTargetRegion('SSs',color = [0, 1, 0])
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221027/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221123/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 thresholdNum = 2000 # in micron

@@ -35,6 +35,7 @@ matplotlib.rcParams['pdf.fonttype'] = 42
 import ProjectionAna as PA
 pa0 = PA.ProjectionAna()
 from tqdm import tqdm
+import plotly.express as pex
 
 
 ## In[0] initialization
@@ -42,8 +43,8 @@ pa = copy.deepcopy(pa0)
 # regionNameColor = ['AUD', [0.5,0.5,1.0]] # 13 neurons 
 # regionNameColor = ['VIS', [0.5,1.0,0.5]] # 84 neurons
 regionNameColor = ['SS', [1.0,0.5,1.0]] # 437 neurons
-cutTree = 40
-dirName = '../resource/'+regionNameColor[0]+'_nblast_20221025/'
+cutTree = 55
+dirName = '../resource/'+regionNameColor[0]+'_nblast_20221123/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 ## In[0-1]
@@ -377,6 +378,23 @@ for ln in layerName[len(pa.parentbrUnique):]:
 ax.legend(*scatter_.legend_elements("sizes",4), loc="upper right", title="Terminal number") #!!!!!!!!!!
 plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.pdf',format='pdf')
 plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
+
+# In[9] alluvial diagram
+dfAllMean_arr = dfAllMean.values
+dfAllMean_1col = dfAllMean_arr.flatten()
+data = pd.DataFrame()
+data['Cluster'] = ['Cluster 00', 'Cluster 01', 'Cluster 02', 'Cluster 03', 'Cluster 04', 'Cluster 05']*dfAllMean.shape[0]
+data['Brain region'] = list(parent_)*dfAllMean.shape[1]
+data['Value'] = dfAllMean_1col
+data[data['Value']<5] = 0
+data = data.loc[~(data==0).all(axis=1)]
+data = data.sort_values(by='Brain region',ascending=True,axis = 0)
+data = data.sort_values(by='Cluster',ascending=True,axis = 0)
+
+# In[9-1] 
+fig = pex.parallel_categories(data,dimensions=['Cluster', 'Brain region'],
+                color="Value", color_continuous_scale=pex.colors.sequential.Inferno)
+fig.write_image(dirName+regionNameColor[0]+'_cluster2terminal_sankey.pdf',format='pdf')
 
 # In[8] soma depth
 for tag in clusterTag[:]:

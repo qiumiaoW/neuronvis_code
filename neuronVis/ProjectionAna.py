@@ -220,7 +220,8 @@ class ProjectionAna:
             sub_ = copy.deepcopy(sub)
             while 'root' not in sub_ :
                 sub_ = self.br.getRegion(id = self.br.getRegion(sub_).parentID).name  
-                if root in sub_:                    
+                # if root in sub_:
+                if sub_ == root: # 20111124 revised                    
                     subbr_.append(sub)               
         self.subbrUnique_ = sorted(set(subbr_))
         
@@ -231,7 +232,7 @@ class ProjectionAna:
         df = pd.DataFrame()
         df['p'] = parentbr
         df['s'] = regionList
-        ndf = df.sort_values(by='p',ascending=False,axis = 0)
+        ndf = df.sort_values(by=['p','s'],ascending=True,axis = 0)
         parentbr = list(ndf.pop('p'))
         regionList = list(ndf.pop('s'))  
         self.subbrUnique_  = regionList
@@ -265,7 +266,7 @@ class ProjectionAna:
         df = pd.DataFrame()
         df['p'] = parentbr
         df['s'] = regionList
-        ndf = df.sort_values(by='p',ascending=False,axis = 0)
+        ndf = df.sort_values(by=['p','s'],ascending=True,axis = 0)
         parentbr = list(ndf.pop('p'))
         regionList = list(ndf.pop('s'))  
         self.subbrUnique_  = regionList

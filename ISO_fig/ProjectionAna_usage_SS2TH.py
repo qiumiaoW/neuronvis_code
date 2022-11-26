@@ -32,8 +32,8 @@ layerName = ['L1','L2/3','L4','L5','L6']
 # In[0-0]
 pa = copy.deepcopy(pa_0)
 # regionNameColor = ['SS',[0,0,1]]
-regionNameColor_s = pa.setSourceRegion('SS',color = [1, 0, 1])
-regionNameColor_t = pa.setTargetRegion('TH',color = [0, 1, 0])
+regionNameColor_s = pa.setSourceRegion('SS',color = [(1, 0, 1)])
+regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
 thresholdNum = 0
 prop_ = 'project'
 # In[0]
@@ -41,7 +41,7 @@ neuronList = pa.getNeuronList(checkSwc=False,side='ipsi',thresholdNum=thresholdN
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221028/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221123/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -99,21 +99,22 @@ data.columns = ['Num']
 fig1 = plt.figure()
 ax1 = fig1.add_subplot(1, 1, 1)  
 ax1 = sns.histplot(data=targetBrNum,bins=list(range(0,11,1)),kde=False)
-ax1.set_xlabel("Number of brain region")
+ax1.set_xlabel("Number of brain regions")
+ax1.set_ylabel("Number of neurons")
 plt.savefig((dirName+'brNum_distribution_rm{:d}mm.pdf').format(rmLength),format='pdf')
 
-# In[6-1]
-sampleid = '212258'; neuronid = '041.swc'
-neuronvis = nv.neuronVis((800,600))
-neuronvis.addNeuronByID(sampleid,neuronid,color=[(1,0,1)],dendriteHide=True)
-neuronvis.addRegion('PO',[(0,1,0)])
-neuronvis.addRegion('VPM',[(0,0,1)])
+# # In[6-1]
+# sampleid = '212258'; neuronid = '041.swc'
+# neuronvis = nv.neuronVis((800,600))
+# neuronvis.addNeuronByID(sampleid,neuronid,color=[(1,0,1)],dendriteHide=True)
 # neuronvis.addRegion('PO',[(0,1,0)])
-# neuronvis.addRegion('MD',[(0,1,0)])
-neuronvis.addRegion('PF',[(0,1,1)])
-neuronvis.render.setLineWidth(2)
-neuronvis.render.setBackgroundColor([1,1,1])
-neuronvis.render.run()
-neuronvis.render.savepng((dirName+'_{}_{}.png').format(sampleid,neuronid))
-neuronvis.render.closeWindow()
+# neuronvis.addRegion('VPM',[(0,0,1)])
+# # neuronvis.addRegion('PO',[(0,1,0)])
+# # neuronvis.addRegion('MD',[(0,1,0)])
+# neuronvis.addRegion('PF',[(0,1,1)])
+# neuronvis.render.setLineWidth(2)
+# neuronvis.render.setBackgroundColor([1,1,1])
+# neuronvis.render.run()
+# neuronvis.render.savepng((dirName+'_{}_{}.png').format(sampleid,neuronid))
+# neuronvis.render.closeWindow()
 

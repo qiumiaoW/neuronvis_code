@@ -53,7 +53,7 @@ cutTree = 30
 pa = copy.deepcopy(pa0)
 regionNameColor = regionNameColor_s0
 neuronList = neuronList0
-dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20221025/'
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20221123/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[3] get arbor length data frame of all neurons
@@ -110,7 +110,7 @@ dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
 # ax.set_xlabel("Cluster number")
 # ax.set_ylabel("Distance")  
 # ax.scatter(clusterNum,Z[1:,2])
-# fig.savefig(dirName+regionNameColor[0]+'clusterScore.pdf',format='pdf')
+fig.savefig(dirName+regionNameColor[0]+'clusterScore.pdf',format='pdf')
 # fig.savefig(dirName+regionNameColor[0]+'clusterScore.png')
 # plt.show()
 
@@ -173,7 +173,7 @@ handles = [Patch(facecolor=lut[Key]) for Key in lut]
 plt.legend(handles, lut, title='Cluster',
             bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 fig = g.fig
-# fig.savefig(dirName+regionNameColor[0]+'clusterHeatmap_clusterLegend.pdf',format='pdf')
+fig.savefig(dirName+regionNameColor[0]+'clusterHeatmap_clusterLegend.pdf',format='pdf')
     
 # In[6] show neuron
 clusterSorted = cluster_.sort_values()
@@ -239,8 +239,8 @@ for tag in tqdm(clusterTag):
 neuronvis.render.closeWindow()
 
 # In[7] terminal distribution
-cellNum = [40, 70, 44, 213, 111, 59]
-clusterTag = [0, 1, 2, 3, 4, 5]
+# cellNum = [93, 171, 69, 74, 462, 79, 85]
+# clusterTag = [0, 1, 2, 3, 4, 5, 6]
 pa.getParentbr(subbrUnique_=sub)
 dfAllMean1 = pd.DataFrame()
 for tag in clusterTag:
@@ -311,34 +311,29 @@ for ln in layerName[len(pa.parentbrUnique):]:
     ii += 1
 
 ax.legend(*scatter_.legend_elements("sizes",4), loc="upper right", title="Terminal number") #!!!!!!!!!!
-# plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.pdf',format='pdf')
-# plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
+plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.pdf',format='pdf')
+plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
 
 # In[9] alluvial diagram
 dfAllMean_arr = dfAllMean.values
 dfAllMean_1col = dfAllMean_arr.flatten()
 data = pd.DataFrame()
+data['Cluster'] = ['Cluster 00', 'Cluster 01', 'Cluster 02', 'Cluster 03', 'Cluster 04', 'Cluster 05', 'Cluster 06']*dfAllMean.shape[0]
+data['Brain region'] = list(parent_)*dfAllMean.shape[1]
 data['Value'] = dfAllMean_1col
-data['Cluster'] = ['Cluster 00', 'Cluster 01', 'Cluster 02', 'Cluster 03', 'Cluster 04', 'Cluster 05']*dfAllMean.shape[0]
-data['Brain region'] = list(dfAllMean.index)*dfAllMean.shape[1]
+data[data['Value']<5] = 0
+data = data.loc[~(data==0).all(axis=1)]
+data = data.sort_values(by='Brain region',ascending=True,axis = 0)
+data = data.sort_values(by='Cluster',ascending=True,axis = 0)
 
 # In[9-1] 
 fig = pex.parallel_categories(data,dimensions=['Cluster', 'Brain region'],
                 color="Value", color_continuous_scale=pex.colors.sequential.Inferno)
-fig.show()
-fig = go.Figure(data)
-# sankey1 =  hv.Sankey(data,kdims=["Cluster", "Brain region"], vdims=["Value"])
-# hv.extension()
-# sankey1.opts(cmap='Colorblind',
-#              label_position='left',
-#              edge_color='Brain region', edge_linewidth=0,
-#              node_alpha=1.0, node_width=40, node_sort=True,
-#              bgcolor="snow",
-#              title="Terminals in each brain region")
+fig.write_image(dirName+regionNameColor[0]+'_cluster2terminal_sankey.pdf',format='pdf')
 
 # In[8] soma depth
-cellNum = [40, 70, 44, 213, 111, 59]
-clusterTag = [0, 1, 2, 3, 4, 5]
+# cellNum = [40, 70, 44, 213, 111, 59]
+# clusterTag = [0, 1, 2, 3, 4, 5]
 for tag in clusterTag[:]:
     with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').format(tag,cellNum[tag]), 'r') as result_file:
         neuronList_ = json.load(result_file)   
@@ -372,5 +367,5 @@ for tag in clusterTag[:]:
         ymin = ymax
         ii += 1
         
-    # fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.pdf').format(tag,len(somaDepth_)),format='pdf')
-    # fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.png').format(tag,len(somaDepth_)))
+    fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.pdf').format(tag,len(somaDepth_)),format='pdf')
+    fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.png').format(tag,len(somaDepth_)))

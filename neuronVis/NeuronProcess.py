@@ -208,6 +208,8 @@ def getOccupyVolume(newNeuronTree,brainRegion=None,occupyRange=20,ipsi=True,soma
 	size_ = np.shape(brainRegion.readdata)
 	mask = np.zeros(size_).astype(int)
 	for p in points:
+		if p.z > mask.shape[2]*10:
+			p.z = mask.shape[2]*20-p.z
 		minX = int((p.x-occupyRange)/10) if p.x > occupyRange else 0
 		maxX = int((p.x+occupyRange)/10) if int((p.x+occupyRange)/10) < mask.shape[0] else mask.shape[0]
 		minY = int((p.y-occupyRange)/10) if p.y > occupyRange else 0

@@ -34,8 +34,8 @@ layerName = ['L1','L2/3','L4','L5','L6']
 # In[0-0]
 pa = copy.deepcopy(pa_0)
 # regionNameColor = ['SS',[0,0,1]]
-regionNameColor_s = pa.setSourceRegion('SS',color = [1, 0, 1])
-regionNameColor_t = pa.setTargetRegion('RT',color = [0, 1, 0])
+regionNameColor_s = pa.setSourceRegion('SS',color = [(1, 0, 1)])
+regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
 thresholdNum = 0
 prop_ = 'terminal'
 # In[0]
@@ -43,7 +43,7 @@ neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=thres
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221028/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221123/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
