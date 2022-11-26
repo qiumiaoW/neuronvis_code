@@ -52,7 +52,7 @@ iondata = IONData.IONData()
 # f=open('../resource/pfcsubtype60.json', encoding='gbk')
 # neurons=[]
 # neurons = json.load(f)
-neurons=iondata.getNeuronListBySampleID('211468')
+neurons=iondata.getNeuronListBySampleID('220978')
 
 #neurons = loadClusterCSV('../resource/cluster_eachNeuron/cluster_eachNeuron_spcd.csv',cluster=10)
 # neurons= Scene.scene2List('../resource/cluster_eachNeuron/iso.nv')
@@ -60,7 +60,7 @@ neuronvis.render.setLookAt((5000,-15000,0),(5000,0,0),(0,0,-1))
 
 edgesForCluster=[]
 
-for neuron in neurons[51:62]:
+for neuron in neurons[7:8]:
     print(neuron['sampleid'], neuron['name'])
     neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
     neuronT.dendriteHide=True

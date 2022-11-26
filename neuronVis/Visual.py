@@ -133,20 +133,20 @@ class neuronVis:
 if __name__=="__main__":
 	import Visual as nv
 	import json
-	neuronvis = nv.neuronVis(renderModel=1)
+	neuronvis = nv.neuronVis(renderModel=0)
 
 	neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
-	neuronvis.addRegion('CA1',[0.5,1.0,0.5])
+	neuronvis.addRegion('CLA',[0.5,1.0,0.5])
 	# neuronvis.addRegion( color=[0.5, 1.0, 0.5],regionFileName="D:/neuron-vis/resource/allobj/Layer3.obj")
 	iondata = IONData()
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
-	neurons=iondata.getNeuronListBySampleID('202455')
+	neurons=iondata.getNeuronListBySomaRegion('CLA')
 	
 	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
-	neuronvis.addNeuronByID('220102','030.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
-
+	# neuronvis.addNeuronByID('220102','030.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
+	neuronvis.addNeuronByList(neurons,mirrorToRight=True)
 
 	neuronvis.render.run()
 

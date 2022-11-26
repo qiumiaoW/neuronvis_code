@@ -217,7 +217,8 @@ class GeometryGLHandle:
 class RenderGL:
 	def __init__(self,size=(800, 600),renderModel=0, root = True):
 		# time.sleep(20)
-		self.__createWindow__(size)
+		self.__createWindow = False
+		# self.__createWindow__(size)
 		self.RenderModel=renderModel
 		self.size=size
 		self.pointsize=2
@@ -273,28 +274,29 @@ class RenderGL:
 
 	def __createWindow__(self,size):
 		# Initialize the library
-		if not glfw.init():
-			sys.exit()
-		self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-		glfw.window_hint(glfw.SAMPLES,16)
-		# Create a windowed mode window and its OpenGL context
-		self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
-		if not self.window:
-			glfw.terminate()
-			sys.exit()
-	
-		# Make the window's context current
-		glfw.make_context_current(self.window)
-	
-		# Install a key handler
-		glfw.set_key_callback(self.window, self.on_key)
-		glfw.set_window_size_callback(self.window, self.on_resize)
-		glfw.set_cursor_pos_callback(self.window,self.on_mouse_callback)
-		glfw.set_scroll_callback(self.window,self.on_scroll_callback)
-		glfw.set_mouse_button_callback(self.window,self.on_mouse_button_callback)
+		if self.__createWindow == False:
+			if not glfw.init():
+				sys.exit()
+			self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
+			glfw.window_hint(glfw.SAMPLES,16)
+			# Create a windowed mode window and its OpenGL context
+			self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
+			if not self.window:
+				glfw.terminate()
+				sys.exit()
 		
+			# Make the window's context current
+			glfw.make_context_current(self.window)
+		
+			# Install a key handler
+			glfw.set_key_callback(self.window, self.on_key)
+			glfw.set_window_size_callback(self.window, self.on_resize)
+			glfw.set_cursor_pos_callback(self.window,self.on_mouse_callback)
+			glfw.set_scroll_callback(self.window,self.on_scroll_callback)
+			glfw.set_mouse_button_callback(self.window,self.on_mouse_button_callback)
+			self.__createWindow = True
 	def __del__(self):
-		# glfw.terminate()
+		glfw.terminate()
 		pass
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
 		handle = GeometryGLHandle()
@@ -308,11 +310,12 @@ class RenderGL:
 		pass
 	def setLineWidth(self,width):
 		self.linewidth=width
-		glLineWidth(self.linewidth)
 		pass
 	def addMask(self,mask):
 		pass
 	def savepng(self,filename):
+		self.__createWindow__(self.size)
+
 		width =self.size[0]
 		height = self.size[1]
 		ratio = width / float(height)
@@ -337,10 +340,11 @@ class RenderGL:
 
 	def render(self):
 		# Render here
-		
 		glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT)
+		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 
 		# tri.render()
+		glLineWidth(self.linewidth)
 
 		# print(len(self.geometries))
 		for geo in self.geometries:
@@ -397,13 +401,14 @@ class RenderGL:
 			glBindVertexArray(0)
 	def setBackgroundColor(self,color):
 		self.backGroundColor = color
-		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 	def setClip(self,enable=False,clipplane=[0,0,1,-5700.0]):
 		self.clipEnable=enable
 		self.clipPlane=clipplane
 	def run(self):
 		# Loop until the user closes the window
 		# tri = FirstTriangle()
+		self.__createWindow__(self.size)
+
 		width, height = glfw.get_framebuffer_size(self.window)
 		ratio = width / float(height)
 		glViewport(0, 0, width, height)

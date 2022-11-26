@@ -40,7 +40,7 @@ def getStreamLine():
     
     return grid,dv0,dv1,dv2,flatenPara
 
-def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,layerlabel=False):
+def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerlabel=False,):
     
     index=0
     newedgesh=[]
@@ -97,8 +97,8 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,layerlabel=False):
                 plt.text(minx-18,layer[i]/20,layerName[i],fontsize=20)
         plt.yticks([])
         plt.xticks([])
-
-    img = io.imread(r'../resource/flatmapedge.png')
+    if img is None:
+        img = io.imread(r'../resource/flatmapedge.png')
     fig,ax = plt.subplots(figsize=(16,17))
  
     for edge in newedgesv:
@@ -107,7 +107,10 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,layerlabel=False):
             p2d = Flatmap.map2Flatmap(flatenPara,np.array(p)*2,True)
             if prePoint is not None and len(p2d)==2:
                 rr,cc = draw.line(int(prePoint[1]),int(prePoint[0]),int(p2d[1]),int(p2d[0]))
-                img[rr,cc] = [0,0,255,255]
+                if sum:
+                    img[rr,cc] = img[rr,cc]+1
+                else:
+                    img[rr,cc] = [0,0,255,255]
             if len(p2d)==2:
                 prePoint =p2d
     io.imshow(img)
