@@ -26,23 +26,29 @@ import Visual as nv
 import GeometryAdapter
 
 
+threshold_l = 1000 # in micron
 threshold_t = 5 # terminal number
 threshold_c = 0 # cell number
-pa0 = PA.ProjectionAna()
-pa1 = copy.deepcopy(pa0)
-pa2 = copy.deepcopy(pa0)
+pa_0 = PA.ProjectionAna()
+pa0 = copy.deepcopy(pa_0)
+pa1 = copy.deepcopy(pa_0)
+pa2 = copy.deepcopy(pa_0)
 
 regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0, 1])
 regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 1, 0])
 regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[1, 1, 0])
 
+# pa3 = copy.deepcopy(pa_0)
+# regionNameColor_s3 = pa3.setSourceRegion('VISa5',color=[1, 1, 0])
+# neuronList3 = pa3.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 # In[0]
-neuronList0 = pa0.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
-neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
-neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
+prop_ = 'project'
+neuronList0 = pa0.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
+neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
+neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
 
 # In[0-1]
-dirName = '../resource/SS_VIS_AUD_projectionAna/'
+dirName = '../resource/SS_VIS_AUD_projectionAna_20221128/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
     
@@ -55,8 +61,6 @@ all_list = [regionTarget0, regionTarget1, regionTarget2]
 regionIntersection = sorted(set.intersection(*map(set,all_list)))
 
 # In[2] check terminal number
-with open((dirName+'regionIntersection_ipsi.json'), 'r') as f:
-    regionIntersection_ipsi = json.load(f)
 regionIntersection_ipsi_ = []
 for regi in tqdm(regionIntersection[:]):
     pa2.setTargetRegion(regi)
@@ -76,7 +80,30 @@ print(regionIntersection_ipsi_)
 
 with open((dirName+'regionIntersection_ipsi_least{:0>1d}c.json').format(threshold_c+1), 'w') as f:
     json.dump(regionIntersection_ipsi_, f)
+# with open((dirName+'regionIntersection_ipsi_least1c.json'), 'r') as f:
+#     regionIntersection_ipsi = json.load(f)
 
+# In[2] check terminal number
+regionIntersection_contra_ = []
+for regi in tqdm(regionIntersection[:]):
+    pa2.setTargetRegion(regi)
+    endP = pa2.getEndPosition(neuronList=neuronList2,side='contra',thresholdNum=threshold_t)
+    if len(endP) <= threshold_c:
+        continue
+    pa1.setTargetRegion(regi)
+    endP = pa1.getEndPosition(neuronList=neuronList1,side='contra',thresholdNum=threshold_t)
+    if len(endP) <= threshold_c:
+        continue
+    pa0.setTargetRegion(regi)
+    endP = pa0.getEndPosition(neuronList=neuronList0,side='contra',thresholdNum=threshold_t)
+    if len(endP) <= threshold_c:
+        continue
+    regionIntersection_contra_.append(regi)
+print(regionIntersection_contra_)
+
+with open((dirName+'regionIntersection_contra_least{:0>1d}c.json').format(threshold_c+1), 'w') as f:
+    json.dump(regionIntersection_contra_, f)
+    
 # In[2-1] show terminal number
 endP2_ = []; endP1_ = []; endP0_ = []
 for regi in ['VISa','VISrl']:
@@ -148,7 +175,7 @@ df = pa0.getTargetProperty(neuronList=neuronList0+neuronList1+neuronList2, prop_
 # parent_ = df.pop('Parent')  
 ndf=(np.log2(df[0:len(pa0.subbrUnique_)]/1000+1))
 ndf['Parent'] = pa0.parentbr_
-ndf['Region'] = regionIntersection_ipsi
+ndf['Region'] = pa0.regionList_
 nndf = ndf.sort_values(by='Parent',ascending=False,axis = 0)
 parentbr = list(nndf['Parent'].values)
 subbr = list(nndf['Region'].values)
@@ -174,10 +201,10 @@ layerName = parentbrUnique
 layerName_ = parentbr
 fontsize = 10
 ii = 0
-ymin = 0 - 0.5
-tx = ax.get_xlim()[1]*1.01
+ymin = 0
+tx = ax.get_xlim()[1]*1.02
 for ln in layerName[:]:
-    layer = layerName_.index(ln)+layerName_.count(ln)-1+0.5
+    layer = layerName_.index(ln)+layerName_.count(ln)-1+1
     ymax = layer
     ymean = (ymin + ymax) / 2   
     if fontsize>0:
@@ -186,15 +213,48 @@ for ln in layerName[:]:
     ii += 1
 # plt.savefig(dirName+'all_axonLength_heamap_cbar.pdf',format='pdf')
 # plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
-    
-    
-    
-    
-    
-    
-    
-    
-    
+        
+# In[4] get arbor length data frame of all neurons in PPC    
+pa0.getTargetRegion(neuronList=neuronList0+neuronList1+neuronList2, st_level=11,root='PTLp',higherLevel=True)
+df = pa0.getTargetProperty(neuronList=neuronList0+neuronList1+neuronList2, prop_=prop_)      
+# In[4-1] show heatmap of df
+ndf=(np.log2(df[0:len(pa0.subbrUnique_)]/1000+1))
+ndf['Parent'] = pa0.parentbr_
+ndf['Region'] = pa0.regionList_
+nndf = ndf.sort_values(by='Parent',ascending=False,axis = 0)
+parentbr = list(nndf['Parent'].values)
+subbr = list(nndf['Region'].values)
+parentbrUnique = list(set(parentbr))
+parentbrUnique.sort(key=parentbr.index)
+nndf.pop('Parent'); nndf.pop('Region')    
+
+fig = plt.figure(figsize=[8,8])
+ax = plt.axes((0.2,0.1,0.6,0.44))
+g = sns.heatmap(nndf,cmap='plasma',vmin=0,vmax=4,center=2,\
+                yticklabels=subbr,xticklabels=[],cbar=True)   
+g.plot([0,len(neuronList0)],[-0.2,-0.2],lw=8,c='m')  
+g.plot([len(neuronList0),len(neuronList0)+len(neuronList1)],[-0.2,-0.2],lw=8,c='g') 
+g.plot([len(neuronList0)+len(neuronList1),len(neuronList0)+len(neuronList1)+len(neuronList2)],[-0.2,-0.2],lw=8,c='y') 
+g.set_ylim([-1,len(pa0.subbrUnique_)])
+g.grid(False)   
+
+layerName = parentbrUnique
+layerName_ = parentbr
+fontsize = 10
+ii = 0
+ymin = 0
+tx = ax.get_xlim()[1]*1.02
+for ln in layerName[:]:
+    layer = layerName_.index(ln)+layerName_.count(ln)-1+1
+    ymax = layer
+    ymean = (ymin + ymax) / 2   
+    if fontsize>0:
+        ax.text(tx, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+    ymin = ymax
+    ii += 1
+# plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.pdf',format='pdf',bbox_inches='tight')
+# plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.eps',dpi=600,format='eps')
+# plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.png')
     
     
     
