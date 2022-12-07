@@ -19,6 +19,11 @@ class IONData:
         #bap.cebsit.ac.cn
         self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
 
+    def getSampleInfo(self,fMOSTID,projectID=''):
+        url='http://'+self.ip+'/neuronbrowser/api/user/getSampleInfo?project_id='+projectID+'&fMOST_id='+fMOSTID
+        res=requests.get(url) #返回一个消息实体
+        return  json.loads(res.text)
+
     def getNeuronListByProjectRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
         res=requests.get(url) #返回一个消息实体
@@ -231,6 +236,7 @@ if __name__=="__main__":
     iondata =IONData()
     # neuronlist=iondata.getNeuronListBySampleID('000002')
     # neuronlist=iondata.getNeuronListBySomaRegion('AI')
+    info = iondata.getSampleInfo('221043')
     neuronlist=iondata.getNeuronListBySomaBrainRegion('PTLp')
     # print(AINeuronlist)
     # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
