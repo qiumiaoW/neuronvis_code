@@ -30,11 +30,20 @@ class IONData:
         return  json.loads(res.text)
 
 
-    def getNeuronListBySomaRegion(self,regionName):
+#       fuzzy search
+    def getNeuronListBySomaRegion(self,regionName,fuzzy=True):
         url='http://'+self.ip+'/neuronbrowser/api/user/neuronsBySoma?region='+regionName
         res=requests.get(url) #返回一个消息实体
-        return  json.loads(res.text)
-        pass
+        
+        if fuzzy:
+            return  json.loads(res.text)
+        else:
+            ns= json.loads(res.text)
+            neurons=[]
+            for neuron in ns:
+                if neuron['region']==regionName:
+                    neurons.append(neuron)
+            return neurons
 
     def getNeuronListBySomaBrainRegion(self,regionName):
         br = BrainRegion.BrainRegion()
@@ -42,7 +51,7 @@ class IONData:
         subbrlist=br.getRegionList(regionName)
         neurons=[]
         for subregion in subbrlist:
-            ns = self.getNeuronListBySomaRegion(subregion[0])
+            ns = self.getNeuronListBySomaRegion(subregion[0],False)
             if len(ns)>0:
                 neurons.extend(ns)
         return neurons
