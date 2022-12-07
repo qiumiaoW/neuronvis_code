@@ -225,6 +225,7 @@ class RenderGL:
 		self.geometries=[]
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/997.obj')
+		regionFileName=['','../resource/allenspinal1.obj']
 		rootmesh = self.loadGeometry(regionFileName[1])
 		rootmesh.uniformColor = [1.0,1.0,1.0]
 		handle = GeometryGLHandle()
@@ -513,8 +514,8 @@ if __name__ == '__main__':
 	import sys
 	import glfw
 	import OpenGL.GL as gl
-	render = RenderGL(renderModel=1)
-	render.setBackgroundColor([1,1,1])
+	render = RenderGL(renderModel=0)
+	# render.setBackgroundColor([1,1,1])
 	render.setLineWidth(4.0)
 	ga = GeometryAdapter.GeometryAdapter()
 	ga.geometry.addPoint([10000,10000,10000],[0.0,0.0,1.0])
@@ -538,8 +539,8 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(3)
 	ga.geometry.drawModel='lines'
 	render.setPointSize(2)
-	render.addGeometry(ga.geometry)
-	render.setClip(True)
+	# render.addGeometry(ga.geometry)
+	# render.setClip(True)
 	# render.savepng('../resource/test3.png')
 	render.run()
 

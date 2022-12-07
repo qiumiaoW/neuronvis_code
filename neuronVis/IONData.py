@@ -6,6 +6,7 @@ import codecs
 import pandas as pd
 import sys
 import os
+import BrainRegion
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -34,6 +35,18 @@ class IONData:
         res=requests.get(url) #返回一个消息实体
         return  json.loads(res.text)
         pass
+
+    def getNeuronListBySomaBrainRegion(self,regionName):
+        br = BrainRegion.BrainRegion()
+        br.praseJson()
+        subbrlist=br.getRegionList(regionName)
+        neurons=[]
+        for subregion in subbrlist:
+            ns = self.getNeuronListBySomaRegion(subregion[0])
+            if len(ns)>0:
+                neurons.extend(ns)
+        return neurons
+        
 
     def getNeuronListBySampleID(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
@@ -207,8 +220,9 @@ if __name__=="__main__":
     import matplotlib.pyplot as plt
 
     iondata =IONData()
-    neuronlist=iondata.getNeuronListBySampleID('000002')
-    # AINeuronlist=iondata.getNeuronListBySomaRegion('AI')
+    # neuronlist=iondata.getNeuronListBySampleID('000002')
+    # neuronlist=iondata.getNeuronListBySomaRegion('AI')
+    neuronlist=iondata.getNeuronListBySomaBrainRegion('PTLp')
     # print(AINeuronlist)
     # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
     # projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
