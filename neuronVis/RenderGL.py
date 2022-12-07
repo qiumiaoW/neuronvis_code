@@ -95,11 +95,15 @@ vertShader1 = """
 						#version 430 core\n
 						layout(location = 0) in vec3 position;
 					layout(location = 1) in vec3 normal;
+					layout (location = 2) in vec3 vertexcolor;
+
 					uniform mat4 model;
 					uniform mat4 view;
 					uniform mat4 projection;
 					uniform vec3 color;
 					uniform vec4 clip_plane = vec4(0.0, 0.0, 1.0, -5700.0);
+					uniform int isVertexcolor;
+
 					out vec3 tnorm;
 					out vec3 light;
 					out vec3 view_direction;
@@ -114,7 +118,10 @@ vertShader1 = """
 						//tnorm = vNormal.xyz;
 						view_direction = normalize(pos_in_camera.xyz);
 						vertcolor = color;
-
+						if (isVertexcolor>0)
+							vertcolor =vertexcolor;
+						else
+							vertcolor = color;
 					}
 					"""
 
@@ -150,6 +157,8 @@ class GeometryGLHandle:
 					self.program = glutils.loadShaders(vertShader, fragShader)
 				else:
 					self.program = glutils.loadShaders(vertShader1, fragShader1)
+			elif self.Geometry.drawModel=='normal':
+				self.program = glutils.loadShaders(vertShader1, fragShader1)
 			else:
 				self.program = glutils.loadShaders(neuronVertShader, neuronFragShader)
 			# self.program = glutils.loadShaders(strVS, strFS)
@@ -225,7 +234,7 @@ class RenderGL:
 		self.geometries=[]
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/997.obj')
-		regionFileName=['','../resource/allenspinal1.obj']
+		# regionFileName=['','../resource/allenspinal1.obj']
 		rootmesh = self.loadGeometry(regionFileName[1])
 		rootmesh.uniformColor = [1.0,1.0,1.0]
 		handle = GeometryGLHandle()
