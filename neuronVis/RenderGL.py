@@ -143,6 +143,8 @@ fragShader1 = """
 						float diffuse = max((dot((light), (tnorm.xyz))), 0.0)*0.6;
 						vec4  color = vec4(diffuse, diffuse, diffuse, 0.4) + vec4(vertcolor,0.1)*0.5;
 						fColor = texture(s_texture, v_texture) ;
+						if(fColor.a<0.1)
+							discard;
 						//fColor =  vec4(color.xyz, 1.0f);
 					}
 					"""
@@ -223,9 +225,11 @@ class GeometryGLHandle:
 				# glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 0)
 				pass
 
+			self.textureID = 0
 			
 			if len(self.Geometry.textures):
 				texture = glGenTextures(1)
+				self.textureID = texture
 				glBindTexture(GL_TEXTURE_2D, texture)
 				# Set the texture wrapping parameters
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
@@ -401,7 +405,9 @@ class RenderGL:
 				glEnable(GL_CLIP_DISTANCE0 )
 			else:
 				glDisable(GL_CLIP_DISTANCE0)
-				
+			glActiveTexture(GL_TEXTURE0)  # 在绑定纹理之前先激活纹理单元
+			glBindTexture(GL_TEXTURE_2D, geo.textureID)
+
 			# loc = glGetUniformLocation(geo.program, "model")
 			glUniformMatrix4fv(geo.modelloc,1, GL_FALSE, self.model)
 			glUniformMatrix4fv(geo.viewloc,1, GL_FALSE, self.view)
@@ -414,7 +420,7 @@ class RenderGL:
 				glEnable(GL_CULL_FACE)
 				glCullFace(GL_BACK)
 				pass
-			
+			glEnable(GL_BLEND)
 			glEnable(GL_DEPTH_TEST)
 			if geo.Geometry.drawModel=='triangles' and geo.Geometry.type==-1:
 				glDisable(GL_DEPTH_TEST)
