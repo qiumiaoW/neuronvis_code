@@ -96,6 +96,7 @@ vertShader1 = """
 						layout(location = 0) in vec3 position;
 					layout(location = 1) in vec3 normal;
 					layout (location = 2) in vec3 vertexcolor;
+					layout (location = 3) in vec2 texcoord;
 
 					uniform mat4 model;
 					uniform mat4 view;
@@ -108,6 +109,7 @@ vertShader1 = """
 					out vec3 light;
 					out vec3 view_direction;
 					out vec3 vertcolor;
+					out vec2 v_texture;
 					out float depth;
 					void main(void) {
 						gl_ClipDistance[0] = dot(vec4(position,1.0), clip_plane);
@@ -122,6 +124,7 @@ vertShader1 = """
 							vertcolor =vertexcolor;
 						else
 							vertcolor = color;
+						v_texture = texcoord;
 					}
 					"""
 
@@ -131,13 +134,16 @@ fragShader1 = """
 					in vec3 vertcolor;
 					in vec3 light;
 					in vec3 view_direction;
-
+					in vec2 v_texture;
 					out vec4 fColor;
+					uniform sampler2D s_texture;
+
 					void main(void) {
 
 						float diffuse = max((dot((light), (tnorm.xyz))), 0.0)*0.6;
-						fColor = vec4(diffuse, diffuse, diffuse, 0.4) + vec4(vertcolor,0.1)*0.5;
-
+						vec4  color = vec4(diffuse, diffuse, diffuse, 0.4) + vec4(vertcolor,0.1)*0.5;
+						fColor = texture(s_texture, v_texture) ;
+						//fColor =  vec4(color.xyz, 1.0f);
 					}
 					"""
 class GeometryGLHandle:
@@ -170,7 +176,7 @@ class GeometryGLHandle:
 			self.ebo=glGenBuffers(1);
 			# set up VBOs
 			vertexData = np.array(self.Geometry.vertex, np.float32).reshape(-1)
-			self.vertexBuffer = glGenBuffers(3)
+			self.vertexBuffer = glGenBuffers(4)
 			glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[0])
 			glBufferData(GL_ARRAY_BUFFER, 4*vertexData.size, vertexData, 
 						GL_STATIC_DRAW)
@@ -201,7 +207,36 @@ class GeometryGLHandle:
 			else:
 				glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 0)
 			glUniform3fv(glGetUniformLocation(self.program, "color"),1, self.Geometry.uniformColor)
+
+			#texture
+			if len(self.Geometry.texcoord)==len(self.Geometry.vertex):
+				texcoordData = np.array(self.Geometry.texcoord, np.float32)
+				glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[3])
+				glBufferData(GL_ARRAY_BUFFER, 4*texcoordData.size, texcoordData, 
+						GL_STATIC_DRAW)
+				loc = glGetAttribLocation(self.program, b"texcoord")
+				if loc>=0:
+					glEnableVertexAttribArray(loc)
+					glVertexAttribPointer(loc, 2, GL_FLOAT, GL_FALSE, 0, None)
+				# glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 1)
+			else:
+				# glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 0)
+				pass
+
 			
+			if len(self.Geometry.textures):
+				texture = glGenTextures(1)
+				glBindTexture(GL_TEXTURE_2D, texture)
+				# Set the texture wrapping parameters
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT)
+				# Set texture filtering parameters
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
+				img = self.Geometry.textures[0]['diff']
+				glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.shape[0], img.shape[1], 0, GL_RGBA, GL_UNSIGNED_BYTE, img)
+				glGenerateMipmap(GL_TEXTURE_2D);
+				
 			self.modelloc = glGetUniformLocation(self.program, "model")
 			self.viewloc = glGetUniformLocation(self.program, "view")
 			self.projectionloc = glGetUniformLocation(self.program, "projection")
