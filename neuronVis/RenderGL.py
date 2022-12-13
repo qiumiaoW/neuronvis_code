@@ -95,15 +95,21 @@ vertShader1 = """
 						#version 430 core\n
 						layout(location = 0) in vec3 position;
 					layout(location = 1) in vec3 normal;
+					layout (location = 2) in vec3 vertexcolor;
+					layout (location = 3) in vec2 texcoord;
+
 					uniform mat4 model;
 					uniform mat4 view;
 					uniform mat4 projection;
 					uniform vec3 color;
 					uniform vec4 clip_plane = vec4(0.0, 0.0, 1.0, -5700.0);
+					uniform int isVertexcolor;
+
 					out vec3 tnorm;
 					out vec3 light;
 					out vec3 view_direction;
 					out vec3 vertcolor;
+					out vec2 v_texture;
 					out float depth;
 					void main(void) {
 						gl_ClipDistance[0] = dot(vec4(position,1.0), clip_plane);
@@ -114,7 +120,11 @@ vertShader1 = """
 						//tnorm = vNormal.xyz;
 						view_direction = normalize(pos_in_camera.xyz);
 						vertcolor = color;
-
+						if (isVertexcolor>0)
+							vertcolor =vertexcolor;
+						else
+							vertcolor = color;
+						v_texture = texcoord;
 					}
 					"""
 
@@ -124,13 +134,18 @@ fragShader1 = """
 					in vec3 vertcolor;
 					in vec3 light;
 					in vec3 view_direction;
-
+					in vec2 v_texture;
 					out vec4 fColor;
+					uniform sampler2D s_texture;
+
 					void main(void) {
 
 						float diffuse = max((dot((light), (tnorm.xyz))), 0.0)*0.6;
-						fColor = vec4(diffuse, diffuse, diffuse, 0.4) + vec4(vertcolor,0.1)*0.5;
-
+						vec4  color = vec4(diffuse, diffuse, diffuse, 0.4) + vec4(vertcolor,0.1)*0.5;
+						fColor = texture(s_texture, v_texture) ;
+						if(fColor.a<0.1)
+							discard;
+						//fColor =  vec4(color.xyz, 1.0f);
 					}
 					"""
 class GeometryGLHandle:
@@ -150,6 +165,8 @@ class GeometryGLHandle:
 					self.program = glutils.loadShaders(vertShader, fragShader)
 				else:
 					self.program = glutils.loadShaders(vertShader1, fragShader1)
+			elif self.Geometry.drawModel=='normal':
+				self.program = glutils.loadShaders(vertShader1, fragShader1)
 			else:
 				self.program = glutils.loadShaders(neuronVertShader, neuronFragShader)
 			# self.program = glutils.loadShaders(strVS, strFS)
@@ -161,7 +178,7 @@ class GeometryGLHandle:
 			self.ebo=glGenBuffers(1);
 			# set up VBOs
 			vertexData = np.array(self.Geometry.vertex, np.float32).reshape(-1)
-			self.vertexBuffer = glGenBuffers(3)
+			self.vertexBuffer = glGenBuffers(4)
 			glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[0])
 			glBufferData(GL_ARRAY_BUFFER, 4*vertexData.size, vertexData, 
 						GL_STATIC_DRAW)
@@ -192,7 +209,38 @@ class GeometryGLHandle:
 			else:
 				glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 0)
 			glUniform3fv(glGetUniformLocation(self.program, "color"),1, self.Geometry.uniformColor)
+
+			#texture
+			if len(self.Geometry.texcoord)==len(self.Geometry.vertex):
+				texcoordData = np.array(self.Geometry.texcoord, np.float32)
+				glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[3])
+				glBufferData(GL_ARRAY_BUFFER, 4*texcoordData.size, texcoordData, 
+						GL_STATIC_DRAW)
+				loc = glGetAttribLocation(self.program, b"texcoord")
+				if loc>=0:
+					glEnableVertexAttribArray(loc)
+					glVertexAttribPointer(loc, 2, GL_FLOAT, GL_FALSE, 0, None)
+				# glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 1)
+			else:
+				# glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 0)
+				pass
+
+			self.textureID = 0
 			
+			if len(self.Geometry.textures):
+				texture = glGenTextures(1)
+				self.textureID = texture
+				glBindTexture(GL_TEXTURE_2D, texture)
+				# Set the texture wrapping parameters
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT)
+				# Set texture filtering parameters
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
+				img = self.Geometry.textures[0]['diff']
+				glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.shape[0], img.shape[1], 0, GL_RGBA, GL_UNSIGNED_BYTE, img)
+				glGenerateMipmap(GL_TEXTURE_2D);
+				
 			self.modelloc = glGetUniformLocation(self.program, "model")
 			self.viewloc = glGetUniformLocation(self.program, "view")
 			self.projectionloc = glGetUniformLocation(self.program, "projection")
@@ -225,6 +273,7 @@ class RenderGL:
 		self.geometries=[]
 		iondata = IONData()
 		regionFileName=iondata.getFileFromServer('allobj/997.obj')
+		# regionFileName=['','../resource/allenspinal1.obj']
 		rootmesh = self.loadGeometry(regionFileName[1])
 		rootmesh.uniformColor = [1.0,1.0,1.0]
 		handle = GeometryGLHandle()
@@ -357,7 +406,9 @@ class RenderGL:
 				glEnable(GL_CLIP_DISTANCE0 )
 			else:
 				glDisable(GL_CLIP_DISTANCE0)
-				
+			glActiveTexture(GL_TEXTURE0)  # 在绑定纹理之前先激活纹理单元
+			glBindTexture(GL_TEXTURE_2D, geo.textureID)
+
 			# loc = glGetUniformLocation(geo.program, "model")
 			glUniformMatrix4fv(geo.modelloc,1, GL_FALSE, self.model)
 			glUniformMatrix4fv(geo.viewloc,1, GL_FALSE, self.view)
@@ -370,7 +421,7 @@ class RenderGL:
 				glEnable(GL_CULL_FACE)
 				glCullFace(GL_BACK)
 				pass
-			
+			glEnable(GL_BLEND)
 			glEnable(GL_DEPTH_TEST)
 			if geo.Geometry.drawModel=='triangles' and geo.Geometry.type==-1:
 				glDisable(GL_DEPTH_TEST)
@@ -514,8 +565,8 @@ if __name__ == '__main__':
 	import sys
 	import glfw
 	import OpenGL.GL as gl
-	render = RenderGL(renderModel=1)
-	render.setBackgroundColor([1,1,1])
+	render = RenderGL(renderModel=0)
+	# render.setBackgroundColor([1,1,1])
 	render.setLineWidth(4.0)
 	ga = GeometryAdapter.GeometryAdapter()
 	ga.geometry.addPoint([10000,10000,10000],[0.0,0.0,1.0])
@@ -539,8 +590,8 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(3)
 	ga.geometry.drawModel='lines'
 	render.setPointSize(2)
-	render.addGeometry(ga.geometry)
-	render.setClip(True)
+	# render.addGeometry(ga.geometry)
+	# render.setClip(True)
 	# render.savepng('../resource/test3.png')
 	render.run()
 

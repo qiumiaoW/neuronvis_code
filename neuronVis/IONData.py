@@ -6,6 +6,7 @@ import codecs
 import pandas as pd
 import sys
 import os
+import BrainRegion
 import BrainRegion as BR 
 import nrrd
 if hasattr(sys.modules[__name__], '__file__'):
@@ -20,6 +21,11 @@ class IONData:
         #bap.cebsit.ac.cn
         self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
 
+    def getSampleInfo(self,fMOSTID,projectID=''):
+        url='http://'+self.ip+'/neuronbrowser/api/user/getSampleInfo?project_id='+projectID+'&fMOST_id='+fMOSTID
+        res=requests.get(url) #返回一个消息实体
+        return  json.loads(res.text)
+
     def getNeuronListByProjectRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
         res=requests.get(url) #返回一个消息实体
@@ -31,9 +37,32 @@ class IONData:
         return  json.loads(res.text)
 
 
-    def getNeuronListBySomaRegion(self,regionName):
+#       fuzzy search
+    def getNeuronListBySomaRegion(self,regionName,fuzzy=True):
         url='http://'+self.ip+'/neuronbrowser/api/user/neuronsBySoma?region='+regionName
         res=requests.get(url) #返回一个消息实体
+        
+        if fuzzy:
+            return  json.loads(res.text)
+        else:
+            ns= json.loads(res.text)
+            neurons=[]
+            for neuron in ns:
+                if neuron['region']==regionName:
+                    neurons.append(neuron)
+            return neurons
+
+    def getNeuronListBySomaBrainRegion(self,regionName):
+        br = BrainRegion.BrainRegion()
+        br.praseJson()
+        subbrlist=br.getRegionList(regionName)
+        neurons=[]
+        for subregion in subbrlist:
+            ns = self.getNeuronListBySomaRegion(subregion[0],False)
+            if len(ns)>0:
+                neurons.extend(ns)
+        return neurons
+        
         return  json.loads(res.text)
         pass
     def getExactNeuronListBySomaRegion(self,regionName,checkSwc=False,somaLim=[]):
@@ -252,8 +281,10 @@ if __name__=="__main__":
     import matplotlib.pyplot as plt
 
     iondata =IONData()
-    neuronlist=iondata.getNeuronListBySampleID('000002')
-    # AINeuronlist=iondata.getNeuronListBySomaRegion('AI')
+    # neuronlist=iondata.getNeuronListBySampleID('000002')
+    # neuronlist=iondata.getNeuronListBySomaRegion('AI')
+    info = iondata.getSampleInfo('221043')
+    neuronlist=iondata.getNeuronListBySomaBrainRegion('PTLp')
     # print(AINeuronlist)
     # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
     # projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
