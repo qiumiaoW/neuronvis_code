@@ -84,7 +84,7 @@ handles = [Patch(facecolor=lut[Key]) for Key in lut]
 plt.legend(handles, lut, title='Parent',
            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 fig = g.fig
-fig.savefig(dirName+'clusterHeatmap_parentLegend.pdf',format='pdf')
+fig.savefig((dirName+'clusterHeatmap_parentLegend_{:>03d}neurons.pdf').format(len(neuronList)),format='pdf')
 
 # In[6] project region num
 nnndf = copy.deepcopy(nndf)

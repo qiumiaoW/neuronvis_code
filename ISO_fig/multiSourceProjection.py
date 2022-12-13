@@ -34,13 +34,13 @@ pa0 = copy.deepcopy(pa_0)
 pa1 = copy.deepcopy(pa_0)
 pa2 = copy.deepcopy(pa_0)
 
-regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0, 1])
+regionNameColor_s0 = pa0.setSourceRegion('SSs',color=[1, 0, 1])
 regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 1, 0])
 regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[1, 1, 0])
 
-# pa3 = copy.deepcopy(pa_0)
-# regionNameColor_s3 = pa3.setSourceRegion('VISa5',color=[1, 1, 0])
-# neuronList3 = pa3.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
+pa3 = copy.deepcopy(pa_0)
+regionNameColor_s3 = pa3.setSourceRegion('PTLp',color=[1, 1, 0])
+neuronList3 = pa3.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 # In[0]
 prop_ = 'project'
 neuronList0 = pa0.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
