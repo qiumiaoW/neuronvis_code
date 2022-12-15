@@ -1,5 +1,5 @@
 import requests
-import os,json,time
+import os,json,time,inspect
 from pathlib import Path
 from SwcLoader import NeuronTree
 import codecs
@@ -63,8 +63,6 @@ class IONData:
                 neurons.extend(ns)
         return neurons
         
-        return  json.loads(res.text)
-        pass
     def getExactNeuronListBySomaRegion(self,regionName,checkSwc=False,somaLim=[]):
         br = BR.BrainRegion()
         br.praseJson()
@@ -75,7 +73,7 @@ class IONData:
         for sub_ in subRegion0:
             subRegionID0.append(sub_[-1])
         
-        neuronList = IONData.getNeuronListBySomaRegion(self,regionName)
+        neuronList = IONData.getNeuronListBySomaBrainRegion(self,regionName)
         neuronList_ = []
         for neuron in neuronList:
             if neuron['sampleid'] != '000001' and neuron['sampleid'] != '000002':

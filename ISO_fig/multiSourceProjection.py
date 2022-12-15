@@ -34,7 +34,7 @@ pa0 = copy.deepcopy(pa_0)
 pa1 = copy.deepcopy(pa_0)
 pa2 = copy.deepcopy(pa_0)
 
-regionNameColor_s0 = pa0.setSourceRegion('SSs',color=[1, 0, 1])
+regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0, 1])
 regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 1, 0])
 regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[1, 1, 0])
 

@@ -32,7 +32,7 @@ layerName = ['L1','L2/3','L4','L5','L6']
 # In[0-0]
 pa = copy.deepcopy(pa_0)
 # regionNameColor = ['SS',[0,0,1]]
-regionNameColor_s = pa.setSourceRegion('SS',color = [(1, 0, 1)])
+regionNameColor_s = pa.setSourceRegion('VIS',color = [(1, 0, 1)])
 regionNameColor_t = pa.setTargetRegion('AUD',color = [(0, 1, 0)])
 thresholdNum = 0
 prop_ = 'project'
