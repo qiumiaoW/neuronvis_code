@@ -36,7 +36,7 @@ layerName = ['L1','L2/3','L4','L5','L6']
 pa = copy.deepcopy(pa_0)
 regionNameColor = ['SSp',[1,0,1]]
 # In[0]
-dirName = '../resource/SSp_subRegion_2_SSs_20221123/'
+dirName = '../resource/SSp_subRegion_2_SSs_20221219/'
 # dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -99,6 +99,41 @@ neuronvis.render.run()
 neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_.png')
 neuronvis.render.closeWindow()
 
+# In[2_1] soma vis
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion(regionNameColor[0],regionNameColor_t[1])
+# neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+ga = GeometryAdapter.GeometryAdapter()
+ga.geometry.drawModel='points'
+c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7]]
+c_setName = ['y','m','g','r','k','c','b']
+ii = 0; jj = 0; neuronNum = []
+for endP in somaP_all:
+    # neuronvis.addRegion(subbrList[jj],c_set[jj])
+    neuronNum.append(len(endP))
+    for points in endP:
+        # for p in points:        
+            if points.xyz[2] < 5700:
+                points.xyz[2] = 11400 - points.xyz[2] # mirror to right
+            ga.geometry.addPoint(points.xyz,color = c_set[jj])
+            if ii > 0:
+                ga.geometry.addIndex(ii-1)
+                ga.geometry.addIndex(ii)
+            ii += 1
+    jj += 1
+neuronvis.render.addGeometry(ga.geometry)
+neuronvis.render.setPointSize(5)
+neuronvis.render.setBackgroundColor([1,1,1])
+# neuronvis.clear(root=True,neurons=False,regions=False)
+neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_dorsal.png')
+neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_right.png')
+neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_posterior.png')
+neuronvis.render.run()  
+neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_.png')
+neuronvis.render.closeWindow()
 # In[3] save color set
 df = pd.DataFrame()
 df['Region name'] = subbrList
@@ -109,19 +144,18 @@ df.to_csv(dirName+'subRegionName_neuronNum_colorSet.csv')
 # with open((dirName+'subRegionName_colorSet_neuronNum.json'), 'w') as f:
 #     json.dump([subbrList,'\n',c_setName,c_set,neuronNum], f) 
 
-# # In[4] machine learning
-# x = tf.keras.Input(shape=(2,))
-# y = tf.keras.layers.Dense(128,activation='relu')(x)
-# y = tf.keras.layers.Dense(256,activation='relu')(x)
-# y = tf.keras.layers.Dense(512,activation='relu')(x)
-# y = tf.keras.layers.Dense(1024,activation='relu')(x)
-# y = tf.keras.layers.Dense(3,activation='sigmoid')(y)
-# model = tf.keras.Model(x,y)
+# In[4] machine learning
+x = tf.keras.Input(shape=(2,))
+y = tf.keras.layers.Dense(128,activation='relu')(x)
+y = tf.keras.layers.Dense(256,activation='relu')(x)
+y = tf.keras.layers.Dense(512,activation='relu')(x)
+y = tf.keras.layers.Dense(1024,activation='relu')(x)
+y = tf.keras.layers.Dense(3,activation='sigmoid')(y)
+model = tf.keras.Model(x,y)
 
+model.compile(optimizer="rmsprop",loss="MSE")
+epochs = 100
+model.fit(_X,_Y,epochs=epochs,batch_size=512,validation_split=0.0,shuffle=True)
 
-
-# model.compile(optimizer="rmsprop",loss="MSE")
-# epochs = 100
-# model.fit(_X,_Y,epochs=epochs,batch_size=512,validation_split=0.0,shuffle=True)
 
 

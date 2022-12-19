@@ -778,3 +778,33 @@ occupyVolume_std = np.nanstd(np.asarray(occupyVolume))
 occupyVolume_median = np.nanmedian(np.asarray(occupyVolume))
 with open((dirName+regionName+'_occupyVolume_{:0>3d}neurons.json').format(len(occupyVolume)), 'w') as result_file:
     json.dump((occupyVolume_mean,occupyVolume_std,occupyVolume_median), result_file) 
+
+# In[9] VPL vs PO
+f = '../resource/spinalcord2TH_fromSpinalcordClassfication_4/keepMainBranch/axon_Density_rm001mm_left.csv'
+density_ = pd.read_csv(f)
+df = pd.DataFrame()
+df['VPL'] = density_['VPL']
+df['PO'] = density_['PO']
+df = df.set_index(density_['ID'])
+df = df.fillna(0)
+ndf = df.loc[~(df==0).all(axis=1)] # remove all 0 row
+
+# In[9-0]
+ndf = ndf.sort_values(by=['PO','VPL'],ascending=False,axis = 0)
+fig = plt.figure(figsize=(0.8, 4), dpi=400)
+sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='')
+plt.savefig('../resource/spinalcord2TH_fromSpinalcordClassfication_4/keepMainBranch/axon_Density_PO_VPL.pdf',format='pdf')
+
+# In[9-1]
+ndf = ndf.sort_values(by=['VPL','PO'],ascending=False,axis = 0)
+fig = plt.figure(figsize=(0.8, 4), dpi=400)
+sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='')
+plt.savefig('../resource/spinalcord2TH_fromSpinalcordClassfication_4/keepMainBranch/axon_Density_VPL_PO.pdf',format='pdf')
+
+
+
+
+
+
+
+
