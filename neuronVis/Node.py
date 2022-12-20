@@ -20,15 +20,19 @@ class Geometry(Node):
 		self.index=[]
 		self.bound=[]
 		self.color=[]
+		self.texcoord=[]
 		self.uniformColor=None
 		self.hide=False
 		self.width=1.0
+		self.textures=[]
 		pass
 
-	def addPoint(self,point,color=None):
+	def addPoint(self,point,color=None,texcoord=None):
 		self.vertex.append(point)
 		if color:
 			self.color.append(color)
+		if texcoord:
+			self.texcoord.append(texcoord)
 
 	def addIndex(self,index):
 		self.index.append(index)
@@ -36,7 +40,9 @@ class Geometry(Node):
 		self.hide=_hide
 		for child in self.children:
 			child.setHide(_hide)
-
+	def addTexture(self,typename,image):
+		self.textures.append({typename:image})
+		pass
 if __name__=="__main__":
 	soma = Geometry()
 	axon = Geometry()
