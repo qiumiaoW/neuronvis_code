@@ -461,8 +461,8 @@ class RenderGL:
 		self.__createWindow__(self.size)
 
 		width, height = glfw.get_framebuffer_size(self.window)
-		ratio = width / float(height)
-		glViewport(0, 0, width, height)
+		ratio = self.size[0] / float(self.size[1])
+		glViewport(0, 0, self.size[0], self.size[1])
 		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 		
 		glDisable(GL_DEPTH_TEST)
