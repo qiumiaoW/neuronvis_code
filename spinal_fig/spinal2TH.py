@@ -42,9 +42,14 @@ br.praseJson()
 pa_0 = PA.ProjectionAna()
 
 # In[0-0]
-f = "../spinal_fig/cluster_eachNeuron.csv"
-neuronList_ID = list(pd.read_csv(f)['ID'])
-cluster_ID = list(pd.read_csv(f)['cluster_id'])
+# f = "../spinal_fig/cluster_eachNeuron.csv"
+# neuronList_ID = list(pd.read_csv(f)['ID'])
+# cluster_ID = list(pd.read_csv(f)['cluster_id'])
+
+f = "../spinal_fig/neuronlist_799.pckl"
+with open(f,'rb') as nf:
+    neuronList_ID = pickle.load(nf)
+    
 neuronList = []
 # popID = []
 ii = 0
@@ -63,16 +68,16 @@ for n in neuronList_ID:
 
 dataframe = pd.DataFrame()
 dataframe['ID'] = neuronList_ID
-dataframe['cluster'] = cluster_ID
+# dataframe['cluster'] = cluster_ID
 dataframe['neuron'] =  neuronList
-dataframe = dataframe.sort_values(by='cluster',axis=0,ascending=True)
+# dataframe = dataframe.sort_values(by='cluster',axis=0,ascending=True)
 neuronList_ID = list(dataframe['ID'])
-cluster_ID = list(dataframe['cluster'])
+# cluster_ID = list(dataframe['cluster'])
 neuronList = list(dataframe['neuron'])
 
 def distance_(p1,p2):
     return ((p1.x-p2.x)**2+(p1.y-p2.y)**2+(p1.z-p2.z)**2)**0.5
-dirName = '../resource/spinalcord2TH_fromSpinalcordClassfication_4_right/keepMainBranch/'
+dirName = '../resource/spinalcord2TH_from_neuronlist_799_left/keepMainBranch/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)    
     
@@ -474,11 +479,11 @@ for ln in layerName[len(pa.parentbrUnique):]:
 # In[5] get occupy volume in TH
 occupyVolume_ = []
 axonLength_ = []
-regionList = pa.parentbrUnique
-regionList = ['VPL','VPM','PO','VM']
+# regionList = pa.parentbrUnique
+# regionList = ['VPL','VPM','PO','VM']
 regionList = ['VAL','SPFp','VPLpc','VPMpc','SPA','SPFm','PoT','MGm','MGv','PF','RT',
               'CL','MD','PCN','Eth','LP','RE','POL','LD','LGv','PIL','SGN','IntG','VPL','VPM','PO','VM']
-regionList = ['SPFp','VPMpc','MD','PIL']
+# regionList = ['SPFp','VPMpc','MD','PIL']
 # In[5_] get occupy volume in TH
 for regionName in tqdm(regionList):
     br1= br.getRegion(regionName)
@@ -542,8 +547,8 @@ for regionName in tqdm(regionList):
             pointsin = []
             axonInLen = 0
             for point in edge.data:
-                # z=int(point.z/10) # left
-                z=allBr.shape[2]*2-int(point.z/10) # right
+                z=int(point.z/10) # left
+                # z=allBr.shape[2]*2-int(point.z/10) # right
                 # if ipsi:
                 #     z=int(point.z/10) if allBr.shape[2]>rootz else allBr.shape[2]*2-int(point.z/10) # ipsi
                 # else:
@@ -564,7 +569,7 @@ for regionName in tqdm(regionList):
             continue
         #In[5-0-1]
         newNeuron1 = NeuronProcess.UpSampleFromNeuronTree(neuronT,space=10)
-        v,mask = NeuronProcess.getOccupyVolume(newNeuron1,br1,occupyRange=20,ipsi=True,somaSide=somaSide)
+        v,mask = NeuronProcess.getOccupyVolume(newNeuron1,br1,occupyRange=20,ipsi=False,somaSide=somaSide)
         occupyVolume.append(v)
         # # mask[mask==1] = 255
         # # nrrd.write(dirName+regionName+'_occupy_Volume_{}-{}.nrrd'.format(neuron['sampleid'], neuron['name']),mask)
@@ -579,7 +584,7 @@ with open((dirName+'occupyVolume_axonLength_regionList.pkl'), 'wb') as result_fi
 # In[5__] get occupy volume in TH
 df_v = pd.DataFrame()
 df_v['ID'] = dataframe['ID']
-df_v['cluster'] = dataframe['cluster']
+# df_v['cluster'] = dataframe['cluster']
 df_l = copy.deepcopy(df_v)
 df_d = copy.deepcopy(df_v)
 ii = 0
