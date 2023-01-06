@@ -1,8 +1,8 @@
 import os,sys ,random
 import platform as pf
-from Render import *
+# from Render import *
 from RenderGL import *
-from vispy import app,gloo,io
+# from vispy import app,gloo,io
 from SwcLoader import *
 from GeometryAdapter import GeometryAdapter 
 from IONData import IONData
@@ -20,7 +20,7 @@ class neuronVis:
 		if pf.system()=='Windows' or pf.system()=='Linux':
 			self.render = RenderGL(size=size,renderModel=renderModel)
 		elif pf.system()=='Darwin':
-			self.render = Render(size=size)
+			self.render = RenderGL(size=size)
 
 		self.regionID2Name={}
 		self.regionName2ID={}

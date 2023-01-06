@@ -95,21 +95,15 @@ vertShader1 = """
 						#version 430 core\n
 						layout(location = 0) in vec3 position;
 					layout(location = 1) in vec3 normal;
-					layout (location = 2) in vec3 vertexcolor;
-					layout (location = 3) in vec2 texcoord;
-
 					uniform mat4 model;
 					uniform mat4 view;
 					uniform mat4 projection;
 					uniform vec3 color;
 					uniform vec4 clip_plane = vec4(0.0, 0.0, 1.0, -5700.0);
-					uniform int isVertexcolor;
-
 					out vec3 tnorm;
 					out vec3 light;
 					out vec3 view_direction;
 					out vec3 vertcolor;
-					out vec2 v_texture;
 					out float depth;
 					void main(void) {
 						gl_ClipDistance[0] = dot(vec4(position,1.0), clip_plane);
@@ -134,7 +128,7 @@ fragShader1 = """
 					in vec3 vertcolor;
 					in vec3 light;
 					in vec3 view_direction;
-					in vec2 v_texture;
+
 					out vec4 fColor;
 					uniform sampler2D s_texture;
 
@@ -323,27 +317,26 @@ class RenderGL:
 
 	def __createWindow__(self,size):
 		# Initialize the library
-		if self.__createWindow == False:
-			if not glfw.init():
-				sys.exit()
-			self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-			glfw.window_hint(glfw.SAMPLES,16)
-			# Create a windowed mode window and its OpenGL context
-			self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
-			if not self.window:
-				glfw.terminate()
-				sys.exit()
+		if not glfw.init():
+			sys.exit()
+		self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
+		glfw.window_hint(glfw.SAMPLES,16)
+		# Create a windowed mode window and its OpenGL context
+		self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
+		if not self.window:
+			glfw.terminate()
+			sys.exit()
+	
+		# Make the window's context current
+		glfw.make_context_current(self.window)
+	
+		# Install a key handler
+		glfw.set_key_callback(self.window, self.on_key)
+		glfw.set_window_size_callback(self.window, self.on_resize)
+		glfw.set_cursor_pos_callback(self.window,self.on_mouse_callback)
+		glfw.set_scroll_callback(self.window,self.on_scroll_callback)
+		glfw.set_mouse_button_callback(self.window,self.on_mouse_button_callback)
 		
-			# Make the window's context current
-			glfw.make_context_current(self.window)
-		
-			# Install a key handler
-			glfw.set_key_callback(self.window, self.on_key)
-			glfw.set_window_size_callback(self.window, self.on_resize)
-			glfw.set_cursor_pos_callback(self.window,self.on_mouse_callback)
-			glfw.set_scroll_callback(self.window,self.on_scroll_callback)
-			glfw.set_mouse_button_callback(self.window,self.on_mouse_button_callback)
-			self.__createWindow = True
 	def __del__(self):
 		glfw.terminate()
 		pass
