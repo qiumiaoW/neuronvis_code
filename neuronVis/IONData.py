@@ -19,8 +19,17 @@ class IONData:
         #bap.cebsit.ac.cn
         self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
 
-    def getSampleInfo(self,fMOSTID,projectID=''):
-        url='http://'+self.ip+'/neuronbrowser/api/user/getSampleInfo?project_id='+projectID+'&fMOST_id='+fMOSTID
+    def getSoma(self,sampleid):
+        url='http://'+self.ip+'/neuronbrowser/api/user/getSoma?fMOST_id='+str(sampleid)
+        res=requests.get(url) #返回一个消息实体
+        return  json.loads(res.text)
+
+    def getSampleInfo(self,fMOSTID=None,projectID=''):
+        if fMOSTID==None and projectID!='':
+            url='http://'+self.ip+'/neuronbrowser/api/user/getSampleInfo?project_id='+projectID
+        else:
+            url='http://'+self.ip+'/neuronbrowser/api/user/getSampleInfo?project_id='+projectID+'&fMOST_id='+fMOSTID
+
         res=requests.get(url) #返回一个消息实体
         return  json.loads(res.text)
 
@@ -154,7 +163,7 @@ class IONData:
         file = Path(pathstr+neuronid)
         if  file.exists():
             with open(file) as f:
-                # print('exist ',pathstr+neuronid)
+                print('exist ',pathstr+neuronid)
                 swccontext=f.read()
                 f.close()
                 return swccontext
