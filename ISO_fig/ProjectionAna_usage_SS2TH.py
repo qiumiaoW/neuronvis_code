@@ -354,6 +354,38 @@ for regionName in tqdm(regionList):
     plt.savefig((dirName+regionName+'_length_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
     plt.savefig((dirName+regionName+'_length_{}_num{:0>3d}.png').format(clusterTag,data.shape[0]))
     ii += 1
-# df_v.to_csv((dirName+'occupy_Volume_rm{:0>3d}mm_left.csv').format(thresholdLen))
-# df_l.to_csv((dirName+'axon_Length_rm{:0>3d}mm_left.csv').format(thresholdLen))
-# df_d.to_csv((dirName+'axon_Density_rm{:0>3d}mm_left.csv').format(thresholdLen))
+# df_v.to_csv((dirName+'occupy_Volume_rm{:0>3d}mm_ipsi.csv').format(thresholdLen))
+# df_l.to_csv((dirName+'axon_Length_rm{:0>3d}mm_ipsi.csv').format(thresholdLen))
+# df_d.to_csv((dirName+'axon_Density_rm{:0>3d}mm_ipsi.csv').format(thresholdLen))
+
+# In[9] DORpm vs DORsm
+f = dirName+'axon_Density_rm001mm_ipsi.csv'
+density_ = pd.read_csv(f)
+df = pd.DataFrame()
+df['DORpm'] = density_['DORpm']
+df['DORsm'] = density_['DORsm']
+df = df.set_index(density_['ID'])
+df = df.fillna(0)
+ndf = df.loc[~(df==0).all(axis=1)] # remove all 0 row
+
+# In[9-0]
+ndf['Bigger'] = 0
+for ii in range(ndf.shape[0]):
+    if ndf['DORpm'][ii] > ndf['DORsm'][ii]:
+        ndf['Bigger'][ii] = 1
+ndf = ndf.sort_values(by=['Bigger','DORpm','DORsm'],ascending=False,axis = 0)
+ndf.pop('Bigger')
+fig = plt.figure(figsize=(0.8, 4), dpi=400)
+sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='')
+plt.savefig(dirName+'axon_Density_DORpm_DORsm.pdf',format='pdf')
+
+# In[9-1]
+ndf['Smaller'] = 1
+for ii in range(ndf.shape[0]):
+    if ndf['DORpm'][ii] > ndf['DORsm'][ii]:
+        ndf['Smaller'][ii] = 0
+ndf = ndf.sort_values(by=['Smaller','DORsm','DORpm'],ascending=False,axis = 0)
+ndf.pop('Smaller')
+fig = plt.figure(figsize=(0.8, 4), dpi=400)
+sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='')
+plt.savefig(dirName+'axon_Density_DORsm_DORpm.pdf',format='pdf')
