@@ -806,8 +806,18 @@ fig = plt.figure(figsize=(0.8, 4), dpi=400)
 sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='')
 plt.savefig('../resource/spinalcord2TH_fromSpinalcordClassfication_4/keepMainBranch/axon_Density_VPL_PO.pdf',format='pdf')
 
-
-
+# In[10] VPL
+f = '../resource/spinalcord2TH_fromSpinalcordClassfication_4/keepMainBranch/axon_Density_rm001mm_left.csv'
+density_ = pd.read_csv(f)
+f = '../resource/spinalcord2TH_fromSpinalcordClassfication_4/keepMainBranch/occupy_Volume_rm001mm_left.csv'
+volume_ = pd.read_csv(f)
+f = '../resource/spinalcord2TH_fromSpinalcordClassfication_4/keepMainBranch/axon_Length_rm001mm_left.csv'
+length_ = pd.read_csv(f)
+df = pd.DataFrame()
+df['Volume'] = volume_['VPL']
+df['Length'] = length_['VPL']
+df['Density'] = density_['VPL']
+df = df.sort_values(by=['Volume'],ascending=False,axis=0)
 
 
 
