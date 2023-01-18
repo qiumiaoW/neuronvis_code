@@ -9,6 +9,7 @@ from vispy import app, scene, io
 from vispy.color import get_colormaps, BaseColormap
 from vispy.visuals.transforms import STTransform
 from vispy.util import logger, Frozen
+from vispy import gloo 
 
 ll = ctypes.cdll.LoadLibrary
 current_path = os.path.dirname(__file__)
@@ -120,12 +121,14 @@ class VolumeRender(app.Canvas):
         self.Canvas.events.mouse_move.connect(self.on_mouse_move)
         self.Canvas.events.key_press.connect(self.on_key_press)
         pass
+    def setClim(self,clim):
+        self.volume1.clim=clim
 
     def setFNTCube(self,cube):
     
         # vol1 = np.load(io.load_data_file('brain/mri.npz'))['data']
         vol1 =cube.getVolume()
-        # vol1[vol1>vol1.mean()*5]=vol1.mean()*5
+        vol1[vol1>vol1.mean()*20]=vol1.mean()*20
         # print(vol1.min(),vol1.mean(),vol1.max())
         # Prepare canvas
         self.Canvas.measure_fps()
@@ -135,7 +138,8 @@ class VolumeRender(app.Canvas):
 
         # Create the volume visuals, only one is visible
         self.volume1 = scene.visuals.Volume(vol1, parent=self.view.scene, threshold=0.025)
-        self.volume1.transform = scene.STTransform(translate=(90*((cube.radiu-1)*2+1),90*((cube.radiu-1)*2+1),0),scale=(0.325, 0.325, 1, 0.5))
+        self.volume1.transform = scene.STTransform(translate=(0,0,0),scale=(cube.pixelSpace[0],cube.pixelSpace[1],cube.pixelSpace[2], 1))
+        # self.volume1.transform = scene.STTransform(translate=(256*((cube.radiu-1)*2+1)*cube.pixelSpace[0],256*((cube.radiu-1)*2+1)*cube.pixelSpace[0],0),scale=(cube.pixelSpace[0],cube.pixelSpace[1],cube.pixelSpace[2], 1))
 
         # Create three cameras (Fly, Turntable and Arcball)
         fov = 60.
@@ -144,14 +148,21 @@ class VolumeRender(app.Canvas):
                                             name='Turntable')
         self.cam3 = scene.cameras.ArcballCamera(parent=self.view.scene, fov=fov, name='Arcball')
         self.view.camera = self.cam3  # Select Arcball at first
+        self.cam3.center = [self.cam3.center[0]*cube.pixelSpace[0],self.cam3.center[1]*cube.pixelSpace[1],self.cam3.center[2]]
 
         # Create an XYZAxis visual
-        self.axis = scene.visuals.XYZAxis(parent=self.view)
-        s = STTransform(translate=(0, 0), scale=(50, 50, 150, 1))
+        self.axis = scene.visuals.XYZAxis(parent=self.view.scene)
+        # s = STTransform(translate=(128*((cube.radiu-1)*2+1),128*((cube.radiu-1)*2+1),((cube.radiu-1)*2+1)*45), scale=(10, 10, 10, 1))
+        s = STTransform(translate=self.cam3.center, scale=(10, 10, 10, 1))
         affine = s.as_matrix()
         self.axis.transform = affine
-
-
+        self.axis.set_gl_state(depth_test=False)
+        self.axis.antialias = True
+        
+        self.point = scene.visuals.Line(parent=self.view.scene,pos=np.array([[0,0,0],[128,128,45]]))
+        self.point.set_gl_state(depth_test=False)
+        self.point.antialias = True
+        
         # create colormaps that work well for translucent and additive volume rendering
         class TransFire(BaseColormap):
             glsl_map = """
@@ -185,14 +196,20 @@ class VolumeRender(app.Canvas):
     # @app.Canvas.events.key_press.connect
     def on_mouse_move(self,event):
         if event.button == 1 and event.is_dragging:
+            return
             self.axis.transform.reset()
+            rot, x, y, z = self.cam3._quaternion.get_axis_angle()
+            self.axis.transform.rotate(180 * rot / np.pi, (x, z, y))
 
-            self.axis.transform.rotate(self.cam2.roll, (0, 0, 1))
-            self.axis.transform.rotate(self.cam2.elevation, (1, 0, 0))
-            self.axis.transform.rotate(self.cam2.azimuth, (0, 1, 0))
+            # self.axis.transform.rotate(self.cam2.roll, (0, 0, 1))
+            # self.axis.transform.rotate(self.cam2.elevation, (1, 0, 0))
+            # self.axis.transform.rotate(self.cam2.azimuth, (0, 1, 0))
 
-            self.axis.transform.scale((50, 50, 0.001))
-            self.axis.transform.translate((50., 50.))
+            # self.axis.transform.scale((50, 50, 0.001))
+            # self.axis.transform.translate((50., 50.))
+            self.axis.transform.scale((50, 50, 1, 0.5))
+            self.axis.transform.translate((90*((1-1)*2+1),90*((1-1)*2+1),0))
+            
             self.axis.visible = True
             self.axis.update()
 
