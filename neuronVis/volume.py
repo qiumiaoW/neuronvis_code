@@ -28,7 +28,7 @@ class FNTCube:
         self.mouseCoord=[]
         self.cubeIndex=[]
         self.pixelSpace=[0.325,0.325,1]
-        self.radiu=2
+        self.radiu=1
         self.cubesize=[]
         self.imagesize=[]
         self.volume = None
@@ -43,13 +43,13 @@ class FNTCube:
             fp.close()
             handler = imageLoader.create(bytes(fp.name, encoding = "utf8"))
     
-            print(handler)
+            # print(handler)
             w = ctypes.c_longlong(0)
             h = ctypes.c_longlong(0)
             d = ctypes.c_longlong(0)
             imageLoader.getSizes.restype = ctypes.c_bool
             tag = imageLoader.getSizes(handler,ctypes.byref(w),ctypes.byref(h),ctypes.byref(d))
-            print(tag,w,h,d)
+            # print(tag,w,h,d)
             imageLoader.close(handler)
             ptr = (ctypes.c_char*(d.value*w.value*h.value*2))()
 
@@ -68,6 +68,7 @@ class FNTCube:
 
         s = (self.radiu-1)*2+1
         volume = np.zeros((self.cubesize[2]*s,self.cubesize[1]*s,self.cubesize[0]*s))
+        progress =0
         for i in range(1-self.radiu,self.radiu):
             for j in range(1-self.radiu,self.radiu):
                 for k in range(1-self.radiu,self.radiu):
@@ -75,7 +76,8 @@ class FNTCube:
                     volume[(self.radiu-1+k)*self.cubesize[2]:(self.radiu+k)*self.cubesize[2],
                     (self.radiu-1+j)*self.cubesize[1]:(self.radiu+j)*self.cubesize[1],
                     (self.radiu-1+i)*self.cubesize[0]:(self.radiu+i)*self.cubesize[0]] = vol
-
+                    progress+=1
+                    print('finished '+str(progress)+'/'+str(s*s*s))
         # return self.getVolumeFromIndex(self.cubeIndex[0],self.cubeIndex[1],self.cubeIndex[2])
         return volume
         
@@ -123,7 +125,8 @@ class VolumeRender(app.Canvas):
     
         # vol1 = np.load(io.load_data_file('brain/mri.npz'))['data']
         vol1 =cube.getVolume()
-
+        # vol1[vol1>vol1.mean()*5]=vol1.mean()*5
+        # print(vol1.min(),vol1.mean(),vol1.max())
         # Prepare canvas
         self.Canvas.measure_fps()
 
@@ -229,6 +232,19 @@ class VolumeRender(app.Canvas):
             self.volume1.interpolation = interp
             # volume2.interpolation = interp
             print(f"Interpolation method: {interp}")
+        elif event.text == '6':
+            self.volume1.clim=(self.volume1._texture._clim[0]+10,self.volume1._texture._clim[1]+10)
+            print(self.volume1.clim)
+        elif event.text == '7':
+            self.volume1.clim=(self.volume1._texture._clim[0]-10,self.volume1._texture._clim[1]-10)
+            print(self.volume1.clim)
+        elif event.text == '8':
+            self.volume1.clim=(self.volume1._texture._clim[0]-10,self.volume1._texture._clim[1]+10)
+            print(self.volume1.clim)
+        elif event.text == '9':
+            self.volume1.clim=(self.volume1._texture._clim[0]+10,self.volume1._texture._clim[1]-10)
+            print(self.volume1.clim)
+            # self.cam3.set_range()
         elif event.text == '0':
             self.cam1.set_range()
             self.cam3.set_range()
@@ -241,10 +257,13 @@ class VolumeRender(app.Canvas):
 
 
 if __name__ == '__main__':
+    import vispy.io as io
     cube = FNTCube()
-    cube.setSampleID('221473')
-    cube.setMouseCoord(5143.36,2090.00,2468.58)
+    cube.setSampleID('200335')
+    cube.setMouseCoord(3075.43,1658.58,7575.72) #mean=66
+    # cube.setMouseCoord(3459.95,1743.75,6370.94) #mean=137
     
     render = VolumeRender()
     render.setFNTCube(cube)
     app.run()
+    
