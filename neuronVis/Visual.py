@@ -45,13 +45,13 @@ class neuronVis:
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 	
-	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False):
+	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
 		ga.somaColor=somaColor
 		ga.setMirrorToRight(mirrorToRight)
-		ga.readFile(name)
+		ga.readFile(name,somaHide=somaHide,axonHide=axonHide,dendriteHide=dendriteHide)
 		ga.geometry.name=name
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
@@ -135,7 +135,7 @@ if __name__=="__main__":
 		neuronvis.addNeuronTree(neuronT,'200313-083.swc',somaColor=[1,0,0],axonColor=[0,1,0],dendriteColor=[0,0,1])
 		# neuronvis.addNeuronByID('200313','083.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
 		# neuronvis.render.setView('left')
-		neuronvis.render.savepng('../resource/'+neuron['sampleid']+ neuron['name']+'.png')
+		# neuronvis.render.savepng('../resource/'+neuron['sampleid']+ neuron['name']+'.png')
 		# neuronvis.clear()
 	# neuronvis.render.setView('dorsal')
 	# neuronvis.render.savepng('../resource/test4.png')
