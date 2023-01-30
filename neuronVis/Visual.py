@@ -69,15 +69,18 @@ class neuronVis:
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 
-	def addRegion(self,name='name',color=[1.0,1.0,1.0]):
+	def addRegion(self,name=None,color=[1.0,1.0,1.0],regionFileName=None):
 		iondata = IONData()
-		regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
+		if regionFileName is None and name is not None:
+			response,regionFileName=iondata.getFileFromServer('allobj/'+str(self.regionName2ID[name][0])+'.obj')
 		# regionFileName = CURRENT_FILE_PATH+'/../resource/allobj/'+str(self.regionName2ID[name][0])+'.obj'
-		geo  = self.render.loadGeometry(regionFileName[1])
+		if regionFileName is None:
+			return
+		geo  = self.render.loadGeometry(regionFileName)
 		geo.name=name
 		self.regions[name]=geo
 		self.render.addGeometry(geo,color)
-		pass
+
 	def clear(self,root=False,neurons=True,regions=True):
 		if root:
 			self.regions['root'].Geometry.setHide(True)
@@ -118,15 +121,15 @@ class neuronVis:
 if __name__=="__main__":
 	import Visual as nv
 	import json
-	neuronvis = nv.neuronVis(renderModel=1)
+	neuronvis = nv.neuronVis(renderModel=0)
 
-	neuronvis.render.setBackgroundColor((1.0,1.0,1.0,1.0))
+	neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
 	# neuronvis.addRegion('CA1',[0.5,1.0,0.5])
 	iondata = IONData()
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
-	neurons=iondata.getNeuronListBySampleID('202455')
+	neurons=iondata.getNeuronListBySomaRegion('CLA')
 	
 	neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
 	for neuron in neurons[36:37]:
@@ -135,7 +138,7 @@ if __name__=="__main__":
 		neuronvis.addNeuronTree(neuronT,'200313-083.swc',somaColor=[1,0,0],axonColor=[0,1,0],dendriteColor=[0,0,1])
 		# neuronvis.addNeuronByID('200313','083.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
 		# neuronvis.render.setView('left')
-		# neuronvis.render.savepng('../resource/'+neuron['sampleid']+ neuron['name']+'.png')
+		neuronvis.render.savepng('../resource/'+neuron['sampleid']+ neuron['name']+'.png')
 		# neuronvis.clear()
 	# neuronvis.render.setView('dorsal')
 	# neuronvis.render.savepng('../resource/test4.png')

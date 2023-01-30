@@ -78,24 +78,30 @@ def CalculateBranchOrder(neuronTree):
 
 def DepthChildren(edge):
 	maxDepth=-1
+	maxLength=len(edge.data)
 	if len(edge.children)==0:
 		maxDepth=0
 
 	else:
 		for child in edge.children:
-			depth = DepthChildren(child)
+			depth,length = DepthChildren(child)
+			length+=len(edge.data)
 			if child.order>edge.order:
 				depth+=1
 			if maxDepth<depth:
 				maxDepth=depth
+			if maxLength<length:
+				maxLength =length
 	edge.maxDepth=maxDepth
-	return maxDepth
+	edge.maxLength=maxLength
+	return maxDepth,maxLength
 
 def CalculateBranchMaxDepth(neuronTree):
 	CalculateBranchOrder(neuronTree)
 	branchcount=1
 	if neuronTree.rootAxonEdge:
-		branchcount+=DepthChildren(neuronTree.rootAxonEdge)
+		depth,length = DepthChildren(neuronTree.rootAxonEdge)
+		branchcount+=depth
 		if neuronTree.rootAxonEdge.maxDepth==0:
 			neuronTree.rootAxonEdge.maxDepth=1
 	pass

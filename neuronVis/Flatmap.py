@@ -33,7 +33,7 @@ def createSurfaceGraph():
                             )
         x,y,z=np.where(boundary==1)
         boundaryvert = np.hstack((x.reshape(-1,1),y.reshape(-1,1),z.reshape(-1,1)))
-        verts = mesh.vertices.astype(np.Uint64)
+        verts = mesh.vertices.astype(np.uint64)
         faces = mesh.faces
 
         print('step3: Get superficial part from the surface')
@@ -93,7 +93,7 @@ def map2Flatmap(flatenPara,point,findNearest=False):
     index = np.where((verts == point).all(axis=1))[0]
     
     if index.size<1:
-        print("not in boundary")
+        # print("not in boundary")
         if not findNearest:
             return 
         else:
@@ -153,6 +153,39 @@ def createFlatmap(flatenPara):
     nrrd.write('../resource/flatmap.nrrd',image_flatmap.T)
     print('write the flatmap to ../resource/flatmap.nrrd')
 
+def createISOModuleFlatmap(flatenPara):
+    iondata = IONData.IONData()
+    # res,annotationPath= iondata.getAnnotation()
+    annotation,annoHeader = nrrd.read("../resource/moduleiso-10.nrrd",index_order='F')
+
+    verts = flatenPara[0]
+    flag_vertex_superficial = flatenPara[1]
+    length = flatenPara[2]
+
+    print('step5: Start flaten with anchor_center [649,57, 349]')
+    anchor_center = [649,57, 349]
+    coordinate_flatmap = np.zeros([len(verts),2])
+    image_flatmap = np.zeros([1500, 1500])+255
+    for iVertex in range(len(verts)):
+        if flag_vertex_superficial[iVertex]==0:
+            continue
+        tmpRow=int(verts[iVertex,0])
+        tmpCol=int(verts[iVertex,1])
+        tmpSlice=int(verts[iVertex,2])
+        d = np.sqrt((anchor_center[0] - tmpRow)**2 + (anchor_center[2] - tmpSlice)**2);
+        if d == 0:
+            coordinate_flatmap[iVertex, :] = [0, 0];
+            continue;
+        # print(iVertex)
+        if iVertex not in length or length[iVertex] > 1000:
+            continue;
+        tmpCoordinate = [length[iVertex]/d*(tmpSlice - anchor_center[2]), length[iVertex]/d*(tmpRow -anchor_center[0])]
+        coordinate_flatmap[iVertex, :] = [tmpCoordinate[0] + 800, tmpCoordinate[1] + 800]
+        # print(tmpRow,tmpCol,tmpSlice)
+        # print(coordinate_flatmap[iVertex, 1], coordinate_flatmap[iVertex, 0])
+        image_flatmap[int(coordinate_flatmap[iVertex, 1]), int(coordinate_flatmap[iVertex, 0])] =annotation[tmpRow, tmpCol, tmpSlice]
+    nrrd.write('../resource/isomoduleflatmap.nrrd',image_flatmap.T)
+    print('write the flatmap to ../resource/isomoduleflatmap.nrrd')
 if __name__=="__main__":
     import numpy as np
     import BoundLaplace
@@ -177,6 +210,7 @@ if __name__=="__main__":
     flatenPara=createSurfaceGraph()
 
     # createFlatmap(flatenPara)
+    createISOModuleFlatmap(flatenPara)
 
 #In[2] test map2Flatmap
     # p2d = map2Flatmap(flatenPara,np.array([1024,228,3000]))
@@ -210,8 +244,14 @@ if __name__=="__main__":
     # BoundLaplace.computeGradients(grid,relaxation,dv0,dv1,dv2)
 
 #In[4] compute streamlines
+    point=[]
+    point.append( [6532.05/20,4240.84/20,(9684.73)/20])
+    point.append( [6532.05/20,4240.84/20,(11400-9684.73)/20])
+    # point
     out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,dv2,point)
     index=0
+
+
     for p in out:
         p2d = map2Flatmap(flatenPara,np.array(p[1])*2,True)
         print("point:",index,p2d)
