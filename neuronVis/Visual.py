@@ -29,10 +29,10 @@ class neuronVis:
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
 		
-	def addNeuronByList(self,neurons,mirrorToRight=False):
+	def addNeuronByList(self,neurons,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
 		for neuron in neurons:
 			color=[random.random(),random.random(),random.random()]
-			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight)
+			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight,somaHide=False,axonHide=False,dendriteHide=False)
 
 	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
 		ga = GeometryAdapter()
@@ -45,18 +45,21 @@ class neuronVis:
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 	
-	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False):
+	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
 		ga.somaColor=somaColor
 		ga.setMirrorToRight(mirrorToRight)
-		ga.readFile(name)
+		ga.readFile(name,somaHide,axonHide,dendriteHide)
 		ga.geometry.name=name
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuronTree(self,neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,):
+	def addNeuronTree(self,neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,somaHide=False,axonHide=False,dendriteHide=False):
+		neuronTree.somaHide = somaHide
+		neuronTree.axonHide = axonHide
+		neuronTree.dendriteHide = dendriteHide
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor

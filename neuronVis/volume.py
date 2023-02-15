@@ -29,7 +29,7 @@ class FNTCube:
         self.mouseCoord=[]
         self.cubeIndex=[]
         self.pixelSpace=[0.325,0.325,1]
-        self.radiu=1
+        self.radiu=2
         self.cubesize=[]
         self.imagesize=[]
         self.volume = None
@@ -159,9 +159,9 @@ class VolumeRender(app.Canvas):
         self.axis.set_gl_state(depth_test=False)
         self.axis.antialias = True
         
-        self.point = scene.visuals.Line(parent=self.view.scene,pos=np.array([[0,0,0],[128,128,45]]))
-        self.point.set_gl_state(depth_test=False)
-        self.point.antialias = True
+        # self.point = scene.visuals.Line(parent=self.view.scene,pos=np.array([[0,0,0],[128,128,45],[128,128,90]]))
+        # self.point.set_gl_state(depth_test=False)
+        # self.point.antialias = True
         
         # create colormaps that work well for translucent and additive volume rendering
         class TransFire(BaseColormap):
