@@ -95,21 +95,15 @@ vertShader1 = """
 						#version 430 core\n
 						layout(location = 0) in vec3 position;
 					layout(location = 1) in vec3 normal;
-					layout (location = 2) in vec3 vertexcolor;
-					layout (location = 3) in vec2 texcoord;
-
 					uniform mat4 model;
 					uniform mat4 view;
 					uniform mat4 projection;
 					uniform vec3 color;
 					uniform vec4 clip_plane = vec4(0.0, 0.0, 1.0, -5700.0);
-					uniform int isVertexcolor;
-
 					out vec3 tnorm;
 					out vec3 light;
 					out vec3 view_direction;
 					out vec3 vertcolor;
-					out vec2 v_texture;
 					out float depth;
 					void main(void) {
 						gl_ClipDistance[0] = dot(vec4(position,1.0), clip_plane);
