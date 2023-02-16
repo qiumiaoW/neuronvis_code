@@ -121,8 +121,7 @@ vertShader1 = """
 						v_texture = texcoord;
 					}
 					"""
-
-fragShader1 = """
+fragShaderMap = """
 						#version 430 core\n
 						in vec3 tnorm;
 					in vec3 vertcolor;
@@ -140,6 +139,23 @@ fragShader1 = """
 						if(fColor.a<0.1)
 							discard;
 						//fColor =  vec4(color.xyz, 1.0f);
+					}
+					"""
+fragShader1 = """
+						#version 430 core\n
+						in vec3 tnorm;
+					in vec3 vertcolor;
+					in vec3 light;
+					in vec3 view_direction;
+					in vec2 v_texture;
+					out vec4 fColor;
+					uniform sampler2D s_texture;
+
+					void main(void) {
+
+						float diffuse = max((dot((light), (tnorm.xyz))), 0.0)*0.6;
+						vec4  color = vec4(diffuse, diffuse, diffuse, 0.4) + vec4(vertcolor,0.1)*0.5;
+						fColor =  vec4(color.xyz, 1.0f);
 					}
 					"""
 class GeometryGLHandle:
@@ -160,7 +176,7 @@ class GeometryGLHandle:
 				else:
 					self.program = glutils.loadShaders(vertShader1, fragShader1)
 			elif self.Geometry.drawModel=='normal':
-				self.program = glutils.loadShaders(vertShader1, fragShader1)
+				self.program = glutils.loadShaders(vertShader1, fragShadermap)
 			else:
 				self.program = glutils.loadShaders(neuronVertShader, neuronFragShader)
 			# self.program = glutils.loadShaders(strVS, strFS)
@@ -582,9 +598,9 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(3)
-	ga.geometry.drawModel='lines'
-	render.setPointSize(2)
-	# render.addGeometry(ga.geometry)
+	ga.geometry.drawModel='points'
+	render.setPointSize(20)
+	render.addGeometry(ga.geometry)
 	# render.setClip(True)
 	# render.savepng('../resource/test3.png')
 	render.run()
