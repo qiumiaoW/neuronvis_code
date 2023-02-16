@@ -41,7 +41,7 @@ neuronList = pa.getNeuronList(checkSwc=False,side='ipsi',thresholdNum=thresholdN
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221219/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230215/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -285,7 +285,7 @@ g.figure.savefig((dirName+'somaLayer_vs_EndLayer_{:d}neuronds_layerLegend.pdf').
 pa = copy.deepcopy(pa_0)
 regionNameColor_s = pa.setSourceRegion('SSp',color = [1, 0, 1])
 regionNameColor_t = pa.setTargetRegion('SSs',color = [0, 1, 0])
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221219/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230215/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 thresholdNum = 2000 # in micron

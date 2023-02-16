@@ -142,12 +142,12 @@ if __name__=="__main__":
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
-	neurons=iondata.getNeuronListBySomaRegion('CLA')
+	# neurons=iondata.getNeuronListBySomaRegion('CLA')
 	
 	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
-	# neuronvis.addNeuronByID('220102','030.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
-	neuronvis.addNeuronByList(neurons,mirrorToRight=True)
+	neuronvis.addNeuronByID('220102','030.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
+	# neuronvis.addNeuronByList(neurons,mirrorToRight=True)
 
+	neuronvis.render.savepng('../resource/testwxf.png')
 	neuronvis.render.run()
-
 	pass

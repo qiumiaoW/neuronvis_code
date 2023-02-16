@@ -34,10 +34,10 @@ import plotly
 import plotly.graph_objects as go
 import plotly.express as pex
 
-
-pa0 = PA.ProjectionAna()
-pa1 = copy.deepcopy(pa0)
-pa2 = copy.deepcopy(pa0)
+pa_0 = PA.ProjectionAna()
+pa0 = copy.deepcopy(pa_0)
+pa1 = copy.deepcopy(pa_0)
+pa2 = copy.deepcopy(pa_0)
 
 regionNameColor_s0 = pa0.setSourceRegion('SS',color=[(1, 0.5, 1)])
 regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[(0.5,1.0,0.5)])
@@ -49,11 +49,11 @@ neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 
 # In[0-1]
-cutTree = 30
+cutTree = 50
 pa = copy.deepcopy(pa0)
 regionNameColor = regionNameColor_s0
 neuronList = neuronList0
-dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20221123/'
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230214/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[3] get arbor length data frame of all neurons
@@ -110,7 +110,7 @@ dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
 # ax.set_xlabel("Cluster number")
 # ax.set_ylabel("Distance")  
 # ax.scatter(clusterNum,Z[1:,2])
-fig.savefig(dirName+regionNameColor[0]+'clusterScore.pdf',format='pdf')
+fig.savefig((dirName+regionNameColor[0]+'clusterScore_{:0>3d}cells.pdf'.format(len(neuronList))),format='pdf')
 # fig.savefig(dirName+regionNameColor[0]+'clusterScore.png')
 # plt.show()
 
@@ -165,7 +165,7 @@ handles = [Patch(facecolor=lut[Key]) for Key in lut]
 plt.legend(handles, lut, title='Parent',
            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 fig = g.fig
-# fig.savefig(dirName+regionNameColor[0]+'clusterHeatmap_parentLegend.pdf',format='pdf')
+fig.savefig(dirName+regionNameColor[0]+'clusterHeatmap_parentLegend.pdf',format='pdf')
 
 species = pd.Series(data = c_cluster)
 lut = dict(sorted(zip(pd.Series(cluster_).unique(), species.unique())))
@@ -318,7 +318,7 @@ plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
 dfAllMean_arr = dfAllMean.values
 dfAllMean_1col = dfAllMean_arr.flatten()
 data = pd.DataFrame()
-data['Cluster'] = ['Cluster 00', 'Cluster 01', 'Cluster 02', 'Cluster 03', 'Cluster 04', 'Cluster 05', 'Cluster 06']*dfAllMean.shape[0]
+data['Cluster'] = ['Cluster 00', 'Cluster 01', 'Cluster 02', 'Cluster 03', 'Cluster 04']*dfAllMean.shape[0]
 data['Brain region'] = list(parent_)*dfAllMean.shape[1]
 data['Value'] = dfAllMean_1col
 data[data['Value']<5] = 0
