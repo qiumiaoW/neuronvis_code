@@ -208,7 +208,7 @@ class IONData:
         file = Path(pathstr+neuronid)
         if  file.exists():
             with open(file) as f:
-                print('exist ',pathstr+neuronid)
+                # print('exist ',pathstr+neuronid)
                 swccontext=f.read()
                 f.close()
                 return swccontext

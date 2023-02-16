@@ -28,12 +28,21 @@ class neuronVis:
 		self.neurons={}
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
-		
-	def addNeuronByList(self,neurons,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
+		self.colorIndex = 0
+		self.colormap = [
+			[1, 0, 0], [0, 1, 0], [0, 0, 1],
+			[1, 1, 0], [0, 1, 1], [1, 0, 1]
+		]
+	def addNeuronByList(self,neurons,color=None,somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
+		colorTag = False
 		for neuron in neurons:
 			color=[random.random(),random.random(),random.random()]
-			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight,somaHide=False,axonHide=False,dendriteHide=False)
-
+			if color is None or colorTag:
+				colorTag = True
+				color = self.colormap[self.colorIndex]
+				self.colorIndex = (self.colorIndex+1) % len(self.colormap)
+			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,somaColor,axonColor,dendriteColor,mirrorToRight,somaHide,axonHide,dendriteHide)
+			
 	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
 		ga = GeometryAdapter()
 		ga.axonColor = axonColor
@@ -137,7 +146,7 @@ if __name__=="__main__":
 	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
 	# neuronvis.addNeuronByID('220102','030.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
 	neuronvis.addNeuronByList(neurons,mirrorToRight=True)
-
+	neuronvis.render.savepng('../resource/testwxf.png')
 	neuronvis.render.run()
 
 	pass
