@@ -37,7 +37,7 @@ layerName = ['L1','L2/3','L4','L5','L6']
 pa = copy.deepcopy(pa_0)
 regionNameColor = ['SSp',[1,0,1]]
 # In[0]
-dirName = '../resource/SSp_subRegion_2_SSs_20230103/'
+dirName = '../resource/SSp_subRegion_2_SSs_20230215/'
 # dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)

@@ -59,7 +59,7 @@ neuronList = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230109/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230215/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -137,13 +137,13 @@ plt.savefig((dirName+'brNum_distribution_rm{:d}mm.pdf').format(rmLength),format=
 # neuronvis.render.closeWindow()
 
 # In[5] get occupy volume in TH
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230109/keepMainBranch/'
+dirName = dirName + 'keepMainBranch/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 occupyVolume_ = []
 axonLength_ = []
-# regionList = pa.parentbrUnique
-regionList = ['RT']
+regionList = pa.parentbrUnique
+# regionList = ['RT']
 # regionList = pa.subbrUnique_
 # regionList = ['VPL','VPM','PO','VM']
 # regionList = ['VAL','SPFp','VPLpc','VPMpc','SPA','SPFm','PoT','MGm','MGv','PF','RT',
@@ -354,9 +354,9 @@ for regionName in tqdm(regionList):
     plt.savefig((dirName+regionName+'_length_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
     plt.savefig((dirName+regionName+'_length_{}_num{:0>3d}.png').format(clusterTag,data.shape[0]))
     ii += 1
-# df_v.to_csv((dirName+'occupy_Volume_rm{:0>3d}mm_ipsi.csv').format(thresholdLen))
-# df_l.to_csv((dirName+'axon_Length_rm{:0>3d}mm_ipsi.csv').format(thresholdLen))
-# df_d.to_csv((dirName+'axon_Density_rm{:0>3d}mm_ipsi.csv').format(thresholdLen))
+df_v.to_csv((dirName+'occupy_Volume_rm{:0>3d}mm_ipsi.csv').format(thresholdLen))
+df_l.to_csv((dirName+'axon_Length_rm{:0>3d}mm_ipsi.csv').format(thresholdLen))
+df_d.to_csv((dirName+'axon_Density_rm{:0>3d}mm_ipsi.csv').format(thresholdLen))
 
 # In[9] DORpm vs DORsm
 f = dirName+'axon_Density_rm001mm_ipsi.csv'

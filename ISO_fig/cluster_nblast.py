@@ -43,8 +43,8 @@ pa = copy.deepcopy(pa0)
 # regionNameColor = ['AUD', [0.5,0.5,1.0]] # 13 neurons 
 # regionNameColor = ['VIS', [0.5,1.0,0.5]] # 84 neurons
 regionNameColor = ['SS', [1.0,0.5,1.0]] # 437 neurons
-cutTree = 55
-dirName = '../resource/'+regionNameColor[0]+'_nblast_20221123/'
+cutTree = 100
+dirName = '../resource/'+regionNameColor[0]+'_nblast_20230214/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 ## In[0-1]
@@ -152,7 +152,7 @@ hierarchy.set_link_color_palette(color_list)
 dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
                           above_threshold_color='k')
 # fig.savefig(dirName+regionNameColor[0]+'_dendrogram.png')
-fig.savefig(dirName+regionNameColor[0]+'_dendrogram.pdf',format='pdf')
+fig.savefig((dirName+regionNameColor[0]+'_dendrogram_{:0>3d}cells.pdf'.format(len(neuronList))),format='pdf')
 # plt.show()
 # In[5-1] Silhouette Coefficient
 # score = []
@@ -383,7 +383,7 @@ plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
 dfAllMean_arr = dfAllMean.values
 dfAllMean_1col = dfAllMean_arr.flatten()
 data = pd.DataFrame()
-data['Cluster'] = ['Cluster 00', 'Cluster 01', 'Cluster 02', 'Cluster 03', 'Cluster 04', 'Cluster 05']*dfAllMean.shape[0]
+data['Cluster'] = ['Cluster 00', 'Cluster 01', 'Cluster 02', 'Cluster 03', 'Cluster 04']*dfAllMean.shape[0]
 data['Brain region'] = list(parent_)*dfAllMean.shape[1]
 data['Value'] = dfAllMean_1col
 data[data['Value']<5] = 0
