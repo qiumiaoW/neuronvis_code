@@ -123,21 +123,27 @@ class neuronVis:
 if __name__=="__main__":
 	import Visual as nv
 	import json
+	import SwcLoader as nt
+
 	neuronvis = nv.neuronVis(renderModel=0)
 
 	neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
 	neuronvis.addRegion('CLA',[0.5,1.0,0.5])
 	# neuronvis.addRegion( color=[0.5, 1.0, 0.5],regionFileName="D:/neuron-vis/resource/allobj/Layer3.obj")
 	iondata = IONData()
+
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
 	neurons=iondata.getNeuronListBySomaRegion('CLA')
 	
 	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
-	# neuronvis.addNeuronByID('220102','030.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
+	# tree= nt.NeuronTree()
+	# tree.readFile('../resource/210255-013.swc')
+	# neuronvis.addNeuronTree(tree,color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
 	neuronvis.addNeuronByList(neurons,mirrorToRight=True)
 
+	# neuronvis.render.savepng('../resource/testwxf.png')
 	neuronvis.render.run()
-
+	# neuronvis.render.closeWindow()
 	pass

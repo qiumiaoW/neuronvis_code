@@ -92,7 +92,7 @@ class GeometryAdapter:
 
 		for edge in neuron.edges:
 			edgestart=0
-			if edge.data[0].type!=3:
+			if edge.data[1].type!=3:
 				continue
 			for point in edge.data:
 
