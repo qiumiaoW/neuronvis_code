@@ -38,9 +38,9 @@ regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0, 1])
 regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 1, 0])
 regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[1, 1, 0])
 
-pa3 = copy.deepcopy(pa_0)
-regionNameColor_s3 = pa3.setSourceRegion('PTLp',color=[1, 1, 0])
-neuronList3 = pa3.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
+# pa3 = copy.deepcopy(pa_0)
+# regionNameColor_s3 = pa3.setSourceRegion('PTLp',color=[1, 1, 0])
+# neuronList3 = pa3.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 # In[0]
 prop_ = 'project'
 neuronList0 = pa0.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
@@ -48,7 +48,7 @@ neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,p
 neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
 
 # In[0-1]
-dirName = '../resource/SS_VIS_AUD_projectionAna_20221128/'
+dirName = '../resource/SS_VIS_AUD_projectionAna_20230216/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
     
@@ -211,7 +211,7 @@ for ln in layerName[:]:
         ax.text(tx, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
     ymin = ymax
     ii += 1
-# plt.savefig(dirName+'all_axonLength_heamap_cbar.pdf',format='pdf')
+plt.savefig(dirName+'all_axonLength_heamap_cbar.pdf',format='pdf')
 # plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
         
 # In[4] get arbor length data frame of all neurons in PPC    
@@ -252,7 +252,7 @@ for ln in layerName[:]:
         ax.text(tx, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
     ymin = ymax
     ii += 1
-# plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.pdf',format='pdf',bbox_inches='tight')
+plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.pdf',format='pdf',bbox_inches='tight')
 # plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.eps',dpi=600,format='eps')
 # plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.png')
     

@@ -43,7 +43,7 @@ neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=thres
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20221123/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230216/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 

@@ -5,7 +5,7 @@ Created on Fri Aug 12 10:20:01 2022
 @author: Xie
 """
 
-import sys,copy,os
+import sys,copy,os,inspect
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -22,10 +22,10 @@ pa0 = PA.ProjectionAna()
 
 # In[0] initialization
 pa = copy.deepcopy(pa0)
-regionNameColor = ['AUD', [(0.5,0.5,1.0)]] # 149 neurons 
-# regionNameColor = ['VIS', [(0.5,1.0,0.5)]] # 272 neurons
-# regionNameColor = ['SS', [(1.0,0.5,1.0)]] # 1407 neurons
-dirName = '../resource/'+regionNameColor[0]+'_somaPosition_20230215/'
+# regionNameColor = ['AUD', [(0.5,0.5,1.0)]] # 165 neurons 
+# regionNameColor = ['VIS', [(0.5,1.0,0.5)]] # 286 neurons
+regionNameColor = ['SS', [(1.0,0.5,1.0)]] # 1633 neurons
+dirName = '../resource/'+regionNameColor[0]+'_somaPosition_20230216/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
     
