@@ -55,6 +55,13 @@ neuronVis is a tool for mouse neuron analyse .
     swc = iondata.getNeuronByID('192106', '001.swc')
     pro = iondata.getNeuronPropertyByID('192106', '001.swc')
     print(pro)
+    
+### Get property of regions with subregions like 'HY'
+    import BrainRegion as BR 
+    br = BR.BrainRegion()
+    br.praseJson()
+    br.setProperty(pro['projectregion'])
+    HYProjectLength = br.getSumProperty('HY')
 
 ### Parse neuron data into a tree
 
