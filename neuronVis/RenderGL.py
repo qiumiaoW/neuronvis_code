@@ -154,8 +154,8 @@ fragShader1 = """
 					void main(void) {
 
 						float diffuse = max((dot((light), (tnorm.xyz))), 0.0)*0.6;
-						vec4  color = vec4(diffuse, diffuse, diffuse, 0.4) + vec4(vertcolor,0.1)*0.5;
-						fColor =  vec4(color.xyz, 1.0f);
+						fColor = vec4(diffuse, diffuse, diffuse, 0.4) + vec4(vertcolor,0.1)*0.5;
+						
 					}
 					"""
 class GeometryGLHandle:
