@@ -455,6 +455,7 @@ class ProjectionAna:
     def getArborCentroid(self,neuronList=[],regionName=[],ipsi=True):
         if not neuronList:
             neuronList = self.nList
+        self.centroid = []
         self.centroidList = []
         self.nList_ = []
         self.somaP_ = []
@@ -471,9 +472,10 @@ class ProjectionAna:
             elif np.isnan(centroid[0]):
                 print(centroid)
             else:
+                self.centroid.append(centroid)
                 self.centroidList.append([np.array(tree.root.xyz),centroid])
                 self.nList_.append(neuron)
-                self.somaP_.append(tree.root)
+                self.somaP_.append(np.array(tree.root.xyz))
         print('Array[0]: soma xyz in',self.sourceRegion, '\nArray[1]: centroid in',brName)
         return self.centroidList
     

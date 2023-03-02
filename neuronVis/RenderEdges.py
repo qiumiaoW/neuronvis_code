@@ -45,27 +45,40 @@ class RenderEdges:
         else:
             print('Please give the region name.')
         
-    def tree2edges(self,tree,side='bilateral'):
+    def tree2edges(self,tree,side='bilateral',mirrorSomaTo='right'): # side: brain region
         self.edges = []
         mid = self.allBr.shape[2]
+        mirror = False
+        if tree.root.z < mid*10 and 'ri' in mirrorSomaTo:
+            mirror = True
+        if tree.root.z > mid*10 and 'le' in mirrorSomaTo:
+            mirror = True
+        point = np.zeros(7); point[1] = 12
         for edge in tree.edges:
-            if edge.data[0].type == 3:
-                continue
+            # if edge.data[0].type == 3:
+            #     continue
             edge_ = SwcLoader.Edge()
             for p in edge.data:
-                x = int(p.x/10); y = int(p.y/10); z = int(p.z/10)
+                xyz = p.xyz.copy()
+                if mirror:
+                    xyz[2] = 20*mid - xyz[2]
+                x = int(xyz[0]/10); y = int(xyz[1]/10); z = int(xyz[2]/10)
                 if 'right' in side:
                     if z > mid:
-                        z = 2*mid - z
+                        z = 2*mid - z # mirror to left
                     else:   
                         continue
+                elif 'left' in side:
+                    pass
                 elif 'bi' in side:
                     if z > mid:
-                        z = 2*mid - z
+                        z = 2*mid - z # mirror to left
                 if x >= self.allBr.shape[0] or y >= self.allBr.shape[1] or z >= self.allBr.shape[2]:
                     continue
                 if self.allBr[x,y,z] == 1:
-                    edge_.addPoint(p)
+                    point[2:5] = xyz
+                    p1 = SwcLoader.Point(point)
+                    edge_.addPoint(p1)
                 else:
                     if edge_.data:
                         self.edges.append(edge_)
@@ -86,9 +99,11 @@ class RenderEdges:
         self.somaHide = somaHide
 
     def renderTree(self,tree=[],lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[]):        
+        tag = False
         if not neuronvis:
             neuronvis = nv.neuronVis((800,600))  
-        if self.regionName:
+            tag = True
+        if self.regionName and tag:
             neuronvis.addRegion(self.regionName,self.regionColor)
         if not tree:
             tree = self.tree
@@ -131,12 +146,14 @@ class RenderEdges:
         neuronvis.render.run()
         # neuronvis.render.closeWindow()
         
-    def save3View(self,dirName,pngName,neuronvis=[]):
+    def save3View(self,dirName,pngName,dist=10000,neuronvis=[]):
         if not neuronvis:
             neuronvis = self.neuronvis
-        neuronvis.render.setLookAt(eye=(0,-10000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+        neuronvis.render.setLookAt(eye=(0,-1*dist,0),center=(0,0,0),up=(-1,0,0)) # dorsal
         neuronvis.render.savepng(dirName+pngName+'_dorsal.png')
-        neuronvis.render.setLookAt(eye=(0,0,-10000),center=(0,0,0),up=(-1,0,0)) # left
+        neuronvis.render.setLookAt(eye=(0,0,-1*dist),center=(0,0,0),up=(-1,0,0)) # left
         neuronvis.render.savepng(dirName+pngName+'_left.png')
-        neuronvis.render.setLookAt(eye=(10000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+        neuronvis.render.setLookAt(eye=(0,0,+1*dist),center=(0,0,0),up=(-1,0,0)) # right
+        neuronvis.render.savepng(dirName+pngName+'_right.png')
+        neuronvis.render.setLookAt(eye=(1*dist,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
         neuronvis.render.savepng(dirName+pngName+'_posterior.png')
