@@ -15,7 +15,7 @@ def createScene(neuronlist,filename,color=None):
             neu["color"]={"r":str(random.randint(0, 255)),"g":str(random.randint(0, 255)),"b":str(random.randint(0, 255))}
         elif 'color' in neuron.keys():
             neu["color"]=neuron['color']
-            neu["color"]={"r":str(neuron['color'][0]),"g":str(neuron['color'][1]),"b":str(neuron['color'][2])}
+            # neu["color"]={"r":str(neuron['color'][0]),"g":str(neuron['color'][1]),"b":str(neuron['color'][2])}
 
         else:
             neu["color"]=color
