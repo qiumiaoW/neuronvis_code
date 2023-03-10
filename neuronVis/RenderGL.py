@@ -27,27 +27,99 @@ uniform mat4 view;
 uniform mat4 projection;
 layout (location = 0) in vec3 position;
 layout (location = 1) in vec3 vertexcolor;
+layout (location = 2) in vec3 normal;
 uniform vec3 color;
 uniform int isVertexcolor;
-out vec4 v_color;
+out vec4 fColor;
+out VS_OUT {
+    vec4 color;
+    vec4 camera;
+    vec3 predir;
+    mat4 model;
+    mat4 projection;
+    mat4 view;
 
+} vs_out;
 void main (void) {
 	if (isVertexcolor>0)
-		v_color =vec4(vertexcolor,0.5);
-	else
-		v_color =vec4(color,1.0);
-	vec4 pos  = projection * view * model * vec4(position,1.0);
-	gl_Position=pos;
+		vs_out.color  =vec4(vertexcolor,0.5);
+	else{
+		vs_out.color  =vec4(color,1.0);
+		}
+	fColor=vs_out.color;
+	vs_out.model = model;
+	vs_out.projection = projection;
+	vs_out.view = view;
+
+
+	vs_out.predir = normalize(normal);
+	vec4 pos  = projection*view * model * vec4(position,1.0);
+	gl_Position=pos;//vec4(position,1.0);
 }
 """
+neuronGeomShader="""
+#version 330 core
+layout (lines) in;
+layout (triangle_strip,max_vertices=4) out;
+in VS_OUT {
+    vec4 color;
+    vec4 camera;
+    vec3 predir;
+    mat4 model;
+    mat4 projection;
+    mat4 view;
+} gs_in[]; 
 
+out vec4 fColor;
+void main(){
+	float width=20;
+	mat4 model = gs_in[0].model;
+	mat4 view = gs_in[0].view;
+	mat4 projection = gs_in[0].projection;
+    vec4 pos_in_camera0 = view*model * gl_in[0].gl_Position;
+	vec4 camera0 = vec4(normalize(pos_in_camera0.xyz),1.0);
+	vec4 pos_in_camera1 = view*model * gl_in[1].gl_Position;
+	vec4 camera1 = vec4(normalize(pos_in_camera1.xyz),1.0);
+	mat4 mvp = projection*view*model;
+	
+	vec4 norm =normalize(vec4(cross(camera0.xyz,(view*model*vec4(gs_in[0].predir,1)).xyz),0));
+	gl_Position = projection*( view*model*gl_in[0].gl_Position+norm*width);
+	fColor = gs_in[0].color;
+	EmitVertex();
+
+	vec4 dir= view*model*vec4(normalize((gl_in[0].gl_Position-gl_in[1].gl_Position).xyz),1.0);
+	vec4 norm0 = normalize(vec4(cross(camera1.xyz,dir.xyz),0));
+	gl_Position = projection*( view*model*gl_in[1].gl_Position+norm0*width);
+	fColor = gs_in[1].color;
+	EmitVertex();
+	
+	gl_Position = mvp*gl_in[0].gl_Position;
+	fColor = gs_in[0].color;
+	EmitVertex();
+	gl_Position =  mvp*gl_in[1].gl_Position;
+	fColor = gs_in[1].color;
+	EmitVertex();
+	//gl_Position = gs_in[0].projection*(gl_in[0].gl_Position-vec4(cross(gs_in[1].camera.xyz,dir.xyz),1)*width);
+	//fColor = gs_in[0].color;
+	//EmitVertex();
+	//gl_Position = gs_in[1].projection*(gl_in[1].gl_Position-vec4(cross(gs_in[1].camera.xyz,dir.xyz),1)*width);
+	//fColor = gs_in[1].color;
+	//EmitVertex();
+
+
+	EndPrimitive();
+}
+
+
+
+"""
 neuronFragShader = """
 #version 330 core
 
-in vec4 v_color;
+in vec4 fColor;
 void main()
 {
-	gl_FragColor = v_color;
+	gl_FragColor = fColor;
 }	
 """
 vertShader="""
@@ -162,7 +234,7 @@ class GeometryGLHandle:
 	def __init__(self):
 		self.submit=False
 		self.program=None
-		self.RenderModel=0
+		self.RenderModel=-1
 		pass
 	def setGeometry(self,geometry):
 		self.Geometry = geometry
@@ -177,8 +249,11 @@ class GeometryGLHandle:
 					self.program = glutils.loadShaders(vertShader1, fragShader1)
 			elif self.Geometry.drawModel=='normal':
 				self.program = glutils.loadShaders(vertShader1, fragShadermap)
+			elif self.Geometry.drawModel=='lines' :
+				self.program = glutils.loadShaders(neuronVertShader, neuronFragShader)
 			else:
 				self.program = glutils.loadShaders(neuronVertShader, neuronFragShader)
+
 			# self.program = glutils.loadShaders(strVS, strFS)
 			glUseProgram(self.program)
 				
@@ -199,7 +274,7 @@ class GeometryGLHandle:
 
 			normalData = np.array(self.Geometry.normal, np.float32)
 			glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[1])
-			glBufferData(GL_ARRAY_BUFFER, 4*normalData.size, normalData, 
+			glBufferData(GL_ARRAY_BUFFER, 4*(normalData.size), normalData, 
 						GL_STATIC_DRAW)
 			loc = glGetAttribLocation(self.program, b"normal")
 			if loc>=0:
@@ -208,7 +283,7 @@ class GeometryGLHandle:
 
 			if len(self.Geometry.color)==len(self.Geometry.vertex):
 				colorData = np.array(self.Geometry.color, np.float32)
-				glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[1])
+				glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[2])
 				glBufferData(GL_ARRAY_BUFFER, 4*colorData.size, colorData, 
 						GL_STATIC_DRAW)
 				loc = glGetAttribLocation(self.program, b"vertexcolor")
@@ -359,7 +434,8 @@ class RenderGL:
 		pass
 	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
 		handle = GeometryGLHandle()
-		handle.RenderModel = self.RenderModel
+		if geometry.drawModel=='triangles':
+			handle.RenderModel = self.RenderModel
 		if geometry.uniformColor is None:
 			geometry.uniformColor=color
 		handle.setGeometry(geometry)
@@ -430,8 +506,12 @@ class RenderGL:
 				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 				glEnable(GL_CULL_FACE)
 				glCullFace(GL_BACK)
-				pass
-			glEnable(GL_BLEND)
+			elif geo.RenderModel==0:	
+				glEnable(GL_BLEND)			
+				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			else:
+				glDisable(GL_BLEND)
+			
 			glEnable(GL_DEPTH_TEST)
 			if geo.Geometry.drawModel=='triangles' and geo.Geometry.type==-1:
 				glDisable(GL_DEPTH_TEST)
@@ -476,8 +556,8 @@ class RenderGL:
 		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 		
 		glDisable(GL_DEPTH_TEST)
-		glEnable(GL_BLEND)
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		# glEnable(GL_BLEND)
+		# glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		while not glfw.window_should_close(self.window):
 			self.render()
 					# Swap front and back buffers
@@ -577,20 +657,28 @@ if __name__ == '__main__':
 	import OpenGL.GL as gl
 	render = RenderGL(renderModel=0)
 	# render.setBackgroundColor([1,1,1])
-	render.setLineWidth(4.0)
+	# render.setLineWidth(4.0)
 	ga = GeometryAdapter.GeometryAdapter()
-	ga.geometry.addPoint([10000,10000,10000],[0.0,0.0,1.0])
+	ga.geometry.addPoint([10000,10000,10000],[1.0,1.0,1.0])
 	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,.0])
-	ga.geometry.addPoint([5000,0.000,15000],[1.0,1.0,.0])
+	ga.geometry.addPoint([5000,0.000,15000],[1.0,0.0,.0])
 	ga.geometry.addPoint([5.000,0.000,15000],[1.0,1.0,.0])
 	ga.geometry.addPoint([5000,0.000,1.5000],[1.0,1.0,.0])
 	ga.geometry.addPoint([1000,0.000,1500],[1.0,1.0,.0])
+
+	ga.geometry.addNormal([5000,5000,5000])
+	ga.geometry.addNormal([5000,5000,5000])
+	ga.geometry.addNormal([0,5000,-10000])
+	ga.geometry.addNormal([4995,0,0])
+	ga.geometry.addNormal([-4995,0,14998.5])
+	ga.geometry.addNormal([4000,0,-1498.5])
+
 	ga.geometry.addIndex(0)
 	ga.geometry.addIndex(1)
 	ga.geometry.addIndex(1)
 	ga.geometry.addIndex(2)
 	ga.geometry.addIndex(2)
-	ga.geometry.addIndex(0)
+	ga.geometry.addIndex(3)
 
 	ga.geometry.addIndex(3)
 	ga.geometry.addIndex(4)
@@ -598,7 +686,7 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(3)
-	ga.geometry.drawModel='points'
+	ga.geometry.drawModel='lines'
 	render.setPointSize(20)
 	render.addGeometry(ga.geometry)
 	# render.setClip(True)

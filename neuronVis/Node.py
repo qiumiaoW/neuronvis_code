@@ -36,6 +36,8 @@ class Geometry(Node):
 
 	def addIndex(self,index):
 		self.index.append(index)
+	def addNormal(self,normal):
+		self.normal.append(normal)
 	def setHide(self,_hide):
 		self.hide=_hide
 		for child in self.children:

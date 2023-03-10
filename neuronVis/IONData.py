@@ -24,6 +24,10 @@ class IONData:
     def getSoma(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/getSoma?fMOST_id='+str(sampleid)
         res=requests.get(url) #返回一个消息实体
+        while res.status_code!=200:
+            print("try again")
+            time.sleep(1)
+            res=requests.get(url) 
         return  json.loads(res.text)
 
     def getSampleInfo(self,fMOSTID=None,projectID=''):
@@ -33,16 +37,28 @@ class IONData:
             url='http://'+self.ip+'/neuronbrowser/api/user/getSampleInfo?project_id='+projectID+'&fMOST_id='+fMOSTID
 
         res=requests.get(url) #返回一个消息实体
+        while res.status_code!=200:
+            print("try again")
+            time.sleep(1)
+            res=requests.get(url) 
         return  json.loads(res.text)
 
     def getNeuronListByProjectRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
         res=requests.get(url) #返回一个消息实体
+        while res.status_code!=200:
+            print("try again")
+            time.sleep(1)
+            res=requests.get(url) 
         return  json.loads(res.text)
 
     def getNeuronListByTerminalRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/terminalRegion?region='+regionName
         res=requests.get(url) #返回一个消息实体
+        while res.status_code!=200:
+            print("try again")
+            time.sleep(1)
+            res=requests.get(url) 
         return  json.loads(res.text)
 
 
@@ -50,7 +66,10 @@ class IONData:
     def getNeuronListBySomaRegion(self,regionName,fuzzy=True):
         url='http://'+self.ip+'/neuronbrowser/api/user/neuronsBySoma?region='+regionName
         res=requests.get(url) #返回一个消息实体
-        
+        while res.status_code!=200:
+            print("try again")
+            time.sleep(1)
+            res=requests.get(url) 
         if fuzzy:
             return  json.loads(res.text)
         else:

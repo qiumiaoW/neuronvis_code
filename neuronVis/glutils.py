@@ -130,12 +130,15 @@ def compileShader2(source, shaderType):
             )
     return shader
 
-def loadShaders(strVS, strFS):
+def loadShaders(strVS, strFS,strGS=None):
     """load vertex and fragment shaders from strings"""
     # compile vertex shader
     shaderV = compileShader([strVS], GL_VERTEX_SHADER)
     # compiler fragment shader
     shaderF = compileShader([strFS], GL_FRAGMENT_SHADER)
+    # compiler geometry shader
+    if strGS is not None:
+        shaderG = compileShader([strGS], GL_GEOMETRY_SHADER)
     
     # create the program object
     program = glCreateProgram()
@@ -145,6 +148,8 @@ def loadShaders(strVS, strFS):
     # attach shaders
     glAttachShader(program, shaderV)
     glAttachShader(program, shaderF)
+    if strGS is not None:
+        glAttachShader(program, shaderG)
 
     # Link the program
     glLinkProgram(program)

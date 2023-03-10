@@ -94,12 +94,20 @@ class GeometryAdapter:
 			edgestart=0
 			if edge.data[0].type!=3:
 				continue
-			for point in edge.data:
+			for index in range(len(edge.data)):
+				point = edge.data[index]
+				prepoint = point
+				if index>0:
+					prepoint=edge.data[index-1]
+				normal = [prepoint.x-point.x,prepoint.y-point.y,prepoint.z-point.z]
+				if normal[0]==0 and normal[1]==0 and normal[2]==0:
+					normal=[0,0,1]
 
 				xyz = point.xyz.copy()
 				if mirror:
 					xyz[2]=11400-xyz[2]
 				dendrite.addPoint(xyz)
+				dendrite.addNormal(normal)
 				if edgestart>0:
 					dendrite.addIndex(start-1)
 					dendrite.addIndex(start)
@@ -124,8 +132,14 @@ class GeometryAdapter:
 			edgestart=0
 			if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0 and edge.data[0].type!=12 and edge.data[0].type!=10 and edge.data[0].type!=11:
 				continue
-			for point in edge.data:
-
+			for index in range(len(edge.data)):
+				point = edge.data[index]
+				prepoint = point
+				if index>0:
+					prepoint=edge.data[index-1]
+				normal = [prepoint.x-point.x,prepoint.y-point.y,prepoint.z-point.z]
+				if normal[0]==0 and normal[1]==0 and normal[2]==0:
+					normal=[0,0,1]
 				xyz = point.xyz.copy()
 				if mirror:
 					xyz[2]=11400-xyz[2];
@@ -135,6 +149,7 @@ class GeometryAdapter:
 					axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
 				else:
 					axon.addPoint(xyz)
+				axon.addNormal(normal)
 				if edgestart>0:
 					axon.addIndex(start-1)
 					axon.addIndex(start)
