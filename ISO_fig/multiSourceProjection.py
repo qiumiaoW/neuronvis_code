@@ -24,6 +24,10 @@ from matplotlib.colors import LinearSegmentedColormap
 import seaborn as sns
 import Visual as nv
 import GeometryAdapter
+import BrainRegion as BR 
+br = BR.BrainRegion()
+br.praseJson()
+import mahotas
 
 
 threshold_l = 1000 # in micron
@@ -36,7 +40,7 @@ pa2 = copy.deepcopy(pa_0)
 
 regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0, 1])
 regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 1, 0])
-regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[1, 1, 0])
+regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[0.7, 0.7, 0])
 
 # pa3 = copy.deepcopy(pa_0)
 # regionNameColor_s3 = pa3.setSourceRegion('PTLp',color=[1, 1, 0])
@@ -48,10 +52,11 @@ neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,p
 neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
 
 # In[0-1]
-dirName = '../resource/SS_VIS_AUD_projectionAna_20230216/'
+dirName = '../resource/SS_VIS_AUD_projectionAna_20230307/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
-    
+with open((dirName+'neuronList'), 'w') as f:
+    json.dump([neuronList0,neuronList1,neuronList2], f)
 # In[1] get target region
 regionTarget0, _ = pa0.getTargetRegion(neuronList=neuronList0,st_level=8,root='root')
 regionTarget1, _ = pa1.getTargetRegion(neuronList=neuronList1,st_level=8,root='root')
@@ -84,25 +89,27 @@ with open((dirName+'regionIntersection_ipsi_least{:0>1d}c.json').format(threshol
 #     regionIntersection_ipsi = json.load(f)
 
 # In[2] check terminal number
-regionIntersection_contra_ = []
-for regi in tqdm(regionIntersection[:]):
-    pa2.setTargetRegion(regi)
-    endP = pa2.getEndPosition(neuronList=neuronList2,side='contra',thresholdNum=threshold_t)
-    if len(endP) <= threshold_c:
-        continue
-    pa1.setTargetRegion(regi)
-    endP = pa1.getEndPosition(neuronList=neuronList1,side='contra',thresholdNum=threshold_t)
-    if len(endP) <= threshold_c:
-        continue
-    pa0.setTargetRegion(regi)
-    endP = pa0.getEndPosition(neuronList=neuronList0,side='contra',thresholdNum=threshold_t)
-    if len(endP) <= threshold_c:
-        continue
-    regionIntersection_contra_.append(regi)
-print(regionIntersection_contra_)
+# regionIntersection_contra_ = []
+# for regi in tqdm(regionIntersection[:]):
+#     pa2.setTargetRegion(regi)
+#     endP = pa2.getEndPosition(neuronList=neuronList2,side='contra',thresholdNum=threshold_t)
+#     if len(endP) <= threshold_c:
+#         continue
+#     pa1.setTargetRegion(regi)
+#     endP = pa1.getEndPosition(neuronList=neuronList1,side='contra',thresholdNum=threshold_t)
+#     if len(endP) <= threshold_c:
+#         continue
+#     pa0.setTargetRegion(regi)
+#     endP = pa0.getEndPosition(neuronList=neuronList0,side='contra',thresholdNum=threshold_t)
+#     if len(endP) <= threshold_c:
+#         continue
+#     regionIntersection_contra_.append(regi)
+# print(regionIntersection_contra_)
 
-with open((dirName+'regionIntersection_contra_least{:0>1d}c.json').format(threshold_c+1), 'w') as f:
-    json.dump(regionIntersection_contra_, f)
+# with open((dirName+'regionIntersection_contra_least{:0>1d}c.json').format(threshold_c+1), 'w') as f:
+#     json.dump(regionIntersection_contra_, f)
+# # with open((dirName+'regionIntersection_contra_least1c.json'), 'r') as f:
+# #     regionIntersection_contra = json.load(f)    
     
 # In[2-1] show terminal number
 endP2_ = []; endP1_ = []; endP0_ = []
@@ -168,20 +175,112 @@ neuronvis.render.closeWindow()
 with open((dirName+'regionIntersection_ipsi_least1c.json'), 'r') as f:
     regionIntersection_ipsi = json.load(f)
 
-pa0.getParentbr(subbrUnique_=regionIntersection_ipsi)
-df = pa0.getTargetProperty(neuronList=neuronList0+neuronList1+neuronList2, prop_='project')  
+pa_ = copy.deepcopy(pa_0)
+pa_.getParentbr(subbrUnique_=regionIntersection_ipsi)
+neuronListAll = neuronList0+neuronList1+neuronList2
+df = pa_.getTargetProperty(neuronList=neuronListAll, prop_=prop_)  
 
 # df['Parent'] = pa0.parentbrIpsi + pa0.parentbrContra
 # parent_ = df.pop('Parent')  
-ndf=(np.log2(df[0:len(pa0.subbrUnique_)]/1000+1))
-ndf['Parent'] = pa0.parentbr_
-ndf['Region'] = pa0.regionList_
+ndf=(np.log2(df[0:len(pa_.subbrUnique_)]/1000+1))
+ndf['Parent'] = pa_.parentbr_
+ndf['Region'] = pa_.regionList_
 nndf = ndf.sort_values(by='Parent',ascending=False,axis = 0)
 parentbr = list(nndf['Parent'].values)
 subbr = list(nndf['Region'].values)
 parentbrUnique = list(set(parentbr))
 parentbrUnique.sort(key=parentbr.index)
 nndf.pop('Parent'); nndf.pop('Region')
+
+# In[3-0] quantify
+ndf_ = copy.deepcopy(nndf)
+ndf_[ndf_<1] = 0 # remove < 1 mm, np.log2(1000/1000+1) = 1
+num0 = len(neuronList0); num1 = len(neuronList1); num2 = len(neuronList2)
+ndf_0 = ndf_.iloc[:,0:num0]
+ndf_1 = ndf_.iloc[:,num0:num0+num1]
+ndf_2 = ndf_.iloc[:,num0+num1:]
+ndf_0['Percentage'] = 0; ndf_1['Percentage'] = 0; ndf_2['Percentage'] = 0
+
+subRegionName0 = []
+subRegion0 = br.getRegionList(regionNameColor_s0[0]) 
+for sub_ in subRegion0:
+    subRegionName0.append(sub_[0])
+subRegionName1 = []
+subRegion1 = br.getRegionList(regionNameColor_s1[0]) 
+for sub_ in subRegion1:
+    subRegionName1.append(sub_[0])
+subRegionName2 = []
+subRegion2 = br.getRegionList(regionNameColor_s2[0]) 
+for sub_ in subRegion2:
+    subRegionName2.append(sub_[0])
+    
+for regi in ndf_.index:
+    rmNum0 = 0; rmNum1 = 0; rmNum2 = 0
+    if regi[:-5] in subRegionName0:
+        pa_.setSourceRegion(regi[:-5])
+        neuronList_ = pa_.getNeuronList(neuronList=neuronList0,checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
+        rmNum0 = len(neuronList_)    
+    if regi[:-5] in subRegionName1:
+        pa_.setSourceRegion(regi[:-5])
+        neuronList_ = pa_.getNeuronList(neuronList=neuronList1,checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
+        rmNum1 = len(neuronList_)        
+    if regi[:-5] in subRegionName2:
+        pa_.setSourceRegion(regi[:-5])
+        neuronList_ = pa_.getNeuronList(neuronList=neuronList2,checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
+        rmNum2 = len(neuronList_)
+    ndf_0.loc[regi,'Percentage'] = ((ndf_0.loc[regi]>0).sum()-rmNum0)/(num0-rmNum0)
+    ndf_1.loc[regi,'Percentage'] = ((ndf_1.loc[regi]>0).sum()-rmNum1)/(num1-rmNum1)
+    ndf_2.loc[regi,'Percentage'] = ((ndf_2.loc[regi]>0).sum()-rmNum2)/(num2-rmNum2)
+perc0 = ndf_0.pop('Percentage')
+perc1 = ndf_1.pop('Percentage')
+perc2 = ndf_2.pop('Percentage')
+
+# In[3-0-2] volume of brain region
+volume_ = []
+for regi in [regionNameColor_s0[0],regionNameColor_s1[0],regionNameColor_s2[0]]:
+    br1= br.getRegion(regi)
+    br1.annotation()
+    regiMask = br1.readdata.astype(np.uint8) # left mask only
+    print('Region(left) mask of:',regi)
+    volume_.append(regiMask.sum())
+volume__ = []
+for regi in subbr:
+    br1= br.getRegion(regi)
+    br1.annotation()
+    regiMask = br1.readdata.astype(np.uint8) # left mask only
+    print('Region(left) mask of:',regi)
+    volume__.append(regiMask.sum())
+perc0_ = perc0 #/ volume__ * volume_[0]
+perc1_ = perc1 #/ volume__ * volume_[1]
+perc2_ = perc2 #/ volume__ * volume_[2]
+
+# In[3-0-1] bar graph
+fig = plt.figure(figsize=(5, 10), dpi=100)
+ax = fig.add_subplot(1, 1, 1)
+bar_width = 0.3
+ytick=np.asarray(range(len(subbr)))
+ax.barh(y=ytick,width=np.asanyarray(perc0_),height=bar_width,label=regionNameColor_s0[0],color=regionNameColor_s0[1])
+ax.barh(y=ytick+bar_width,width=np.asanyarray(perc1_),height=bar_width,label=regionNameColor_s1[0],color=regionNameColor_s1[1])
+ax.barh(y=ytick+2*bar_width,width=np.asanyarray(perc2_),height=bar_width,label=regionNameColor_s2[0],color=regionNameColor_s2[1])
+plt.yticks(ytick+bar_width, subbr)
+plt.xlabel('Percentage of projection neurons')
+plt.legend()
+plt.savefig(dirName+'barGraph_percentage_of_projection_neurons_removeSelf.pdf',format='pdf')
+
+# In[3-0-3]
+percAll = [perc0_, perc1_, perc2_]
+ii = 0
+for regi in [regionNameColor_s0[0],regionNameColor_s1[0],regionNameColor_s2[0]]:
+    perc_ = np.asarray(percAll[ii]*40).astype(np.uint8)
+    th_ = mahotas.thresholding.rc(perc_,ignore_zeros=True)/40
+    fig = plt.figure()
+    ax1 = fig.add_subplot(1, 1, 1)  
+    ax1 = sns.kdeplot(data=percAll[ii],shade='fill',color='g')
+    ax1.set_xlabel("Pecentage")  
+    ax1.set_title('Threshold is {:.2f}% in {}'.format(th_*100,regi))
+    ii += 1
+    # plt.savefig(dirName+'threshold of pecentage in '+regi+'.pdf',format='pdf')
+
 
 # In[3-1] show heatmap of df
 fig = plt.figure(figsize=[8,8])
@@ -196,7 +295,7 @@ g.plot([len(neuronList0),len(neuronList0)+len(neuronList1)],[-0.5,-0.5],lw=8,c='
 g.plot([len(neuronList0)+len(neuronList1),len(neuronList0)+len(neuronList1)+len(neuronList2)],[-0.5,-0.5],lw=8,c='y') 
 g.set_ylim([-1,len(pa0.subbrUnique_)])
 
-# In[6-1] br shade
+# In[3-2] br shade
 layerName = parentbrUnique
 layerName_ = parentbr
 fontsize = 10

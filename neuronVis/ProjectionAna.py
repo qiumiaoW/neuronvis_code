@@ -142,9 +142,15 @@ class ProjectionAna:
         if not neuronList:
             neuronList = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc,somaLim) 
         elif 'sourceRegion' in dir(self):
+            subRegion0 = self.br.getRegionList(self.sourceRegion) 
+            subRegionName0 = []
+            for sub_ in subRegion0:
+                subRegionName0.append(sub_[0])
             allBr = self.re.getRegionMask(self.sourceRegion)
             neuronList_ = []
             for neuron in tqdm(neuronList):
+                if neuron['region'] not in subRegionName0:
+                    continue
                 self.setProperty(neuron, prop_)
                 root = self.property_['somapoint'] 
                 rootz = int(root[2]/10) if allBr.shape[2]>=int(root[2]/10) else allBr.shape[2]*2-int(root[2]/10)
