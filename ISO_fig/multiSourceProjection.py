@@ -28,6 +28,7 @@ import BrainRegion as BR
 br = BR.BrainRegion()
 br.praseJson()
 import mahotas
+import pandas as pd
 
 
 threshold_l = 1000 # in micron
@@ -42,11 +43,11 @@ regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0, 1])
 regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 1, 0])
 regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[0.7, 0.7, 0])
 
+prop_ = 'project'
 # pa3 = copy.deepcopy(pa_0)
 # regionNameColor_s3 = pa3.setSourceRegion('PTLp',color=[1, 1, 0])
 # neuronList3 = pa3.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 # In[0]
-prop_ = 'project'
 neuronList0 = pa0.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
 neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
 neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
@@ -55,8 +56,10 @@ neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,p
 dirName = '../resource/SS_VIS_AUD_projectionAna_20230307/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
-with open((dirName+'neuronList'), 'w') as f:
-    json.dump([neuronList0,neuronList1,neuronList2], f)
+# with open((dirName+'neuronList.json'), 'w') as f:
+#     json.dump([neuronList0,neuronList1,neuronList2], f)
+with open((dirName+'neuronList.json'), 'r') as f:
+    neuronList0,neuronList1,neuronList2 = json.load(f)
 # In[1] get target region
 regionTarget0, _ = pa0.getTargetRegion(neuronList=neuronList0,st_level=8,root='root')
 regionTarget1, _ = pa1.getTargetRegion(neuronList=neuronList1,st_level=8,root='root')
@@ -281,7 +284,6 @@ for regi in [regionNameColor_s0[0],regionNameColor_s1[0],regionNameColor_s2[0]]:
     ii += 1
     # plt.savefig(dirName+'threshold of pecentage in '+regi+'.pdf',format='pdf')
 
-
 # In[3-1] show heatmap of df
 fig = plt.figure(figsize=[8,8])
 ax = plt.axes((0.2,0.1,0.6,0.88))
@@ -293,7 +295,7 @@ g = sns.heatmap(nndf,cmap='Spectral',vmin=0,vmax=5,center=0,\
 g.plot([0,len(neuronList0)],[-0.5,-0.5],lw=8,c='m')  
 g.plot([len(neuronList0),len(neuronList0)+len(neuronList1)],[-0.5,-0.5],lw=8,c='g') 
 g.plot([len(neuronList0)+len(neuronList1),len(neuronList0)+len(neuronList1)+len(neuronList2)],[-0.5,-0.5],lw=8,c='y') 
-g.set_ylim([-1,len(pa0.subbrUnique_)])
+g.set_ylim([-1,len(pa_.subbrUnique_)])
 
 # In[3-2] br shade
 layerName = parentbrUnique
@@ -351,19 +353,49 @@ for ln in layerName[:]:
         ax.text(tx, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
     ymin = ymax
     ii += 1
-plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.pdf',format='pdf',bbox_inches='tight')
+# plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.pdf',format='pdf',bbox_inches='tight')
 # plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.eps',dpi=600,format='eps')
 # plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.png')
     
+# In[5] quantify
+regionRange = [6,12]
+# regionRange = [0,6]
+ndf_ = copy.deepcopy(nndf[regionRange[0]:regionRange[1]])
+ndf_[ndf_<1] = 0 # remove < 1 mm, np.log2(1000/1000+1) = 1
+num0 = len(neuronList0); num1 = len(neuronList1); num2 = len(neuronList2)
+ndf_0 = ndf_.iloc[:,0:num0]
+ndf_1 = ndf_.iloc[:,num0:num0+num1]
+ndf_2 = ndf_.iloc[:,num0+num1:]
+ndf_0['Num'] = 0; ndf_1['Num'] = 0; ndf_2['Num'] = 0
+
+for regi in ndf_.index:
+    ndf_0.loc[regi,'Num'] = (ndf_0.loc[regi]>0).sum()
+    ndf_1.loc[regi,'Num'] = (ndf_1.loc[regi]>0).sum()
+    ndf_2.loc[regi,'Num'] = (ndf_2.loc[regi]>0).sum()
+num_0 = ndf_0.pop('Num')
+num_1 = ndf_1.pop('Num')
+num_2 = ndf_2.pop('Num')
     
-    
-    
-    
-    
-    
-    
-    
-    
+# In[5-1] hist
+num_0_ = num_0#/num_0.sum()
+num_1_ = num_1#/num_1.sum()
+num_2_ = num_2#/num_2.sum()
+fig1 = plt.figure()
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.3
+ytick=np.asarray(range(len(num_0.index)))
+ax1.barh(y=ytick,width=np.asanyarray(num_0_),height=bar_width,label=regionNameColor_s0[0],color=regionNameColor_s0[1])
+ax1.barh(y=ytick+bar_width,width=np.asanyarray(num_1_),height=bar_width,label=regionNameColor_s1[0],color=regionNameColor_s1[1])
+ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(num_2_),height=bar_width,label=regionNameColor_s2[0],color=regionNameColor_s2[1])
+ax1.invert_yaxis()
+plt.yticks(ytick+bar_width, subbr[regionRange[0]:regionRange[1]])
+plt.xlabel('Number of projection neurons')
+plt.legend()
+if regionRange[0] == 0:
+    plt.savefig(dirName+'barGraph_num_of_projection_neurons_in_VISrl.pdf',format='pdf')
+else:
+    plt.savefig(dirName+'barGraph_num_of_projection_neurons_in_VISa.pdf',format='pdf')
+        
     
     
     
