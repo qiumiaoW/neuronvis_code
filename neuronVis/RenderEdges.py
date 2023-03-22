@@ -98,10 +98,10 @@ class RenderEdges:
         self.tree = newTree
         self.somaHide = somaHide
 
-    def renderTree(self,tree=[],lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[]):        
+    def renderTree(self,tree=[],lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[],clip=[]):        
         tag = False
         if not neuronvis:
-            neuronvis = nv.neuronVis((800,600))  
+            neuronvis = nv.neuronVis((800,600),renderModel=0)  
             tag = True
         if self.regionName and tag:
             neuronvis.addRegion(self.regionName,self.regionColor)
@@ -136,7 +136,8 @@ class RenderEdges:
             ga.geometry.addIndex(0)
             ga.geometry.addIndex(1)
             neuronvis.render.addGeometry(ga.geometry)
-        
+        if clip: # [0,0,-1,5700.0] remove right, [0,0,1,-5700.0] remove left
+            neuronvis.render.setClip(enable=True,clipplane=clip)
         self.neuronvis = neuronvis
         return neuronvis
     
