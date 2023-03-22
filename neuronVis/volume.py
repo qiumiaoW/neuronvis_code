@@ -29,7 +29,7 @@ class FNTCube:
         self.mouseCoord=[]
         self.cubeIndex=[]
         self.pixelSpace=[0.325,0.325,1]
-        self.radiu=2
+        self.radiu=3
         self.cubesize=[]
         self.imagesize=[]
         self.volume = None
@@ -67,18 +67,22 @@ class FNTCube:
             return self.volume
     def getVolume(self):
 
-        s = (self.radiu-1)*2+1
-        volume = np.zeros((self.cubesize[2]*s,self.cubesize[1]*s,self.cubesize[0]*s))
+        rangei = self.radiu if self.radiu<5 else 4
+
+        sj = (self.radiu-1)*2+1
+        si = (rangei-1)*2+1
+        sk = (rangei-1)*2+1
+        volume = np.zeros((self.cubesize[2]*si,self.cubesize[1]*sj,self.cubesize[0]*sk))
         progress =0
-        for i in range(1-self.radiu,self.radiu):
+        for i in range(1-rangei,rangei):
             for j in range(1-self.radiu,self.radiu):
-                for k in range(1-self.radiu,self.radiu):
+                for k in range(1-rangei,rangei):
                     vol = self.getVolumeFromIndex(self.cubeIndex[0]+i*self.cubesize[0],self.cubeIndex[1]+j*self.cubesize[1],self.cubeIndex[2]+k*self.cubesize[2])
-                    volume[(self.radiu-1+k)*self.cubesize[2]:(self.radiu+k)*self.cubesize[2],
+                    volume[(rangei-1+k)*self.cubesize[2]:(rangei+k)*self.cubesize[2],
                     (self.radiu-1+j)*self.cubesize[1]:(self.radiu+j)*self.cubesize[1],
-                    (self.radiu-1+i)*self.cubesize[0]:(self.radiu+i)*self.cubesize[0]] = vol
+                    (rangei-1+i)*self.cubesize[0]:(rangei+i)*self.cubesize[0]] = vol
                     progress+=1
-                    print('finished '+str(progress)+'/'+str(s*s*s))
+                    print('finished '+str(progress)+'/'+str(si*sj*sk))
         # return self.getVolumeFromIndex(self.cubeIndex[0],self.cubeIndex[1],self.cubeIndex[2])
         return volume
         
@@ -128,7 +132,7 @@ class VolumeRender(app.Canvas):
     
         # vol1 = np.load(io.load_data_file('brain/mri.npz'))['data']
         vol1 =cube.getVolume()
-        vol1[vol1>vol1.mean()*20]=vol1.mean()*20
+        # vol1[vol1>vol1.mean()*20]=vol1.mean()*20
         # print(vol1.min(),vol1.mean(),vol1.max())
         # Prepare canvas
         self.Canvas.measure_fps()
@@ -276,11 +280,14 @@ class VolumeRender(app.Canvas):
 if __name__ == '__main__':
     import vispy.io as io
     cube = FNTCube()
-    cube.setSampleID('200335')
-    cube.setMouseCoord(3075.43,1658.58,7575.72) #mean=66
+    cube.setSampleID('210661')
+    cube.setMouseCoord(6220.20,3380.16,6409.23) #mean=66
+    cube.radiu=5
+
     # cube.setMouseCoord(3459.95,1743.75,6370.94) #mean=137
     
     render = VolumeRender()
     render.setFNTCube(cube)
+    render.volume1.clim=(20,30000)
     app.run()
     

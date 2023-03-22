@@ -14,6 +14,7 @@ class BrainRegion:
 		self.json=None
 		self.children=[]
 		self.ID=''
+		self.resulation=10
 		self.parentID=''
 		self.name=''
 		self.property=0
@@ -46,14 +47,16 @@ class BrainRegion:
 	
 		if self.readdata  is None:
 			res=[]
-			if self.ID==997 or self.name=='root':
-				res = iondata.getAnnotation()
-			else:
+			# if self.ID==997 or self.name=='root':
+			# 	res = iondata.getAnnotation()
+			if self.resulation==10:
 				res = iondata.getStructureMask(self.ID)
+			else :
+				res = iondata.getStructureMask25(self.ID)
 			if res[0]:
 				print("loading nrrd ... ")
 				self.readdata,self.header = nrrd.read(res[1],index_order='F')
-				self.readdata=self.readdata[:,:,0:self.mid_z] #only left brain 
+				# self.readdata=self.readdata[:,:,0:self.mid_z] #only left brain 
 				print("loaded only left brain %s"%res[1])
 	
 	def pointsIn(self,points):
@@ -74,6 +77,7 @@ class BrainRegion:
 			self.children.append(br)
 
 	def getRegion(self,name=None,id=None):
+		
 		if name is not None:
 			res=None
 			if self.name==name:
@@ -142,7 +146,10 @@ class BrainRegion:
 
 	def __str__(self):
 		return str(self.ID)+" "+self.name+" "+str(self.property)
+	def merge(self,BrainRegion):
 
+		self.readdata[BrainRegion.readdata>0]=BrainRegion.readdata[BrainRegion.readdata>0]
+		pass
 
 class RegionProperty(BrainRegion):
 	def __init__(self,region=None):
@@ -161,10 +168,46 @@ class RegionProperty(BrainRegion):
 				self.getRegion(region).property=prop
 
 if __name__=="__main__":
+	dict_temp = {}
+
+	# 打开文本文件
+	file = open('../resource/region.txt','r')
+
+	# 遍历文本文件的每一行，strip可以移除字符串头尾指定的字符（默认为空格或换行符）或字符序列
+	file.readline()
+	for line in file.readlines():
+		line = line.strip()
+		splitLine = line.split('\t')
+
+		dict_temp[splitLine[2]] = splitLine[0]
+
+	# 依旧是关闭文件
+	file.close()
+
+	#  可以打印出来瞅瞅
+	print(dict_temp)
+
 	br = BrainRegion()
+	br.resulation=25
 	br.praseJson()
 	subbr= br.getRegion(id=997)
+	subbr.annotation()
+	subbr.readdata=subbr.readdata* int(dict_temp[subbr.name])
+	subregion=['TH','Isocortex','STRd','STRv']
 
+	for region in subregion:
+
+		thbr= br.getRegion(name=region)
+		thbr.resulation=25
+		thbr.annotation()
+		thbr.readdata=thbr.readdata*int(dict_temp[thbr.name])
+		subbr.merge(thbr)
+
+	
+	
+
+
+	nrrd.write('../resource/strcture25/merge_25.nrrd',subbr.readdata,subbr.header)
 
 	brproperty=RegionProperty(copy.deepcopy(subbr))
 	brproperty.print()

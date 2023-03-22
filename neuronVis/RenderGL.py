@@ -174,7 +174,7 @@ vertShader1 = """
 					uniform mat4 view;
 					uniform mat4 projection;
 					uniform vec3 color;
-					uniform vec4 clip_plane = vec4(0.0, 0.0, 1.0, -5700.0);
+					uniform vec4 clip_plane ;
 					uniform int isVertexcolor;
 
 					out vec3 tnorm;
@@ -547,7 +547,7 @@ class RenderGL:
 			glBindVertexArray(0)
 	def setBackgroundColor(self,color):
 		self.backGroundColor = color
-	def setClip(self,enable=False,clipplane=[0,0,1,-5700.0]):
+	def setClip(self,enable=False,clipplane=[0,0,-1,5700.0]):
 		self.clipEnable=enable
 		self.clipPlane=clipplane
 	def run(self):
@@ -694,7 +694,7 @@ if __name__ == '__main__':
 	ga.geometry.drawModel='lines'
 	render.setPointSize(20)
 	render.addGeometry(ga.geometry)
-	# render.setClip(True)
+	render.setClip(True)
 	# render.savepng('../resource/test3.png')
 	render.run()
 

@@ -252,6 +252,18 @@ class IONData:
             url='http://'+self.ip+'/bap/neuronVis/allen-structure/'+"structure_"+str(id)+".nrrd"
             self.downloadfile(url,filepathstr)
             return [True,filepathstr]
+    def getStructureMask25(self,id):
+        pathstr=self.localResourcePath+"/strcture25/"
+        filepathstr=pathstr+"structure_"+str(id)+".nrrd"
+        path = Path(pathstr)
+        path.mkdir(parents=True, exist_ok=True)
+        filepath=Path(filepathstr)
+        if  filepath.exists():
+            return [True,filepathstr]
+        else:
+            url='http://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/structure_masks/structure_masks_25/'+"structure_"+str(id)+".nrrd"
+            self.downloadfile(url,filepathstr)
+            return [True,filepathstr]
 
 if __name__=="__main__":
     from scipy.cluster.hierarchy import linkage ,fcluster,fclusterdata,dendrogram
