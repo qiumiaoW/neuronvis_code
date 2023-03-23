@@ -40,6 +40,9 @@ out VS_OUT {
     mat4 view;
 
 } vs_out;
+out vec4 position2;
+	out vec3 light;
+
 void main (void) {
 	if (isVertexcolor>0)
 		vs_out.color  =vec4(vertexcolor,0.5);
@@ -53,6 +56,9 @@ void main (void) {
 
 
 	vs_out.predir = normalize(normal);
+	position2 = vec4(position,1.0);
+	light = normalize(inverse(view*model)*vec4(0.0, 0.0, 1.0, 0.0)).xyz;
+
 	vec4 pos  = projection*view * model * vec4(position,1.0);
 	gl_Position=pos;//vec4(position,1.0);
 }
@@ -115,11 +121,15 @@ void main(){
 """
 neuronFragShader = """
 #version 330 core
+in vec4 position2;
+in vec3 light;
 
 in vec4 fColor;
 void main()
 {
-	gl_FragColor = fColor;
+		vec3 norm = normalize(cross(dFdx(position2.xyz), dFdy(position2.xyz)));
+		float diffuse = max((dot((light), (norm.xyz))), 0.0);
+	gl_FragColor = fColor*(0.7+0.3*diffuse);
 }	
 """
 vertShader="""
@@ -520,6 +530,10 @@ class RenderGL:
 			glEnable(GL_DEPTH_TEST)
 			if geo.Geometry.drawModel=='triangles' and geo.Geometry.type==-1:
 				glDisable(GL_DEPTH_TEST)
+			elif geo.Geometry.drawModel=='triangles' and (geo.Geometry.type==0 or geo.Geometry.type==1):
+				glDisable(GL_BLEND)
+				glEnable(GL_DEPTH_TEST)
+
 				
 			if geo.Geometry.drawModel=='lines' :
 				if geo.Geometry.width>1:
@@ -626,8 +640,8 @@ class RenderGL:
 			self.fov+=1
 		else:
 			self.fov-=1
-			if self.fov<10:
-				self.fov=10
+			if self.fov<5:
+				self.fov=5
 
 		self.projection = glutils.perspective(self.fov, self.size[0] / float(self.size[1]),0.1, 150000.0)
 

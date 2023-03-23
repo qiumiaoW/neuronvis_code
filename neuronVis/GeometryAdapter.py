@@ -5,6 +5,7 @@ from SwcLoader import *
 
 from IONData  import IONData
 import Node
+import glm
 
 colormap=[
 [1,0,0],[0,1,0],[0,0,1],
@@ -26,7 +27,42 @@ class GeometryAdapter:
 		self.somaColor=None
 		self.axonColor=None
 		self.dendriteColor=None
-		self.width=1
+		self.width=2
+	def computeCylinderVertexs(self,pt0,  pt1, radius):
+		vts=[]
+		nors=[]
+		dir = glm.normalize(glm.vec3(pt0[0],pt0[1],pt0[2])-glm.vec3(pt1[0],pt1[1],pt1[2]))
+		xx=0
+		yy=0
+		zz=0
+		if abs(dir[2]>0.001):
+			xx = pt0[0]+10
+			yy=pt0[1]
+			zz=-(dir[0]*(xx - pt0[0]) + dir[1]*(yy - pt0[1])) / dir[2] + pt0[2]
+		elif dir[0]!=0:
+			yy=pt0[1]+10
+			zz=pt0[2]
+			xx= -(dir[1]*(yy - pt0[1]) + dir[2]*(zz - pt0[2])) / dir[0] + pt0[0]
+		else:
+			xx=pt0[0]+10
+			zz=pt0[2]
+			yy=-(dir[0]*(xx - pt0[0]) + dir[2]*(zz - pt0[2])) / dir[1] + pt0[1]
+		
+		planeDir= glm.normalize(glm.vec4(xx - pt0[0], yy - pt0[1], zz - pt0[2],0))
+		edges=6
+		for k in range(edges):
+			mt =glm.mat4()
+			mt = glm.rotate(mt,glm.radians(k*360./edges),dir)
+			newrotDir = glm.normalize(planeDir * mt)
+			newPt0 = glm.vec3(pt0[0],pt0[1],pt0[2])+glm.vec3(newrotDir[0],newrotDir[1],newrotDir[2])*radius
+			newPt1 = glm.vec3(pt1[0],pt1[1],pt1[2])+glm.vec3(newrotDir[0],newrotDir[1],newrotDir[2])*radius
+			nor0=glm.normalize(newPt0-glm.vec3(pt0[0],pt0[1],pt0[2]))
+			vts.append(newPt0)
+			vts.append(newPt1)
+		vts.append(vts[0])
+		vts.append(vts[1])
+		return vts
+		pass
 	def setMirrorToRight(self,mirrorToRight):
 		self.mirrorToRight=mirrorToRight
 
@@ -68,7 +104,7 @@ class GeometryAdapter:
 			self.geometry.uniformColor = self.somaColor
 
 		axon = Node.Geometry()
-		axon.drawModel='lines'
+		axon.drawModel='triangles'
 		axon.hide = neuron.axonHide
 		axon.type=1
 		axon.width = neuron.width
@@ -76,7 +112,7 @@ class GeometryAdapter:
 			axon.uniformColor=self.axonColor
 		self.geometry.addChild(axon)
 		dendrite = Node.Geometry()
-		dendrite.drawModel='lines'
+		dendrite.drawModel='triangles'
 		dendrite.hide = neuron.dendriteHide
 		dendrite.type=1
 		dendrite.width = neuron.width
@@ -84,9 +120,44 @@ class GeometryAdapter:
 		if self.dendriteColor is not None:
 			dendrite.uniformColor=self.dendriteColor
 		self.geometry.addChild(dendrite)
-		self.createAxon(axon,neuron,mirror,self.depthIntensity)
-		self.createDendrite(dendrite,neuron,mirror)
-
+		self.createAxonTri(axon,neuron,mirror,self.depthIntensity)
+		self.createDendriteTri(dendrite,neuron,mirror)
+	def createDendriteTri(self,dendrite,neuron,mirror):
+		start=0
+		for edge in neuron.edges:
+			edgestart=0
+			if edge.data[1].type!=3:
+				continue
+			fromP=None
+			pre_vts=None
+			v=[]
+			for index in range(len(edge.data)):
+				point = edge.data[index]
+				fromP = point
+				toP=point
+				if index>0:
+					fromP=edge.data[index-1]
+					vts =self.computeCylinderVertexs(fromP.xyz, toP.xyz, dendrite.width*4000/256)
+					if pre_vts and len(pre_vts)==len(vts):
+						for i in range(7):
+							vts[i*2]=pre_vts[i*2+1]
+					fromP=toP
+					for j in range(len(vts)):
+						v.append(vts[j])
+						dendrite.addPoint((vts[j][0],vts[j][1],vts[j][2]))
+					pre_vts=vts
+			offset = len(dendrite.vertex) -len(v)
+			r=6
+			for i in range(len(edge.data)-1):
+				sum=i*(r+1)*2
+				for j in range(r):
+					dendrite.addIndex(0+j*2+sum+offset)
+					dendrite.addIndex(1+j*2+sum+offset)
+					dendrite.addIndex(2+j*2+sum+offset)
+					dendrite.addIndex(1+j*2+sum+offset)
+					dendrite.addIndex(3+j*2+sum+offset)
+					dendrite.addIndex(2+j*2+sum+offset)
+		pass
 	def createDendrite(self,dendrite,neuron,mirror):
 		start=0
 
@@ -113,16 +184,55 @@ class GeometryAdapter:
 					dendrite.addIndex(start)
 				start=start+1
 				edgestart=edgestart+1
-			if len(point.children)>0:
-				for child in point.children:
-					xyz = child.xyz.copy()
-					if mirror:
-						xyz[2]=11400-xyz[2]
-					dendrite.addPoint(xyz)
-					dendrite.addIndex(start-1)
-					dendrite.addIndex(start)
-					start=start+1
+			# if len(point.children)>0:
+			# 	for child in point.children:
+			# 		xyz = child.xyz.copy()
+			# 		if mirror:
+			# 			xyz[2]=11400-xyz[2]
+			# 		dendrite.addPoint(xyz)
+			# 		dendrite.addIndex(start-1)
+			# 		dendrite.addIndex(start)
+			# 		start=start+1
 
+	def createAxonTri(self,axon,neuron,mirror,depthIntensity=False):
+		if neuron.rootAxonEdge is None:
+			return
+		start=0
+
+		for edge in neuron.edges:
+			edgestart=0
+			if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0 and edge.data[0].type!=12 and edge.data[0].type!=10 and edge.data[0].type!=11:
+				continue
+			fromP=None
+			pre_vts=None
+			v=[]
+			for index in range(len(edge.data)):
+				point = edge.data[index]
+				fromP = point
+				toP=point
+				if index>0:
+					fromP=edge.data[index-1]
+					vts =self.computeCylinderVertexs(fromP.xyz, toP.xyz, axon.width*4000/256)
+					if pre_vts and len(pre_vts)==len(vts):
+						for i in range(7):
+							vts[i*2]=pre_vts[i*2+1]
+					fromP=toP
+					for j in range(len(vts)):
+						v.append(vts[j])
+						axon.addPoint((vts[j][0],vts[j][1],vts[j][2]))
+					pre_vts=vts
+			offset = len(axon.vertex) -len(v)
+			r=6
+			for i in range(len(edge.data)-1):
+				sum=i*(r+1)*2
+				for j in range(r):
+					axon.addIndex(0+j*2+sum+offset)
+					axon.addIndex(1+j*2+sum+offset)
+					axon.addIndex(2+j*2+sum+offset)
+					axon.addIndex(1+j*2+sum+offset)
+					axon.addIndex(3+j*2+sum+offset)
+					axon.addIndex(2+j*2+sum+offset)
+		pass
 	def createAxon(self,axon,neuron,mirror,depthIntensity=False):
 		if neuron.rootAxonEdge is None:
 			return
@@ -155,20 +265,20 @@ class GeometryAdapter:
 					axon.addIndex(start)
 				start=start+1
 				edgestart=edgestart+1
-			if len(point.children)>0:
-				for child in point.children:
-					xyz = child.xyz.copy()
-					if mirror:
-						xyz[2]=11400-xyz[2]
-					if depthIntensity:
-						intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
-						# axon.addPoint(xyz,color=[intensity,intensity,intensity])
-						axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
-					else:
-						axon.addPoint(xyz)
-					axon.addIndex(start-1)
-					axon.addIndex(start)
-					start=start+1
+			# if len(point.children)>0:
+			# 	for child in point.children:
+			# 		xyz = child.xyz.copy()
+			# 		if mirror:
+			# 			xyz[2]=11400-xyz[2]
+			# 		if depthIntensity:
+			# 			intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
+			# 			# axon.addPoint(xyz,color=[intensity,intensity,intensity])
+			# 			axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
+			# 		else:
+			# 			axon.addPoint(xyz)
+			# 		axon.addIndex(start-1)
+			# 		axon.addIndex(start)
+			# 		start=start+1
 
 if __name__=="__main__":
 	geo = GeometryAdapter()
