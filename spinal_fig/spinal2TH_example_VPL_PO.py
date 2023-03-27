@@ -47,7 +47,7 @@ pa_0 = PA.ProjectionAna()
 # f = "../spinal_fig/cluster_eachNeuron.csv"
 # neuronList_ID = list(pd.read_csv(f)['ID'])
 # cluster_ID = list(pd.read_csv(f)['cluster_id'])
-dirName = '../resource/spinalcord2TH_example/VPL/'
+dirName = '../resource/spinalcord2TH_example/PO/test/'
 if not os.path.exists(dirName):
     os.mkdir(dirName) 
     
@@ -73,7 +73,7 @@ for n in neuronList_ID:
 # neuronList_ID = [i for num,i in enumerate(neuronList_ID) if num not in popID] 
 pa = copy.deepcopy(pa_0)
 prop_ =  'project'
-regionName = 'VPL'
+regionName = 'PO'
 regionColor = [1,0.5,0.5]
 side = 'contra'#'bilateral'
 ipsi = False
@@ -88,7 +88,7 @@ re.setRegion(regionName,regionColor)
 allBr = re.getRegionMask()
 # In[1-1] 
 ii = 0
-for neuron in tqdm(nList[:]):
+for neuron in tqdm(nList[:1]):
     pngName = neuron['sampleid']+neuron['name']
     tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
     edges = re.tree2edges(tree,side='bilateral')
@@ -102,22 +102,22 @@ for neuron in tqdm(nList[:]):
         neuronvis.render.closeWindow()
     ii += 1
 
-# In[1-1] 
+# In[1-2] 
 ii = 0
 for neuron in tqdm(nList[:]):
     # pngName = neuron['sampleid']+neuron['name']
     tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-    edges = re.tree2edges(tree,side='bilateral')
+    edges = re.tree2edges(tree,side='left')
     if edges:   
         re.buildTree(edges,somaHide=True)
-        if neuronvis:
-            neuronvis = re.renderTree(lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],
-                                       backgroundColor=[1,1,1],clearRoot=True,axis_=False,
-                                       neuronvis=neuronvis,clip=[0,0,-1,5700.0])
-        else:
-            neuronvis = re.renderTree(lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],
+        if ii == 0:
+            neuronvis = re.renderTree(lineWidth=1,color=[0,0,0.5],somaColor=[1,1,1],
                                        backgroundColor=[1,1,1],clearRoot=True,axis_=False,
                                        neuronvis=[],clip=[0,0,-1,5700.0])
+        else:
+            neuronvis = re.renderTree(lineWidth=1,color=[0,0,0.5],somaColor=[1,1,1],
+                                       backgroundColor=[1,1,1],clearRoot=True,axis_=False,
+                                       neuronvis=neuronvis,clip=[0,0,-1,5700.0])
         # re.render3D()
         # re.save3View(dirName, pngName,dist=6000)
         # neuronvis.render.closeWindow()
