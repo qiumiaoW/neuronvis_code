@@ -20,5 +20,5 @@ def swc2volume(sampleid,name):
     nrrd.write('../resource/nrrd/'+sampleid+name+'.nrrd', readdata)
 
 if __name__=="__main__":
-    swc2volume('210662','067.swc')
+    swc2volume('211984','045.swc')
     pass

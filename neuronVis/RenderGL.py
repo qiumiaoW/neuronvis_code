@@ -21,7 +21,7 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 
 neuronVertShader = """
-# version 330 core
+# version 430 core
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
@@ -120,16 +120,17 @@ void main(){
 
 """
 neuronFragShader = """
-#version 330 core
+#version 430 core
 in vec4 position2;
 in vec3 light;
 
 in vec4 fColor;
+out vec4 color;
 void main()
 {
 		vec3 norm = normalize(cross(dFdx(position2.xyz), dFdy(position2.xyz)));
 		float diffuse = max((dot((light), (norm.xyz))), 0.0);
-	gl_FragColor = fColor*(0.7+0.3*diffuse);
+	color = vec4(fColor.xyz*(0.7+0.3*diffuse),1.0);
 }	
 """
 vertShader="""
@@ -366,6 +367,7 @@ class GeometryGLHandle:
 class RenderGL:
 	def __init__(self,size=(800, 600),renderModel=0):
 		# time.sleep(20)
+		self.isLine=True
 		self.__createWindow = False
 		# self.__createWindow__(size)
 		self.RenderModel=renderModel
@@ -427,7 +429,7 @@ class RenderGL:
 			if not glfw.init():
 				sys.exit()
 			self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-			glfw.window_hint(glfw.SAMPLES,16)
+			glfw.window_hint(glfw.SAMPLES,1)
 			# Create a windowed mode window and its OpenGL context
 			self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
 			if not self.window:
@@ -494,7 +496,7 @@ class RenderGL:
 		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 
 		# tri.render()
-		glLineWidth(self.linewidth)
+		# glLineWidth(self.linewidth)
 
 		# print(len(self.geometries))
 		for geo in self.geometries:
@@ -516,12 +518,12 @@ class RenderGL:
 			glUniformMatrix4fv(geo.projectionloc,1, GL_FALSE, self.projection);
 			# glDrawArrays(GL_TRIANGLES, 0, 6)
 			# glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, geo.ebo)
-			if geo.RenderModel==1:
+			if geo.RenderModel==1 and geo.Geometry.type==-1:
 				glEnable(GL_BLEND)
 				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 				glEnable(GL_CULL_FACE)
 				glCullFace(GL_BACK)
-			elif geo.RenderModel==0:	
+			elif geo.RenderModel==0 and geo.Geometry.type==-1: 	
 				glEnable(GL_BLEND)			
 				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 			else:
@@ -550,7 +552,7 @@ class RenderGL:
 					glDisable(GL_POLYGON_OFFSET_FILL)
 			elif geo.Geometry.drawModel=='triangles' :
 				glUniform4fv(geo.clipplaneloc,1, self.clipPlane)
-
+				# glPolygonMode(GL_FRONT_AND_BACK, GL_LINE)
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 			elif geo.Geometry.drawModel=='points' :
 				glPointSize(self.pointsize)
@@ -559,6 +561,8 @@ class RenderGL:
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 
 			glBindVertexArray(0)
+			glEnable(GL_DEPTH_TEST)
+
 	def setBackgroundColor(self,color):
 		self.backGroundColor = color
 	def setClip(self,enable=False,clipplane=[0,0,-1,5700.0]):
@@ -574,7 +578,7 @@ class RenderGL:
 		glViewport(0, 0, self.size[0], self.size[1])
 		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
 		
-		glDisable(GL_DEPTH_TEST)
+		# glDisable(GL_DEPTH_TEST)
 		# glEnable(GL_BLEND)
 		# glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		while not glfw.window_should_close(self.window):
@@ -640,8 +644,8 @@ class RenderGL:
 			self.fov+=1
 		else:
 			self.fov-=1
-			if self.fov<5:
-				self.fov=5
+			if self.fov<2:
+				self.fov=2
 
 		self.projection = glutils.perspective(self.fov, self.size[0] / float(self.size[1]),0.1, 150000.0)
 

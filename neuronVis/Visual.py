@@ -29,13 +29,15 @@ class neuronVis:
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
 		
-	def addNeuronByList(self,neurons,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
+	def addNeuronByList(self,neurons,color=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True):
 		for neuron in neurons:
-			color=[random.random(),random.random(),random.random()]
-			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight,somaHide=False,axonHide=False,dendriteHide=False)
+			if color is None:
+				color=[random.random(),random.random(),random.random()]
+			self.addNeuronByID(neuron['sampleid'],neuron['name'],color,mirrorToRight,somaHide=somaHide,axonHide=axonHide,dendriteHide=dendriteHide,isLine=isLine)
 
-	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
+	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True):
 		ga = GeometryAdapter()
+		ga.isLine=isLine
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
 		ga.somaColor=somaColor
@@ -45,8 +47,9 @@ class neuronVis:
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
 	
-	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
+	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True):
 		ga = GeometryAdapter()
+		ga.isLine=isLine
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
 		ga.somaColor=somaColor
@@ -56,11 +59,12 @@ class neuronVis:
 		ga.geometry.color=color
 		self.neurons[name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color)
-	def addNeuronTree(self,neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,somaHide=False,axonHide=False,dendriteHide=False):
+	def addNeuronTree(self,neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,depthIntensity=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True):
 		neuronTree.somaHide = somaHide
 		neuronTree.axonHide = axonHide
 		neuronTree.dendriteHide = dendriteHide
 		ga = GeometryAdapter()
+		ga.isLine=isLine
 		ga.axonColor = axonColor
 		ga.dendriteColor = dendriteColor
 		ga.somaColor=somaColor
@@ -131,20 +135,23 @@ if __name__=="__main__":
 	# neuronvis.addRegion('CLA',[0.5,1.0,0.5])
 	# neuronvis.addRegion( color=[0.5, 1.0, 0.5],regionFileName="D:/neuron-vis/resource/allobj/Layer3.obj")
 	iondata = IONData()
-	neuronlist = iondata.getNeuronListBySampleID('210255')
+	# neuronlist = iondata.getNeuronListBySampleID('210255')
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
-	# neurons=iondata.getNeuronListBySomaRegion('PAG')
+	neurons=iondata.getNeuronListBySomaRegion('PB')
+	print(neurons)
+
 	# Scene.createScene(neurons,"../resource/test.nv")
 	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
 	# tree= nt.NeuronTree()
 	# tree.readFile('../resource/210255-013.swc')
 	# neuronvis.addNeuronByID('210255','013.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False)
-	neuronvis.addNeuronByList(neuronlist[0:1],mirrorToRight=True)
+	neuronvis.addNeuronByList(neurons[0:3],color=[1,0,1],mirrorToRight=True,somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
 
 	# neuronvis.render.savepng('../resource/testwxf.png')
 	neuronvis.render.setLineWidth(2.0)
+	# neuronvis.clear(root=True,neurons=False)
 	neuronvis.render.run()
 	# neuronvis.render.closeWindow()
 	pass

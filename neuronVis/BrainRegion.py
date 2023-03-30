@@ -193,7 +193,7 @@ if __name__=="__main__":
 	subbr= br.getRegion(id=997)
 	subbr.annotation()
 	subbr.readdata=subbr.readdata* int(dict_temp[subbr.name])
-	subregion=['TH','Isocortex','STRd','STRv']
+	subregion=['TH','Isocortex','STR','STRd','STRv']
 
 	for region in subregion:
 

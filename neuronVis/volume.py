@@ -67,7 +67,7 @@ class FNTCube:
             return self.volume
     def getVolume(self):
 
-        rangei = self.radiu if self.radiu<5 else 4
+        rangei = self.radiu if self.radiu<4 else 3
 
         sj = (self.radiu-1)*2+1
         si = (rangei-1)*2+1
@@ -281,13 +281,13 @@ if __name__ == '__main__':
     import vispy.io as io
     cube = FNTCube()
     cube.setSampleID('210661')
-    cube.setMouseCoord(6220.20,3380.16,6409.23) #mean=66
-    cube.radiu=5
+    cube.setMouseCoord(6719.08,2002.89,4665.78) #mean=66
+    cube.radiu=7
 
     # cube.setMouseCoord(3459.95,1743.75,6370.94) #mean=137
     
     render = VolumeRender()
     render.setFNTCube(cube)
-    render.volume1.clim=(20,30000)
+    render.volume1.clim=(20,10000)
     app.run()
     

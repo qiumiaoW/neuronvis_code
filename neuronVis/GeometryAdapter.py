@@ -28,6 +28,7 @@ class GeometryAdapter:
 		self.axonColor=None
 		self.dendriteColor=None
 		self.width=2
+		self.isLine=True
 	def computeCylinderVertexs(self,pt0,  pt1, radius):
 		vts=[]
 		nors=[]
@@ -100,28 +101,38 @@ class GeometryAdapter:
 		self.geometry.type=0
 		self.geometry.hide = neuron.somaHide
 		self.geometry.width = neuron.width
+		self.geometry.name='soma'
 		if self.somaColor is not None:
 			self.geometry.uniformColor = self.somaColor
 
 		axon = Node.Geometry()
-		axon.drawModel='triangles'
 		axon.hide = neuron.axonHide
 		axon.type=1
 		axon.width = neuron.width
+		axon.name='axon'
 		if self.axonColor is not None:
 			axon.uniformColor=self.axonColor
 		self.geometry.addChild(axon)
 		dendrite = Node.Geometry()
-		dendrite.drawModel='triangles'
+		
 		dendrite.hide = neuron.dendriteHide
 		dendrite.type=1
+		dendrite.name='dendrite'
 		dendrite.width = neuron.width
 
 		if self.dendriteColor is not None:
 			dendrite.uniformColor=self.dendriteColor
 		self.geometry.addChild(dendrite)
-		self.createAxonTri(axon,neuron,mirror,self.depthIntensity)
-		self.createDendriteTri(dendrite,neuron,mirror)
+		if self.isLine:
+			axon.drawModel='lines'
+			dendrite.drawModel='lines'
+			self.createAxon(axon,neuron,mirror,self.depthIntensity)
+			self.createDendrite(dendrite,neuron,mirror)
+		else:
+			axon.drawModel='triangles'
+			dendrite.drawModel='triangles'
+			self.createAxonTri(axon,neuron,mirror,self.depthIntensity)
+			self.createDendriteTri(dendrite,neuron,mirror)
 	def createDendriteTri(self,dendrite,neuron,mirror):
 		start=0
 		for edge in neuron.edges:
@@ -137,7 +148,7 @@ class GeometryAdapter:
 				toP=point
 				if index>0:
 					fromP=edge.data[index-1]
-					vts =self.computeCylinderVertexs(fromP.xyz, toP.xyz, dendrite.width*4000/256)
+					vts =self.computeCylinderVertexs(fromP.xyz, toP.xyz, dendrite.width*400000/256)
 					if pre_vts and len(pre_vts)==len(vts):
 						for i in range(7):
 							vts[i*2]=pre_vts[i*2+1]

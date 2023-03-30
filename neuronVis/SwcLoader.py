@@ -62,6 +62,7 @@ class NeuronTree:
         self.maxOrder=-1
         self.rootAxonEdge=None
         self.dendrites=[]
+ 
     def readSWC(self,swc):
         swclines=swc.split('\n')
         for line in swclines:
