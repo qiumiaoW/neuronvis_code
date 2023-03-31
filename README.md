@@ -59,18 +59,38 @@ When we need to reference hierarchical structures of a specific Allen region, we
     subbrlist=br.getRegionList('grv of CBX')
 
 #### Get property of regions with subregions
-After acquiring the neuron and region  information, we can calculate the neuron projectome analysis.
+After acquiring the neuron and region  information, we can calculate the neuron projectome analysis, e.g. Thalamus.
 
     br.setProperty(pro['projectregion'])
     HYProjectLength = br.getSumProperty('HY')
 
 #### Parse neuron data into a tree
-When a swc format presentation is needed, we can do:
+In other situations, neuronVis returns a raw swc format for custom analysis.
 
     import SwcLoader
     neuron = SwcLoader.NeuronTree()
-    neuron.readSWC(iondata.getNeuronByID('192106', '001.swc'))
+    neuron_tree = iondata.getNeuronTreeByID('192106', '001.swc')
 
+####APIs:
+#####IONData
+getSoma
+getSampleInfo
+getNeuronListByProjectRegion
+getNeuronListByTerminalRegion
+getNeuronListBySomaRegion
+getNeuronListBySomaBrainRegion
+getNeuronListBySampleID
+getNeuronPropertyByID
+getPropertiesDF
+getNeuronsBySampleID
+getNeuronTreeBySampleID
+getNeuronByID
+getNeuronTreeByID
+downloadfile
+getAnnotation
+getFileFromServer
+getStructureMask
+getStructureMask25
 
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)    
 ### Visualization
