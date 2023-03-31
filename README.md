@@ -41,6 +41,7 @@ Each project contains several samples, each sample is composed of several neuron
 
 #### Get swc and property form by sampleid and neuron name
 If the neuron's sample ID and name are determined, we can get it's detailed data.
+
     swc = iondata.getNeuronByID('192106', '001.swc')
     pro = iondata.getNeuronPropertyByID('192106', '001.swc')
 
