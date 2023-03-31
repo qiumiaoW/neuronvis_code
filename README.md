@@ -74,7 +74,7 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
     neuron = SwcLoader.NeuronTree()
     neuron_tree = iondata.getNeuronTreeByID('192106', '001.swc')
 
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_4.gif#pic_center)    
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_3.gif#pic_center)
 ### Visualization
 #### plot neurons and regions in OpenGL
 The neuron-vis package provides a way to visualize neurons and brain regions.
