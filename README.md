@@ -71,6 +71,19 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
     neuron = SwcLoader.NeuronTree()
     neuron_tree = iondata.getNeuronTreeByID('192106', '001.swc')
 
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)    
+### Visualization
+The neuron-vis package provides a way to visualize neurons and brain regions.
+    import neuronVis as nv
+    neuronvis = nv.neuronVis()
+    neuronvis.addRegion('CA2',[0.5,1.0,0.5])
+    neuronvis.addNeuron('./resource/033.swc')
+    neuronvis.addNeuron('./resource/192092-012.swc',[1.0,1.0,0.0])
+    neuronvis.render.setView('posterior')
+    neuronvis.addNeuronByID('192106','011.swc',[1.0,1.0,0.0])
+    nv.render.run()
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/test2.png#pic_center)
+
 # APIs
 ### IONData
     getSoma(sampleid)
@@ -132,25 +145,7 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
     ....plot neuron in the right hemisphere
     
 
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)    
-### Visualization
-The neuron-vis package provides a way to visualize neurons and brain regions.
-    import neuronVis as nv
-    neuronvis = nv.neuronVis()
-    # neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
-    neuronvis.addRegion('CA2',[0.5,1.0,0.5])
-    neuronvis.addNeuron('./resource/033.swc')
-    neuronvis.render.savepng('resource/test.png')
-    neuronvis.render.setView('posterior')
-    # neuronvis.render.setLookAt()
-    neuronvis.addNeuron('./resource/192092-012.swc',[1.0,1.0,0.0])
-    neuronvis.addNeuronByID('192106','011.swc',[1.0,1.0,0.0])
-    neuronvis.render.savepng('resource/test2.png')
 
-    neuronvis.render
-    nv.app.run()
-
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/test2.png#pic_center)
 
 ### Run the neuronVis/Flatmap.py to get flatmap
 
