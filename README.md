@@ -74,8 +74,10 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
 #### APIs
 ##### IONData
 
-    getSoma(sampleid): return somata properties of the selected sample
-    getSampleInfo(fMOSTID=None,projectID=''): return sample properties
+    getSoma(sampleid)
+    ....return somata properties of the selected sample
+    getSampleInfo(fMOSTID=None,projectID='')
+    ....return sample properties
     getNeuronListByProjectRegion(regionName): return neuron list of the selected region
     getNeuronListByTerminalRegion(regionName): return neuron list of which terminals locate in the selected region
     getNeuronListBySomaRegion(regionName,fuzzy=True): return neuron list of which somata locate in the selected region
