@@ -30,10 +30,10 @@ neuronVis is a tool for mouse neuron analyse .
     import sys
     sys.path.append(your git repository+"/neuronVis")
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_1.gif#pic_center)
+
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)
 ### Get basic information
 Each project contains several samples, each sample is composed of several neurons. Thus, the first task is how to acquire neuron information.
-
 #### Get neuron list by sampleid
     from IONData import  IONData 
     iondata = IONData()
@@ -41,13 +41,11 @@ Each project contains several samples, each sample is composed of several neuron
 
 #### Get swc and property form by sampleid and neuron name
 If the neuron's sample ID and name are determined, we can get it's detailed data.
-
     swc = iondata.getNeuronByID('192106', '001.swc')
     pro = iondata.getNeuronPropertyByID('192106', '001.swc')
 
 #### Get region list included in a region referenced to Allen
 When we need to reference hierarchical structures of a specific Allen region, we can do: 
-
     import BrainRegion as BR 
     br = BR.BrainRegion()
     br.praseJson()
@@ -60,20 +58,17 @@ When we need to reference hierarchical structures of a specific Allen region, we
 
 #### Get property of regions with subregions
 After acquiring the neuron and region  information, we can calculate the neuron projectome analysis, e.g. Thalamus.
-
     br.setProperty(pro['projectregion'])
     HYProjectLength = br.getSumProperty('HY')
 
 #### Parse neuron data into a tree
 In other situations, neuronVis returns a raw swc format for custom analysis.
-
     import SwcLoader
     neuron = SwcLoader.NeuronTree()
     neuron_tree = iondata.getNeuronTreeByID('192106', '001.swc')
 
 #### APIs
 ##### IONData
-
     getSoma(sampleid)
     ....return somata properties of the selected sample
     getSampleInfo(fMOSTID=None,projectID='')
@@ -110,6 +105,28 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
     ....return mask file (10um) of the selected brain ID
     getStructureMask25(id)
     ....return mask file (25um) of the selected brain ID
+#####SwcLoader.NeuronTree
+    readSWC(swc):
+    ....return swc format data from a opened file
+    readFile(filename='',spliter=' ')
+    ....return swc format data from a file
+    parseswc():
+    ....parse the loaded swc files into a tree structure
+    getDendrite():
+    ....return dendrites
+    getEdges():
+    ....return all edges including axons and dendrites
+    getEdge(start)
+    ....iterate all edges from start point recursively
+    getEdgeByTerminal(terminal)
+    ....return the edge whose end point is the selected terminal
+    print()&printChildren(point,level)
+    ....print point level information 
+    printEdges()
+    ....print all edges' points
+    plotMPR(filename=None)
+    ....plot neuron in the right hemisphere
+    
 
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)    
 ### Visualization
