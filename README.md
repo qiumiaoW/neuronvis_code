@@ -90,9 +90,11 @@ The neuron-vis package provides a way to visualize neurons and brain regions.
     neuronvis.render.run()
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/VPL_PO_exmaple.png#pic_center)
 
+#### Run the neuronVis/Flatmap.py to get flatmap
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/flatmap.png#pic_center)
+
 #### plot neuron somas on the flatmap
 
-    iondata = IONData.IONData() #wxf
     res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
     grid,header = nrrd.read(gridpath)
     resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
@@ -181,15 +183,6 @@ The neuron-vis package provides a way to visualize neurons and brain regions.
     plotMPR(filename=None)
     ....plot neuron in the right hemisphere
     
-
-
-
-### Run the neuronVis/Flatmap.py to get flatmap
-
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/flatmap.png#pic_center)
-
-
-```
 
 ### Laplace's equation
 All the glories of Laplace's equation for measuring cortical thickness
