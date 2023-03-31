@@ -133,6 +133,20 @@ void main()
 	color = vec4(fColor.xyz*(0.7+0.3*diffuse),1.0);
 }	
 """
+neuronFragShaderLine = """
+#version 430 core
+in vec4 position2;
+in vec3 light;
+
+in vec4 fColor;
+out vec4 color;
+void main()
+{
+		vec3 norm = normalize(cross(dFdx(position2.xyz), dFdy(position2.xyz)));
+		float diffuse = max((dot((light), (norm.xyz))), 0.0);
+	color = vec4(fColor.xyz,1.0);
+}	
+"""
 vertShader="""
 			#version 330 core
 
@@ -267,7 +281,7 @@ class GeometryGLHandle:
 			elif self.Geometry.drawModel=='normal':
 				self.program = glutils.loadShaders(vertShader1, fragShadermap)
 			elif self.Geometry.drawModel=='lines' :
-				self.program = glutils.loadShaders(neuronVertShader, neuronFragShader)
+				self.program = glutils.loadShaders(neuronVertShader, neuronFragShaderLine)
 			else:
 				self.program = glutils.loadShaders(neuronVertShader, neuronFragShader)
 
@@ -429,7 +443,7 @@ class RenderGL:
 			if not glfw.init():
 				sys.exit()
 			self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-			glfw.window_hint(glfw.SAMPLES,1)
+			glfw.window_hint(glfw.SAMPLES,16)
 			# Create a windowed mode window and its OpenGL context
 			self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
 			if not self.window:
@@ -533,7 +547,7 @@ class RenderGL:
 			if geo.Geometry.drawModel=='triangles' and geo.Geometry.type==-1:
 				glDisable(GL_DEPTH_TEST)
 			elif geo.Geometry.drawModel=='triangles' and (geo.Geometry.type==0 or geo.Geometry.type==1):
-				glDisable(GL_BLEND)
+				# glDisable(GL_BLEND)
 				glEnable(GL_DEPTH_TEST)
 
 				
@@ -561,7 +575,7 @@ class RenderGL:
 				glDrawElements(GL_TRIANGLES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 
 			glBindVertexArray(0)
-			glEnable(GL_DEPTH_TEST)
+			# glEnable(GL_DEPTH_TEST)
 
 	def setBackgroundColor(self,color):
 		self.backGroundColor = color
