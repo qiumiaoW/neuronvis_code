@@ -88,17 +88,28 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
     .... return neuron list of which somata locate in the selected Allen-defiend brain region
     getNeuronListBySampleID(sampleid)
     ....return neuron list of the selected sample
-    getNeuronPropertyByID
-    getPropertiesDF
-    getNeuronsBySampleID
-    getNeuronTreeBySampleID
-    getNeuronByID
-    getNeuronTreeByID
-    downloadfile
-    getAnnotation
-    getFileFromServer
-    getStructureMask
-    getStructureMask25
+    getNeuronPropertyByID(self,sampleid,neuronid)
+    ....return property of the selected neuron
+    getPropertiesDF(neurons,savetocsv=False)
+    .....return properties of the neurons, if savetocsv=True, also save as file "resource/test.csv"
+    getNeuronsBySampleID(sampleid)
+    ....return neuron list of the selected sample
+    getNeuronTreeBySampleID(sampleid)
+    ....return neuron trees list of the selected sample
+    getNeuronByID(sampleid,neuronid)
+    ....return the selected neuron
+    getNeuronTreeByID(sampleid,neuronid)
+    ....return the selected neuron tree
+    downloadfile(url,filename=None)
+    ....download files from the url
+    getFileFromServer(filename)
+    ....download files from the severs
+    getAnnotation()
+    ....return Allen annotation files
+    getStructureMask(id):
+    ....return mask file (10um) of the selected brain ID
+    getStructureMask25(id)
+    ....return mask file (25um) of the selected brain ID
 
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)    
 ### Visualization
