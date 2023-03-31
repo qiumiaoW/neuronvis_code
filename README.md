@@ -109,7 +109,7 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
     ....return mask file (10um) of the selected brain ID
     getStructureMask25(id)
     ....return mask file (25um) of the selected brain ID
-#####SwcLoader.NeuronTree
+##### SwcLoader.NeuronTree
     readSWC(swc):
     ....return swc format data from a opened file
     readFile(filename='',spliter=' ')
