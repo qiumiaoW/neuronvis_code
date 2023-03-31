@@ -90,24 +90,19 @@ The neuron-vis package provides a way to visualize neurons and brain regions.
     neuronvis.render.run()
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/VPL_PO_exmaple.png#pic_center)
 
-#### Run the neuronVis/Flatmap.py to get flatmap
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/flatmap.png#pic_center)
-
 #### Laplace's equation
-All the glories of Laplace's equation for measuring cortical thickness
- as initially described in:
-
+In some cases, cortex should be unfolded and flatten for clear analysis and visualization. The following parts are based on Laplace process for measuring cortical thickness, as initially described in:
 Jones SE, Buchbinder BR, Aharon I. Three-dimensional mapping of
 cortical thickness using Laplace's equation. Hum Brain Mapp. 2000
 Sep;11(1):12-32.
-
 and modified somewhat in:
-
 Lerch JP, Carroll JB, Dorr A, Spring S, Evans AC, Hayden MR, Sled JG,
 Henkelman RM. Cortical thickness measured from MRI in the YAC128 mouse
 model of Huntington's disease. Neuroimage. 2008 Jun;41(2):243-51.
-
 ![laplace 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/boundlaplace.png#pic_center)
+
+#### Run the neuronVis/Flatmap.py to get flatmap
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/flatmap.png#pic_center)
 
 #### plot neuron somas on the flatmap
 
