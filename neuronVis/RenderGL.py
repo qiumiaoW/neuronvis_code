@@ -131,6 +131,7 @@ void main()
 		vec3 norm = normalize(cross(dFdx(position2.xyz), dFdy(position2.xyz)));
 		float diffuse = max((dot((light), (norm.xyz))), 0.0);
 	color = vec4(fColor.xyz*(0.7+0.3*diffuse),1.0);
+
 }	
 """
 neuronFragShaderLine = """
@@ -408,8 +409,8 @@ class RenderGL:
 		self.view=  glutils.lookAt(eye,center,up)
 		r=size[0]/ float(size[1])
 		self.fov=45
-
-		self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),1, 150000.0)
+		# self.projection=glm.perspective(self.fov, size[0] / float(size[1]),1, 1500.0)
+		self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),10000, 30000.0)
 		# self.projection = glutils.ortho(-size[0]*r, size[0]*r, size[0],-size[0], -1500, 1500)
 		self.geometries.append(self.rootMesh)
 		self.prepos=[0,0]
@@ -636,7 +637,7 @@ class RenderGL:
 		self.arcball.resize(w,h)
 		if h>0:
 			glViewport(0, 0, w, h)
-			self.projection = glutils.perspective(self.fov, w / float(h),0.1, 150000.0)
+			self.projection = glutils.perspective(self.fov, w / float(h),10000, 30000.0)
 
 		pass
 	def define_rotate_angle(self, touch):
@@ -661,7 +662,7 @@ class RenderGL:
 			if self.fov<2:
 				self.fov=2
 
-		self.projection = glutils.perspective(self.fov, self.size[0] / float(self.size[1]),0.1, 150000.0)
+		self.projection = glutils.perspective(self.fov, self.size[0] / float(self.size[1]),10000, 30000.0)
 
 		pass
 	def on_mouse_button_callback(self,window, button, action, mods):

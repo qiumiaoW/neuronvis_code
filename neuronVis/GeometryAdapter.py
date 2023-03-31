@@ -33,23 +33,24 @@ class GeometryAdapter:
 		vts=[]
 		nors=[]
 		dir = glm.normalize(glm.vec3(pt0[0],pt0[1],pt0[2])-glm.vec3(pt1[0],pt1[1],pt1[2]))
-		xx=0
-		yy=0
-		zz=0
-		if abs(dir[2]>0.001):
-			xx = pt0[0]+10
-			yy=pt0[1]
-			zz=-(dir[0]*(xx - pt0[0]) + dir[1]*(yy - pt0[1])) / dir[2] + pt0[2]
-		elif dir[0]!=0:
-			yy=pt0[1]+10
-			zz=pt0[2]
-			xx= -(dir[1]*(yy - pt0[1]) + dir[2]*(zz - pt0[2])) / dir[0] + pt0[0]
-		else:
-			xx=pt0[0]+10
-			zz=pt0[2]
-			yy=-(dir[0]*(xx - pt0[0]) + dir[2]*(zz - pt0[2])) / dir[1] + pt0[1]
+		# xx=0
+		# yy=0
+		# zz=0
+		# if abs(dir[2]>0.001):
+		# 	xx = pt0[0]+10
+		# 	yy=pt0[1]
+		# 	zz=-(dir[0]*(xx - pt0[0]) + dir[1]*(yy - pt0[1])) / dir[2] + pt0[2]
+		# elif dir[0]!=0:
+		# 	yy=pt0[1]+10
+		# 	zz=pt0[2]
+		# 	xx= -(dir[1]*(yy - pt0[1]) + dir[2]*(zz - pt0[2])) / dir[0] + pt0[0]
+		# else:
+		# 	xx=pt0[0]+10
+		# 	zz=pt0[2]
+		# 	yy=-(dir[0]*(xx - pt0[0]) + dir[2]*(zz - pt0[2])) / dir[1] + pt0[1]
 		
-		planeDir= glm.normalize(glm.vec4(xx - pt0[0], yy - pt0[1], zz - pt0[2],0))
+		# planeDir= glm.normalize(glm.vec4(xx - pt0[0], yy - pt0[1], zz - pt0[2],0))
+		planeDir = glm.normalize(glm.vec4(glm.cross(dir,glm.normalize(glm.vec3(pt0[0],pt0[1],pt0[2]))),0.0))
 		edges=6
 		for k in range(edges):
 			mt =glm.mat4()
@@ -71,6 +72,7 @@ class GeometryAdapter:
 		self.geometry.name=filename
 		neuron = NeuronTree()
 		neuron.readFile(filename)
+		neuron.width=self.width
 		neuron.somaHide = somaHide
 		neuron.axonHide = axonHide
 		neuron.dendriteHide = dendriteHide
@@ -80,6 +82,7 @@ class GeometryAdapter:
 		self.geometry.name=sampleid+'-'+neuronid
 		iondata =IONData()
 		neuron = iondata.getNeuronTreeByID(sampleid, neuronid)
+		neuron.width=self.width
 		neuron.somaHide = somaHide
 		neuron.axonHide = axonHide
 		neuron.dendriteHide = dendriteHide
@@ -148,7 +151,7 @@ class GeometryAdapter:
 				toP=point
 				if index>0:
 					fromP=edge.data[index-1]
-					vts =self.computeCylinderVertexs(fromP.xyz, toP.xyz, dendrite.width*400000/256)
+					vts =self.computeCylinderVertexs(fromP.xyz, toP.xyz, dendrite.width*4000/256)
 					if pre_vts and len(pre_vts)==len(vts):
 						for i in range(7):
 							vts[i*2]=pre_vts[i*2+1]
