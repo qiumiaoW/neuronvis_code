@@ -31,14 +31,23 @@ neuronVis is a tool for mouse neuron analyse .
     sys.path.append(your git repository+"/neuronVis")
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_1.gif#pic_center)
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)
-### Get neuron information
+### Get basic information
 Each project contains several samples, each sample is composed of several neurons. Thus, the first task is how to acquire neuron information.
-#### We can get neuron list by sample ID
+
+#### Get neuron list by sampleid
     from IONData import  IONData 
     iondata = IONData()
     neuronlist = iondata.getNeuronListBySampleID('192106')
-#### When we need to reference hierarchical structures of a specific Allen region, we can do: 
-    br = BrainRegion()
+
+#### Get swc and property form by sampleid and neuron name
+If the neuron's sample ID and name are determined, we can get it's detailed data.
+    swc = iondata.getNeuronByID('192106', '001.swc')
+    pro = iondata.getNeuronPropertyByID('192106', '001.swc')
+
+#### Get region list included in a region referenced to Allen
+When we need to reference hierarchical structures of a specific Allen region, we can do: 
+import BrainRegion as BR 
+    br = BR.BrainRegion()
 	br.praseJson()
 	subbr= br.getRegion('ORB')
 	subbr.annotation()
@@ -47,35 +56,22 @@ Each project contains several samples, each sample is composed of several neuron
 	subbr.print()
 	subbrlist=br.getRegionList('grv of CBX')
 
-#### Get swc and property form iondata by sampleid and neuron name
-
-    from IONData import  IONData 
-    import SwcLoader
-    iondata =IONData()
-    neuronlist=iondata.getNeuronListBySampleID('192106')
-    swc = iondata.getNeuronByID('192106', '001.swc')
-    pro = iondata.getNeuronPropertyByID('192106', '001.swc')
-    print(pro)
-    
-#### Get property of regions with subregions like 'HY'
-    import BrainRegion as BR 
-    br = BR.BrainRegion()
-    br.praseJson()
+#### Get property of regions with subregions
+After acquiring the neuron and region  information, we can calculate the neuron projectome analysis.
     br.setProperty(pro['projectregion'])
     HYProjectLength = br.getSumProperty('HY')
 
 #### Parse neuron data into a tree
-
-    from IONData import  IONData 
+When a swc format presentation is needed, we can do:
     import SwcLoader
-    iondata =IONData()
     neuron = SwcLoader.NeuronTree()
     neuron.readSWC(iondata.getNeuronByID('192106', '001.swc'))
-    
-### Render region and swc and savepng
 
+
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)    
+### Visualization
+The neuron-vis package provides a way to visualize neurons and brain regions.
     import neuronVis as nv
-
     neuronvis = nv.neuronVis()
     # neuronvis.render.setBackgroundColor((0.0,0.20,0.5,1.0))
     neuronvis.addRegion('CA2',[0.5,1.0,0.5])
