@@ -26,17 +26,17 @@ neuronVis is a tool for mouse neuron analyse .
 
 * conda activate neuronVis
 
-## Before using the package, add the path of neuronVis to sys.path
+### Before using the package, add the path of neuronVis to sys.path
     import sys
     sys.path.append(your git repository+"/neuronVis")
-## Get neuron information
-### Get neuron list by sampleid
+### Get neuron information
+#### Get neuron list by sampleid
     from IONData import  IONData 
     import SwcLoader
     iondata =IONData()
     neuronlist=iondata.getNeuronListBySampleID('192106')
 
-### Get region list included in a region referenced to Allen
+#### Get region list included in a region referenced to Allen
     br = BrainRegion()
 	br.praseJson()
 	subbr= br.getRegion('ORB')
@@ -46,7 +46,7 @@ neuronVis is a tool for mouse neuron analyse .
 	subbr.print()
 	subbrlist=br.getRegionList('grv of CBX')
 
-### Get swc and property form iondata by sampleid and neuron name
+#### Get swc and property form iondata by sampleid and neuron name
 
     from IONData import  IONData 
     import SwcLoader
@@ -56,14 +56,14 @@ neuronVis is a tool for mouse neuron analyse .
     pro = iondata.getNeuronPropertyByID('192106', '001.swc')
     print(pro)
     
-### Get property of regions with subregions like 'HY'
+#### Get property of regions with subregions like 'HY'
     import BrainRegion as BR 
     br = BR.BrainRegion()
     br.praseJson()
     br.setProperty(pro['projectregion'])
     HYProjectLength = br.getSumProperty('HY')
 
-### Parse neuron data into a tree
+#### Parse neuron data into a tree
 
     from IONData import  IONData 
     import SwcLoader
