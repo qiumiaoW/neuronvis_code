@@ -26,10 +26,13 @@ neuronVis is a tool for mouse neuron analyse .
 
 * conda activate neuronVis
 
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_1.gif#pic_center)
+
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)
 ### Before using the package, add the path of neuronVis to sys.path
     import sys
     sys.path.append(your git repository+"/neuronVis")
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_1.gif#pic_center)
+
 
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)
 ### Get basic information
