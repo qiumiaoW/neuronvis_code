@@ -72,8 +72,8 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
     neuron_tree = iondata.getNeuronTreeByID('192106', '001.swc')
 
 ####APIs:
-#####IONData
 
+#####IONData
 getSoma
 getSampleInfo
 getNeuronListByProjectRegion
