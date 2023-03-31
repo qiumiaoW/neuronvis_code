@@ -48,15 +48,15 @@ If the neuron's sample ID and name are determined, we can get it's detailed data
 #### Get region list included in a region referenced to Allen
 When we need to reference hierarchical structures of a specific Allen region, we can do: 
 
-import BrainRegion as BR 
+    import BrainRegion as BR 
     br = BR.BrainRegion()
-	br.praseJson()
-	subbr= br.getRegion('ORB')
-	subbr.annotation()
-	brproperty=RegionProperty(copy.deepcopy(subbr))
-	brproperty.print()
-	subbr.print()
-	subbrlist=br.getRegionList('grv of CBX')
+    br.praseJson()
+    subbr= br.getRegion('ORB')
+    subbr.annotation()
+    brproperty=RegionProperty(copy.deepcopy(subbr))
+    brproperty.print()
+    subbr.print()
+    subbrlist=br.getRegionList('grv of CBX')
 
 #### Get property of regions with subregions
 After acquiring the neuron and region  information, we can calculate the neuron projectome analysis.
