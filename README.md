@@ -81,13 +81,14 @@ The neuron-vis package provides a way to visualize neurons and brain regions.
 
     import neuronVis as nv
     neuronvis = nv.neuronVis()
-    neuronvis.addRegion('CA2',[0.5,1.0,0.5])
-    neuronvis.addNeuron('./resource/033.swc')
-    neuronvis.addNeuron('./resource/192092-012.swc',[1.0,1.0,0.0])
-    neuronvis.render.setView('posterior')
-    neuronvis.addNeuronByID('192106','011.swc',[1.0,1.0,0.0])
-    nv.render.run()
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/test2.png#pic_center)
+    neuronvis.render.setBackgroundColor((1.0,1.0,1.0,1.0))
+    neuronvis.clear(root=False)
+    neuronvis.addRegion('VPL',[0.859,0.267,0.216])
+    neuronvis.addRegion('PO',[0.059,0.616,0.345])
+    neuronvis.addNeuronByID('210661','154.swc',[0.859,0.267,0.216],dendriteHide=True,isLine=False)
+    neuronvis.addNeuronByID('210662','067.swc',[0.059,0.616,0.345],dendriteHide=True,isLine=False)
+    neuronvis.render.run()
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/VPL_PO_exmaple.png#pic_center)
 
 #### plot neuron somas on the flatmap
 
