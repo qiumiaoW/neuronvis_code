@@ -30,9 +30,8 @@ neuronVis is a tool for mouse neuron analyse .
     import sys
     sys.path.append(your git repository+"/neuronVis")
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_1.gif#pic_center)
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_3.png#pic_center)
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)
 ### Get neuron information
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_3.png#pic_center)
 #### Get neuron list by sampleid
     from IONData import  IONData 
     import SwcLoader
