@@ -93,6 +93,22 @@ The neuron-vis package provides a way to visualize neurons and brain regions.
 #### Run the neuronVis/Flatmap.py to get flatmap
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/flatmap.png#pic_center)
 
+#### Laplace's equation
+All the glories of Laplace's equation for measuring cortical thickness
+ as initially described in:
+
+Jones SE, Buchbinder BR, Aharon I. Three-dimensional mapping of
+cortical thickness using Laplace's equation. Hum Brain Mapp. 2000
+Sep;11(1):12-32.
+
+and modified somewhat in:
+
+Lerch JP, Carroll JB, Dorr A, Spring S, Evans AC, Hayden MR, Sled JG,
+Henkelman RM. Cortical thickness measured from MRI in the YAC128 mouse
+model of Huntington's disease. Neuroimage. 2008 Jun;41(2):243-51.
+
+![laplace 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/boundlaplace.png#pic_center)
+
 #### plot neuron somas on the flatmap
 
     res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
@@ -184,70 +200,20 @@ The neuron-vis package provides a way to visualize neurons and brain regions.
     ....plot neuron in the right hemisphere
     
 
-### Laplace's equation
-All the glories of Laplace's equation for measuring cortical thickness
- as initially described in:
 
-Jones SE, Buchbinder BR, Aharon I. Three-dimensional mapping of
-cortical thickness using Laplace's equation. Hum Brain Mapp. 2000
-Sep;11(1):12-32.
-
-and modified somewhat in:
-
-Lerch JP, Carroll JB, Dorr A, Spring S, Evans AC, Hayden MR, Sled JG,
-Henkelman RM. Cortical thickness measured from MRI in the YAC128 mouse
-model of Huntington's disease. Neuroimage. 2008 Jun;41(2):243-51.
-
-![laplace 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/boundlaplace.png#pic_center)
-
-### Cluster with some neuron figure/paper1figure5.py
+### Analysis
+#### Cluster with some neuron figure/paper1figure5.py
 Apply clustermap API of package seaborn to cluster data hierarchically.
 
-```
-    seaborn.clustermap(data, *, pivot_kws=None, method='average', metric='euclidean', z_score=None, standard_scale=None, figsize=(10, 10), cbar_kws=None, row_cluster=True, col_cluster=True, row_linkage=None, col_linkage=None, row_colors=None, col_colors=None, mask=None, dendrogram_ratio=0.2, colors_ratio=0.03, cbar_pos=(0.02, 0.8, 0.05, 0.18), tree_kws=None, **kwargs)
+    seaborn.clustermap(data, *, pivot_kws=None, method='average', metric='euclidean', z_score=None, standard_scale=None, figsize=(10, 10), cbar_kws=None, 
+    row_cluster=True,col_cluster=True, row_linkage=None, col_linkage=None, row_colors=None, col_colors=None, mask=None, dendrogram_ratio=0.2, 
+    colors_ratio=0.03, cbar_pos=(0.02, 0.8, 0.05, 0.18), tree_kws=None, **kwargs)
     Parameters
         data: Rectangular data for clustering.
         method: Linkage method to use for calculating clusters.
         metric: Distance metric to use for the data.
         {row,col}_cluster: If True, cluster the {rows, columns}.
-```
-
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/cluster.png#pic_center)
-
-### Save to svg
-    import sys,copy,os
-    sys.path.append(os.getcwd()+"/neuronVis")
-    import json
-    import matplotlib.pyplot as plt
-    import numpy as np
-    import IONData 
-    import SwcLoader
-    iondata =IONData.IONData()
-    swc = iondata.getNeuronByID('192106', '033.swc')
-
-    neuron = SwcLoader.NeuronTree()
-    neuron.readSWC(swc)
-    plt.figure(figsize=(12, 12))
-    axes0 = plt.subplot(111)
-    plt.axis('off')
-    axes0.set_xlim(0, 10000)
-    axes0.set_ylim(0, 10000)
-    # plt.Circle((neuron.root.z, neuron.root.y), 300)
-    for edge in neuron.edges:
-        x=[]
-        y=[]
-        for p in edge:
-            x.append(10000-p.z)
-            y.append(10000-p.y)
-        plt.plot(x, y,color='#FFDD44')
-    # plt.figure(facecolor='gainsboro')
-    plt.plot(10000-neuron.root.z,10000- neuron.root.y,'ob')
-
-
-    plt.savefig(fname="./resource/neuron.svg",format="svg")
-    plt.show()
-
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/neuron.svg#pic_center)
 
 Authors
 =======
