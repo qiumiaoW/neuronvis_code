@@ -213,7 +213,24 @@ Apply clustermap API of package seaborn to cluster data hierarchically.
     ....print all edges' points
     plotMPR(filename=None)
     ....plot neuron in the right hemisphere
-    
+### Visual
+    addNeuronByList(neurons,color=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True)
+    ....add neurons into plot queue. When isLine=False, lines are depicted in cylindar mode.
+    addNeuronByID(sampleid,neuronid,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,
+    mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True)
+    ....add a neuron into plot queue
+    addNeuron(name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,
+    mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True)
+    ....add a neuron from file into plot queue
+    addNeuronTree(neuronTree,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,
+    mirrorToRight=False,depthIntensity=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True)
+    ....add a neuron tree into plot queue
+    addRegion(name=None,color=[1.0,1.0,1.0],regionFileName=None)
+    ....add a brain region into plot queue
+    clear(root=False,neurons=True,regions=True)
+    ....clear OpenGL drawing cache. When root=True, the brain model is also be removed
+    Region()
+    ....parse internal Allen annotation file
 
 
 Authors
