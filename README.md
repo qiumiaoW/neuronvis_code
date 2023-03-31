@@ -74,24 +74,24 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
 #### APIs
 ##### IONData
 
-getSoma
-getSampleInfo
-getNeuronListByProjectRegion
-getNeuronListByTerminalRegion
-getNeuronListBySomaRegion
-getNeuronListBySomaBrainRegion
-getNeuronListBySampleID
-getNeuronPropertyByID
-getPropertiesDF
-getNeuronsBySampleID
-getNeuronTreeBySampleID
-getNeuronByID
-getNeuronTreeByID
-downloadfile
-getAnnotation
-getFileFromServer
-getStructureMask
-getStructureMask25
+    getSoma
+    getSampleInfo
+    getNeuronListByProjectRegion
+    getNeuronListByTerminalRegion
+    getNeuronListBySomaRegion
+    getNeuronListBySomaBrainRegion
+    getNeuronListBySampleID
+    getNeuronPropertyByID
+    getPropertiesDF
+    getNeuronsBySampleID
+    getNeuronTreeBySampleID
+    getNeuronByID
+    getNeuronTreeByID
+    downloadfile
+    getAnnotation
+    getFileFromServer
+    getStructureMask
+    getStructureMask25
 
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)    
 ### Visualization
