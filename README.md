@@ -78,11 +78,16 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
     ....return somata properties of the selected sample
     getSampleInfo(fMOSTID=None,projectID='')
     ....return sample properties
-    getNeuronListByProjectRegion(regionName): return neuron list of the selected region
-    getNeuronListByTerminalRegion(regionName): return neuron list of which terminals locate in the selected region
-    getNeuronListBySomaRegion(regionName,fuzzy=True): return neuron list of which somata locate in the selected region
-    getNeuronListBySomaBrainRegion
-    getNeuronListBySampleID
+    getNeuronListByProjectRegion(regionName):
+    ....return neuron list of the selected region
+    getNeuronListByTerminalRegion(regionName)
+    ....return neuron list of which terminals locate in the selected region
+    getNeuronListBySomaRegion(regionName,fuzzy=True)
+    .... return neuron list of which somata locate in the selected region
+    getNeuronListBySomaBrainRegion(regionName)
+    .... return neuron list of which somata locate in the selected Allen-defiend brain region
+    getNeuronListBySampleID(sampleid)
+    ....return neuron list of the selected sample
     getNeuronPropertyByID
     getPropertiesDF
     getNeuronsBySampleID
