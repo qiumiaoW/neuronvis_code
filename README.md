@@ -32,13 +32,12 @@ neuronVis is a tool for mouse neuron analyse .
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_1.gif#pic_center)
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)
 ### Get neuron information
-#### Get neuron list by sampleid
+Each project contains several samples, each sample is composed of several neurons. Thus, the first task is how to acquire neuron information.
+#### We can get neuron list by sample ID
     from IONData import  IONData 
-    import SwcLoader
-    iondata =IONData()
-    neuronlist=iondata.getNeuronListBySampleID('192106')
-
-#### Get region list included in a region referenced to Allen
+    iondata = IONData()
+    neuronlist = iondata.getNeuronListBySampleID('192106')
+#### When we need to reference hierarchical structures of a specific Allen region, we can do: 
     br = BrainRegion()
 	br.praseJson()
 	subbr= br.getRegion('ORB')
