@@ -73,6 +73,7 @@ In other situations, neuronVis returns a raw swc format for custom analysis.
 
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_2.gif#pic_center)    
 ### Visualization
+#### plot neurons and regions in OpenGL
 The neuron-vis package provides a way to visualize neurons and brain regions.
     import neuronVis as nv
     neuronvis = nv.neuronVis()
@@ -83,6 +84,35 @@ The neuron-vis package provides a way to visualize neurons and brain regions.
     neuronvis.addNeuronByID('192106','011.swc',[1.0,1.0,0.0])
     nv.render.run()
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/test2.png#pic_center)
+
+#### plot neuron somas on the flatmap
+iondata = IONData.IONData() #wxf
+res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
+grid,header = nrrd.read(gridpath)
+resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
+relaxation,relaxationheader = nrrd.read(RelaxationPath)
+resdv0, dv0Path = iondata.getFileFromServer('dv0.nrrd')
+dv0, dv0header = nrrd.read(dv0Path)
+resdv1, dv1Path = iondata.getFileFromServer('dv1.nrrd')
+dv1, dv1header = nrrd.read(dv1Path)
+resdv2, dv2Path = iondata.getFileFromServer('dv2.nrrd')
+dv2, dv2header = nrrd.read(dv2Path)
+dv0 = dv0.astype(np.float32) / 1000 - 1
+dv1 = dv1.astype(np.float32) / 1000 - 1
+dv2 = dv2.astype(np.float32) / 1000 - 1
+position=BL.ComputeStreamlines(grid,dv0,dv1,dv2,position)
+flatenPara = Flatmap.createSurfaceGraph()
+flattened_position=[]
+for p in position:
+    flattened_position.append(Flatmap.map2Flatmap(flatenPara,np.array(p[1])*2,True))
+flatmapedge=cv.imread('flatmapedge2.tif',1)
+flatmap=cv.imread('flatmap.tif',2)
+color = np.array([np.random.rand() for i in range(300)]).reshape(100,3)*255
+for p in flattened_position:
+    cv.circle(flatmapedge, (int(p[0])*2, int(p[1])*2),15, color[flatmap[int(p[1])][int(p[0])]], -1)
+plt.imshow(flatmapedge)
+plt.show()
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/Somas_on_FlattenMap.png#pic_center)
 
 # APIs
 ### IONData
@@ -151,38 +181,7 @@ The neuron-vis package provides a way to visualize neurons and brain regions.
 
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/flatmap.png#pic_center)
 
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/flatneuron.png#pic_center)
 
-### Draw neuron somas on the flatmap
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/Somas_on_FlattenMap.png#pic_center)
-```
-#position is the array of soma positions in 3D space
-iondata = IONData.IONData() #wxf
-res,gridpath = iondata.getFileFromServer("boundlaplace20.nrrd")
-grid,header = nrrd.read(gridpath)
-resRelaxation,RelaxationPath=iondata.getFileFromServer('boundlaplaceout20.nrrd')
-relaxation,relaxationheader = nrrd.read(RelaxationPath)
-resdv0, dv0Path = iondata.getFileFromServer('dv0.nrrd')
-dv0, dv0header = nrrd.read(dv0Path)
-resdv1, dv1Path = iondata.getFileFromServer('dv1.nrrd')
-dv1, dv1header = nrrd.read(dv1Path)
-resdv2, dv2Path = iondata.getFileFromServer('dv2.nrrd')
-dv2, dv2header = nrrd.read(dv2Path)
-dv0 = dv0.astype(np.float32) / 1000 - 1
-dv1 = dv1.astype(np.float32) / 1000 - 1
-dv2 = dv2.astype(np.float32) / 1000 - 1
-position=BL.ComputeStreamlines(grid,dv0,dv1,dv2,position)
-flatenPara = Flatmap.createSurfaceGraph()
-flattened_position=[]
-for p in position:
-    flattened_position.append(Flatmap.map2Flatmap(flatenPara,np.array(p[1])*2,True))
-flatmapedge=cv.imread('flatmapedge2.tif',1)
-flatmap=cv.imread('flatmap.tif',2)
-color = np.array([np.random.rand() for i in range(300)]).reshape(100,3)*255
-for p in flattened_position:
-    cv.circle(flatmapedge, (int(p[0])*2, int(p[1])*2),15, color[flatmap[int(p[1])][int(p[0])]], -1)
-plt.imshow(flatmapedge)
-plt.show()
 ```
 
 ### Laplace's equation
