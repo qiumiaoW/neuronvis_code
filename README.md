@@ -138,6 +138,21 @@ model of Huntington's disease. Neuroimage. 2008 Jun;41(2):243-51.
     plt.show()
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/Somas_on_FlattenMap.png#pic_center)
 
+### Analysis
+#### Cluster with some neuron figure/paper1figure5.py
+Apply clustermap API of package seaborn to cluster data hierarchically.
+
+    seaborn.clustermap(data, *, pivot_kws=None, method='average', metric='euclidean', z_score=None, standard_scale=None, figsize=(10, 10), cbar_kws=None, 
+    row_cluster=True,col_cluster=True, row_linkage=None, col_linkage=None, row_colors=None, col_colors=None, mask=None, dendrogram_ratio=0.2, 
+    colors_ratio=0.03, cbar_pos=(0.02, 0.8, 0.05, 0.18), tree_kws=None, **kwargs)
+    Parameters
+        data: Rectangular data for clustering.
+        method: Linkage method to use for calculating clusters.
+        metric: Distance metric to use for the data.
+        {row,col}_cluster: If True, cluster the {rows, columns}.
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/cluster.png#pic_center)
+
+
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_4.gif#pic_center)
 # APIs
 ### IONData
@@ -200,20 +215,6 @@ model of Huntington's disease. Neuroimage. 2008 Jun;41(2):243-51.
     ....plot neuron in the right hemisphere
     
 
-
-### Analysis
-#### Cluster with some neuron figure/paper1figure5.py
-Apply clustermap API of package seaborn to cluster data hierarchically.
-
-    seaborn.clustermap(data, *, pivot_kws=None, method='average', metric='euclidean', z_score=None, standard_scale=None, figsize=(10, 10), cbar_kws=None, 
-    row_cluster=True,col_cluster=True, row_linkage=None, col_linkage=None, row_colors=None, col_colors=None, mask=None, dendrogram_ratio=0.2, 
-    colors_ratio=0.03, cbar_pos=(0.02, 0.8, 0.05, 0.18), tree_kws=None, **kwargs)
-    Parameters
-        data: Rectangular data for clustering.
-        method: Linkage method to use for calculating clusters.
-        metric: Distance metric to use for the data.
-        {row,col}_cluster: If True, cluster the {rows, columns}.
-![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/cluster.png#pic_center)
 
 Authors
 =======
