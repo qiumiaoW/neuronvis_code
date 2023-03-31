@@ -41,11 +41,13 @@ Each project contains several samples, each sample is composed of several neuron
 
 #### Get swc and property form by sampleid and neuron name
 If the neuron's sample ID and name are determined, we can get it's detailed data.
+
     swc = iondata.getNeuronByID('192106', '001.swc')
     pro = iondata.getNeuronPropertyByID('192106', '001.swc')
 
 #### Get region list included in a region referenced to Allen
 When we need to reference hierarchical structures of a specific Allen region, we can do: 
+
     import BrainRegion as BR 
     br = BR.BrainRegion()
     br.praseJson()
@@ -58,11 +60,13 @@ When we need to reference hierarchical structures of a specific Allen region, we
 
 #### Get property of regions with subregions
 After acquiring the neuron and region  information, we can calculate the neuron projectome analysis, e.g. Thalamus.
+
     br.setProperty(pro['projectregion'])
     HYProjectLength = br.getSumProperty('HY')
 
 #### Parse neuron data into a tree
 In other situations, neuronVis returns a raw swc format for custom analysis.
+
     import SwcLoader
     neuron = SwcLoader.NeuronTree()
     neuron_tree = iondata.getNeuronTreeByID('192106', '001.swc')
