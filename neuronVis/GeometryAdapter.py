@@ -253,11 +253,13 @@ class GeometryAdapter:
 			edgestart=0
 			if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0 and edge.data[0].type!=12 and edge.data[0].type!=10 and edge.data[0].type!=11:
 				continue
-			for index in range(len(edge.data)):
-				point = edge.data[index]
+			index=0
+			points = edge.data[::10]
+			points.append(edge.data[len(edge.data)-1])
+			for point in points:
 				prepoint = point
 				if index>0:
-					prepoint=edge.data[index-1]
+					prepoint=points[(index-1)]
 				normal = [prepoint.x-point.x,prepoint.y-point.y,prepoint.z-point.z]
 				if normal[0]==0 and normal[1]==0 and normal[2]==0:
 					normal=[0,0,1]
@@ -276,6 +278,9 @@ class GeometryAdapter:
 					axon.addIndex(start)
 				start=start+1
 				edgestart=edgestart+1
+				index+=1
+
+
 			# if len(point.children)>0:
 			# 	for child in point.children:
 			# 		xyz = child.xyz.copy()

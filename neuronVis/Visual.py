@@ -147,10 +147,10 @@ if __name__=="__main__":
 	# tree= nt.NeuronTree()
 	# tree.readFile('../resource/210255-013.swc')
 	# neuronvis.addNeuronByID('210255','013.swc',color=[1,0,0],somaHide=False,axonHide=False,dendriteHide=False,isLine=True)
-	neuronvis.addNeuronByList(neurons[0:3],color=[1,0,1],mirrorToRight=True,somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
+	neuronvis.addNeuronByList(neurons[2:3],color=[1,0,1],mirrorToRight=True,somaHide=False,axonHide=False,dendriteHide=False,isLine=True)
 
 	# neuronvis.render.savepng('../resource/testwxf.png')
-	neuronvis.render.setLineWidth(1.0)
+	neuronvis.render.setLineWidth(2.0)
 	# neuronvis.clear(root=True,neurons=False)
 	neuronvis.render.run()
 	# neuronvis.render.closeWindow()
