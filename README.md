@@ -26,10 +26,10 @@ neuronVis is a tool for mouse neuron analyse .
 
 * conda activate neuronVis
 
-### Add the path of neuronVis to sys.path
+## Before using the package, add the path of neuronVis to sys.path
     import sys
     sys.path.append(your git repository+"/neuronVis")
-
+## Get neuron information
 ### Get neuron list by sampleid
     from IONData import  IONData 
     import SwcLoader
