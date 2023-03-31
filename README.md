@@ -120,6 +120,7 @@ The neuron-vis package provides a way to visualize neurons and brain regions.
     plt.show()
 ![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/master/resource/Somas_on_FlattenMap.png#pic_center)
 
+![test2 截图](https://gitee.com/bigduduwxf/neuron-vis/raw/CX_readme/resource/seg_4.gif#pic_center)
 # APIs
 ### IONData
     getSoma(sampleid)
