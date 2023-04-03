@@ -36,24 +36,23 @@ import plotly.express as pex
 
 pa_0 = PA.ProjectionAna()
 pa0 = copy.deepcopy(pa_0)
-pa1 = copy.deepcopy(pa_0)
-pa2 = copy.deepcopy(pa_0)
+# pa1 = copy.deepcopy(pa_0)
+# pa2 = copy.deepcopy(pa_0)
 
-regionNameColor_s0 = pa0.setSourceRegion('SS',color=[(1, 0.5, 1)])
-regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[(0.5,1.0,0.5)])
-regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[(0.5,0.5,1.0)])
+regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0.5, 1])
+# regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[(0.5,1.0,0.5)])
+# regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[(0.5,0.5,1.0)])
 
 # In[0]
 neuronList0 = pa0.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
-neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
-neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
+# neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
+# neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 
 # In[0-1]
-cutTree = 50
 pa = copy.deepcopy(pa0)
 regionNameColor = regionNameColor_s0
 neuronList = neuronList0
-dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230214/'
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230327/increaseWeight/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[3] get arbor length data frame of all neurons
@@ -76,13 +75,53 @@ for i in sub_[:int(len(sub_)/2)]:
     sub.append(i[:-5])
 
 # In[5]
+cutTree = 60
 dfT = nndf.T
+lengthSSipsi = dfT.pop('SS-ipsi')
+increaseWeight = 3
+raw1 = dfT['MY-sen-ipsi']
+dfT['MY-sen-ipsi'] = dfT['MY-sen-ipsi']+increaseWeight
+dfT['MY-sen-ipsi'][dfT['MY-sen-ipsi']==increaseWeight] = 0
+raw2 = dfT['MY-sat-ipsi']
+dfT['MY-sat-ipsi'] = dfT['MY-sat-ipsi']+increaseWeight
+dfT['MY-sat-ipsi'][dfT['MY-sat-ipsi']==increaseWeight] = 0
+raw3 = dfT['MY-mot-ipsi']
+dfT['MY-mot-ipsi'] = dfT['MY-mot-ipsi']+increaseWeight
+dfT['MY-mot-ipsi'][dfT['MY-mot-ipsi']==increaseWeight] = 0
+raw4 = dfT['MY-sen-contra']
+dfT['MY-sen-contra'] = dfT['MY-sen-contra']+increaseWeight
+dfT['MY-sen-contra'][dfT['MY-sen-contra']==increaseWeight] = 0
+raw5 = dfT['MY-sat-contra']
+dfT['MY-sat-contra'] = dfT['MY-sat-contra']+increaseWeight
+dfT['MY-sat-contra'][dfT['MY-sat-contra']==increaseWeight] = 0
+raw6 = dfT['MY-mot-contra']
+dfT['MY-mot-contra'] = dfT['MY-mot-contra']+increaseWeight
+dfT['MY-mot-contra'][dfT['MY-mot-contra']==increaseWeight] = 0
+raw7 = dfT['P-sen-ipsi']
+dfT['P-sen-ipsi'] = dfT['P-sen-ipsi']+increaseWeight
+dfT['P-sen-ipsi'][dfT['P-sen-ipsi']==increaseWeight] = 0
+raw8 = dfT['P-sat-ipsi']
+dfT['P-sat-ipsi'] = dfT['P-sat-ipsi']+increaseWeight
+dfT['P-sat-ipsi'][dfT['P-sat-ipsi']==increaseWeight] = 0
+raw9 = dfT['P-mot-ipsi']
+dfT['P-mot-ipsi'] = dfT['P-mot-ipsi']+increaseWeight
+dfT['P-mot-ipsi'][dfT['P-mot-ipsi']==increaseWeight] = 0
+raw10 = dfT['P-sen-contra']
+dfT['P-sen-contra'] = dfT['P-sen-contra']+increaseWeight
+dfT['P-sen-contra'][dfT['P-sen-contra']==increaseWeight] = 0
+raw11 = dfT['P-sat-contra']
+dfT['P-sat-contra'] = dfT['P-sat-contra']+increaseWeight
+dfT['P-sat-contra'][dfT['P-sat-contra']==increaseWeight] = 0
+raw12 = dfT['P-mot-contra']
+dfT['P-mot-contra'] = dfT['P-mot-contra']+increaseWeight
+dfT['P-mot-contra'][dfT['P-mot-contra']==increaseWeight] = 0
+dfT = dfT.reset_index(drop = True)
 Z = hierarchy.linkage(dfT,  method='ward',
                       metric='euclidean', optimal_ordering=False)
 fig = plt.figure(figsize=(3.5, 1.5), dpi=300)
 ax = fig.add_subplot(1, 1, 1) 
 ax.set_ylabel("Distance") 
-color_list = ['r','g','b','c','m','y','gray']
+color_list = ['r','g','b','c','m','y','chocolate','gold','lawngreen','dodgerblue','blueviolet','hotpink','gray']
 hierarchy.set_link_color_palette(color_list)
 dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
                           above_threshold_color='k')
@@ -155,7 +194,7 @@ c_parent = parent_.map(lut1)
 lut2 = dict(zip(sorted(cluster_.unique()),color_list))
 c_cluster = cluster_.map(lut2)
 # colors = pd.concat([c_parent, c_cluster],axis=1,ignore_index=False)
-g = sns.clustermap(nndf, fmt="d", metric='euclidean', method='ward', cmap='plasma',
+g = sns.clustermap(dfT.T, fmt="d", metric='euclidean', method='ward', cmap='plasma',
                    xticklabels=False, yticklabels=True, row_cluster=False, 
                    col_colors=c_cluster, row_colors=c_parent)
 
@@ -177,20 +216,24 @@ fig.savefig(dirName+regionNameColor[0]+'clusterHeatmap_clusterLegend.pdf',format
     
 # In[6] show neuron
 clusterSorted = cluster_.sort_values()
+clusterSortedDf=pd.DataFrame(clusterSorted)
+clusterSortedDf.reset_index(inplace=True)
 neuronvis = nv.neuronVis((800,600))
 colorIndex = 0
 jj = 0
 cellNum = []
-for tag in tqdm(clusterTag):
+for tag in clusterTag:
+    print('cluster:',tag)
     clusterNeuronList =[]
-    for ii in tqdm(range(jj,len(clusterSorted))):
-        print(ii)
-        if clusterSorted[ii] == tag:
-            sampleid, name = clusterSorted.index[ii].split('-')
-            temp = {}
-            temp['sampleid'] = sampleid
-            temp['name'] = name
-            clusterNeuronList.append(temp)
+    for ii in range(jj,len(clusterSorted)):
+        # print(ii)
+        if clusterSortedDf['Cluster'][ii] == tag:
+            print(ii)
+            # sampleid, name = clusterSorted.index[ii].split('-')
+            # temp = {}
+            # temp['sampleid'] = sampleid
+            # temp['name'] = name
+            clusterNeuronList.append(neuronList[clusterSortedDf['index'][ii]])
             jj = ii
             if ii == len(clusterSorted)-1:
                 with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').\
@@ -203,14 +246,14 @@ for tag in tqdm(clusterTag):
                 neuronvis.render.setLineWidth(1)
                 neuronvis.render.setBackgroundColor([1,1,1])
                 neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_dorsal.png').\
-                                         format(tag,len(clusterNeuronList)))
+                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_dorsal_{}.png').\
+                                          format(tag,len(clusterNeuronList),color_list[colorIndex]))
                 neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
-                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_right.png').\
-                                         format(tag,len(clusterNeuronList)))
+                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_right_{}.png').\
+                                          format(tag,len(clusterNeuronList),color_list[colorIndex]))
                 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_posterior.png').\
-                                         format(tag,len(clusterNeuronList)))
+                neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_posterior_{}.png').\
+                                          format(tag,len(clusterNeuronList),color_list[colorIndex]))
                 neuronvis.clear() 
                 cellNum.append(len(clusterNeuronList))
         else:
@@ -224,14 +267,14 @@ for tag in tqdm(clusterTag):
             neuronvis.render.setLineWidth(1)
             neuronvis.render.setBackgroundColor([1,1,1])
             neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_dorsal.png').\
-                                     format(tag,len(clusterNeuronList)))
+            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_dorsal_{}.png').\
+                                      format(tag,len(clusterNeuronList),color_list[colorIndex]))
             neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
-            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_right.png').\
-                                     format(tag,len(clusterNeuronList)))
+            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_right_{}.png').\
+                                      format(tag,len(clusterNeuronList),color_list[colorIndex]))
             neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_posterior.png').\
-                                     format(tag,len(clusterNeuronList)))
+            neuronvis.render.savepng((dirName+regionNameColor[0]+'_cluster_{:0>3d}_{:0>3d}cells_posterior_{}.png').\
+                                      format(tag,len(clusterNeuronList),color_list[colorIndex]))
             neuronvis.clear() 
             cellNum.append(len(clusterNeuronList))
             jj += 1
@@ -255,8 +298,14 @@ for tag in clusterTag:
     dfMean.columns = [name_[2:]]
     dfAllMean1[name_[2:]] = dfMean[name_[2:]]
 dfAllMean1['Parent'] = pa.parentbrIpsi + pa.parentbrContra
-dfAllMean = dfAllMean1.iloc[::-1]
+dfAllMean1_ipsi = dfAllMean1.iloc[:len(pa.parentbrIpsi),:]
+dfAllMean1_cotra = dfAllMean1.iloc[len(pa.parentbrIpsi):,:]
+dfAllMean = pd.concat([dfAllMean1_cotra,dfAllMean1_ipsi],axis=0)
+# dfAllMean = dfAllMean1.iloc[::-1]
+dfAllMean = dfAllMean.drop('SS-ipsi',axis=0)
 parent_ = dfAllMean.pop('Parent')
+# dfAllMean1 = dfAllMean1.drop('SS-ipsi',axis=0)
+# parent1_ = dfAllMean1.pop('Parent')
 
 # In[7-1]
 fig = plt.figure(figsize=[6,8])
@@ -269,13 +318,16 @@ plt.xticks(ticks=range(dfAllMean.shape[1]),labels=dfAllMean.columns,rotation=30)
 plt.yticks(ticks=range(dfAllMean.shape[0]),labels=dfAllMean.index)
 plt.xlim([0-0.5,dfAllMean.shape[1]-0.5])
 plt.ylim([0-1,dfAllMean.shape[0]])
-ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2-0.5,dfAllMean.shape[0]/2-0.5],'--')
+# ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2-0.5,dfAllMean.shape[0]/2-0.5],'--')
+ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2,dfAllMean.shape[0]/2],'--')
 
 # In[7-2] br shade
 layerName = []
-for ln in pa.parentbrUnique[::-1]:
+# for ln in pa.parentbrUnique[::-1]:
+for ln in pa.parentbrUnique:
     layerName.append(ln+'-contra')
-for ln in pa.parentbrUnique[::-1]:
+# for ln in pa.parentbrUnique[::-1]:
+for ln in pa.parentbrUnique:
     layerName.append(ln+'-ipsi')
 # layerName_ = pa.parentbrIpsi + pa.parentbrContra
 layerName_ = list(parent_)
@@ -312,16 +364,20 @@ for ln in layerName[len(pa.parentbrUnique):]:
 
 ax.legend(*scatter_.legend_elements("sizes",4), loc="upper right", title="Terminal number") #!!!!!!!!!!
 plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.pdf',format='pdf')
-plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
+# plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
 
 # In[9] alluvial diagram
 dfAllMean_arr = dfAllMean.values
-dfAllMean_1col = dfAllMean_arr.flatten()
+dfAllMean_1col = dfAllMean_arr.flatten('F')
 data = pd.DataFrame()
-data['Cluster'] = ['Cluster 00', 'Cluster 01', 'Cluster 02', 'Cluster 03', 'Cluster 04']*dfAllMean.shape[0]
+# data['Cluster'] = ['Cluster 00', 'Cluster 01', 'Cluster 02', 'Cluster 03', 'Cluster 04']*dfAllMean.shape[0]
+c_ = []
+for c in clusterTag:
+    c_.extend(['Cluster {:0>2d}'.format(c)]*dfAllMean.shape[0])
+data['Cluster'] = c_
 data['Brain region'] = list(parent_)*dfAllMean.shape[1]
 data['Value'] = dfAllMean_1col
-data[data['Value']<5] = 0
+data[data['Value']<1] = 0
 data = data.loc[~(data==0).all(axis=1)]
 data = data.sort_values(by='Brain region',ascending=True,axis = 0)
 data = data.sort_values(by='Cluster',ascending=True,axis = 0)
@@ -369,3 +425,66 @@ for tag in clusterTag[:]:
         
     fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.pdf').format(tag,len(somaDepth_)),format='pdf')
     fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.png').format(tag,len(somaDepth_)))
+
+# In[9] local projection analysis
+# cellNum = [405, 269, 813, 264, 454]
+# clusterTag = [0, 1, 2, 3, 4]
+propMean = [];      propSem = []
+for tag in clusterTag[:]:
+    with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').format(tag,cellNum[tag]), 'r') as result_file:
+        neuronList_ = json.load(result_file)   
+        print(len(neuronList_))
+    prop = []
+    for neuron in tqdm(neuronList_):
+        pa.setProperty(neuron, prop_='project')
+        ipsi, contra = pa.getPropertyBiRegion(regionName='SS')
+        prop.append(ipsi)
+    propMean.append(np.mean(prop))
+    propSem.append(np.std(prop)/(len(prop)**0.5))
+
+# In[9-1]
+fig1 = plt.figure(figsize=(3.5, 2.5), dpi=300)
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.7
+xtick=np.asarray(range(len(clusterTag)))
+ax1.bar(x=xtick,height=np.asanyarray(propMean)/1000,width=bar_width,label=regionNameColor[0],color=regionNameColor[1])
+ax1.errorbar(xtick,np.asanyarray(propMean)/1000,yerr=np.asanyarray(propSem)/1000,fmt='+',
+             ecolor=regionNameColor[1],color=regionNameColor[1],elinewidth=2,capsize=8)
+c_ = []
+for c in clusterTag:
+    c_.extend(['Cluster {:0>2d}'.format(c)])
+plt.xticks(xtick, c_,rotation=30)
+plt.ylabel('Projection length (mm)')
+plt.savefig(dirName+'barGraph_projection_length_in_SSipsi.pdf',format='pdf')
+
+# In[10] soma position analysis
+# cellNum = [259, 87, 453, 405, 219, 782]
+# clusterTag = [0, 1, 2, 3, 4, 5]
+Num_SSp = [];      Num_SSs = []
+for tag in clusterTag[:]:
+    with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').format(tag,cellNum[tag]), 'r') as result_file:
+        neuronList_ = json.load(result_file)   
+        print(len(neuronList_))
+    SSp = 0;    SSs = 0
+    for neuron in tqdm(neuronList_):
+        if 'SSs' in neuron['region']:
+            SSs += 1
+        else:
+            SSp += 1
+    Num_SSp.append(SSp)
+    Num_SSs.append(SSs)
+        
+# In[10-1]
+fig1 = plt.figure(figsize=(3.5, 2.5), dpi=300)
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.7
+xtick=np.asarray(range(len(clusterTag)))
+ax1.bar(x=xtick,height=np.asanyarray(Num_SSp),width=bar_width,label='SSp',color='r')
+ax1.bar(x=xtick,height=np.asanyarray(Num_SSs),width=bar_width,label='SSs',color='b',bottom=np.asanyarray(Num_SSp))
+c_ = []
+for c in clusterTag:
+    c_.extend(['Cluster {:0>2d}'.format(c)])
+plt.xticks(xtick, c_,rotation=30)
+plt.ylabel('Number of neurons')
+plt.legend()
+plt.savefig(dirName+'barGraph_Num_SSp_SSs.pdf',format='pdf')

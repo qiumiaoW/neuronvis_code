@@ -36,7 +36,7 @@ class neuronVis:
 	def addNeuronByList(self,neurons,color=None,somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False):
 		colorTag = False
 		for neuron in neurons:
-			color=[random.random(),random.random(),random.random()]
+# 			color=[random.random(),random.random(),random.random()]
 			if color is None or colorTag:
 				colorTag = True
 				color = self.colormap[self.colorIndex]
