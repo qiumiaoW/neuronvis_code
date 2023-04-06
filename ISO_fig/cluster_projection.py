@@ -33,6 +33,36 @@ import holoviews as hv
 import plotly
 import plotly.graph_objects as go
 import plotly.express as pex
+# import BrainRegion as BR
+# br = BR.BrainRegion()
+# br.praseJson()
+import IONData
+iondata = IONData.IONData()
+# import nrrd
+# _,FP = iondata.getAnnotation()
+# annotation, _ = nrrd.read(FP)
+
+
+def list2ID(neuronList):
+    neuronListID = []
+    for n in neuronList:
+        neuronListID.append(n['sampleid']+n['name'])
+    return neuronListID
+def ID2List(neuronListID):
+    neuronList = []
+    for n in neuronListID:
+        neuronid = {}
+        neuronid['sampleid'] = n[:6]
+        neuronid['name'] = n[6:]
+        neuronList.append(neuronid)
+    return neuronList
+def listAddRegion(neuronList):
+    neuronList_ = []
+    for n in neuronList:
+        property_ = iondata.getNeuronPropertyByID(n['sampleid'], n['name'])
+        n['region'] = property_['somaregion']
+        neuronList_.append(n)
+    return neuronList_
 
 pa_0 = PA.ProjectionAna()
 pa0 = copy.deepcopy(pa_0)
@@ -42,21 +72,30 @@ pa0 = copy.deepcopy(pa_0)
 regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0.5, 1])
 # regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[(0.5,1.0,0.5)])
 # regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[(0.5,0.5,1.0)])
-
 # In[0]
 neuronList0 = pa0.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 # neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 # neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
-
+# In[0-0]
+regionNameColor_t1 = pa0.setTargetRegion('TH',color=[0.5,0.5,0.5])
+neuronList0_1 = pa0.getNeuronList(neuronList=neuronList0,checkSwc=False,side='bilateral',thresholdNum=0)
+regionNameColor_t2 = pa0.setTargetRegion('MY',color=[0.5,0.5,0.5])
+neuronList0_2 = pa0.getNeuronList(neuronList=neuronList0,checkSwc=False,side='bilateral',thresholdNum=0)
+regionNameColor_t3 = pa0.setTargetRegion('P',color=[0.5,0.5,0.5])
+neuronList0_3 = pa0.getNeuronList(neuronList=neuronList0,checkSwc=False,side='bilateral',thresholdNum=0)
+# In[0-0-0]
+neuronList0_PT = listAddRegion(ID2List(set(list2ID(neuronList0_2)).union(list2ID(neuronList0_3)).union(['220239016.swc'])))
+neuronList0_CT = listAddRegion(ID2List(set(list2ID(neuronList0_1)).difference(list2ID(neuronList0_PT)).union(['221044006.swc'])))
+neuronList0_IT = listAddRegion(ID2List(set(list2ID(neuronList0)).difference(list2ID(neuronList0_PT)).difference(list2ID(neuronList0_CT))))
 # In[0-1]
 pa = copy.deepcopy(pa0)
 regionNameColor = regionNameColor_s0
-neuronList = neuronList0
-dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230327/increaseWeight/'
+neuronList = neuronList0_PT
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230403/PT/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[3] get arbor length data frame of all neurons
-subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=[],st_level=6,root='root',higherLevel=False)
+subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList,st_level=6,root='root',higherLevel=False)
 df = pa.getTargetProperty(neuronList=neuronList, prop_='project')  
 ndf=(np.log2(df/1000+1))
 ndf['Parent'] = pa.parentbrIpsi + pa.parentbrContra
@@ -73,48 +112,48 @@ sub_ = list(nndf.index)
 sub = []
 for i in sub_[:int(len(sub_)/2)]:
     sub.append(i[:-5])
-
+# df__ = df.sort_values(by=['DORpm-ipsi','DORpm-contra','DORsm-ipsi','DORsm-contra'],ascending=False,axis = 1)
 # In[5]
-cutTree = 60
+cutTree = 25
 dfT = nndf.T
 lengthSSipsi = dfT.pop('SS-ipsi')
-increaseWeight = 3
-raw1 = dfT['MY-sen-ipsi']
-dfT['MY-sen-ipsi'] = dfT['MY-sen-ipsi']+increaseWeight
-dfT['MY-sen-ipsi'][dfT['MY-sen-ipsi']==increaseWeight] = 0
-raw2 = dfT['MY-sat-ipsi']
-dfT['MY-sat-ipsi'] = dfT['MY-sat-ipsi']+increaseWeight
-dfT['MY-sat-ipsi'][dfT['MY-sat-ipsi']==increaseWeight] = 0
-raw3 = dfT['MY-mot-ipsi']
-dfT['MY-mot-ipsi'] = dfT['MY-mot-ipsi']+increaseWeight
-dfT['MY-mot-ipsi'][dfT['MY-mot-ipsi']==increaseWeight] = 0
-raw4 = dfT['MY-sen-contra']
-dfT['MY-sen-contra'] = dfT['MY-sen-contra']+increaseWeight
-dfT['MY-sen-contra'][dfT['MY-sen-contra']==increaseWeight] = 0
-raw5 = dfT['MY-sat-contra']
-dfT['MY-sat-contra'] = dfT['MY-sat-contra']+increaseWeight
-dfT['MY-sat-contra'][dfT['MY-sat-contra']==increaseWeight] = 0
-raw6 = dfT['MY-mot-contra']
-dfT['MY-mot-contra'] = dfT['MY-mot-contra']+increaseWeight
-dfT['MY-mot-contra'][dfT['MY-mot-contra']==increaseWeight] = 0
-raw7 = dfT['P-sen-ipsi']
-dfT['P-sen-ipsi'] = dfT['P-sen-ipsi']+increaseWeight
-dfT['P-sen-ipsi'][dfT['P-sen-ipsi']==increaseWeight] = 0
-raw8 = dfT['P-sat-ipsi']
-dfT['P-sat-ipsi'] = dfT['P-sat-ipsi']+increaseWeight
-dfT['P-sat-ipsi'][dfT['P-sat-ipsi']==increaseWeight] = 0
-raw9 = dfT['P-mot-ipsi']
-dfT['P-mot-ipsi'] = dfT['P-mot-ipsi']+increaseWeight
-dfT['P-mot-ipsi'][dfT['P-mot-ipsi']==increaseWeight] = 0
-raw10 = dfT['P-sen-contra']
-dfT['P-sen-contra'] = dfT['P-sen-contra']+increaseWeight
-dfT['P-sen-contra'][dfT['P-sen-contra']==increaseWeight] = 0
-raw11 = dfT['P-sat-contra']
-dfT['P-sat-contra'] = dfT['P-sat-contra']+increaseWeight
-dfT['P-sat-contra'][dfT['P-sat-contra']==increaseWeight] = 0
-raw12 = dfT['P-mot-contra']
-dfT['P-mot-contra'] = dfT['P-mot-contra']+increaseWeight
-dfT['P-mot-contra'][dfT['P-mot-contra']==increaseWeight] = 0
+# increaseWeight = 3
+# raw1 = dfT['MY-sen-ipsi']
+# dfT['MY-sen-ipsi'] = dfT['MY-sen-ipsi']+increaseWeight
+# dfT['MY-sen-ipsi'][dfT['MY-sen-ipsi']==increaseWeight] = 0
+# raw2 = dfT['MY-sat-ipsi']
+# dfT['MY-sat-ipsi'] = dfT['MY-sat-ipsi']+increaseWeight
+# dfT['MY-sat-ipsi'][dfT['MY-sat-ipsi']==increaseWeight] = 0
+# raw3 = dfT['MY-mot-ipsi']
+# dfT['MY-mot-ipsi'] = dfT['MY-mot-ipsi']+increaseWeight
+# dfT['MY-mot-ipsi'][dfT['MY-mot-ipsi']==increaseWeight] = 0
+# raw4 = dfT['MY-sen-contra']
+# dfT['MY-sen-contra'] = dfT['MY-sen-contra']+increaseWeight
+# dfT['MY-sen-contra'][dfT['MY-sen-contra']==increaseWeight] = 0
+# raw5 = dfT['MY-sat-contra']
+# dfT['MY-sat-contra'] = dfT['MY-sat-contra']+increaseWeight
+# dfT['MY-sat-contra'][dfT['MY-sat-contra']==increaseWeight] = 0
+# raw6 = dfT['MY-mot-contra']
+# dfT['MY-mot-contra'] = dfT['MY-mot-contra']+increaseWeight
+# dfT['MY-mot-contra'][dfT['MY-mot-contra']==increaseWeight] = 0
+# raw7 = dfT['P-sen-ipsi']
+# dfT['P-sen-ipsi'] = dfT['P-sen-ipsi']+increaseWeight
+# dfT['P-sen-ipsi'][dfT['P-sen-ipsi']==increaseWeight] = 0
+# raw8 = dfT['P-sat-ipsi']
+# dfT['P-sat-ipsi'] = dfT['P-sat-ipsi']+increaseWeight
+# dfT['P-sat-ipsi'][dfT['P-sat-ipsi']==increaseWeight] = 0
+# raw9 = dfT['P-mot-ipsi']
+# dfT['P-mot-ipsi'] = dfT['P-mot-ipsi']+increaseWeight
+# dfT['P-mot-ipsi'][dfT['P-mot-ipsi']==increaseWeight] = 0
+# raw10 = dfT['P-sen-contra']
+# dfT['P-sen-contra'] = dfT['P-sen-contra']+increaseWeight
+# dfT['P-sen-contra'][dfT['P-sen-contra']==increaseWeight] = 0
+# raw11 = dfT['P-sat-contra']
+# dfT['P-sat-contra'] = dfT['P-sat-contra']+increaseWeight
+# dfT['P-sat-contra'][dfT['P-sat-contra']==increaseWeight] = 0
+# raw12 = dfT['P-mot-contra']
+# dfT['P-mot-contra'] = dfT['P-mot-contra']+increaseWeight
+# dfT['P-mot-contra'][dfT['P-mot-contra']==increaseWeight] = 0
 dfT = dfT.reset_index(drop = True)
 Z = hierarchy.linkage(dfT,  method='ward',
                       metric='euclidean', optimal_ordering=False)
@@ -172,7 +211,7 @@ cluster = []
 for i in df_c['leaves_color_list']:
     cluster.append(color_list_dic.get(i)) 
 
-# In[5-2]
+# # In[5-2]
 # temp = max(score)
 # maxScoreInd = score.index(temp)
 # print(Z[maxScoreInd+1,2])
@@ -183,7 +222,7 @@ clusterTag = sorted(np.unique(cluster))
 print(clusterTag)
 cluster_ = dfT.pop("Cluster")
 
-# In[2]
+# # In[2]
 lut1 = dict(zip(parent_.unique(), sns.color_palette("tab10",len(pa.parentbrUnique))*2))
 c_parent = parent_.map(lut1)
 # c_cent = (len(clusterTag)+3)//2
@@ -213,7 +252,7 @@ plt.legend(handles, lut, title='Cluster',
             bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 fig = g.fig
 fig.savefig(dirName+regionNameColor[0]+'clusterHeatmap_clusterLegend.pdf',format='pdf')
-    
+
 # In[6] show neuron
 clusterSorted = cluster_.sort_values()
 clusterSortedDf=pd.DataFrame(clusterSorted)
@@ -281,7 +320,7 @@ for tag in clusterTag:
             break
 neuronvis.render.closeWindow()
 
-# In[7] terminal distribution
+# # In[7] terminal distribution
 # cellNum = [93, 171, 69, 74, 462, 79, 85]
 # clusterTag = [0, 1, 2, 3, 4, 5, 6]
 pa.getParentbr(subbrUnique_=sub)
@@ -307,7 +346,7 @@ parent_ = dfAllMean.pop('Parent')
 # dfAllMean1 = dfAllMean1.drop('SS-ipsi',axis=0)
 # parent1_ = dfAllMean1.pop('Parent')
 
-# In[7-1]
+# # In[7-1]
 fig = plt.figure(figsize=[6,8])
 ax = plt.axes((0.2,0.1,0.6,0.88))
 scatter_ = ax.scatter(np.asarray([range(dfAllMean.shape[1])]*dfAllMean.shape[0]),
@@ -321,7 +360,7 @@ plt.ylim([0-1,dfAllMean.shape[0]])
 # ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2-0.5,dfAllMean.shape[0]/2-0.5],'--')
 ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2,dfAllMean.shape[0]/2],'--')
 
-# In[7-2] br shade
+# # In[7-2] br shade
 layerName = []
 # for ln in pa.parentbrUnique[::-1]:
 for ln in pa.parentbrUnique:
@@ -366,7 +405,7 @@ ax.legend(*scatter_.legend_elements("sizes",4), loc="upper right", title="Termin
 plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.pdf',format='pdf')
 # plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
 
-# In[9] alluvial diagram
+# # In[9] alluvial diagram
 dfAllMean_arr = dfAllMean.values
 dfAllMean_1col = dfAllMean_arr.flatten('F')
 data = pd.DataFrame()
@@ -382,12 +421,12 @@ data = data.loc[~(data==0).all(axis=1)]
 data = data.sort_values(by='Brain region',ascending=True,axis = 0)
 data = data.sort_values(by='Cluster',ascending=True,axis = 0)
 
-# In[9-1] 
+# # In[9-1] 
 fig = pex.parallel_categories(data,dimensions=['Cluster', 'Brain region'],
                 color="Value", color_continuous_scale=pex.colors.sequential.Inferno)
 fig.write_image(dirName+regionNameColor[0]+'_cluster2terminal_sankey.pdf',format='pdf')
 
-# In[8] soma depth
+# # In[8] soma depth
 # cellNum = [40, 70, 44, 213, 111, 59]
 # clusterTag = [0, 1, 2, 3, 4, 5]
 for tag in clusterTag[:]:
@@ -426,7 +465,7 @@ for tag in clusterTag[:]:
     fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.pdf').format(tag,len(somaDepth_)),format='pdf')
     fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.png').format(tag,len(somaDepth_)))
 
-# In[9] local projection analysis
+# # In[9] local projection analysis
 # cellNum = [405, 269, 813, 264, 454]
 # clusterTag = [0, 1, 2, 3, 4]
 propMean = [];      propSem = []
@@ -442,7 +481,7 @@ for tag in clusterTag[:]:
     propMean.append(np.mean(prop))
     propSem.append(np.std(prop)/(len(prop)**0.5))
 
-# In[9-1]
+# # In[9-1]
 fig1 = plt.figure(figsize=(3.5, 2.5), dpi=300)
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.7
@@ -457,7 +496,7 @@ plt.xticks(xtick, c_,rotation=30)
 plt.ylabel('Projection length (mm)')
 plt.savefig(dirName+'barGraph_projection_length_in_SSipsi.pdf',format='pdf')
 
-# In[10] soma position analysis
+# # In[10] soma position analysis
 # cellNum = [259, 87, 453, 405, 219, 782]
 # clusterTag = [0, 1, 2, 3, 4, 5]
 Num_SSp = [];      Num_SSs = []
@@ -474,7 +513,7 @@ for tag in clusterTag[:]:
     Num_SSp.append(SSp)
     Num_SSs.append(SSs)
         
-# In[10-1]
+# # In[10-1]
 fig1 = plt.figure(figsize=(3.5, 2.5), dpi=300)
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.7

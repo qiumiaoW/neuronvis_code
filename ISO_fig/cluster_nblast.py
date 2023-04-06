@@ -37,14 +37,15 @@ pa0 = PA.ProjectionAna()
 from tqdm import tqdm
 import plotly.express as pex
 import pickle
-
+import NeuronListID as NLID
+nlID = NLID.NeuronListID()
 
 ## In[0] initialization
 pa = copy.deepcopy(pa0)
 # regionNameColor = ['AUD', [0.5,0.5,1.0]] # 13 neurons 
 # regionNameColor = ['VIS', [0.5,1.0,0.5]] # 84 neurons
 regionNameColor = ['SS', [1.0,0.5,1.0]] # 437 neurons
-dirName = '../resource/'+regionNameColor[0]+'_nblast_20230328/8cluster/'
+dirName = '../resource/'+regionNameColor[0]+'_nblast_20230403/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 ## In[0-1]
@@ -76,9 +77,23 @@ if not os.path.exists(dirName):
 iondata = IONData.IONData()        
 pa.setSourceRegion(regionNameColor[0],regionNameColor[1])
 neuronList_ = pa.getNeuronList(neuronList=[],checkSwc=False)
+# In[0-0]
+regionNameColor_t1 = pa0.setTargetRegion('TH',color=[0.5,0.5,0.5])
+neuronList0_1 = pa0.getNeuronList(neuronList=neuronList_,checkSwc=False,side='bilateral',thresholdNum=0)
+regionNameColor_t2 = pa0.setTargetRegion('MY',color=[0.5,0.5,0.5])
+neuronList0_2 = pa0.getNeuronList(neuronList=neuronList_,checkSwc=False,side='bilateral',thresholdNum=0)
+regionNameColor_t3 = pa0.setTargetRegion('P',color=[0.5,0.5,0.5])
+neuronList0_3 = pa0.getNeuronList(neuronList=neuronList_,checkSwc=False,side='bilateral',thresholdNum=0)
+# In[0-0-0]
+neuronList0_PT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList0_2)).union(nlID.list2ID(neuronList0_3))))
+neuronList0_CT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList0_1)).difference(nlID.list2ID(neuronList0_PT))))
+neuronList0_IT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList_)).difference(nlID.list2ID(neuronList0_PT)).difference(nlID.list2ID(neuronList0_CT))))
 
-# In[2] 
-neuronList = copy.deepcopy(neuronList_[:])
+# In[2]
+dirName = '../resource/'+regionNameColor[0]+'_nblast_20230403/CT/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName) 
+neuronList = copy.deepcopy(neuronList0_IT[:])
 # br = BR.BrainRegion()
 df = pd.DataFrame()
 treeList = []
@@ -142,7 +157,7 @@ aba_dist = aba_dist.reset_index(drop = True)
 # # fig.savefig(dirName+regionNameColor[0]+'dendrogram.pdf')
 
 # In[5]
-cutTree = 105
+cutTree = 90
 dfT = aba_dist.T
 dfT = dfT.reset_index(drop = True)
 Z = hierarchy.linkage(dfT,  method='ward',
@@ -202,7 +217,7 @@ cluster = []
 for i in df_c['leaves_color_list']:
     cluster.append(color_list_dic.get(i)) 
 
-# In[5-2]
+# # In[5-2]
 # temp = max(score)
 # maxScoreInd = score.index(temp)
 # print(Z[maxScoreInd+1,2])
@@ -213,7 +228,7 @@ clusterTag = sorted(np.unique(cluster))
 print(clusterTag)
 cluster_ = dfT.pop("Cluster")
 
-# In[5-3]
+# # In[5-3]
 # c_cent = (len(clusterTag)+3)//2
 # cc = sns.diverging_palette(10,100, s=80, l=30, n=len(clusterTag)+3)
 # cc.remove(cc[c_cent]);  cc.remove(cc[c_cent-1]);  cc.remove(cc[c_cent-1])
@@ -309,8 +324,10 @@ for tag in clusterTag:
             break
 neuronvis.render.closeWindow()
 
-# In[7] terminal distribution
-subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=[],st_level=6,root='root',higherLevel=False)
+# # In[7] terminal distribution
+# cellNum = [82, 66, 97]
+# clusterTag = [0, 1, 2]
+subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList,st_level=6,root='root',higherLevel=False)
 dfAllMean1 = pd.DataFrame()
 for tag in clusterTag:
     with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').format(tag,cellNum[tag]), 'r') as result_file:
@@ -331,7 +348,7 @@ dfAllMean = pd.concat([dfAllMean1_cotra,dfAllMean1_ipsi],axis=0)
 dfAllMean = dfAllMean.drop('SS-ipsi',axis=0)
 parent_ = dfAllMean.pop('Parent')
 
-# In[7-1]
+# # In[7-1]
 fig = plt.figure(figsize=[6,8])
 ax = plt.axes((0.2,0.1,0.6,0.88))
 scatter_ = ax.scatter(np.asarray([range(dfAllMean.shape[1])]*dfAllMean.shape[0]),
@@ -345,7 +362,7 @@ plt.ylim([0-1,dfAllMean.shape[0]])
 # ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2-0.5,dfAllMean.shape[0]/2-0.5],'--')
 ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2,dfAllMean.shape[0]/2],'--')
 
-# In[7-2] br shade
+# # In[7-2] br shade
 layerName = []
 # for ln in pa.parentbrUnique[::-1]:
 for ln in pa.parentbrUnique:
@@ -390,7 +407,7 @@ ax.legend(*scatter_.legend_elements("sizes",4), loc="upper right", title="Termin
 plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.pdf',format='pdf')
 # plt.savefig(dirName+regionNameColor[0]+'_terminalNum_scatter.png')
 
-# In[9] alluvial diagram
+# # In[9] alluvial diagram
 dfAllMean_arr = dfAllMean.values
 dfAllMean_1col = dfAllMean_arr.flatten('F')
 data = pd.DataFrame()
@@ -406,12 +423,12 @@ data = data.loc[~(data==0).all(axis=1)]
 data = data.sort_values(by='Brain region',ascending=True,axis = 0)
 data = data.sort_values(by='Cluster',ascending=True,axis = 0)
 
-# In[9-1] 
+# # In[9-1] 
 fig = pex.parallel_categories(data,dimensions=['Cluster', 'Brain region'],
                 color="Value", color_continuous_scale=pex.colors.sequential.Inferno)
 fig.write_image(dirName+regionNameColor[0]+'_cluster2terminal_sankey.pdf',format='pdf')
 
-# In[8] soma depth
+# # In[8] soma depth
 for tag in clusterTag[:]:
     with open((dirName+regionNameColor[0]+'_neuronList_cluster_{:0>3d}_{:0>3d}cells.json').format(tag,cellNum[tag]), 'r') as result_file:
         neuronList_ = json.load(result_file)   
@@ -448,7 +465,7 @@ for tag in clusterTag[:]:
     fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.pdf').format(tag,len(somaDepth_)),format='pdf')
     fig.savefig((dirName+'cluster_{:0>3d}_{:0>3d}somaLayerDistribution.png').format(tag,len(somaDepth_)))
 
-# In[9] local projection analysis
+# # In[9] local projection analysis
 # cellNum = [349, 565, 593, 278, 420]
 # clusterTag = [0, 1, 2, 3, 4]
 propMean = [];      propSem = []
@@ -464,7 +481,7 @@ for tag in clusterTag[:]:
     propMean.append(np.mean(prop))
     propSem.append(np.std(prop)/(len(prop)**0.5))
 
-# In[9-1]
+# # In[9-1]
 fig1 = plt.figure(figsize=(3.5, 2.5), dpi=300)
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.7
@@ -479,7 +496,7 @@ plt.xticks(xtick, c_,rotation=30)
 plt.ylabel('Projection length (mm)')
 plt.savefig(dirName+'barGraph_projection_length_in_SSipsi.pdf',format='pdf')
 
-# In[10] soma position analysis
+# # In[10] soma position analysis
 # cellNum = [349, 565, 593, 278, 420]
 # clusterTag = [0, 1, 2, 3, 4]
 Num_SSp = [];      Num_SSs = []
@@ -496,7 +513,7 @@ for tag in clusterTag[:]:
     Num_SSp.append(SSp)
     Num_SSs.append(SSs)
         
-# In[10-1]
+# # In[10-1]
 fig1 = plt.figure(figsize=(3.5, 2.5), dpi=300)
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.7
