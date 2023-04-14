@@ -64,34 +64,48 @@ def listAddRegion(neuronList):
         neuronList_.append(n)
     return neuronList_
 
+neuronList_PT = []
+neuronList_CT = []
+neuronList_IT = []
+# In[]
 pa_0 = PA.ProjectionAna()
 pa0 = copy.deepcopy(pa_0)
 # pa1 = copy.deepcopy(pa_0)
 # pa2 = copy.deepcopy(pa_0)
 
 regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0.5, 1])
-# regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[(0.5,1.0,0.5)])
-# regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[(0.5,0.5,1.0)])
-# In[0]
+# regionNameColor_s0 = pa0.setSourceRegion('VIS',color=[0.5,1.0,0.5])
+# regionNameColor_s0 = pa0.setSourceRegion('AUD',color=[0.5,0.5,1.0])
+# # In[0]
 neuronList0 = pa0.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 # neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 # neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
-# In[0-0]
+# # In[0-0]
 regionNameColor_t1 = pa0.setTargetRegion('TH',color=[0.5,0.5,0.5])
 neuronList0_1 = pa0.getNeuronList(neuronList=neuronList0,checkSwc=False,side='bilateral',thresholdNum=0)
 regionNameColor_t2 = pa0.setTargetRegion('MY',color=[0.5,0.5,0.5])
 neuronList0_2 = pa0.getNeuronList(neuronList=neuronList0,checkSwc=False,side='bilateral',thresholdNum=0)
 regionNameColor_t3 = pa0.setTargetRegion('P',color=[0.5,0.5,0.5])
 neuronList0_3 = pa0.getNeuronList(neuronList=neuronList0,checkSwc=False,side='bilateral',thresholdNum=0)
+regionNameColor_t4 = pa0.setTargetRegion('MB',color=[0.5,0.5,0.5])
+neuronList0_4 = pa0.getNeuronList(neuronList=neuronList0,checkSwc=False,side='bilateral',thresholdNum=0)
 # In[0-0-0]
-neuronList0_PT = listAddRegion(ID2List(set(list2ID(neuronList0_2)).union(list2ID(neuronList0_3)).union(['220239016.swc'])))
-neuronList0_CT = listAddRegion(ID2List(set(list2ID(neuronList0_1)).difference(list2ID(neuronList0_PT)).union(['221044006.swc'])))
+neuronList0_PT = listAddRegion(ID2List(set(list2ID(neuronList0_2)).union(list2ID(neuronList0_3)).union(list2ID(neuronList0_4))))
+neuronList0_CT = listAddRegion(ID2List(set(list2ID(neuronList0_1)).difference(list2ID(neuronList0_PT))))
 neuronList0_IT = listAddRegion(ID2List(set(list2ID(neuronList0)).difference(list2ID(neuronList0_PT)).difference(list2ID(neuronList0_CT))))
+# In[0-0-1]
+neuronList_PT.append(neuronList0_PT)
+neuronList_CT.append(neuronList0_PT)
+neuronList_IT.append(neuronList0_PT)
+dirName = '../resource/PT_CT_IT/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+
 # In[0-1]
 pa = copy.deepcopy(pa0)
 regionNameColor = regionNameColor_s0
-neuronList = neuronList0_PT
-dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230403/PT/'
+neuronList = neuronList0_CT
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230406/CT/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[3] get arbor length data frame of all neurons
@@ -116,7 +130,7 @@ for i in sub_[:int(len(sub_)/2)]:
 # In[5]
 cutTree = 25
 dfT = nndf.T
-lengthSSipsi = dfT.pop('SS-ipsi')
+lengthSSipsi = dfT.pop(regionNameColor[0]+'-ipsi')
 # increaseWeight = 3
 # raw1 = dfT['MY-sen-ipsi']
 # dfT['MY-sen-ipsi'] = dfT['MY-sen-ipsi']+increaseWeight
@@ -476,7 +490,7 @@ for tag in clusterTag[:]:
     prop = []
     for neuron in tqdm(neuronList_):
         pa.setProperty(neuron, prop_='project')
-        ipsi, contra = pa.getPropertyBiRegion(regionName='SS')
+        ipsi, contra = pa.getPropertyBiRegion(regionName=regionNameColor[0])
         prop.append(ipsi)
     propMean.append(np.mean(prop))
     propSem.append(np.std(prop)/(len(prop)**0.5))
@@ -494,7 +508,7 @@ for c in clusterTag:
     c_.extend(['Cluster {:0>2d}'.format(c)])
 plt.xticks(xtick, c_,rotation=30)
 plt.ylabel('Projection length (mm)')
-plt.savefig(dirName+'barGraph_projection_length_in_SSipsi.pdf',format='pdf')
+plt.savefig(dirName+'barGraph_projection_length_in_'+regionNameColor[0]+'ipsi.pdf',format='pdf')
 
 # # In[10] soma position analysis
 # cellNum = [259, 87, 453, 405, 219, 782]
@@ -506,10 +520,10 @@ for tag in clusterTag[:]:
         print(len(neuronList_))
     SSp = 0;    SSs = 0
     for neuron in tqdm(neuronList_):
-        if 'SSs' in neuron['region']:
-            SSs += 1
-        else:
+        if regionNameColor[0]+'p' in neuron['region']:
             SSp += 1
+        else:
+            SSs += 1
     Num_SSp.append(SSp)
     Num_SSs.append(SSs)
         
@@ -518,12 +532,12 @@ fig1 = plt.figure(figsize=(3.5, 2.5), dpi=300)
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.7
 xtick=np.asarray(range(len(clusterTag)))
-ax1.bar(x=xtick,height=np.asanyarray(Num_SSp),width=bar_width,label='SSp',color='r')
-ax1.bar(x=xtick,height=np.asanyarray(Num_SSs),width=bar_width,label='SSs',color='b',bottom=np.asanyarray(Num_SSp))
+ax1.bar(x=xtick,height=np.asanyarray(Num_SSp),width=bar_width,label=regionNameColor[0]+'p',color='r')
+ax1.bar(x=xtick,height=np.asanyarray(Num_SSs),width=bar_width,label=regionNameColor[0]+'s',color='b',bottom=np.asanyarray(Num_SSp))
 c_ = []
 for c in clusterTag:
     c_.extend(['Cluster {:0>2d}'.format(c)])
 plt.xticks(xtick, c_,rotation=30)
 plt.ylabel('Number of neurons')
 plt.legend()
-plt.savefig(dirName+'barGraph_Num_SSp_SSs.pdf',format='pdf')
+plt.savefig(dirName+'barGraph_Num_'+regionNameColor[0]+'p_'+regionNameColor[0]+'s.pdf',format='pdf')

@@ -147,7 +147,7 @@ class RenderEdges:
         neuronvis.render.run()
         # neuronvis.render.closeWindow()
         
-    def save3View(self,dirName,pngName,dist=10000,neuronvis=[]):
+    def save3View(self,dirName,pngName,dist=15000,neuronvis=[]):
         if not neuronvis:
             neuronvis = self.neuronvis
         neuronvis.render.setLookAt(eye=(0,-1*dist,0),center=(0,0,0),up=(-1,0,0)) # dorsal

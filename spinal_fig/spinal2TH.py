@@ -48,28 +48,41 @@ pa_0 = PA.ProjectionAna()
 
 f = "../spinal_fig/neuronlist_799.pckl"
 with open(f,'rb') as nf:
-    neuronList_ID = pickle.load(nf)
+    neuronList_ID_799 = pickle.load(nf)
+f = "../spinal_fig/left_neuronlist.pckl"
+with open(f,'rb') as nf:
+    neuronList_ID_left_ = pickle.load(nf)
+f = "../spinal_fig/cluster_eachNeuron_20230413.pckl"
+with open(f,'rb') as nf:
+    neuronList_ID = pickle.load(nf)['ID']
     
-neuronList = []
+neuronList_right = []
+neuronList_ID_right= []
+neuronList_left = []
+neuronList_ID_left= []
 # popID = []
 ii = 0
 for n in neuronList_ID:
-    neuronid = {}
-    neuronid['sampleid'] = n[:6]
-    neuronid['name'] = n[6:]
-    # if '210728' in neuronid['sampleid']:
-    #     popID.append(ii)
-    #     ii += 1
-    #     continue
-    neuronList.append(neuronid)
+    if n in neuronList_ID_left_:
+        neuronid = {}
+        neuronid['sampleid'] = n[:6]
+        neuronid['name'] = n[6:]
+        neuronList_left.append(neuronid)
+        neuronList_ID_left.append(n)
+    else:
+        neuronid = {}
+        neuronid['sampleid'] = n[:6]
+        neuronid['name'] = n[6:]
+        neuronList_right.append(neuronid)
+        neuronList_ID_right.append(n)
     ii += 1
     
 # neuronList_ID = [i for num,i in enumerate(neuronList_ID) if num not in popID] 
 
 dataframe = pd.DataFrame()
-dataframe['ID'] = neuronList_ID
+dataframe['ID'] = neuronList_ID_left
 # dataframe['cluster'] = cluster_ID
-dataframe['neuron'] =  neuronList
+dataframe['neuron'] =  neuronList_left
 # dataframe = dataframe.sort_values(by='cluster',axis=0,ascending=True)
 neuronList_ID = list(dataframe['ID'])
 # cluster_ID = list(dataframe['cluster'])
@@ -77,7 +90,7 @@ neuronList = list(dataframe['neuron'])
 
 def distance_(p1,p2):
     return ((p1.x-p2.x)**2+(p1.y-p2.y)**2+(p1.z-p2.z)**2)**0.5
-dirName = '../resource/spinalcord2TH_from_neuronlist_799_left/keepMainBranch/'
+dirName = '../resource/spinalcord2TH_from_cluster_eachNeuron_20230413/leftSoma/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)    
     
@@ -88,11 +101,11 @@ regionName = 'TH'
 regionColor = [1,1,1]
 side = 'contra'#'bilateral'
 ipsi = False
-somaSide='right'
+somaSide='left'
 thresholdNum = 0
-thresholdLen = 1 # in mm
+thresholdLen = 0 # in mm
 pa.setTargetRegion(regionName=regionName,color=regionColor)
-nList = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side=side,thresholdNum=thresholdNum,prop_=prop_,somaSide=somaSide)
+# nList = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side=side,thresholdNum=thresholdNum,prop_=prop_,somaSide=somaSide)
 
 # In[0-1] show axon in TH
 re.setRegion(regionName,regionColor)
@@ -485,7 +498,7 @@ regionList = ['VAL','SPFp','VPLpc','VPMpc','SPA','SPFm','PoT','MGm','MGv','PF','
               'CL','MD','PCN','Eth','LP','RE','POL','LD','LGv','PIL','SGN','IntG','VPL','VPM','PO','VM']
 # regionList = ['SPFp','VPMpc','MD','PIL']
 # In[5_] get occupy volume in TH
-for regionName in tqdm(regionList):
+for regionName in tqdm(regionList): 
     br1= br.getRegion(regionName)
     re.setRegion(regionName,regionColor)
     allBr = re.getRegionMask() # left mask only
@@ -543,12 +556,13 @@ for regionName in tqdm(regionList):
         # # neuronvis.render.run()
         # neuronvis.render.closeWindow()
         axonInLen_ = 0
+        rootz = int(neuronT.root.z/10)
         for edge in neuronT.edges:
             pointsin = []
             axonInLen = 0
             for point in edge.data:
-                z=int(point.z/10) # left
-                # z=allBr.shape[2]*2-int(point.z/10) # right
+                # z=int(point.z/10) # left
+                z=allBr.shape[2]*2-int(point.z/10) # right
                 # if ipsi:
                 #     z=int(point.z/10) if allBr.shape[2]>rootz else allBr.shape[2]*2-int(point.z/10) # ipsi
                 # else:
@@ -569,7 +583,7 @@ for regionName in tqdm(regionList):
             continue
         #In[5-0-1]
         newNeuron1 = NeuronProcess.UpSampleFromNeuronTree(neuronT,space=10)
-        v,mask = NeuronProcess.getOccupyVolume(newNeuron1,br1,occupyRange=20,ipsi=False,somaSide=somaSide)
+        v,mask = NeuronProcess.getOccupyVolume(newNeuron1,br1,occupyRange=20,ipsi=ipsi,somaSide=somaSide)
         occupyVolume.append(v)
         # # mask[mask==1] = 255
         # # nrrd.write(dirName+regionName+'_occupy_Volume_{}-{}.nrrd'.format(neuron['sampleid'], neuron['name']),mask)
@@ -581,7 +595,7 @@ for regionName in tqdm(regionList):
     axonLength_.append(axonLength)
 with open((dirName+'occupyVolume_axonLength_regionList.pkl'), 'wb') as result_file:
     pickle.dump((occupyVolume_,axonLength_,regionList), result_file) 
-# In[5__] get occupy volume in TH
+# # In[5__] get occupy volume in TH
 df_v = pd.DataFrame()
 df_v['ID'] = dataframe['ID']
 # df_v['cluster'] = dataframe['cluster']
@@ -666,9 +680,9 @@ for regionName in tqdm(regionList):
     plt.savefig((dirName+regionName+'_axon_density_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
     plt.savefig((dirName+regionName+'_axon_density_{}_num{:0>3d}.png').format(clusterTag,data.shape[0]))
     ii += 1
-df_v.to_csv((dirName+'occupy_Volume_rm{:0>3d}mm_left.csv').format(thresholdLen))
-df_l.to_csv((dirName+'axon_Length_rm{:0>3d}mm_left.csv').format(thresholdLen))
-df_d.to_csv((dirName+'axon_Density_rm{:0>3d}mm_left.csv').format(thresholdLen))
+df_v.to_csv((dirName+'occupy_Volume_rm{:0>3d}mm_right.csv').format(thresholdLen))
+df_l.to_csv((dirName+'axon_Length_rm{:0>3d}mm_right.csv').format(thresholdLen))
+df_d.to_csv((dirName+'axon_Density_rm{:0>3d}mm_right.csv').format(thresholdLen))
 # In[7] dendrite of VP cell
 f = "../spinal_fig/cluster_eachNeuron_TH.csv"
 neuronList_ID = list(pd.read_csv(f)['ID'])
