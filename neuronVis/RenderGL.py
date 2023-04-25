@@ -8,7 +8,7 @@ import glfw,glm
 import trimesh
 from PIL import Image
 from IONData import IONData
-
+import time
 import Node
 import Arcball
 import GeometryAdapter
@@ -583,6 +583,33 @@ class RenderGL:
 	def setClip(self,enable=False,clipplane=[0,0,-1,5700.0]):
 		self.clipEnable=enable
 		self.clipPlane=clipplane
+	def animation(self,start=90):
+				# Loop until the user closes the window
+		# tri = FirstTriangle()
+		self.__createWindow__(self.size)
+
+		width, height = glfw.get_framebuffer_size(self.window)
+		ratio = self.size[0] / float(self.size[1])
+		glViewport(0, 0, self.size[0], self.size[1])
+		glClearColor(self.backGroundColor[0],self.backGroundColor[1],self.backGroundColor[2],0.0)
+		
+
+		self.arcball.mouseEvent = 1
+		
+		index=0
+		count=int(312*(start/90+1))
+		while not glfw.window_should_close(self.window) and count>index:
+			# time.sleep(0.1)
+			self.on_mouse_callback( self.window, self.size[0]/2+index/3, self.size[1]/2 );
+			index+=1
+			if index>int(312*(start/90)):
+				self.savepng('../resource/animation/image'+str(index)+'.png')
+					# Swap front and back buffers
+			glfw.swap_buffers(self.window)
+			# Poll for and process events
+			glfw.poll_events()
+		self.closeWindow()
+
 	def run(self):
 		# Loop until the user closes the window
 		# tri = FirstTriangle()
@@ -597,6 +624,7 @@ class RenderGL:
 		# glEnable(GL_BLEND)
 		# glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		while not glfw.window_should_close(self.window):
+
 			self.render()
 					# Swap front and back buffers
 			glfw.swap_buffers(self.window)
@@ -672,7 +700,7 @@ class RenderGL:
 			self.originModel=np.matmul(self.originModel.reshape(4,4),model)
 	def setView(self,type='dorsal'):
 		if type=='dorsal':
-			self.view=glutils.lookAt(glm.vec3(0.,18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,20000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='vontral':
 			self.view=glutils.lookAt(glm.vec3(0.,-18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='left':
@@ -727,9 +755,10 @@ if __name__ == '__main__':
 	ga.geometry.drawModel='lines'
 	render.setPointSize(20)
 	render.addGeometry(ga.geometry)
-	render.setClip(True)
+	render.setView()
+	# render.setClip(True)
 	# render.savepng('../resource/test3.png')
-	render.run()
+	render.animation()
 
 
 

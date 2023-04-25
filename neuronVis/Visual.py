@@ -146,20 +146,21 @@ if __name__=="__main__":
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
-	neurons=iondata.getNeuronListBySomaRegion('PB')
+	# neurons=iondata.getNeuronListBySomaRegion('PB')
 	# print(neurons)
 
 	# Scene.createScene(neurons,"../resource/test.nv")
 	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
-	# tree= nt.NeuronTree()
-	# tree.readFile('../resource/swc/All_reg_new/195037-53_reg.swc','\t')
+	tree= nt.NeuronTree()
+	tree.readFile('../resource/swc/All_reg_new/195037-53_reg.swc')
 	neuronvis.setLineWidth(2)
 	# neuronvis.addNeuronByID('210255','011.swc',color=[1,0,0],somaColor=[0,1,0],somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
-	# neuronvis.addNeuronTree(tree,color=[1,0,0])
-	neuronvis.addNeuronByList(neurons[20:30],mirrorToRight=True,somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
+	neuronvis.addNeuronTree(tree,color=[1,0,0])
+	# neuronvis.addNeuronByList(neurons[20:21],mirrorToRight=True,somaHide=False,axonHide=False,dendriteHide=False,isLine=True)
 
 	# neuronvis.render.savepng('../resource/testwxf.png')
 	# neuronvis.clear(root=True,neurons=False)
-	neuronvis.render.run()
+	neuronvis.render.setView()
+	neuronvis.render.animation(0)
 	# neuronvis.render.closeWindow()
 	pass
