@@ -136,7 +136,7 @@ if __name__=="__main__":
 	import json
 	import SwcLoader as nt
 	import Scene
-	neuronvis = nv.neuronVis(renderModel=0)
+	neuronvis = nv.neuronVis(size=(1700,1000),renderModel=0)
 
 	neuronvis.render.setBackgroundColor((1.0,1.0,1.,1.0))
 	# neuronvis.addRegion('CLA',[0.5,1.0,0.5])
@@ -161,6 +161,6 @@ if __name__=="__main__":
 	# neuronvis.render.savepng('../resource/testwxf.png')
 	# neuronvis.clear(root=True,neurons=False)
 	neuronvis.render.setView()
-	neuronvis.render.animation(0)
+	neuronvis.render.animation(90*0)
 	# neuronvis.render.closeWindow()
 	pass

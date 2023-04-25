@@ -595,14 +595,14 @@ class RenderGL:
 		
 
 		self.arcball.mouseEvent = 1
-		
+		degreeCount=312/400*self.size[0]/2
 		index=0
-		count=int(312*(start/90+1))
+		count=int(degreeCount*(start/90+1))
 		while not glfw.window_should_close(self.window) and count>index:
 			# time.sleep(0.1)
 			self.on_mouse_callback( self.window, self.size[0]/2+index/3, self.size[1]/2 );
 			index+=1
-			if index>int(312*(start/90)):
+			if index>int(degreeCount*(start/90)):
 				self.savepng('../resource/animation/image'+str(index)+'.png')
 					# Swap front and back buffers
 			glfw.swap_buffers(self.window)
