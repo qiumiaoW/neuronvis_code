@@ -102,7 +102,9 @@ edgeP = np.asarray(edgeP)
 # In[1-3] show template and edge
 fig = plt.figure()
 ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
-plt.scatter(edgeP[:,1],edgeP[:,0],s=0.01,c=[(1,1,1)],zorder=2)
+# plt.scatter(edgeP[:,1],edgeP[:,0],s=0.01,c=[(1,1,1)],zorder=2)
+plt.plot(edgeP[:,1],edgeP[:,0],'w,',markersize=0.01,zorder=2)
+plt.plot([edgeP[:,1].max()-130,edgeP[:,1].max()-30],[edgeP[:,0].max(),edgeP[:,0].max()],'w-',markersize=0.01,zorder=2)
 
 # # In[2-0] load neuron
 # fig = plt.figure()
@@ -120,7 +122,7 @@ nID = range(16,17)
 #             pArr = np.array(points)
 #             plt.plot(pArr[:,2]/10,pArr[:,0]/10,linewidth=1,c='k',zorder=1)
 # # In[2-1] load neuron
-regiSet = [{'name':'TH','color':[0,0,0]},{'name':'DORsm','color':[0,0,1]},{'name':'DORpm','color':[1,0,0]}]
+regiSet = [{'name':'TH','color':[0,0,0]},{'name':'DORsm','color':[0,1,0]},{'name':'DORpm','color':[1,0,0]}]
 # regiSet = [{'name':'TH','color':[0,0,0]},{'name':'VM','color':[0,0,1]},{'name':'SPA','color':[0,0,1]},
 #             {'name':'SPFm','color':[0,0,1]},{'name':'MGv','color':[0,0,1]},{'name':'VPL','color':[0,0,1]},
 #             {'name':'VPLpc','color':[0,0,1]},{'name':'SPFp','color':[0,0,1]},{'name':'MGm','color':[0,0,1]},

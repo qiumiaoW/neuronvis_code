@@ -45,7 +45,7 @@ class RenderEdges:
         else:
             print('Please give the region name.')
         
-    def tree2edges(self,tree,side='bilateral',mirrorSomaTo='right'): # side: brain region
+    def tree2edges(self,tree,side='bilateral',mirrorSomaTo='right',brMicron=10): # side: brain region
         self.edges = []
         mid = self.allBr.shape[2]
         mirror = False
@@ -61,8 +61,8 @@ class RenderEdges:
             for p in edge.data:
                 xyz = p.xyz.copy()
                 if mirror:
-                    xyz[2] = 20*mid - xyz[2]
-                x = int(xyz[0]/10); y = int(xyz[1]/10); z = int(xyz[2]/10)
+                    xyz[2] = 2*brMicron*mid - xyz[2]
+                x = int(xyz[0]/brMicron); y = int(xyz[1]/brMicron); z = int(xyz[2]/brMicron)
                 if 'right' in side:
                     if z > mid:
                         z = 2*mid - z # mirror to left
@@ -75,7 +75,7 @@ class RenderEdges:
                         z = 2*mid - z # mirror to left
                 if x >= self.allBr.shape[0] or y >= self.allBr.shape[1] or z >= self.allBr.shape[2]:
                     continue
-                if self.allBr[x,y,z] == 1:
+                if self.allBr[x,y,z]:
                     point[2:5] = xyz
                     p1 = SwcLoader.Point(point)
                     edge_.addPoint(p1)
@@ -101,7 +101,7 @@ class RenderEdges:
     def renderTree(self,tree=[],lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[],clip=[]):        
         tag = False
         if not neuronvis:
-            neuronvis = nv.neuronVis((800,600),renderModel=0)  
+            neuronvis = nv.neuronVis((1200,900),renderModel=0)  
             tag = True
         if self.regionName and tag:
             neuronvis.addRegion(self.regionName,self.regionColor)

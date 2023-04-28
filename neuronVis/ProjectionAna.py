@@ -50,17 +50,19 @@ class ProjectionAna:
         self.dv1=dv1.astype(np.float32)/1000-1
         self.dv2=dv2.astype(np.float32)/1000-1
     
-    def p2d(self,pointPosition):
+    def p2d(self,pointPosition,micron=1):
         point = []
         self.pointjson = []
         self.pointDepth = []
+        self.pointOut20 = []
+        self.pointIn20 = []
         if pointPosition:
             temp = {}
             for p in pointPosition:
-                z =float(p.z)/20
+                z =float(p[2])/20*micron
                 if z > 285:
                     z = 570 - z
-                point.append([float(p.x)/20,float(p.y)/20,z])
+                point.append([float(p[0])/20*micron,float(p[1])/20*micron,z])
                 temp['xyz'] = point
                 self.pointjson.append(temp)        
                 
@@ -73,6 +75,8 @@ class ProjectionAna:
                 # self.pointjson[index]['flatmap']=p2d
                 self.pointjson[index]['depth']=out[index][0]*20 # in um
                 self.pointDepth.append(out[index][0]*20) # in um
+                self.pointOut20.append(out[index][1])
+                self.pointIn20.append(out[index][2])
                 index+=1
         return self.pointDepth
     

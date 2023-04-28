@@ -1,7 +1,7 @@
 import nrrd
 import IONData
 import numpy as np
-
+from tqdm import tqdm
 
 
 def LaplaceStep(grid,out):
@@ -197,7 +197,7 @@ def CreateStreamline(grid,dv0,dv1,dv2,v0,v1,v2,h=0.1):
 
 def ComputeStreamlines(grid,dv0,dv1,dv2,points,h=0.1):
     out=[]
-    for point in points:
+    for point in tqdm(points):
         if point[0]>=660-1 or point[1]>=400 or point[2]>=285:
             print("not in the boundary range")
             print(point)
