@@ -214,3 +214,32 @@ neuronvis.render.setLookAt(eye=(0,-1*dist,0),center=(0,0,0),up=(-1,0,0)) # dorsa
 neuronvis.render.savepng(dirName+'module3_dorsal.png')
 # neuronvis.render.run()
 neuronvis.render.closeWindow()
+
+# In[3] example neuron in module
+dist = 6500
+colormap = [[1, 0, 0], [0, 1, 0], [0, 0, 1],[1, 1, 0], [0, 1, 1], [1, 0, 1],
+            [0.3, 0, 0], [0, 0, 0], [0, 0.3, 0], [0, 0, 0.3],[0.3, 0.3, 0], [0, 0.3, 0.3], [0.3, 0, 0.3]]
+regionList = ['PIL','VPLpc','SPFp','VPMpc','POL','MGm','PoT','TH']
+neuron = {'sampleid':'221257','name':'023.swc'}
+# regionList = ['Eth','RT','LP','VPM','PO','SGN','VPL','MGv','TH']
+# neuron = {'sampleid':'220983','name':'004.swc'}
+# regionList = ['SPA','PF','MD','VAL','VM','TH']
+# neuron = {'sampleid':'220983','name':'025.swc'}
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion('TH',[0.5,0.5,0.5])
+for ii in range(len(regionList[0:])):
+    re.setRegion(regionList[ii],colormap[ii])
+    re.getRegionMask()
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    edges = re.tree2edges(tree,side='left')
+    clip_ = [0,0,-1,5700.0]
+    if edges:   
+        re.buildTree(edges,somaHide=True)
+        neuronvis = re.renderTree(lineWidth=2,color=colormap[ii],somaColor=[1,1,1],
+                                       backgroundColor=[1,1,1],clearRoot=True,axis_=False,
+                                       neuronvis=neuronvis,clip=clip_)
+neuronvis.render.setLookAt(eye=(0,-1*dist,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng(dirName+neuron['sampleid']+neuron['name'][:-4]+'_dorsal.png')
+neuronvis.render.closeWindow()
+
+

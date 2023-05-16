@@ -32,11 +32,11 @@ class RenderEdges:
         self.regionColor = regionColor
         print('Region name:',regionName)
         
-    def getRegionMask(self,regionName=[]):
+    def getRegionMask(self,regionName=[],regionID=None):
         if not regionName:
             regionName = self.regionName
         self.regionName = regionName
-        br1= self.br.getRegion(regionName)
+        br1= self.br.getRegion(name=regionName,id=regionID)
         if regionName:
             br1.annotation()
             self.allBr = br1.readdata.astype(np.uint8) 

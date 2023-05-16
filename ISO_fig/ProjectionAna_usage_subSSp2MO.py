@@ -1,0 +1,244 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Aug 23 13:55:07 2022
+
+@author: Xie
+"""
+import sys,os,inspect,copy
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
+import ProjectionAna as PA
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib
+matplotlib.rcParams['pdf.fonttype'] = 42
+from scipy.stats.stats import pearsonr
+import pandas as pd
+import seaborn as sns
+from matplotlib.patches import Patch
+from scipy.cluster import hierarchy
+import Visual as nv
+import json
+import GeometryAdapter
+import BrainRegion as BR 
+pa_0 = PA.ProjectionAna()
+import tensorflow as tf
+import pickle
+
+
+layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
+layerName = ['L1','L2/3','L4','L5','L6']
+
+# In[0-0]
+pa = copy.deepcopy(pa_0)
+regionNameColor = ['SSp',[1,0,1]]
+# In[0]
+dirName = '../resource/SSp_subRegion_2_MO_20230508/'
+# dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+    
+# In[0-1] get sub region name
+br = BR.BrainRegion()
+br.praseJson()
+subbr = br.getRegion(regionNameColor[0]).children
+subbrList = []
+for child in subbr:
+    if not ('1' in child.name or '2' in child.name or '4' in child.name or '5' in child.name or '6' in child.name):
+        subbrList.append(child.name)
+# In[0-2]
+regionNameColor_t = pa.setTargetRegion('MO',color = [0.5, 0.5, 0.5])
+endP_all = []; somaP_all = []; neuronList_all = []
+for regionName in subbrList:
+    regionNameColor_s = pa.setSourceRegion(regionName, color = [1, 0, 1])
+
+   # # In[0-3]
+    neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
+    neuronList_all.append(neuronList)
+
+    ## In[1] 
+    endP = pa.getEndPosition()
+    endP_all.append(endP)
+    somaP,_ = pa.getSomaPosition()
+    somaP_all.append(somaP)
+# In[2] end vis
+neuronvis = nv.neuronVis((800,600))
+# neuronvis.addRegion(regionNameColor_s[0],regionNameColor_s[1])
+neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+ga = GeometryAdapter.GeometryAdapter()
+ga.geometry.drawModel='points'
+c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7]]
+c_setName = ['y','m','g','r','k','c','b']
+ii = 0; jj = 0; neuronNum = []
+X = []; Y = []
+for endP in endP_all:
+    # neuronvis.addRegion(subbrList[jj],c_set[jj])
+    neuronNum.append(len(endP))
+    for points in endP:
+        for p in points:        
+            # if points.xyz[2] < 5700:
+            #     points.xyz[2] = 11400 - points.xyz[2] # mirror to right
+            ga.geometry.addPoint(p.xyz,color = c_set[jj])
+            if ii > 0:
+                ga.geometry.addIndex(ii-1)
+                ga.geometry.addIndex(ii)
+            ii += 1
+            if 1:#p.xyz[2] > 5700:
+                X.append(p.xyz)
+                Y.append(c_set[jj])
+    jj += 1
+neuronvis.render.addGeometry(ga.geometry)
+neuronvis.render.setPointSize(5)
+neuronvis.render.setBackgroundColor([1,1,1])
+# neuronvis.clear(root=True,neurons=False,regions=False)
+# neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_dorsal.png')
+# neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_right.png')
+# neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_posterior.png')
+# neuronvis.render.run()  
+# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_.png')
+# neuronvis.render.closeWindow()
+
+# In[2_1] soma vis
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion(regionNameColor[0],regionNameColor_t[1])
+# neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+ga = GeometryAdapter.GeometryAdapter()
+ga.geometry.drawModel='points'
+c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7]]
+c_setName = ['y','m','g','r','k','c','b']
+ii = 0; jj = 0; neuronNum = []
+for endP in somaP_all:
+    # neuronvis.addRegion(subbrList[jj],c_set[jj])
+    neuronNum.append(len(endP))
+    for points in endP:
+        # for p in points:        
+            if points.xyz[2] < 5700:
+                points.xyz[2] = 11400 - points.xyz[2] # mirror to right
+            ga.geometry.addPoint(points.xyz,color = c_set[jj])
+            if ii > 0:
+                ga.geometry.addIndex(ii-1)
+                ga.geometry.addIndex(ii)
+            ii += 1
+    jj += 1
+neuronvis.render.addGeometry(ga.geometry)
+neuronvis.render.setPointSize(5)
+neuronvis.render.setBackgroundColor([1,1,1])
+# # neuronvis.clear(root=True,neurons=False,regions=False)
+# neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+# neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_dorsal.png')
+# neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+# neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_right.png')
+# neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+# neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_posterior.png')
+# neuronvis.render.run()  
+# neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_.png')
+# neuronvis.render.closeWindow()
+
+# In[2_2] neuron vis
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion('VISC',regionNameColor_t[1]) # Visceral area
+neuronvis.addRegion('AI',regionNameColor_t[1]) # Agranular insular area
+neuronvis.addRegion('ECT',regionNameColor_t[1]) # Ectorhinal area
+neuronvis.addRegion('PERI',regionNameColor_t[1]) # Perirhinal area
+neuronvis.addRegion(regionNameColor[0],regionNameColor_t[1])
+neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7]]
+c_setName = ['y','m','g','r','k','c','b']
+ii = 0; jj = 0; neuronID_ex = []
+for nList in neuronList_all:
+    # neuronvis.addRegion(subbrList[jj],c_set[jj])
+    neuron = nList[2]
+    neuronID_ex.append(neuron['sampleid']+neuron['name'][:-4])
+    neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],color=c_set[jj],somaColor=np.asanyarray(c_set[jj])/2,dendriteHide=True,mirrorToRight=True)
+    jj += 1
+neuronvis.render.setBackgroundColor([1,1,1])
+neuronvis.render.setLineWidth(2)
+# neuronvis.clear(root=True,neurons=False,regions=False)
+# neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+# neuronvis.render.savepng(dirName+'exampleNeuron_dorsal.png')
+# neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+# neuronvis.render.savepng(dirName+'exampleNeuron_right.png')
+# neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+# neuronvis.render.savepng(dirName+'exampleNeuron_posterior.png')
+neuronvis.render.run()  
+# neuronvis.render.savepng(dirName+'exampleNeuron_manual.png')
+neuronvis.render.closeWindow()
+
+# In[3] save color set
+df = pd.DataFrame()
+df['Region name'] = subbrList
+df['Number of neurons'] = neuronNum
+df['Color name'] = c_setName
+df['RGB value'] = c_set
+df['example ID'] = neuronID_ex
+df.to_csv(dirName+'subRegionName_neuronNum_colorSet.csv')
+# with open((dirName+'endP_somaP.pkl'), 'w') as f:
+#     pickle.dump((endP_all,somaP_all), f) 
+
+# In[4] machine learning
+x = tf.keras.Input(shape=(3,))
+y = tf.keras.layers.BatchNormalization()(x)
+y = tf.keras.layers.Dense(128,activation='relu')(y)
+y = tf.keras.layers.BatchNormalization()(y)
+y = tf.keras.layers.Dense(256,activation='relu')(y)
+y = tf.keras.layers.BatchNormalization()(y)
+y = tf.keras.layers.Dense(512,activation='relu')(y)
+y = tf.keras.layers.BatchNormalization()(y)
+y = tf.keras.layers.Dense(1024,activation='relu')(y)
+y = tf.keras.layers.BatchNormalization()(y)
+y = tf.keras.layers.Dense(3,activation='sigmoid')(y)
+model = tf.keras.Model(x,y)
+
+model.compile(optimizer="rmsprop",loss="MSE")
+epochs = 100
+X_ = (np.asarray(X)/10) # in 10 micron
+Y_ = np.asarray(Y)
+model.fit(X_,Y_,epochs=epochs,batch_size=512,validation_split=0.0,shuffle=True)
+
+# In[4_1] predict
+# br = BR.BrainRegion()
+# br.praseJson()
+br1 = br.getRegion(regionNameColor_t[0])
+br1.annotation()
+mask = br1.readdata.astype(np.uint8)
+X__ = []
+for ii in range(np.shape(mask)[0]):
+    for jj in range(np.shape(mask)[1]):
+        for kk in range(np.shape(mask)[2]):
+            if mask[ii,jj,kk]:
+                X__.append([ii,jj,kk])
+                X__.append([ii,jj,2*np.shape(mask)[2]-kk]) # mirror to right
+
+Y__ = model.predict(np.asanyarray(X__))
+
+# In[4_2] show result
+neuronvis = nv.neuronVis((800,600))
+ga = GeometryAdapter.GeometryAdapter()
+ga.geometry.drawModel='points'
+ii = 0
+for jj in range(0,len(X__),21):
+    p = np.asarray(X__[jj])*10
+    ga.geometry.addPoint(p,color = Y__[jj].tolist())
+    if ii > 0:
+        ga.geometry.addIndex(ii-1)
+        ga.geometry.addIndex(ii)
+    ii += 1
+neuronvis.render.addGeometry(ga.geometry)
+neuronvis.render.setPointSize(5)
+neuronvis.render.setBackgroundColor([1,1,1])
+neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_dorsal.png')
+neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_right.png')
+neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_posterior.png')
+neuronvis.render.run()  
+neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_.png')
+neuronvis.render.closeWindow()

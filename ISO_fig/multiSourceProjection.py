@@ -53,13 +53,13 @@ neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,p
 neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
 
 # In[0-1]
-dirName = '../resource/SS_VIS_AUD_projectionAna_20230307/'
+dirName = '../resource/SS_VIS_AUD_projectionAna_20230421/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
-# with open((dirName+'neuronList.json'), 'w') as f:
-#     json.dump([neuronList0,neuronList1,neuronList2], f)
-with open((dirName+'neuronList.json'), 'r') as f:
-    neuronList0,neuronList1,neuronList2 = json.load(f)
+with open((dirName+'neuronList.json'), 'w') as f:
+    json.dump([neuronList0,neuronList1,neuronList2], f)
+# with open((dirName+'neuronList.json'), 'r') as f:
+#     neuronList0,neuronList1,neuronList2 = json.load(f)
 # In[1] get target region
 regionTarget0, _ = pa0.getTargetRegion(neuronList=neuronList0,st_level=8,root='root')
 regionTarget1, _ = pa1.getTargetRegion(neuronList=neuronList1,st_level=8,root='root')
