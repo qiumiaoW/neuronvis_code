@@ -27,7 +27,7 @@ class GeometryAdapter:
 		self.somaColor=None
 		self.axonColor=None
 		self.dendriteColor=None
-		self.width=2
+		self.width=1
 		self.isLine=True
 	def computeCylinderVertexs(self,pt0,  pt1, radius):
 		vts=[]

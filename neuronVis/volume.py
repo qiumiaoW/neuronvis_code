@@ -154,16 +154,20 @@ class VolumeRender(app.Canvas):
         self.view.camera = self.cam3  # Select Arcball at first
         self.cam3.center = [self.cam3.center[0]*cube.pixelSpace[0],self.cam3.center[1]*cube.pixelSpace[1],self.cam3.center[2]]
 
-        # Create an XYZAxis visual
-        self.axis = scene.visuals.XYZAxis(parent=self.view.scene)
-        # s = STTransform(translate=(128*((cube.radiu-1)*2+1),128*((cube.radiu-1)*2+1),((cube.radiu-1)*2+1)*45), scale=(10, 10, 10, 1))
-        s = STTransform(translate=self.cam3.center, scale=(10, 10, 10, 1))
-        affine = s.as_matrix()
-        self.axis.transform = affine
-        self.axis.set_gl_state(depth_test=False)
-        self.axis.antialias = True
-        
-        # self.point = scene.visuals.Line(parent=self.view.scene,pos=np.array([[0,0,0],[128,128,45],[128,128,90]]))
+        # # Create an XYZAxis visual
+        # self.axis = scene.visuals.XYZAxis(parent=self.view.scene)
+        # # s = STTransform(translate=(128*((cube.radiu-1)*2+1),128*((cube.radiu-1)*2+1),((cube.radiu-1)*2+1)*45), scale=(10, 10, 10, 1))
+        # s = STTransform(translate=self.cam3.center, scale=(10, 10, 10, 1))
+        # affine = s.as_matrix()
+        # self.axis.transform = affine
+        # self.axis.set_gl_state(depth_test=False)
+        # self.axis.antialias = True
+        # shape = self.volume1._vol_shape
+        # shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]
+        # self.point = scene.visuals.Line(parent=self.view.scene,pos=np.array([[-shape[2],-shape[1],-shape[0]],[shape[2],-shape[1],-shape[0]],[shape[2],shape[1],-shape[0]],[shape[2],shape[1],shape[0]]]))
+        # s = STTransform(translate=self.cam3.center)
+        # affine = s.as_matrix()
+        # self.point.transform = affine
         # self.point.set_gl_state(depth_test=False)
         # self.point.antialias = True
         
@@ -280,14 +284,16 @@ class VolumeRender(app.Canvas):
 if __name__ == '__main__':
     import vispy.io as io
     cube = FNTCube()
-    cube.setSampleID('210661')
-    cube.setMouseCoord(6719.08,2002.89,4665.78) #mean=66
-    cube.radiu=7
+    cube.setSampleID('210726')
+    # cube.setMouseCoord(6719.08,2002.89,4665.78) # cortex
+    # cube.setMouseCoord(6220.28,3380.16,6409.23) # th
+    cube.setMouseCoord(6016.28,3820.16,6315.23) # th
+    cube.radiu=2
 
     # cube.setMouseCoord(3459.95,1743.75,6370.94) #mean=137
     
     render = VolumeRender()
     render.setFNTCube(cube)
-    render.volume1.clim=(20,10000)
+    render.volume1.clim=(20,1000)
     app.run()
     

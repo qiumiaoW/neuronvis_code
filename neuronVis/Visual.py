@@ -28,16 +28,17 @@ class neuronVis:
 		self.neurons={}
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
-		self.neuronWidth=2
+		self.neuronWidth=1
 	def setLineWidth(self,width=2):
 		self.neuronWidth=width
 		self.render.setLineWidth(width)
 
-	def addNeuronByList(self,neurons,color=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True):
+	def addNeuronByList(self,neurons,color=None,somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True):
 		for neuron in neurons:
+			color0=color
 			if color is None:
 				color0=[random.random(),random.random(),random.random()]
-				self.addNeuronByID(neuron['sampleid'],neuron['name'],color0,mirrorToRight,somaHide=somaHide,axonHide=axonHide,dendriteHide=dendriteHide,isLine=isLine)
+			self.addNeuronByID(neuron['sampleid'],neuron['name'],color0,somaColor,axonColor,dendriteColor,mirrorToRight,somaHide=somaHide,axonHide=axonHide,dendriteHide=dendriteHide,isLine=isLine)
 
 	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True):
 		ga = GeometryAdapter()

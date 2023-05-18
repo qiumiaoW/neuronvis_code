@@ -583,7 +583,7 @@ class RenderGL:
 	def setClip(self,enable=False,clipplane=[0,0,-1,5700.0]):
 		self.clipEnable=enable
 		self.clipPlane=clipplane
-	def animation(self,start=90):
+	def animation(self,path='',start=90):
 				# Loop until the user closes the window
 		# tri = FirstTriangle()
 		self.__createWindow__(self.size)
@@ -603,7 +603,7 @@ class RenderGL:
 			self.on_mouse_callback( self.window, self.size[0]/2+index/3, self.size[1]/2 );
 			index+=1
 			if index>int(degreeCount*(start/90)):
-				self.savepng('../resource/animation/image'+str(index)+'.png')
+				self.savepng('../resource/animation/'+path+'/image'+str(index)+'.png')
 					# Swap front and back buffers
 			glfw.swap_buffers(self.window)
 			# Poll for and process events
@@ -700,7 +700,7 @@ class RenderGL:
 			self.originModel=np.matmul(self.originModel.reshape(4,4),model)
 	def setView(self,type='dorsal'):
 		if type=='dorsal':
-			self.view=glutils.lookAt(glm.vec3(0.,20000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='vontral':
 			self.view=glutils.lookAt(glm.vec3(0.,-18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='left':

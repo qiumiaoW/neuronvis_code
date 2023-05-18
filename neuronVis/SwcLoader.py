@@ -55,7 +55,7 @@ class NeuronTree:
         self.terminals=[]
         self.swc={}
         self.xyz=[]
-        self.somaRadius=100
+        self.somaRadius=200
         self.somaHide=False
         self.axonHide=False
         self.dendriteHide=False
@@ -107,7 +107,7 @@ class NeuronTree:
     def getDendrite(self):
         if len(self.dendrites)==0:
             for edge in self.edges:
-                if edge.data[0].type!=3:
+                if edge.data[1].type!=3:
                     continue
                 self.dendrites.append(edge)
         return self.dendrites
