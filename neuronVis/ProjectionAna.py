@@ -176,6 +176,8 @@ class ProjectionAna:
         #     self.nList = neuronList
         # else:
         self.nList = []
+        self.propIpsi = []
+        self.propContra = []
         for neuron in tqdm(neuronList):
             self.setProperty(neuron, prop_)
             ipsi, contra = self.getPropertyBiRegion(self.targetRegion,somaSide=somaSide)
@@ -183,22 +185,34 @@ class ProjectionAna:
                 if 'onlybi' in side:
                     if contra > thresholdNum and ipsi > thresholdNum:
                         self.nList.append(neuron)
+                        self.propIpsi.append(ipsi)
+                        self.propContra.append(contra)
                 elif 'onlyip' in side:
                     if ipsi > thresholdNum and contra <= thresholdNum:
                         self.nList.append(neuron)
+                        self.propIpsi.append(ipsi)
+                        self.propContra.append(contra)
                 elif 'onlyco' in side:
                     if contra > thresholdNum and ipsi <= thresholdNum:
                         self.nList.append(neuron)
+                        self.propIpsi.append(ipsi)
+                        self.propContra.append(contra)
             else:
                 if 'bi' in side:
                     if ipsi + contra > thresholdNum:
                         self.nList.append(neuron)
+                        self.propIpsi.append(ipsi)
+                        self.propContra.append(contra)
                 elif 'ip' in side:
                     if ipsi > thresholdNum:
                         self.nList.append(neuron)
+                        self.propIpsi.append(ipsi)
+                        self.propContra.append(contra)
                 elif 'co' in side:
                     if contra > thresholdNum:
                         self.nList.append(neuron)
+                        self.propIpsi.append(ipsi)
+                        self.propContra.append(contra)
             
         print('Number of neurons:',len(self.nList))
         return self.nList
