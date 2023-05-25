@@ -47,7 +47,7 @@ pa_0 = PA.ProjectionAna()
 # f = "../spinal_fig/cluster_eachNeuron.csv"
 # neuronList_ID = list(pd.read_csv(f)['ID'])
 # cluster_ID = list(pd.read_csv(f)['cluster_id'])
-dirName = '../resource/spinalcord2TH_example_cluster_eachNeuron_20230413/module/'
+dirName = '../resource/spinalcord2TH_example_cluster_eachNeuron_20230413/module_1/'
 if not os.path.exists(dirName):
     os.mkdir(dirName) 
 # In[0_1] 
@@ -227,15 +227,16 @@ neuron = {'sampleid':'221257','name':'023.swc'}
 # neuron = {'sampleid':'220983','name':'025.swc'}
 neuronvis = nv.neuronVis((800,600))
 neuronvis.addRegion('TH',[0.5,0.5,0.5])
+tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+newNeuron1 = NeuronProcess.UpSampleFromNeuronTree(tree,space=5)
 for ii in range(len(regionList[0:])):
     re.setRegion(regionList[ii],colormap[ii])
     re.getRegionMask()
-    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-    edges = re.tree2edges(tree,side='left')
+    edges = re.tree2edges(newNeuron1,side='left')
     clip_ = [0,0,-1,5700.0]
     if edges:   
         re.buildTree(edges,somaHide=True)
-        neuronvis = re.renderTree(lineWidth=2,color=colormap[ii],somaColor=[1,1,1],
+        neuronvis = re.renderTree(lineWidth=4,color=colormap[ii],somaColor=[1,1,1],
                                        backgroundColor=[1,1,1],clearRoot=True,axis_=False,
                                        neuronvis=neuronvis,clip=clip_)
 neuronvis.render.setLookAt(eye=(0,-1*dist,0),center=(0,0,0),up=(-1,0,0)) # dorsal
