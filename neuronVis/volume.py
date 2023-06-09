@@ -74,6 +74,7 @@ class FNTCube:
         sk = (rangei-1)*2+1
         volume = np.zeros((self.cubesize[2]*si,self.cubesize[1]*sj,self.cubesize[0]*sk))
         progress =0
+        self.startIndex=[self.cubeIndex[0]+(1-rangei)*self.cubesize[0],self.cubeIndex[1]+(1-self.radiu)*self.cubesize[1],self.cubeIndex[2]+(1-rangei)*self.cubesize[2]]
         for i in range(1-rangei,rangei):
             for j in range(1-self.radiu,self.radiu):
                 for k in range(1-rangei,rangei):
@@ -128,8 +129,112 @@ class VolumeRender(app.Canvas):
     def setClim(self,clim):
         self.volume1.clim=clim
 
+    def getVoxelValue(self,points):
+        shape = self.volume1._vol_shape
+        # shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]
+        
+        self.point = scene.visuals.Markers(parent=self.view.scene,size=0.2,scaling=True)
+        pos = []
+        values=[]
+        for point in points:
+            x=point[0]
+            y=point[1]
+            z=point[2]
+            imageCoord = [int(x/self.cube.pixelSpace[0]),int(y/self.cube.pixelSpace[1]),int(z/self.cube.pixelSpace[2])]
+            localPoint = [imageCoord[0] - self.cube.startIndex[0],imageCoord[1] - self.cube.startIndex[1],imageCoord[2] - self.cube.startIndex[2]]
+            value = self.volume1._last_data[localPoint[2]][localPoint[1]][localPoint[0]]
+            values.append(value)
+        return values
+
+    def drawSegments(self,segments):
+        shape = self.volume1._vol_shape
+        # shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]
+        
+        self.point = scene.visuals.Line(parent=self.view.scene,connect='segments')
+        pos = []
+        # pos.append(lineSegments[0])
+        for lineSegments in segments:
+            for i in range(len(lineSegments)):
+                point = lineSegments[i]
+                x=point[0]
+                y=point[1]
+                z=point[2]
+                imageCoord = [int(x/self.cube.pixelSpace[0]),int(y/self.cube.pixelSpace[1]),int(z/self.cube.pixelSpace[2])]
+                # imageCoord = cube.imageCoord
+
+                localPoint = [imageCoord[0] - self.cube.startIndex[0],imageCoord[1] - self.cube.startIndex[1],imageCoord[2] - self.cube.startIndex[2]]
+                pointtemp = [(localPoint[0]-shape[2]/2)*self.cube.pixelSpace[0],(localPoint[1]-shape[1]/2)*self.cube.pixelSpace[1],(localPoint[2]-shape[0]/2)*self.cube.pixelSpace[2]]
+                if i==0 or i==len(lineSegments)-1:
+                    pos.append(pointtemp)
+                    continue
+                pos.append(pointtemp)
+                pos.append(pointtemp)
+        # pos.append(lineSegments[len(lineSegments)-1])
+        
+        self.point.set_data(pos=np.array(pos))
+        s = STTransform(translate=self.cam3.center)
+        affine = s.as_matrix()
+        self.point.transform = affine
+        self.point.set_gl_state(depth_test=False)
+        self.point.antialias = True
+        pass
+    def drawLines(self,lineSegments):
+        shape = self.volume1._vol_shape
+        # shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]
+        
+        self.point = scene.visuals.Line(parent=self.view.scene,connect='segments')
+        pos = []
+        # pos.append(lineSegments[0])
+        for i in range(len(lineSegments)):
+            point = lineSegments[i]
+            x=point[0]
+            y=point[1]
+            z=point[2]
+            imageCoord = [int(x/self.cube.pixelSpace[0]),int(y/self.cube.pixelSpace[1]),int(z/self.cube.pixelSpace[2])]
+            # imageCoord = cube.imageCoord
+
+            localPoint = [imageCoord[0] - self.cube.startIndex[0],imageCoord[1] - self.cube.startIndex[1],imageCoord[2] - self.cube.startIndex[2]]
+            pointtemp = [(localPoint[0]-shape[2]/2)*self.cube.pixelSpace[0],(localPoint[1]-shape[1]/2)*self.cube.pixelSpace[1],(localPoint[2]-shape[0]/2)*self.cube.pixelSpace[2]]
+            if i==0 or i==len(lineSegments)-1:
+                pos.append(pointtemp)
+                continue
+            pos.append(pointtemp)
+            pos.append(pointtemp)
+        # pos.append(lineSegments[len(lineSegments)-1])
+        
+        self.point.set_data(pos=np.array(pos))
+        s = STTransform(translate=self.cam3.center)
+        affine = s.as_matrix()
+        self.point.transform = affine
+        self.point.set_gl_state(depth_test=False)
+        self.point.antialias = True
+
+    def drawPoints(self,points):
+        shape = self.volume1._vol_shape
+        # shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]
+        
+        self.point = scene.visuals.Markers(parent=self.view.scene,size=0.02,scaling=False)
+        pos = []
+        for point in points:
+            x=point[0]
+            y=point[1]
+            z=point[2]
+            imageCoord = [int(x/self.cube.pixelSpace[0]),int(y/self.cube.pixelSpace[1]),int(z/self.cube.pixelSpace[2])]
+            # imageCoord = cube.imageCoord
+
+            localPoint = [imageCoord[0] - self.cube.startIndex[0],imageCoord[1] - self.cube.startIndex[1],imageCoord[2] - self.cube.startIndex[2]]
+            pointtemp = [(localPoint[0]-shape[2]/2)*self.cube.pixelSpace[0],(localPoint[1]-shape[1]/2)*self.cube.pixelSpace[1],(localPoint[2]-shape[0]/2)*self.cube.pixelSpace[2]]
+            pos.append(pointtemp)
+        self.point.set_data(pos=np.array(pos))
+        s = STTransform(translate=self.cam3.center)
+        affine = s.as_matrix()
+        self.point.transform = affine
+        self.point.set_gl_state(depth_test=False)
+        self.point.antialias = True
+        pass
+
     def setFNTCube(self,cube):
-    
+        self.cube=cube
         # vol1 = np.load(io.load_data_file('brain/mri.npz'))['data']
         vol1 =cube.getVolume()
         # vol1[vol1>vol1.mean()*20]=vol1.mean()*20
@@ -162,15 +267,18 @@ class VolumeRender(app.Canvas):
         # self.axis.transform = affine
         # self.axis.set_gl_state(depth_test=False)
         # self.axis.antialias = True
-        # shape = self.volume1._vol_shape
-        # shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]
-        # self.point = scene.visuals.Line(parent=self.view.scene,pos=np.array([[-shape[2],-shape[1],-shape[0]],[shape[2],-shape[1],-shape[0]],[shape[2],shape[1],-shape[0]],[shape[2],shape[1],shape[0]]]))
-        # s = STTransform(translate=self.cam3.center)
-        # affine = s.as_matrix()
-        # self.point.transform = affine
-        # self.point.set_gl_state(depth_test=False)
-        # self.point.antialias = True
+        shape = self.volume1._vol_shape
+        shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]
+        self.point = scene.visuals.Line(parent=self.view.scene,pos=np.array([[-shape[2],-shape[1],-shape[0]],[shape[2],-shape[1],-shape[0]],[shape[2],shape[1],-shape[0]],[shape[2],shape[1],shape[0]]]))
+        s = STTransform(translate=self.cam3.center)
+        affine = s.as_matrix()
+        self.point.transform = affine
+        self.point.set_gl_state(depth_test=False)
+        self.point.antialias = True
         
+        self.drawPoints([cube.mouseCoord])
+        print(self.getVoxelValue([cube.mouseCoord]))
+
         # create colormaps that work well for translucent and additive volume rendering
         class TransFire(BaseColormap):
             glsl_map = """
@@ -287,7 +395,8 @@ if __name__ == '__main__':
     cube.setSampleID('210726')
     # cube.setMouseCoord(6719.08,2002.89,4665.78) # cortex
     # cube.setMouseCoord(6220.28,3380.16,6409.23) # th
-    cube.setMouseCoord(6016.28,3820.16,6315.23) # th
+    # cube.setMouseCoord(6016.28,3820.16,6315.23) # th
+    cube.setMouseCoord(3316.73,4630.76,5811.05) # th
     cube.radiu=2
 
     # cube.setMouseCoord(3459.95,1743.75,6370.94) #mean=137

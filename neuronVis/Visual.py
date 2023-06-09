@@ -16,9 +16,9 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 
 class neuronVis:
-	def __init__(self,size=(800,600),renderModel=0):
+	def __init__(self,size=(800,600),renderModel=0,near=10000,far=30000):
 		if pf.system()=='Windows' or pf.system()=='Linux':
-			self.render = RenderGL(size=size,renderModel=renderModel)
+			self.render = RenderGL(size=size,renderModel=renderModel,near=near,far=far)
 		elif pf.system()=='Darwin':
 			self.render = Render(size=size)
 
@@ -162,6 +162,7 @@ if __name__=="__main__":
 	# neuronvis.render.savepng('../resource/testwxf.png')
 	# neuronvis.clear(root=True,neurons=False)
 	neuronvis.render.setView()
-	neuronvis.render.animation(90*0)
+	# neuronvis.render.animation(90*0)
+	neuronvis.render.run()
 	# neuronvis.render.closeWindow()
 	pass

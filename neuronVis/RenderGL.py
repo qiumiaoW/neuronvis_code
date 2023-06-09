@@ -380,7 +380,9 @@ class GeometryGLHandle:
 		
 
 class RenderGL:
-	def __init__(self,size=(800, 600),renderModel=0):
+	def __init__(self,size=(800, 600),renderModel=0,near=10000,far=30000):
+		self.near = near
+		self.far=far
 		# time.sleep(20)
 		self.isLine=True
 		self.__createWindow = False
@@ -393,7 +395,7 @@ class RenderGL:
 		regionFileName=iondata.getFileFromServer('allobj/997.obj')
 		# regionFileName=['','../resource/allenspinal1.obj']
 		rootmesh = self.loadGeometry(regionFileName[1])
-		rootmesh.uniformColor = [1.0,1.0,1.0]
+		rootmesh.uniformColor = [0.8,0.8,0.8]
 		handle = GeometryGLHandle()
 		handle.RenderModel = self.RenderModel
 		handle.setGeometry(rootmesh)
@@ -410,7 +412,7 @@ class RenderGL:
 		r=size[0]/ float(size[1])
 		self.fov=45
 		# self.projection=glm.perspective(self.fov, size[0] / float(size[1]),1, 1500.0)
-		self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),10000, 30000.0)
+		self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),self.near, self.far)
 		# self.projection = glutils.ortho(-size[0]*r, size[0]*r, size[0],-size[0], -1500, 1500)
 		self.geometries.append(self.rootMesh)
 		self.prepos=[0,0]
@@ -595,7 +597,7 @@ class RenderGL:
 		
 
 		self.arcball.mouseEvent = 1
-		degreeCount=312/400*self.size[0]/2
+		degreeCount=312/400*self.size[0]
 		index=0
 		count=int(degreeCount*(start/90+1))
 		while not glfw.window_should_close(self.window) and count>index:
@@ -665,7 +667,7 @@ class RenderGL:
 		self.arcball.resize(w,h)
 		if h>0:
 			glViewport(0, 0, w, h)
-			self.projection = glutils.perspective(self.fov, w / float(h),10000, 30000.0)
+			self.projection = glutils.perspective(self.fov, w / float(h),self.near, self.far)
 
 		pass
 	def define_rotate_angle(self, touch):
@@ -690,7 +692,7 @@ class RenderGL:
 			if self.fov<2:
 				self.fov=2
 
-		self.projection = glutils.perspective(self.fov, self.size[0] / float(self.size[1]),10000, 30000.0)
+		self.projection = glutils.perspective(self.fov, self.size[0] / float(self.size[1]),self.near, self.far)
 
 		pass
 	def on_mouse_button_callback(self,window, button, action, mods):

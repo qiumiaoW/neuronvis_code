@@ -206,7 +206,15 @@ class IONData:
         tree = NeuronTree()
         tree.readSWC(swc)
         return tree
-        
+    def getRawNeuronTreeByID(self,sampleid,neuronid):
+        info = self.getSampleInfo(sampleid)
+        url = 'http://10.10.31.31/swc/newswc/'+info[0]['project_id']+'/'+sampleid+'/swc_raw/'+neuronid
+        filename = '../resource/swc_raw/'+sampleid+'/'+neuronid
+        self.downloadfile(url,filename)
+        tree = NeuronTree()
+        tree.readFile(filename)
+        return tree
+
     def downloadfile(self,url,filename=None):
         if(not filename):                         #如果参数没有指定文件名
             filename=os.path.basename(url)          #取用url的尾巴为文件名
