@@ -128,7 +128,12 @@ class VolumeRender(app.Canvas):
         pass
     def setClim(self,clim):
         self.volume1.clim=clim
-
+    def CubeImageCoord2GlobalPhysicalCoord(self,cubeImageCoord):
+        #check input in cube volume
+        shape = self.volume1._vol_shape
+        if cubeImageCoord[0]>=shape[0] or cubeImageCoord[1]>=shape[1] or cubeImageCoord[2]>=shape[2] :
+            return
+        pass
     def getVoxelValue(self,points):
         shape = self.volume1._vol_shape
         # shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]

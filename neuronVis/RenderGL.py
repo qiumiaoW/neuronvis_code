@@ -466,7 +466,7 @@ class RenderGL:
 	def __del__(self):
 		glfw.terminate()
 		pass
-	def addGeometry(self,geometry,color=[1.0,1.0,1.0]):
+	def addGeometry(self,geometry,color=[1.0,1.0,1.0],highlight=False):
 		handle = GeometryGLHandle()
 		if geometry.drawModel=='triangles':
 			handle.RenderModel = self.RenderModel
@@ -474,8 +474,9 @@ class RenderGL:
 			geometry.uniformColor=color
 		handle.setGeometry(geometry)
 		self.geometries.append(handle)
+		geometry.highLight=highlight
 		for geo in geometry.children:
-			self.addGeometry(geo,color)
+			self.addGeometry(geo,color,highlight)
 		pass
 	def setLineWidth(self,width):
 		self.linewidth=width
@@ -545,14 +546,15 @@ class RenderGL:
 				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 			else:
 				glDisable(GL_BLEND)
-			
 			glEnable(GL_DEPTH_TEST)
+
 			if geo.Geometry.drawModel=='triangles' and geo.Geometry.type==-1:
 				glDisable(GL_DEPTH_TEST)
 			elif geo.Geometry.drawModel=='triangles' and (geo.Geometry.type==0 or geo.Geometry.type==1):
 				# glDisable(GL_BLEND)
 				glEnable(GL_DEPTH_TEST)
-
+			if geo.Geometry.highLight:
+				glDisable(GL_DEPTH_TEST)
 				
 			if geo.Geometry.drawModel=='lines' :
 				if geo.Geometry.width>1:
@@ -760,7 +762,8 @@ if __name__ == '__main__':
 	render.setView()
 	# render.setClip(True)
 	# render.savepng('../resource/test3.png')
-	render.animation()
+	# render.animation()
+	render.run()
 
 
 
