@@ -146,7 +146,7 @@ if __name__=="__main__":
 	# neuronvis.addRegion('CLA',[0.5,1.0,0.5])
 	# neuronvis.addRegion( color=[0.5, 1.0, 0.5],regionFileName="D:/neuron-vis/resource/allobj/Layer3.obj")
 	iondata = IONData()
-	neuronlist = iondata.getNeuronListBySampleID('192106')
+	neuronlist = iondata.getNeuronListBySampleID('220239')
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
@@ -160,8 +160,8 @@ if __name__=="__main__":
 	neuronvis.setLineWidth(2)
 	# neuronvis.addNeuronByID('210255','011.swc',color=[1,0,0],somaColor=[0,1,0],somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
 	# neuronvis.addNeuronTree(tree,color=[1,0,0])
-	neuronvis.addNeuronByList(neuronlist[1:50],color=[1,0,0],mirrorToRight=True,somaHide=False,axonHide=False,dendriteHide=False,isLine=True)
-	neuronvis.addNeuronByList(neuronlist[51:52],color=[0,1,0],mirrorToRight=True,somaHide=False,axonHide=False,dendriteHide=False,isLine=True,highLight=True)
+	neuronvis.addNeuronByList(neuronlist[1:5],color=[1,0,0],mirrorToRight=True,isLine=False)
+	neuronvis.addNeuronByList(neuronlist[69:70],color=[0,1,0],mirrorToRight=True,isLine=False,highLight=True)
 
 	# neuronvis.render.savepng('../resource/testwxf.png')
 	# neuronvis.clear(root=True,neurons=False)

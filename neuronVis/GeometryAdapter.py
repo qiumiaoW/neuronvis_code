@@ -91,12 +91,13 @@ class GeometryAdapter:
 
 	def parse(self,neuron):
 		mirror=False
-		if neuron.root.z>5700 and self.mirrorToRight:
+		if neuron.root.z<5700 and self.mirrorToRight:
 			mirror=True
 		meshdata = create_sphere(radius=neuron.somaRadius)
 		rootxyz = neuron.root.xyz.copy()
 		if mirror:
 			rootxyz[2]=11400-rootxyz[2]
+			
 		self.geometry.vertex=(meshdata.get_vertices()+rootxyz)
 		self.geometry.index=meshdata.get_faces()
 		self.geometry.normal=meshdata.get_vertex_normals()
@@ -149,9 +150,16 @@ class GeometryAdapter:
 				point = edge.data[index]
 				fromP = point
 				toP=point
+								
+
 				if index>0:
 					fromP=edge.data[index-1]
-					vts =self.computeCylinderVertexs(fromP.xyz, toP.xyz, dendrite.width*4000/256)
+					fromPxyz = fromP.xyz.copy()
+					toPxyz = toP.xyz.copy()
+					if mirror:
+						fromPxyz[2]=11400-fromPxyz[2]
+						toPxyz[2]=11400-toPxyz[2]
+					vts =self.computeCylinderVertexs(fromPxyz, toPxyz, dendrite.width*4000/256)
 					if pre_vts and len(pre_vts)==len(vts):
 						for i in range(7):
 							vts[i*2]=pre_vts[i*2+1]
@@ -224,9 +232,15 @@ class GeometryAdapter:
 				point = edge.data[index]
 				fromP = point
 				toP=point
+
 				if index>0:
 					fromP=edge.data[index-1]
-					vts =self.computeCylinderVertexs(fromP.xyz, toP.xyz, axon.width*4000/256)
+					fromPxyz = fromP.xyz.copy()
+					toPxyz = toP.xyz.copy()
+					if mirror:
+						fromPxyz[2]=11400-fromPxyz[2]
+						toPxyz[2]=11400-toPxyz[2]
+					vts =self.computeCylinderVertexs(fromPxyz, toPxyz, axon.width*4000/256)
 					if pre_vts and len(pre_vts)==len(vts):
 						for i in range(7):
 							vts[i*2]=pre_vts[i*2+1]
