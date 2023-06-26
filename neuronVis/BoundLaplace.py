@@ -195,7 +195,27 @@ def CreateStreamline(grid,dv0,dv1,dv2,v0,v1,v2,h=0.1):
                 grid_position = 0.0
     return stream_length,outerPoint,innerPoint
 
-def ComputeStreamlines(grid,dv0,dv1,dv2,points,h=0.1):
+# h=0.1
+def ComputeStreamlineFromOutPandInP(point,depth20=None,outp1=None,outp2=None,outp3=None,inp1=None,inp2=None,inp3=None): 
+
+    depth = FastTrilinearInterpolant(depth20, point)
+    outx = FastTrilinearInterpolant(outp1, point)
+    outy = FastTrilinearInterpolant(outp2, point)
+    outz = FastTrilinearInterpolant(outp3, [point[0],point[1],570-point[2]])
+    inx = FastTrilinearInterpolant(inp1, point)
+    iny = FastTrilinearInterpolant(inp2, point)
+    inz = FastTrilinearInterpolant(inp3, point)
+
+    # depth = depth20[ int(point[0]),int(point[1]),int(point[2])]
+    # outx = outp1[ int(point[0]),int(point[1]),int(point[2])]
+    # outy = outp2[ int(point[0]),int(point[1]),int(point[2])]
+    # outz = outp3[ int(point[0]),int(point[1]),int(570-point[2])]
+    # inx = inp1[ int(point[0]),int(point[1]),int(point[2])]
+    # iny = inp2[ int(point[0]),int(point[1]),int(point[2])]
+    # inz = inp3[ int(point[0]),int(point[1]),int(570-point[2])]
+    return depth,[outx,outy,outz],[inx,iny,inz]
+
+def ComputeStreamlines(grid,dv0,dv1,dv2,points,h=0.1,depth=None,outp1=None,outp2=None,outp3=None,inp1=None,inp2=None,inp3=None):
     out=[]
     for point in points:
         grid_position = FastTrilinearInterpolant(grid, point) 
@@ -204,11 +224,14 @@ def ComputeStreamlines(grid,dv0,dv1,dv2,points,h=0.1):
             # print(point)
             out.append([0,[0,0,0],[0,0,0]])
             continue
-        length,outerpoint,innerpoint = CreateStreamline(grid, dv0, dv1, dv2,point[0],point[1],point[2], h)
+        if depth is not None and outp1 is not None and outp2 is not None and outp3 is not None  and inp1 is not None and inp2 is not None and inp3 is not None:
+            length,outerpoint,innerpoint = ComputeStreamlineFromOutPandInP(point,depth20=depth,outp1=outp1,outp2=outp2,outp3=outp3,inp1=inp1,inp2=inp2,inp3=inp3)
+        else:
+            length,outerpoint,innerpoint = CreateStreamline(grid, dv0, dv1, dv2,point[0],point[1],point[2], h)
         out.append([length,outerpoint,innerpoint ])
     return out
 
-def ComputeAllStreamlines(grid,out,dv0,dv1,dv2,h=0.1):
+def ComputeAllStreamlines(grid,out,op,ip,dv0,dv1,dv2,h=0.1):
     nv0=grid.shape[0]
     nv1=grid.shape[1]
     nv2=grid.shape[2]
@@ -217,8 +240,15 @@ def ComputeAllStreamlines(grid,out,dv0,dv1,dv2,h=0.1):
         for v1 in range(nv1):
             for v2 in range(nv2):
                 if grid[v0,v1,v2] > 0 and grid[v0,v1,v2] < 10:
-                    out[v0,v1,v2],op,ip = CreateStreamline(grid, dv0, dv1, dv2,
+                    d,o,i= CreateStreamline(grid, dv0, dv1, dv2,
                                                 v0,v1,v2, h)
+                    # print(d,o,i)
+                    try:
+                        out[v0,v1,v2]=d
+                        op[v0,v1,v2,:]=o
+                        ip[v0,v1,v2,:] =i
+                    except ValueError:
+                        print(d,o,i)
                     # print(out[v0,v1,v2])
                 else:
                     out[v0,v1,v2] = 0
@@ -243,7 +273,12 @@ if __name__=="__main__":
     computeGradients(grid,relaxation,dv0,dv1,dv2)
 
     out = np.zeros_like(grid).astype(np.float32)
-    ComputeAllStreamlines(grid,out,dv0,dv1,dv2)
+    op = np.zeros_like(grid).astype(np.float32)
+    ip = np.zeros_like(grid).astype(np.float32)
+    ComputeAllStreamlines(grid,out,op,ip,dv0,dv1,dv2)
+    nrrd.write('../resource/depthMap.nrrd',out)
+    nrrd.write('../resource/outPointMap.nrrd',out)
+    nrrd.write('../resource/inPointMap.nrrd',out)
 
     im50=grid[50,30:40,20:30]*3000
     img50 = Image.fromarray(im50)

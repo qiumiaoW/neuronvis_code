@@ -36,6 +36,8 @@ def GetFirstOrderEdges(edgesForCluster,parentedge):
                 edge.addPoint(SwcLoader.Point([p.index,p.type,p.x,p.y,p.z,p.ratio,p.parentIndex]))
             child.maxDepth=1
             GetFirstOrderEdges(edgesForCluster,child)
+
+
 #In[1]
 
 

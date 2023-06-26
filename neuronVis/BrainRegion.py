@@ -75,6 +75,10 @@ class BrainRegion:
 			br =BrainRegion()
 			br.praseJson(child)
 			self.children.append(br)
+		br =BrainRegion()
+		br.name='unknow'
+		br.ID=0
+		self.children.append(br)
 
 	def getRegion(self,name=None,id=None):
 		
@@ -130,7 +134,12 @@ class BrainRegion:
 		res=[]
 		if br.property>0:
 			res.append([br.name,br.ID,br.property])
+		
 		br.getPropertyList(res)
+		if name=='root':
+			br =self.getRegion('unknow')
+			if [br.name,br.ID,br.property] not in res:
+				res.append([br.name,br.ID,br.property])
 		return res
 	def getSumProperty(self,name='root'):
 		plist=self.getRegionPropertyList(name)
@@ -162,10 +171,18 @@ class RegionProperty(BrainRegion):
 	def setProperty(self,properties):
 		# self.print()
 		for region,prop in properties.items():
-			if self.getRegion(region) is None:
-				pass#print(region)
-			else:
-				self.getRegion(region).property=prop
+			regionname=''
+			regionid=0
+			if isinstance(region,str):
+				if self.getRegion(region) is None:
+					pass#print(region)
+				else:
+					self.getRegion(region).property=prop
+			if isinstance(region,int):
+				if self.getRegion(id=region) is None:
+					pass#print(region)
+				else:
+					self.getRegion(id=region).property=prop
 
 if __name__=="__main__":
 	dict_temp = {}
