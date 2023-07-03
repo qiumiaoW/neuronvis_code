@@ -80,7 +80,18 @@ def createSurfaceGraph():
     else:
         flatenPara = joblib.load('../resource/flatenPara.pkl')
     return flatenPara
-
+def map2FlatmapIndex(flatenPara,point,outpx=None,outpy=None):
+    if point[0]==0 and point[1]==0 and point[2]==0:
+        return [0,0]
+    if outpx is None or outpy is None:
+        outpx,outpxHeader = nrrd.read("../resource/outpx.nrrd",index_order='F')
+        outpy,outpyHeader = nrrd.read("../resource/outpy.nrrd",index_order='F')
+    p2d=[]
+    x = outpx[int(point[0]/2+0.5),int(point[1]/2+0.5),int(point[2]/2+0.5)]
+    y = outpy[int(point[0]/2+0.5),int(point[1]/2+0.5),int(point[2]/2+0.5)]
+    p2d=[x,y]
+    return p2d
+    
 def map2Flatmap(flatenPara,point,findNearest=False):
     if point[0]==0 and point[1]==0 and point[2]==0:
         return [0,0]

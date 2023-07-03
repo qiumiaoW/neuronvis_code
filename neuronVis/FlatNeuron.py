@@ -90,7 +90,7 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
                 if maxx<points[ii][0]:
                     maxx = points[ii][0]
                 newedgeh.append([points[ii][0],depth,points[ii][2]])
-                newedgev.append(out[ii][1])
+                newedgev.append(points[ii])
             ii += 1
         if len(newedgeh)>0:
             newedgesh.append(newedgeh)
@@ -121,10 +121,12 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
     # fig,ax = plt.subplots(figsize=(16,17))
     plt.close()
     print(3)
+    outpx,outpxHeader = nrrd.read("../resource/outpx.nrrd",index_order='F')
+    outpy,outpyHeader = nrrd.read("../resource/outpy.nrrd",index_order='F')
     for edge in newedgesv:
         prePoint = None
         for p in edge:
-            p2d = Flatmap.map2Flatmap(flatenPara,np.array(p)*2,True)
+            p2d = Flatmap.map2FlatmapIndex(flatenPara,np.array(p)*2,outpx,outpy)
             if prePoint is not None and len(p2d)==2:
                 rr,cc = draw.line(int(prePoint[1]),int(prePoint[0]),int(p2d[1]),int(p2d[0]))
                 if sum:
