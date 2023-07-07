@@ -161,7 +161,7 @@ if __name__=="__main__":
 	# neuronvis.addNeuronByID('210255','011.swc',color=[1,0,0],somaColor=[0,1,0],somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
 	# neuronvis.addNeuronTree(tree,color=[1,0,0])
 	neuronvis.addNeuronByList(neuronlist[1:5],color=[1,0,0],mirrorToRight=True,isLine=False)
-	neuronvis.addNeuronByList(neuronlist[69:70],color=[0,1,0],mirrorToRight=True,isLine=False,highLight=True)
+	# neuronvis.addNeuronByList(neuronlist[69:70],color=[0,1,0],mirrorToRight=True,isLine=False,highLight=True)
 
 	# neuronvis.render.savepng('../resource/testwxf.png')
 	# neuronvis.clear(root=True,neurons=False)
