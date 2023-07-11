@@ -77,7 +77,7 @@ br1.annotation()
 regiMask = br1.readdata.astype(np.uint8) # left mask only
 print('Region(left) mask of:',regi)
 
-# In[1-3] fand edge of brain region 
+# In[1-3] find edge of brain region 
 for AP in APList:
     # y = int(1000*float(1.2)/10)
     x = int( (-1000*AP + 5472)/10 )

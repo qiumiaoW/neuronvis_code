@@ -25,6 +25,12 @@ import Visual as nv
 import json
 pa_0 = PA.ProjectionAna()
 import SwcLoader
+import IONData
+iondata = IONData.IONData()
+import RenderEdges
+re = RenderEdges.RenderEdges()
+from tqdm import tqdm
+from sklearn.decomposition import PCA
 
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
@@ -41,7 +47,7 @@ neuronList = pa.getNeuronList(checkSwc=False,side='ipsi',thresholdNum=thresholdN
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230215/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230707/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -328,3 +334,67 @@ ax.text(1000, 150, ('r = {:.2f}\np = {:.4f}').format(r_value, p_value),\
         fontdict={'va':'center', 'ha':'left', 'fontsize':10}) 
 fig.savefig((dirName+'somaD_vs_centroidD_{:d}neurondsEqTerminalD.png').format(len(somaD_)))
 fig.savefig((dirName+'somaD_vs_centroidD_{:d}neurondsEqTerminalD.pdf').format(len(somaD_)),format='pdf')
+
+# In[5] topology 
+thresholdNum = 0
+prop_ = 'project'
+regionName_2 = regionNameColor_t[0]
+regionNameColor_t1 = pa.setTargetRegion(regionName_2,color = [(1, 1, 0)])
+neuronList1 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='onlyipsi',thresholdNum=thresholdNum,prop_=prop_)
+centroidList = pa.getArborCentroid(neuronList=neuronList1,regionName=regionNameColor_t[0],ipsi=True)
+somaP = np.asarray(pa.somaP_)
+centroid = np.asarray(pa.centroid)
+somaP[somaP[:,2]<5700,2] = 11400 - somaP[somaP[:,2]<5700,2]
+centroid[centroid[:,2]<5700,2] = 11400 - centroid[centroid[:,2]<5700,2]
+
+# In[5-1] show axon in SSs
+temp0 = centroid[:,0]-np.min(centroid[:,0])
+temp1 = centroid[:,1]-np.min(centroid[:,1])
+temp2 = centroid[:,2]-np.min(centroid[:,2])
+colorSet = np.asarray([temp0/np.max(temp0),temp1/np.max(temp1),temp2/np.max(temp2)]).T
+# re.setRegion(regionName=regionNameColor_t[0],regionColor=[0.8,0.8,0.8])
+re.setRegion(regionName=regionName_2,regionColor=[0,0,0])
+pngName = re.regionName+'_right_colorCodedBy'+regionNameColor_t[0]+'_addSoma'
+_ = re.getRegionMask()
+ii = 0
+for neuron in tqdm(pa.nList_[:]):
+    # pngName = neuronList_ID[ii]
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+    if edges:   
+        re.buildTree(edges,somaHide=True)
+        if ii == 0:
+            neuronvis = re.renderTree(lineWidth=2,color=colorSet[ii],somaColor=[1,1,1],
+                                   backgroundColor=[1,1,1],clearRoot=False,axis_=False,neuronvis=[])
+        else:
+            neuronvis = re.renderTree(lineWidth=1,color=colorSet[ii],somaColor=[1,1,1],
+                                   backgroundColor=[1,1,1],clearRoot=False,axis_=False,neuronvis=neuronvis)
+        neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],somaColor=colorSet[ii],axonColor=colorSet[ii],
+                                somaHide=False,mirrorToRight=True,axonHide=True,dendriteHide=True)
+        # re.render3D()
+        # re.save3View(dirName, pngName)
+        # neuronvis.render.closeWindow()
+    ii += 1
+neuronvis.addRegion(regionNameColor_s[0],[(1,1,1)])
+neuronvis.addRegion(regionNameColor_t[0],[(0.5,0.5,0)])
+neuronvis.render.setClip(enable=True,clipplane=[0,0,1,-5700.0])
+re.save3View(dirName,pngName,dist=15000)
+re.render3D()
+neuronvis.render.savepng(dirName+pngName+'_manual.png')
+neuronvis.render.closeWindow()
+
+# In[5-4]
+# somaP_D = np.asarray([somaP[:,0],somaD,somaP[:,2]]).T
+model_=PCA(n_components=1)
+somaP_1 = model_.fit_transform(somaP)
+centroid_1 = model_.fit_transform(centroid)
+
+fig = plt.figure()
+ax = fig.add_subplot(1, 1, 1)  
+ax.set_xlabel("PC1 of soma position")
+ax.set_ylabel("PC1 of axon centroid")
+for ii in range(somaP_1.shape[0]):
+    ax.scatter(somaP_1[ii],centroid_1[ii],c=colorSet[ii])
+r_value, p_value = pearsonr(somaP_1.reshape(somaP_1.shape[0]), centroid_1.reshape(centroid_1.shape[0]))
+ax.set_title(('r = {:.2f}, p = {:.4f}').format(r_value, p_value))
+fig.savefig((dirName+'somaP_C1_vs_centroid_C1_{:d}neuronds.pdf').format(len(somaP)),format='pdf')

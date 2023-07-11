@@ -42,12 +42,9 @@ nlID = NLID.NeuronListID()
 
 ## In[0] initialization
 pa = copy.deepcopy(pa0)
-# regionNameColor = ['AUD', [0.5,0.5,1.0]] # 13 neurons 
-regionNameColor = ['VIS', [0.5,1.0,0.5]] # 84 neurons
+regionNameColor = ['AUD', [0.5,0.5,1.0]] # 13 neurons 
+# regionNameColor = ['VIS', [0.5,1.0,0.5]] # 84 neurons
 # regionNameColor = ['SS', [1.0,0.5,1.0]] # 437 neurons
-dirName = '../resource/'+regionNameColor[0]+'_nblast_20230406/'
-if not os.path.exists(dirName):
-    os.mkdir(dirName)
 ## In[0-1]
 # br = BR.BrainRegion()
 # br.praseJson()
@@ -84,12 +81,18 @@ regionNameColor_t2 = pa0.setTargetRegion('MY',color=[0.5,0.5,0.5])
 neuronList0_2 = pa0.getNeuronList(neuronList=neuronList_,checkSwc=False,side='bilateral',thresholdNum=0)
 regionNameColor_t3 = pa0.setTargetRegion('P',color=[0.5,0.5,0.5])
 neuronList0_3 = pa0.getNeuronList(neuronList=neuronList_,checkSwc=False,side='bilateral',thresholdNum=0)
+regionNameColor_t4 = pa0.setTargetRegion('MB',color=[0.5,0.5,0.5])
+neuronList0_4 = pa0.getNeuronList(neuronList=neuronList_,checkSwc=False,side='bilateral',thresholdNum=0)
 # # In[0-0-0]
-neuronList0_PT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList0_2)).union(nlID.list2ID(neuronList0_3))))
+neuronList0_PT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList0_2)).union(nlID.list2ID(neuronList0_3)).union(nlID.list2ID(neuronList0_4))))
 neuronList0_CT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList0_1)).difference(nlID.list2ID(neuronList0_PT))))
 neuronList0_IT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList_)).difference(nlID.list2ID(neuronList0_PT)).difference(nlID.list2ID(neuronList0_CT))))
 
 # In[2]
+dirName = '../resource/'+regionNameColor[0]+'_nblast_20230629/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+    
 dirName = dirName+'/IT/'
 if not os.path.exists(dirName):
     os.mkdir(dirName) 

@@ -39,22 +39,23 @@ import trimesh
 import Visual as nv
 
 
-def distance_(p1,p2):
-    return ((p1.x-p2.x)**2+(p1.y-p2.y)**2+(p1.z-p2.z)**2)**0.5
-
-# In[0] Load brain region mask and isocortex boundary
-regionNameColor = ['PTLp', [1.0,0.5,0.5]]
+pa = copy.deepcopy(pa_0)
 pieceNum = 20
-dirName = '../resource/'+regionNameColor[0]+'_construction_20230417/'
-if not os.path.exists(dirName):
-    os.mkdir(dirName)
+regionNameColor = ['PTLp', [1.0,0.5,0.5]]
 br = BR.BrainRegion()
 br.praseJson()
 br1= br.getRegion(regionNameColor[0])
 br1.annotation()
 maskBr = br1.readdata.astype(np.uint8) # only left brain region
-
 iondata = IONData.IONData()
+def distance_(p1,p2):
+    return ((p1.x-p2.x)**2+(p1.y-p2.y)**2+(p1.z-p2.z)**2)**0.5
+
+# In[0] Load brain region mask and isocortex boundary
+dirName = '../resource/'+regionNameColor[0]+'_construction_20230417/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+
 _,boundaryPath=iondata.getFileFromServer('isocortex_boundary_10.nrrd')
 boundary,_ = nrrd.read(boundaryPath,index_order='F')
 
@@ -167,9 +168,9 @@ regionNameColor_t = pa_0.setTargetRegion('PTLp',color=[0, 0, 1])
 pa0 = copy.deepcopy(pa_0)
 pa1 = copy.deepcopy(pa_0)
 pa2 = copy.deepcopy(pa_0)
-regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0, 1])
-regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 1, 0])
-regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[0.7, 0.7, 0])
+regionNameColor_s0 = pa0.setSourceRegion('SS',color=[0.7, 0, 0.7])
+regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 0.7, 0])
+regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[0, 0, 0.7])
 prop_ = 'project'
 threshold_ = 0
 side_ = 'ipsi'
@@ -181,7 +182,7 @@ neuronList0 = pa0.getNeuronList(checkSwc=False,side=side_,thresholdNum=threshold
 neuronList1 = pa1.getNeuronList(checkSwc=False,side=side_,thresholdNum=threshold_,prop_=prop_)
 neuronList2 = pa2.getNeuronList(checkSwc=False,side=side_,thresholdNum=threshold_,prop_=prop_)
 # In[0-2]
-dirName = '../resource/multiProjection2PTLp_20230425/'
+dirName = '../resource/multiProjection2PTLp_20230601/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # with open((dirName+'neuronList0_1_2.json'), 'w') as f:
@@ -198,21 +199,24 @@ for id in pa.subRegionID:
     if regionNameColor_t[0] in res.name:
         continue
     regionList.append(res.name)
-layerList = ['1','2/3','4','5','6a','6b']
+# layerList = ['1','2/3','4','5','6a','6b']
+layerList = ['1','2/3','4','5','6']
 
 # In[1-1]
 neuronList = neuronList0
 region = 'SS'
 
-with open('../resource/multiProjection2PTLp_20230425/allBr_all.pkl', 'rb') as f:
+with open('../resource/multiProjection2PTLp_20230601/allBr_all.pkl', 'rb') as f:
     allBr_all = pickle.load(f)
 startT = time.time()
 axonLength_all = []
+axonLength_all_norm = []
 # allBr_all = []
 for c in tqdm(range(pieceNum)):
     # allBr_ = np.zeros(maskCluster.shape).astype(np.uint8)
     # allBr_[maskCluster==c+1] = c+1
     axonLength_layer = []    
+    axonLength_layer_norm = []
     jj = 0
     for layer in tqdm(layerList):
         # maskBr_ = np.zeros(maskBr.shape).astype(np.uint8)
@@ -225,6 +229,7 @@ for c in tqdm(range(pieceNum)):
         # allBr = allBr_*maskBr_[0::2,0::2,0::2]
         # allBr_all.append(allBr)
         allBr = allBr_all[c*len(layerList)+jj]
+        allBr[allBr>0] = 1
         jj += 1
         axonLength = []
         for neuron in neuronList[:]:
@@ -261,34 +266,39 @@ for c in tqdm(range(pieceNum)):
             else:
                 axonLength.append(0)
         axonLength_layer.append(axonLength)
+        axonLength_layer_norm.append(axonLength/allBr.sum()) # normalized by block volume
     axonLength_all.append(axonLength_layer)
+    axonLength_all_norm.append(axonLength_layer_norm)
 endT = time.time()
 print('\nNeuron Num.:',len(neuronList),'='*5,'Time:',endT - startT)
 
 fn = (dirName+'axonLength_all_{}_{:0>3d}_neurons.pkl').format(region,len(neuronList))
 with open(fn, 'wb') as f:
-    pickle.dump(axonLength_all, f)
+    pickle.dump([axonLength_all, axonLength_all_norm], f)
 
 # with open(dirName+'allBr_all.pkl', 'wb') as f:
 #     pickle.dump(allBr_all, f)
 
 # In[2] cluster
-with open((dirName+'axonLength_all_SS_588_neurons.pkl'), 'rb') as f:
-     axonLength_all = pickle.load(f)
+with open((dirName+'axonLength_all_SS_715_neurons.pkl'), 'rb') as f:
+     axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
+# mat_ = mat.sum(1)
 mat__ = np.mean(mat_,axis=1)
 mat_all = copy.deepcopy(mat__)
-with open((dirName+'axonLength_all_VIS_289_neurons.pkl'), 'rb') as f:
-     axonLength_all = pickle.load(f)
+with open((dirName+'axonLength_all_VIS_379_neurons.pkl'), 'rb') as f:
+     axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
+# mat_ = mat.sum(1)
 mat__ = np.mean(mat_,axis=1)
 mat_all = np.vstack((mat_all,mat__))
-with open((dirName+'axonLength_all_AUD_106_neurons.pkl'), 'rb') as f:
-     axonLength_all = pickle.load(f)
+with open((dirName+'axonLength_all_AUD_198_neurons.pkl'), 'rb') as f:
+     axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
+# mat_ = mat.sum(1)
 mat__ = np.mean(mat_,axis=1)
 mat_all = np.vstack((mat_all,mat__))
 df = pd.DataFrame(mat_all)
@@ -299,8 +309,12 @@ df.index = ['SS', 'VIS', 'AUD']
 # ndf=(np.log2(df/1000+1))
 ndf = copy.deepcopy(df)
 
+# In[2-0]
+dirName = '../resource/multiProjection2PTLp_rawAxonLength_20230708/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
 # In[2-1]
-cutTree = 237 # 11 for VIS
+cutTree = 250 # 11 for VIS
 dfT = ndf.T
 dfT = dfT.reset_index(drop = True)
 Z = hierarchy.linkage(dfT,  method='ward',
@@ -313,7 +327,7 @@ hierarchy.set_link_color_palette(color_list)
 dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
                           above_threshold_color='k')
 # fig.savefig(dirName+regionNameColor[0]+'_dendrogram.png')
-# fig.savefig((dirName+regionNameColor[0]+'_dendrogram.pdf'),format='pdf')
+fig.savefig((dirName+regionNameColor[0]+'_dendrogram.pdf'),format='pdf')
 
 # In[2-2]
 df_c = pd.DataFrame()
@@ -332,10 +346,18 @@ for c in color_list:
     
 cluster = []
 for i in df_c['leaves_color_list']:
-    cluster.append(color_list_dic.get(i)) 
-    
-dfT['Module'] = cluster
-clusterTag = sorted(np.unique(cluster))
+    if color_list_dic.get(i) or color_list_dic.get(i) == 0:
+        cluster.append(color_list_dic.get(i)) 
+    else:
+        cluster.append(-1)
+cluster_n = []
+for c in cluster:
+    if c < 0:
+        cluster_n.append(np.asarray(cluster).max()+1)
+    else:
+        cluster_n.append(c)
+dfT['Module'] = cluster_n
+clusterTag = sorted(np.unique(cluster_n))
 print(clusterTag)
 cluster_ = dfT.pop("Module")
 
@@ -351,13 +373,13 @@ handles = [Patch(facecolor=lut[Key]) for Key in lut]
 plt.legend(handles, lut, title='Module',
             bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 fig = g.fig
-# fig.savefig(dirName+regionNameColor[0]+'_clusterHeatmap_clusterLegend.pdf')
+fig.savefig(dirName+regionNameColor[0]+'_clusterHeatmap_clusterLegend.pdf')
 # fig.savefig(dirName+regionNameColor[0]+'_clusterHeatmap_clusterLegend.png')
 
-with open(dirName+'cluster_.pkl', 'wb') as f:
-    pickle.dump(cluster_, f)
+# with open(dirName+'cluster_.pkl', 'wb') as f:
+#     pickle.dump(cluster_, f)
 # In[2-3] Quantification of axon length in each module
-dfT['Module'] = cluster
+dfT['Module'] = cluster_n
 dfT_ = dfT.sort_values(by='Module',ascending=True,axis = 0)
 dfT__mean = pd.DataFrame()
 dfT__se = pd.DataFrame()
@@ -391,9 +413,13 @@ plt.savefig(dirName+'barGraph_projection_length_in_each_module.pdf',format='pdf'
 #             module.append(ii)
 #     module_.append(module)
 
-for mod in sorted(cluster_.unique())[-1:]:
+for mod in sorted(cluster_.unique())[:]:
     module_0mask = np.zeros(maskCluster.shape).astype(np.uint8)
     for c in range(pieceNum):
+        # module_0mask_ = np.zeros(maskCluster.shape).astype(np.uint8)
+        # if cluster_[c] == mod:
+        #     module_0mask_[maskCluster==c+1] = 1
+        #     module_0mask += module_0mask_
         for jj in range(len(layerList)):
             if cluster_[c*len(layerList)+jj] == mod:
                 module_0mask += allBr_all[c*len(layerList)+jj]
@@ -419,7 +445,7 @@ for mod in sorted(cluster_.unique())[-1:]:
     neuronvis.addRegion('VISa5',[0,0,0])
     neuronvis.addRegion('VISa',[0,0,0])
     neuronvis.addRegion('VISrl',[0,0,0])
-    neuronvis.addRegion(regionFileName=(dirName+'PTLp_{}.obj').format(moduleName),color=[1,0,0])
+    neuronvis.addRegion(regionFileName=(dirName+'PTLp_{}.obj').format(moduleName),color=matplotlib.colors.to_rgb(color_list[mod]))
     neuronvis.render.setBackgroundColor([1,1,1])        
     neuronvis.clear(root=True,neurons=False,regions=False)
     neuronvis.render.setClip(enable=True,clipplane=[0,0,-1,5700.0])
@@ -442,13 +468,13 @@ neuronvis.clear(root=True,neurons=False,regions=False)
 neuronvis.render.setClip(enable=True,clipplane=[0,0,-1,5700.0])
 re.save3View(dirName,'PTLp_module_all',dist=10000,neuronvis=neuronvis)
 neuronvis.render.run()
-neuronvis.render.savepng(dirName+'PTLp_module_all_manual_0.png')
+neuronvis.render.savepng(dirName+'PTLp_module_all_manual_1.png')
 neuronvis.render.closeWindow()
 
 # In[4] example neurons
-dirName = '../resource/multiProjection2PTLp_20230425/example/'
-if not os.path.exists(dirName):
-    os.mkdir(dirName)
+dirName_ = dirName+'example/'
+if not os.path.exists(dirName_):
+    os.mkdir(dirName_)
 regionNameColor_t = pa_0.setTargetRegion('VISa2/3',color=[0, 0, 1])
 pa0 = copy.deepcopy(pa_0)
 pa1 = copy.deepcopy(pa_0)
@@ -470,8 +496,8 @@ neuronList2 = pa2.getNeuronList(checkSwc=False,side=side_,thresholdNum=threshold
 # In[4_2] show obj in neuronvis
 mod = 0
 moduleName = 'module_{}'.format(mod)
-# module_mask = nrrd.read(dirName+'PTLp_{}.nrrd'.format(moduleName))[0] # 20 um
-# re.allBr = module_mask.repeat(2, axis = 0).repeat(2, axis = 1).repeat(2, axis = 2) # 10 um
+module_mask = nrrd.read(dirName+'PTLp_{}.nrrd'.format(moduleName))[0] # 20 um
+re.allBr = module_mask.repeat(2, axis = 0).repeat(2, axis = 1).repeat(2, axis = 2) # 10 um
 re.regionName = 'VISa'
 re.regionColor = [0,0,1]
 neuronvis = nv.neuronVis((1200,900),renderModel=0)
@@ -481,10 +507,12 @@ neuronvis.addRegion('VISa',[0,0,0])
 # neuronvis.addRegion('SS',[0,0,0])
 # neuronvis.addRegion('VIS',[0,0,0])
 # neuronvis.addRegion('AUD',[0,0,0])
-# neuronvis.addRegion(regionFileName=(dirName+'PTLp_{}.obj').format(moduleName),color=colormap[mod])
+neuronvis.addRegion(regionFileName=(dirName+'PTLp_{}.obj').format(moduleName),color=colormap[mod])
 neuronvis.render.setBackgroundColor([1,1,1])
 ii = 1
 neuron0 = neuronList0[ii]
+neuron0['sampleid'] = '221072'
+neuron0['name'] = '272.swc'
 print(neuron0)
 tree = iondata.getNeuronTreeByID(neuron0['sampleid'], neuron0['name'])
 edges = re.tree2edges(tree,side='right')
@@ -495,6 +523,8 @@ if edges:
 # neuronvis.addNeuronByID(neuron0['sampleid'], neuron0['name'],color=[1, 0.8, 1],mirrorToRight=True,dendriteHide=True)
 ii = 31
 neuron1 = neuronList1[ii]
+neuron1['sampleid'] = '221057'
+neuron1['name'] = '084.swc'
 print(neuron1)
 tree = iondata.getNeuronTreeByID(neuron1['sampleid'], neuron1['name'])
 edges = re.tree2edges(tree,side='right')
@@ -505,6 +535,8 @@ if edges:
 # neuronvis.addNeuronByID(neuron1['sampleid'], neuron1['name'],color=[0.8,1,0.8],mirrorToRight=True,dendriteHide=True)
 ii = 17
 neuron2 = neuronList2[ii]
+neuron2['sampleid'] = '221479'
+neuron2['name'] = '180.swc'
 print(neuron2)
 tree = iondata.getNeuronTreeByID(neuron2['sampleid'], neuron2['name'])
 edges = re.tree2edges(tree,side='right')
@@ -514,8 +546,9 @@ if edges:
                                 backgroundColor=[1,1,1],clearRoot=True,neuronvis=neuronvis,clip=[0,0,1,-5700.0])
 # neuronvis.addNeuronByID(neuron2['sampleid'], neuron2['name'],color=[0.8,0.8,1],mirrorToRight=True,dendriteHide=True)
 # neuronvis.render.setLineWidth(1)
+# pngName = neuron0['sampleid']+neuron0['name'][:-4]+'_'+neuron1['sampleid']+neuron1['name'][:-4]+'_'+neuron2['sampleid']+neuron2['name'][:-4]
 pngName = moduleName+'_'+neuron0['sampleid']+neuron0['name'][:-4]+'_'+neuron1['sampleid']+neuron1['name'][:-4]+'_'+neuron2['sampleid']+neuron2['name'][:-4]
-re.save3View(dirName,pngName,dist=10000,neuronvis=neuronvis)
+re.save3View(dirName_,pngName,dist=10000,neuronvis=neuronvis)
 neuronvis.render.run()
-neuronvis.render.savepng(dirName+pngName+'_manual.png')
+neuronvis.render.savepng(dirName_+pngName+'_manual.png')
 neuronvis.render.closeWindow()

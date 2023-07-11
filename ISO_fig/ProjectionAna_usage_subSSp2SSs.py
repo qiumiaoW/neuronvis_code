@@ -37,7 +37,7 @@ layerName = ['L1','L2/3','L4','L5','L6']
 pa = copy.deepcopy(pa_0)
 regionNameColor = ['SSp',[1,0,1]]
 # In[0]
-dirName = '../resource/SSp_subRegion_2_SSs_20230215/'
+dirName = '../resource/SSp_subRegion_2_SSs_20230703/'
 # dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -52,12 +52,13 @@ for child in subbr:
         subbrList.append(child.name)
 # In[0-2]
 regionNameColor_t = pa.setTargetRegion('SSs',color = [0.5, 0.5, 0.5])
-endP_all = []; somaP_all = []
+endP_all = []; somaP_all = []; neuronList_all = []
 for regionName in subbrList:
     regionNameColor_s = pa.setSourceRegion(regionName, color = [1, 0, 1])
 
    # # In[0-3]
     neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
+    neuronList_all.append(neuronList)
 
     ## In[1] 
     endP = pa.getEndPosition()
@@ -86,7 +87,7 @@ for endP in endP_all:
                 ga.geometry.addIndex(ii-1)
                 ga.geometry.addIndex(ii)
             ii += 1
-            if p.xyz[2] > 5700:
+            if 1:#p.xyz[2] > 5700:
                 X.append(p.xyz)
                 Y.append(c_set[jj])
     jj += 1
@@ -139,12 +140,44 @@ neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_posterior.png')
 neuronvis.render.run()  
 neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_.png')
 neuronvis.render.closeWindow()
+
+# In[2_2] neuron vis
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion('VISC',regionNameColor_t[1]) # Visceral area
+neuronvis.addRegion('AI',regionNameColor_t[1]) # Agranular insular area
+neuronvis.addRegion('ECT',regionNameColor_t[1]) # Ectorhinal area
+neuronvis.addRegion('PERI',regionNameColor_t[1]) # Perirhinal area
+neuronvis.addRegion(regionNameColor[0],regionNameColor_t[1])
+neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7]]
+c_setName = ['y','m','g','r','k','c','b']
+ii = 0; jj = 0; neuronID_ex = []
+for nList in neuronList_all:
+    # neuronvis.addRegion(subbrList[jj],c_set[jj])
+    neuron = nList[2]
+    neuronID_ex.append(neuron['sampleid']+neuron['name'][:-4])
+    neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],color=c_set[jj],somaColor=np.asanyarray(c_set[jj])/2,dendriteHide=True,mirrorToRight=True)
+    jj += 1
+neuronvis.render.setBackgroundColor([1,1,1])
+neuronvis.render.setLineWidth(2)
+# neuronvis.clear(root=True,neurons=False,regions=False)
+neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng(dirName+'exampleNeuron_dorsal.png')
+neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+neuronvis.render.savepng(dirName+'exampleNeuron_right.png')
+neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+neuronvis.render.savepng(dirName+'exampleNeuron_posterior.png')
+neuronvis.render.run()  
+neuronvis.render.savepng(dirName+'exampleNeuron_manual.png')
+neuronvis.render.closeWindow()
+
 # In[3] save color set
 df = pd.DataFrame()
 df['Region name'] = subbrList
 df['Number of neurons'] = neuronNum
 df['Color name'] = c_setName
 df['RGB value'] = c_set
+df['example ID'] = neuronID_ex
 df.to_csv(dirName+'subRegionName_neuronNum_colorSet.csv')
 # with open((dirName+'endP_somaP.pkl'), 'w') as f:
 #     pickle.dump((endP_all,somaP_all), f) 
@@ -180,6 +213,7 @@ for ii in range(np.shape(mask)[0]):
     for jj in range(np.shape(mask)[1]):
         for kk in range(np.shape(mask)[2]):
             if mask[ii,jj,kk]:
+                X__.append([ii,jj,kk])
                 X__.append([ii,jj,2*np.shape(mask)[2]-kk]) # mirror to right
 
 Y__ = model.predict(np.asanyarray(X__))
@@ -189,7 +223,7 @@ neuronvis = nv.neuronVis((800,600))
 ga = GeometryAdapter.GeometryAdapter()
 ga.geometry.drawModel='points'
 ii = 0
-for jj in range(0,len(X__),20):
+for jj in range(0,len(X__),21):
     p = np.asarray(X__[jj])*10
     ga.geometry.addPoint(p,color = Y__[jj].tolist())
     if ii > 0:

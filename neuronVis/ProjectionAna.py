@@ -59,10 +59,17 @@ class ProjectionAna:
         if pointPosition:
             temp = {}
             for p in pointPosition:
-                z =float(p[2])/20*micron
+                try:
+                    x = float(p.x)/20*micron
+                    y = float(p.y)/20*micron
+                    z = float(p.z)/20*micron
+                except:
+                    x = float(p[0])/20*micron
+                    y = float(p[1])/20*micron
+                    z = float(p[2])/20*micron
                 if z > 285:
                     z = 570 - z
-                point.append([float(p[0])/20*micron,float(p[1])/20*micron,z])
+                point.append([x,y,z])
                 temp['xyz'] = point
                 self.pointjson.append(temp)        
                 
@@ -153,8 +160,8 @@ class ProjectionAna:
             allBr = self.re.getRegionMask(self.sourceRegion)
             neuronList_ = []
             for neuron in tqdm(neuronList):
-                if neuron['region'] not in subRegionName0:
-                    continue
+                # if neuron['region'] not in subRegionName0:
+                #     continue
                 self.setProperty(neuron, prop_)
                 root = self.property_['somapoint'] 
                 rootz = int(root[2]/10) if allBr.shape[2]>=int(root[2]/10) else allBr.shape[2]*2-int(root[2]/10)
@@ -351,9 +358,9 @@ class ProjectionAna:
                 br = copy.deepcopy(self.br)
                 brainRegion = br.getRegion(id=brainRegion.parentID)            
             self.somaRegion.append(brainRegion.name)
-            if brainRegion.name == 'VISa':
-                print(tree.root)
-        print('Soma point in:',self.sourceRegion)
+            # if brainRegion.name == 'VISa':
+            #     print(tree.root)
+        # print('Soma point in:',self.sourceRegion)
         return self.somaPosition, self.somaRegion
         
     def popNeuron(self,popId=[]):        

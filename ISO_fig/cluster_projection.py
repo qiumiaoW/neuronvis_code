@@ -73,9 +73,9 @@ pa0 = copy.deepcopy(pa_0)
 # pa1 = copy.deepcopy(pa_0)
 # pa2 = copy.deepcopy(pa_0)
 
-regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0.5, 1])
+# regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1, 0.5, 1])
 # regionNameColor_s0 = pa0.setSourceRegion('VIS',color=[0.5,1.0,0.5])
-# regionNameColor_s0 = pa0.setSourceRegion('AUD',color=[0.5,0.5,1.0])
+regionNameColor_s0 = pa0.setSourceRegion('AUD',color=[0.5,0.5,1.0])
 # # In[0]
 neuronList0 = pa0.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
 # neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0)
@@ -94,18 +94,18 @@ neuronList0_PT = listAddRegion(ID2List(set(list2ID(neuronList0_2)).union(list2ID
 neuronList0_CT = listAddRegion(ID2List(set(list2ID(neuronList0_1)).difference(list2ID(neuronList0_PT))))
 neuronList0_IT = listAddRegion(ID2List(set(list2ID(neuronList0)).difference(list2ID(neuronList0_PT)).difference(list2ID(neuronList0_CT))))
 # In[0-0-1]
-neuronList_PT.append(neuronList0_PT)
-neuronList_CT.append(neuronList0_PT)
-neuronList_IT.append(neuronList0_PT)
-dirName = '../resource/PT_CT_IT/'
-if not os.path.exists(dirName):
-    os.mkdir(dirName)
+# neuronList_PT.append(neuronList0_PT)
+# neuronList_CT.append(neuronList0_CT)
+# neuronList_IT.append(neuronList0_IT)
+# dirName = '../resource/PT_CT_IT/'
+# if not os.path.exists(dirName):
+#     os.mkdir(dirName)
 
 # In[0-1]
 pa = copy.deepcopy(pa0)
 regionNameColor = regionNameColor_s0
-neuronList = neuronList0_CT
-dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230406/CT/'
+neuronList = neuronList0_IT
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230629/IT/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[3] get arbor length data frame of all neurons
@@ -174,7 +174,9 @@ Z = hierarchy.linkage(dfT,  method='ward',
 fig = plt.figure(figsize=(3.5, 1.5), dpi=300)
 ax = fig.add_subplot(1, 1, 1) 
 ax.set_ylabel("Distance") 
-color_list = ['r','g','b','c','m','y','chocolate','gold','lawngreen','dodgerblue','blueviolet','hotpink','gray']
+color_list = ['r','g','b','c','m','y','chocolate','gold','lawngreen','dodgerblue','blueviolet','hotpink',
+              'lightcoral','darkred','orangered','saddlebrown','orange','khaki','yellowgreen','lightgreen',
+              'cyan','skyblue','slateblue','indigo','violet','deeppink','pink','gray']
 hierarchy.set_link_color_palette(color_list)
 dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
                           above_threshold_color='k')
@@ -355,7 +357,7 @@ dfAllMean1_ipsi = dfAllMean1.iloc[:len(pa.parentbrIpsi),:]
 dfAllMean1_cotra = dfAllMean1.iloc[len(pa.parentbrIpsi):,:]
 dfAllMean = pd.concat([dfAllMean1_cotra,dfAllMean1_ipsi],axis=0)
 # dfAllMean = dfAllMean1.iloc[::-1]
-dfAllMean = dfAllMean.drop('SS-ipsi',axis=0)
+dfAllMean = dfAllMean.drop(regionNameColor[0]+'-ipsi',axis=0)
 parent_ = dfAllMean.pop('Parent')
 # dfAllMean1 = dfAllMean1.drop('SS-ipsi',axis=0)
 # parent1_ = dfAllMean1.pop('Parent')

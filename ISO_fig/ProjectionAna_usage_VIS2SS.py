@@ -41,7 +41,7 @@ neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=thres
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230220/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230707/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -118,3 +118,57 @@ plt.savefig((dirName+'brNum_distribution_rm{:d}mm.pdf').format(rmLength),format=
 # neuronvis.render.savepng((dirName+'_{}_{}.png').format(sampleid,neuronid))
 # neuronvis.render.closeWindow()
 
+
+# In[7] quantify
+legend_ = regionNameColor_s[0]+' to '+regionNameColor_t[0]
+df_ = df.iloc[:int(df.shape[0]/2),:]
+
+region = pa.regionList_
+parent_ = pa.parentbrUnique
+region_all = []
+for regionName in parent_:
+    subRegion = pa.br.getRegionList(regionName)
+    subRegionName = []
+    for sub in subRegion:
+        if regionNameColor_t[0] in sub[0]:
+            if '1' in sub[0] or '2' in sub[0] or '4' in sub[0] or '5' in sub[0] or '6' in sub[0] :
+                subRegionName.append(sub[0])
+    region_all.extend(subRegionName)
+region_miss = set(region_all).difference(region)
+for region in region_miss:
+    df_.loc[region] = 0
+    
+df_ = df_.sort_index(ascending=True)
+BR_mean = []
+ii = 0
+for br in pa.parentbrUnique:    
+    BR_mean.append( df_.iloc[ii*6:(ii+1)*6,:].sum(axis=0).mean() )
+    ii += 1
+fig1 = plt.figure()
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.7
+xtick=np.asarray(range(len(BR_mean)))
+ax1.bar(x=xtick,height=np.asanyarray(BR_mean)/1000,width=bar_width,label=legend_,color=[0,0,0])
+plt.xticks(xtick, pa.parentbrUnique)
+plt.ylabel('Mean axon length (mm)')
+plt.legend()
+plt.savefig(dirName+'barGraph_ipsi_axonLength_subbr.pdf',format='pdf')
+
+layerName_ = copy.deepcopy(layerName)
+layerName_.append('L6b')
+layer_mean = []
+ii = 0
+for br in layerName_:    
+    layer_mean.append( df_.iloc[range(ii,df_.shape[0],6),:].sum(axis=0).mean() )
+    ii += 1
+L_mean = layer_mean[0:4]
+L_mean.append(layer_mean[4]+layer_mean[5])
+fig1 = plt.figure()
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.7
+xtick=np.asarray(range(len(L_mean)))
+ax1.bar(x=xtick,height=np.asanyarray(L_mean)/1000,width=bar_width,label=legend_,color=[0,0,0])
+plt.xticks(xtick, layerName)
+plt.ylabel('Mean axon length (mm)')
+plt.legend()
+plt.savefig(dirName+'barGraph_ipsi_axonLength_layer.pdf',format='pdf')

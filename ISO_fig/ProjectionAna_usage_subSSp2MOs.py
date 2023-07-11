@@ -39,7 +39,7 @@ layerName = ['L1','L2/3','L4','L5','L6']
 pa = copy.deepcopy(pa_0)
 regionNameColor = ['SSp',[1,0,1]]
 # In[0]
-dirName = '../resource/SSp_subRegion_2_MOp_20230519/'
+dirName = '../resource/SSp_subRegion_2_MOp_20230707/'
 # dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -112,7 +112,7 @@ neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
 neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_right.png')
 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
 neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_posterior.png')
-neuronvis.render.setLookAt(eye=(0,-20000,20000),center=(0,0,0),up=(-1,-1,0))
+# neuronvis.render.setLookAt(eye=(0,-20000,20000),center=(0,0,0),up=(-1,-1,0))
 neuronvis.render.run()  
 neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_.png')
 neuronvis.render.closeWindow()
@@ -149,7 +149,7 @@ neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
 neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_right.png')
 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
 neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_posterior.png')
-neuronvis.render.setLookAt(eye=(0,-20000,20000),center=(0,0,0),up=(-1,-1,0))
+# neuronvis.render.setLookAt(eye=(0,-20000,20000),center=(0,0,0),up=(-1,-1,0))
 neuronvis.render.run()  
 neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_.png')
 neuronvis.render.closeWindow()
@@ -181,7 +181,7 @@ neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
 neuronvis.render.savepng(dirName+'exampleNeuron_right.png')
 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
 neuronvis.render.savepng(dirName+'exampleNeuron_posterior.png')
-neuronvis.render.setLookAt(eye=(0,-20000,20000),center=(0,0,0),up=(-1,-1,0))
+# neuronvis.render.setLookAt(eye=(0,-20000,20000),center=(0,0,0),up=(-1,-1,0))
 neuronvis.render.run()  
 neuronvis.render.savepng(dirName+'exampleNeuron_manual.png')
 neuronvis.render.closeWindow()
@@ -254,7 +254,7 @@ neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
 neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_right.png')
 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
 neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_posterior.png')
-neuronvis.render.setLookAt(eye=(0,-20000,20000),center=(0,0,0),up=(-1,-1,0))
+# neuronvis.render.setLookAt(eye=(0,-20000,20000),center=(0,0,0),up=(-1,-1,0))
 neuronvis.render.run()  
 neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_.png')
 neuronvis.render.closeWindow()

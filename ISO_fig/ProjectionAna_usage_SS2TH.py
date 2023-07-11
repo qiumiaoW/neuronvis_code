@@ -50,7 +50,7 @@ occupyRange = 20 # in um
 # In[0-0]
 pa = copy.deepcopy(pa_0)
 # regionNameColor = ['SS',[0,0,1]]
-regionNameColor_s = pa.setSourceRegion('SS',color = [(1, 0, 1)])
+regionNameColor_s = pa.setSourceRegion('AUD',color = [(1, 0, 1)])
 regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
 thresholdNum = 0
 prop_ = 'project'
@@ -59,7 +59,7 @@ neuronList = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230215/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230709/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -253,6 +253,7 @@ for regionName in tqdm(regionList):
 # with open((dirName+'occupyVolume_axonLength_regionList.pkl'), 'wb') as result_file:
 #     pickle.dump((occupyVolume_,axonLength_,regionList), result_file) 
 # In[5__] get occupy volume in TH
+maxY = 60 #_______________________________________
 neuronList_ID = []
 for n in neuronList:
     neuronList_ID.append(n['sampleid']+'-'+n['name'])
@@ -312,7 +313,7 @@ for regionName in tqdm(regionList):
     ax1.set_xlabel("Volume ($\mu$m$^3$)")
     ax1.set_ylabel("Number of neurons")
     ax1.set_xlim([0,7*1e7])
-    ax1.set_ylim([0,70])
+    ax1.set_ylim([0,maxY])
     # ax1.invert_yaxis()    
     ax1.set_title(('{}').format(regionName))
     plt.savefig((dirName+regionName+'_occupy_Volume_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
@@ -337,7 +338,7 @@ for regionName in tqdm(regionList):
     ax2.set_xlabel("Axon density ($\mu$m$^-$$^2$)")  
     ax2.set_ylabel("Number of neurons")
     ax2.set_xlim([0.400,1.5])
-    ax2.set_ylim([0,70])
+    ax2.set_ylim([0,maxY])
     ax2.set_title(('{}').format(regionName))
     plt.savefig((dirName+regionName+'_axon_density_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
     plt.savefig((dirName+regionName+'_axon_density_{}_num{:0>3d}.png').format(clusterTag,data.shape[0]))
@@ -349,7 +350,7 @@ for regionName in tqdm(regionList):
     ax3.set_xlabel("Length (mm)")
     ax3.set_ylabel("Number of neurons")
     ax3.set_xlim([0,5*1e1])
-    ax3.set_ylim([0,70])
+    ax3.set_ylim([0,maxY])
     ax3.set_title(('{}').format(regionName))
     plt.savefig((dirName+regionName+'_length_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
     plt.savefig((dirName+regionName+'_length_{}_num{:0>3d}.png').format(clusterTag,data.shape[0]))
@@ -376,7 +377,7 @@ for ii in range(ndf.shape[0]):
 ndf = ndf.sort_values(by=['Bigger','DORpm','DORsm'],ascending=False,axis = 0)
 ndf.pop('Bigger')
 fig = plt.figure(figsize=(0.8, 4), dpi=400)
-sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='')
+sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='',vmax=2)
 plt.savefig(dirName+'axon_Density_DORpm_DORsm.pdf',format='pdf')
 
 # In[9-1]
@@ -387,5 +388,5 @@ for ii in range(ndf.shape[0]):
 ndf = ndf.sort_values(by=['Smaller','DORsm','DORpm'],ascending=False,axis = 0)
 ndf.pop('Smaller')
 fig = plt.figure(figsize=(0.8, 4), dpi=400)
-sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='')
+sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='',vmax=2)
 plt.savefig(dirName+'axon_Density_DORsm_DORpm.pdf',format='pdf')

@@ -22,10 +22,10 @@ pa0 = PA.ProjectionAna()
 
 # In[0] initialization
 pa = copy.deepcopy(pa0)
-# regionNameColor = ['AUD', [(0.5,0.5,1.0)]] # 165 neurons 
-# regionNameColor = ['VIS', [(0.5,1.0,0.5)]] # 286 neurons
-regionNameColor = ['SS', [(1.0,0.5,1.0)]] # 1633 neurons
-dirName = '../resource/'+regionNameColor[0]+'_somaPosition_20230216/'
+# regionNameColor = ['AUD', [(0,0,1.0)]] # 165 neurons 
+# regionNameColor = ['VIS', [(0,1.0,0)]] # 286 neurons
+regionNameColor = ['SS', [(1.0,0,1.0)]] # 1633 neurons
+dirName = '../resource/'+regionNameColor[0]+'_somaPosition_20230704/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
     
@@ -37,6 +37,7 @@ neuronList_ = pa.getNeuronList(neuronList=[],checkSwc=False)
 neuronvis = nv.neuronVis((800,600))
 neuronvis.addRegion(regionNameColor[0],regionNameColor[1])
 neuronvis.addNeuronByList(neuronList_,mirrorToRight=True,axonHide=True,dendriteHide=True)
+neuronvis.render.setBackgroundColor([1,1,1])
 neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
 neuronvis.render.savepng((dirName+'neuronNum_{:0>4d}_dorsal.png').format(len(neuronList_)))
 neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right

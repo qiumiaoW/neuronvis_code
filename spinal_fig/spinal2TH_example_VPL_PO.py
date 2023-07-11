@@ -240,7 +240,8 @@ for ii in range(len(regionList[0:])):
                                        backgroundColor=[1,1,1],clearRoot=True,axis_=False,
                                        neuronvis=neuronvis,clip=clip_)
 neuronvis.render.setLookAt(eye=(0,-1*dist,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-neuronvis.render.savepng(dirName+neuron['sampleid']+neuron['name'][:-4]+'_dorsal.png')
+# neuronvis.render.savepng(dirName+neuron['sampleid']+neuron['name'][:-4]+'_dorsal.png')
+neuronvis.render.run()
 neuronvis.render.closeWindow()
 
 
