@@ -63,7 +63,7 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
     maxx =0
     print(0)
     for p in neurontree.points:
-        if p.z>5700:
+        if p.z<5700:
             p.xyz[2]=11400-p.xyz[2]
     print(1)
     
@@ -127,7 +127,11 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
         prePoint = None
         for p in edge:
             p2d = Flatmap.map2FlatmapIndex(flatenPara,np.array(p)*2,outpx,outpy)
-            if prePoint is not None and len(p2d)==2:
+            # p2d = Flatmap.map2Flatmap(flatenPara,np.array(p)*2,True)
+            if prePoint is not None and len(p2d)==2 and p2d[0]>0 and p2d[1]>0:
+                lenp = abs(float(prePoint[0])-float(p2d[0]))+abs(float(prePoint[1])-float(p2d[1]))
+                if lenp>20:
+                    print(p2d,prePoint,lenp)
                 rr,cc = draw.line(int(prePoint[1]),int(prePoint[0]),int(p2d[1]),int(p2d[0]))
                 if sum:
                     img[rr,cc] = img[rr,cc]+1
