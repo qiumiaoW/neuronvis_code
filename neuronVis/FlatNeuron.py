@@ -128,7 +128,7 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
         for p in edge:
             p2d = Flatmap.map2FlatmapIndex(flatenPara,np.array(p)*2,outpx,outpy)
             # p2d = Flatmap.map2Flatmap(flatenPara,np.array(p)*2,True)
-            if prePoint is not None and len(p2d)==2 and p2d[0]>0 and p2d[1]>0 sand prePoint[0]>0 and prePoint[1]>0:
+            if prePoint is not None and len(p2d)==2 and p2d[0]>0 and p2d[1]>0 and prePoint[0]>0 and prePoint[1]>0:
                 lenp = abs(float(prePoint[0])-float(p2d[0]))+abs(float(prePoint[1])-float(p2d[1]))
                 if lenp>20:
                     print(p2d,prePoint,lenp)
