@@ -4,6 +4,19 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import gc
+import pickle
+
+def load_pkl(file_path,show=False):
+    with open(file_path,"rb") as f:
+        try:
+            result = pickle.load(f)
+        except:
+            import pickle5
+            result = pickle5.load(f)
+    if show:
+        print("%s is loaded"%file_path)
+    return result
+
 class Point:
 
     def __init__(self,point):
@@ -19,6 +32,7 @@ class Point:
         self.parentIndex=int(point[6])
         self.children=[]
         self.xyz=[np.float32(point[2]),np.float32(point[3]),np.float32(point[4])]
+        self.pixelvalue=None
     def __str__(self):
         
         return str(self.index)+","+str(self.type)+","+str(self.x)+","+\
@@ -53,6 +67,8 @@ class NeuronTree:
         self.width=1
         self.branchs=[]
         self.terminals=[]
+        self.terminalpixel={}
+        self.regionEdges={}
         self.swc={}
         self.xyz=[]
         self.somaRadius=200
@@ -62,6 +78,7 @@ class NeuronTree:
         self.maxOrder=-1
         self.rootAxonEdge=None
         self.dendrites=[]
+        self.terminaledges={}
  
     def readSWC(self,swc):
         swclines=swc.split('\n')
@@ -104,6 +121,8 @@ class NeuronTree:
                     if tail==edge0.data[1]:
                         edge.children.append(edge0)
                         edge0.parent = edge
+                        
+                        
     def getDendrite(self):
         if len(self.dendrites)==0:
             for edge in self.edges:
@@ -128,19 +147,89 @@ class NeuronTree:
             edge=Edge(start)
             edgestart=p
             while len(edgestart.children)==1:
+                if edgestart.pixelvalue==edgestart.parent.pixelvalue:
+                    edge.addPoint(edgestart)
+                    #del self.swc[edgestart.index]
+                    edgestart=edgestart.children[0]
+                else:
+                    edge.addPoint(edgestart)
+                    break
+            if len(edge.data)<2:
                 edge.addPoint(edgestart)
-                #del self.swc[edgestart.index]
-                edgestart=edgestart.children[0]
-            edge.addPoint(edgestart)
-            self.edges.append(edge)
+                self.edges.append(edge)  
+            else:
+                edge.addPoint(edgestart)
+                self.edges.append(edge)
+            #    edge.addPoint(edgestart)
+            #    self.edges.append(edge)
+            #edge.addPoint(edgestart)
             lastp=edgestart
             self.getEdge(lastp)
         pass
+    
     def getEdgeByTerminal(self,terminal):
         for edge in self.edges:
             if edge.data[len(edge.data)-1]==terminal:
                 return edge
         pass
+    
+    def getRegionEdges(self):
+        subedges=[]
+        for edge in self.edges:
+            start_index=0  
+            for i in range(len(edge.data) - 1):
+                if edge.data[i].pixelvalue != edge.data[i+1].pixelvalue:
+                    subedge = edge.data[start_index:i + 1]  # 切片操作，截取子列表
+                    subedges.append(subedge)  # 将子列表添加到结果列表中
+                    start_index = i + 1
+            subedge = edge.data[start_index:]
+            subedges.append(subedge)
+
+        edge_dct={}
+        for edge in subedges:
+            if edge[0].pixelvalue not in edge_dct.keys():
+                edge_dct[edge[0].pixelvalue]=[edge]
+            else:
+                edge_dct[edge[0].pixelvalue].append(edge)
+        self.regionEdges = edge_dct
+
+    def getRegionTerminalEdges(self):
+        self.getPointPixelvalue()
+        for point in self.terminals:
+            if point.pixelvalue not in self.terminalpixel.keys():
+                self.terminalpixel[point.pixelvalue]=[point]
+            else:
+                self.terminalpixel[point.pixelvalue].append(point)
+        
+        edgesinterminal={} 
+        for idx in self.terminalpixel:
+            edgesinterminal[idx]=[]
+            finaledges=[]
+            for point in self.terminalpixel[idx]:
+                finaledges.append(self.getEdgeByTerminal(point))
+            for edge in finaledges:
+                start=edge
+                while True:
+                    if start.data[0]!=self.root:
+                        if start.parent.data[0].pixelvalue == start.data[0].pixelvalue:
+                            edgesinterminal[idx].append(start)
+                            start = start.parent
+                        else:
+                            edgesinterminal[idx].append(start)
+                            break
+                    else:
+                        break
+                    
+            edgesinterminal[idx]=list(set(edgesinterminal[idx]))
+        self.terminaledges=edgesinterminal
+                
+    def getPointPixelvalue(self):
+        nrrd_datapath='../cache/nrrd.pkl'
+        readdata=load_pkl(nrrd_datapath)
+        for point in self.points:
+            x,y,z=[int(i/10) for i in point.xyz]
+            point.pixelvalue=readdata[x,y,z]
+            
     def print(self):
         level='-';
         print(level,self.root.index)

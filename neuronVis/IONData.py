@@ -7,6 +7,7 @@ import pandas as pd
 import sys
 import os
 import BrainRegion
+import random
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -18,6 +19,38 @@ class IONData:
         self.ip='10.10.48.110'
         #bap.cebsit.ac.cn
         self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
+    
+    def check_valid_encoding(self,content):
+        try:
+            content.encode('utf-8')  # 尝试使用 UTF-8 解码
+            return True
+        except UnicodeDecodeError:
+            return False
+
+    def reconnect(self,url):
+        max_retries = 3
+        retry_delay = 2  # 重试之间的延迟时间（秒）
+
+        for i in range(max_retries):
+            try:
+                res = requests.get(url)
+            
+                if res.status_code == 502:
+                    raise Exception("状态码：502")
+                elif 'status' in res.json():
+                    raise Exception("Wrong file downloaded")
+                # 如果状态码为200，执行你的处理逻辑
+                break  # 请求成功，跳出循环
+
+            except Exception as e:
+                if i < max_retries - 1:
+                    print(f"请求失败，尝试次数：{i + 1}/{max_retries}，错误信息：{e}")
+                    print(f"等待{retry_delay}秒后重试")
+                    time.sleep(retry_delay)
+                else:
+                    print(f"重试{max_retries}次后请求仍然失败，错误信息：{e}")
+                    # 在这里处理错误，例如记录日志、通知等
+        return res
 
     def getSoma(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/getSoma?fMOST_id='+str(sampleid)
@@ -25,7 +58,7 @@ class IONData:
         while res.status_code!=200:
             print("try again")
             time.sleep(1)
-            res=requests.get(url) 
+            res=self.reconnect(url) 
         return  json.loads(res.text)
 
     def getSampleInfo(self,fMOSTID=None,projectID=''):
@@ -34,40 +67,24 @@ class IONData:
         else:
             url='http://'+self.ip+'/neuronbrowser/api/user/getSampleInfo?project_id='+projectID+'&fMOST_id='+fMOSTID
 
-        res=requests.get(url) #返回一个消息实体
-        while res.status_code!=200:
-            print("try again")
-            time.sleep(1)
-            res=requests.get(url) 
+        res=self.reconnect(url) #返回一个消息实体
         return  json.loads(res.text)
 
     def getNeuronListByProjectRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/projectRegion?region='+regionName
-        res=requests.get(url) #返回一个消息实体
-        while res.status_code!=200:
-            print("try again")
-            time.sleep(1)
-            res=requests.get(url) 
+        res=self.reconnect(url) #返回一个消息实体 
         return  json.loads(res.text)
 
     def getNeuronListByTerminalRegion(self,regionName):
         url='http://'+self.ip+'/neuronbrowser/api/user/terminalRegion?region='+regionName
-        res=requests.get(url) #返回一个消息实体
-        while res.status_code!=200:
-            print("try again")
-            time.sleep(1)
-            res=requests.get(url) 
+        res=self.reconnect(url) #返回一个消息实体
         return  json.loads(res.text)
 
 
 #       fuzzy search
     def getNeuronListBySomaRegion(self,regionName,fuzzy=True): # fuzzy=True 模糊搜索
         url='http://'+self.ip+'/neuronbrowser/api/user/neuronsBySoma?region='+regionName
-        res=requests.get(url) #返回一个消息实体
-        while res.status_code!=200:
-            print("try again")
-            time.sleep(1)
-            res=requests.get(url) 
+        res=self.reconnect(url) #返回一个消息实体
         if fuzzy:
             return  json.loads(res.text)
         else:
@@ -88,6 +105,7 @@ class IONData:
             if len(ns)>0:
                 neurons.extend(ns)
         return neurons
+    
     def getNeuronListByProjectBrainRegion(self,regionName): # 可搜索投射到大脑区的神经元
         br = BrainRegion.BrainRegion()
         br.praseJson()
@@ -101,11 +119,7 @@ class IONData:
 
     def getNeuronListBySampleID(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
-        res=requests.get(url) #返回一个消息实体
-        while res.status_code!=200:
-            print("try again")
-            time.sleep(1)
-            res=requests.get(url) 
+        res=self.reconnect(url) #返回一个消息实体
         return  json.loads(res.text)
 
     def getNeuronPropertyByID(self,sampleid,neuronid):
@@ -121,21 +135,29 @@ class IONData:
         else:
             Path(pathstr).mkdir(parents=True, exist_ok=True)
             url='http://'+self.ip+'/neuronbrowser/api/user/neuronProperty?sampleid='+sampleid+'&&neuronid='+neuronid
-            res=requests.get(url) 
-            if res.status_code != 200:
-                print('requests :',res.status_code,url,'try again')
-                time.sleep(0.2)
-                return self.getNeuronPropertyByID(sampleid,neuronid)
-                
+            res=self.reconnect(url)
+
             with open(pathstr+neuronid+'.json','w+') as f:
-                print('write ',pathstr+neuronid+'.json')
+                #print('write ',pathstr+neuronid+'.json')
                 swccontext=res.text[1:]
                 swccontext=swccontext[:-1]
                 swccontext = codecs.decode(swccontext,'unicode_escape')
                 f.write(swccontext)
                 f.close()
-                return json.loads(swccontext)
+               
+                try:
+                    text=json.loads(swccontext)
+                except json.JSONDecodeError as e:
+                    os.remove(pathstr+neuronid+'.json')
+                    print(pathstr+neuronid+'.json')
+                    print(res.status_code)
+                    print(res.json())
+                    print(res.headers)
+                    return json.loads(swccontext)
+                return text
         pass
+    
+    
     def getPropertiesDF(self,neurons,savetocsv=False):
         propertyJson={}
         for neuron in neurons:
@@ -198,11 +220,7 @@ class IONData:
         else:
             Path(pathstr).mkdir(parents=True, exist_ok=True)
             url='http://'+self.ip+'/neuronbrowser/api/user/getSWC?sampleid='+sampleid+'&&neuronid='+neuronid
-            res=requests.get(url) 
-            if res.status_code != 200:
-                print('requests :',res.status_code,url,'try again')
-                time.sleep(0.2)
-                return self.getNeuronByID(sampleid,neuronid)
+            res=self.reconnect(url)
                 
             with open(pathstr+neuronid,'w+') as f:
                 print('write ',pathstr+neuronid)
@@ -210,11 +228,13 @@ class IONData:
                 f.close()
                 return res.text
         pass
+    
     def getNeuronTreeByID(self,sampleid,neuronid):
         swc = self.getNeuronByID(sampleid,neuronid)
         tree = NeuronTree()
         tree.readSWC(swc)
         return tree
+    
     def getRawNeuronTreeByID(self,sampleid,neuronid):
         info = self.getSampleInfo(sampleid)
         url = 'http://10.10.31.31/swc/newswc/'+info[0]['project_id']+'/'+sampleid+'/swc_raw/'+neuronid
@@ -269,6 +289,7 @@ class IONData:
             url='http://'+self.ip+'/bap/neuronVis/allen-structure/'+"structure_"+str(id)+".nrrd"
             self.downloadfile(url,filepathstr)
             return [True,filepathstr]
+        
     def getStructureMask25(self,id):
         pathstr=self.localResourcePath+"/strcture25/"
         filepathstr=pathstr+"structure_"+str(id)+".nrrd"

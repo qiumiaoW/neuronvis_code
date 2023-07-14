@@ -42,6 +42,7 @@ class BrainRegion:
 			pass
 
 		self.parse(self.childrenjson)
+  
 	def annotation(self):
 		iondata=IONData.IONData()
 	
@@ -109,6 +110,54 @@ class BrainRegion:
 		for child in self.children:
 			res.append([child.name,child.ID])
 			child.getList(res)
+   
+	def getRegionFid(self,id=997):
+			res=None
+			if self.ID==int(id):
+				# self.print()
+				res=self
+			else:
+				for child in self.children:
+					res = child.getRegionFid(int(id))
+					if res:
+						break
+			return res
+
+	def getChildList(self,res):
+		for child in self.children:
+			res.append([child.name,child.ID])
+			child.getChildList(res)
+   
+
+	def getFatherList(self,name='root',namelist=False):
+		'''
+		return a list containing region names when namelist is True
+		'''
+		br=self.getRegion(name)
+		fatherList=[br]
+		while True:
+			if br!=None:
+				if br.name!='root':
+					brF=self.getRegionFid(br.parentID)
+					fatherList.append(brF)
+					br=brF
+					
+				else:
+					break
+			else:
+				return None
+		if namelist==False:
+			return fatherList
+		else:
+			list1 = [i.name for i in fatherList]
+			return list1
+
+	def getRegionChildList(self,name='root'):
+		br = self.getRegion(name)
+		res=[]
+		res.append([br.name,br.ID])
+		br.getChildList(res)
+		return res
 
 	def getRegionList(self,name=None,id=None):
 		if name is not None:
@@ -122,6 +171,7 @@ class BrainRegion:
 			res=[]
 			res.append([br.name,br.ID])
 			br.getList(res)
+    
 
 	def getPropertyList(self,res):
 		for child in self.children:
