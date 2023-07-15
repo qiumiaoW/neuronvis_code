@@ -33,6 +33,10 @@ import RenderEdges
 re = RenderEdges.RenderEdges()
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis as LDA
+import BrainRegion as BR 
+br = BR.BrainRegion()
+br.praseJson()
+import cv2
 
 
 # def angle(vec1, vec2, deg=True):
@@ -105,6 +109,20 @@ endP = pa.getEndPosition()
 nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
 average_template = nrrdContext[0]
 # nrrd.write('../resource/average_template_10_8bit_coronal.nrrd', average_template.T)
+
+# In[1-2] load mask of brain region 
+# xyz = xyzSoma
+# regionNameColor = regionNameColor_s
+# APList = np.asarray(range(12,24,2))/10 # in mm
+# xyz = xyzEnd
+regionNameColor = regionNameColor_t
+APList = np.asarray(range(-30,10,2))/10 # in mm
+regi = regionNameColor[0]
+br1= br.getRegion(regi)
+br1.annotation()
+regiMask = br1.readdata.astype(np.uint8) # left mask only
+print('Region(left) mask of:',regi)
+
 # In[8-1]
 xyz = []
 for points in endP:
@@ -118,6 +136,27 @@ ii = 1
 for AP in APList:
     x = int( (-1000*AP + 5472)/10 )
     slice_ = average_template[x,:,:]
+    regiMask_ = regiMask[x,:,:]
+    # regiMask_ = regiMask.sum(1).astype(np.uint8)
+    regiMask_[regiMask_>0] = 255
+    kernel = np.ones((2,2),np.uint8)
+    regiMask_ = cv2.morphologyEx(regiMask_,cv2.MORPH_CLOSE,kernel)
+    regiEdge_ = cv2.Canny(regiMask_,0,255)
+    cv2.imshow('raw', regiMask_)
+    cv2.imshow('Canny', regiEdge_)
+    edgeP = []
+    for ii in range(regiEdge_.shape[0]):
+        for jj in range(regiEdge_.shape[1]):
+            if regiEdge_[ii,jj] == 255:
+                edgeP.append([ii,jj])
+    edgeP = np.asarray(edgeP)
+    # # In[1-4] show template and edge
+    if edgeP != []:
+        fig = plt.figure()
+        ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
+        plt.scatter(edgeP[:,1],edgeP[:,0],s=0.01,c=[(1,1,1)],zorder=2)
+    else:
+        continue
     xyz_ = []
     for p in xyz:
         if p[0]-10 < x < p[0]+10:
@@ -218,7 +257,7 @@ for AP in APList:
 # fig = g.fig
 # fig.savefig((dirName+'clusterHeatmap_parentLegend_{:>03d}neurons.pdf').format(len(pa.nList_)),format='pdf')
 
-# In[5] topology VP/PO vs RT
+# In[5] topology VP/PO vs RT (regionName_2)
 regionNameColor_t1 = pa.setTargetRegion(regionName_2,color = [(1, 1, 0)])
 neuronList1 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='onlyipsi',thresholdNum=thresholdNum,prop_=prop_)
 centroidList = pa.getArborCentroid(neuronList=neuronList1,regionName=regionNameColor_t[0],ipsi=True)

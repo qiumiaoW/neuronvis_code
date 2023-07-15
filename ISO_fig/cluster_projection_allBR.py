@@ -45,10 +45,13 @@ import NeuronListID as NLID
 nlID = NLID.NeuronListID()
 pa0 = PA.ProjectionAna()
 import pickle
+import math
+import statsmodels.api as sm
+from statsmodels.formula.api import ols
+from statsmodels.stats import multicomp
 
 
 ## In[0] initialization
-pa = copy.deepcopy(pa0)
 iondata = IONData.IONData()        
 regionNameColor0 = ['SS', [1.0,0.5,1.0]] # 437 neurons
 regionNameColor1 = ['VIS', [0.5,1.0,0.5]] # 84 neurons
@@ -59,14 +62,15 @@ regionNameColor_all = [regionNameColor0, regionNameColor1, regionNameColor2]
 regionNameColor = ['SS_VIS_AUD', [0,0,0]]
 threshold_terminal = 5
 
-## In[1] get neuron list   
+# In[1] get neuron list   
 neuronList_PT = []
 neuronList_CT = []
 neuronList_IT = []
 neuronNum_PT = []
 neuronNum_CT = []
 neuronNum_IT = []
-for regionNameColor_ in regionNameColor_all[1:]:
+for regionNameColor_ in regionNameColor_all[0:]:
+    pa = copy.deepcopy(pa0)
     pa.setSourceRegion(regionNameColor_[0],regionNameColor_[1])
     neuronList_ = pa.getNeuronList(neuronList=[],checkSwc=False)
     ## In[0-0]
@@ -99,12 +103,14 @@ for regionNameColor_ in regionNameColor_all[1:]:
 
 
 # In[2]
-dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230710/'
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230713/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
-with open(dirName+'neuronList_and_num.pkl','wb') as f: 
-    pickle.dump([neuronNum_CT,neuronNum_PT,neuronNum_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT],f)
+# with open(dirName+'neuronList_and_num.pkl','wb') as f: 
+#     pickle.dump([neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT],f)
+# with open(dirName+'neuronList_and_num.pkl','rb') as f: 
+#     [neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT] = pickle.load(f)
 
 neuronList = neuronList_IT #________________________________________________________
 
@@ -588,27 +594,98 @@ plt.legend()
 plt.savefig(dirName+'barGraph_somaNum_'+regionNameColor[0]+'.pdf',format='pdf')
 
 # In[3] quantify projection strength
-name_ = 'CT' #______________________________________________
-neuronList = neuronList_CT #______________________________________________
-neuronNum = neuronNum_CT #______________________________________________
-subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList,st_level=5,root='root',higherLevel=False)
-df = pa.getTargetProperty(neuronList=neuronList, prop_='project')  
+name_ = 'IT' #______________________________________________
+neuronList = neuronList_IT #______________________________________________
+neuronNum = neuronNum_IT #______________________________________________
+subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList,st_level=6,root='Isocortex',higherLevel=False)
+figsize = (1,5)
+rmSelf = True
 
-# In[3-1]
-SS_ = df.iloc[:,0:neuronNum[0]].mean(axis=1)
-VIS_ = df.iloc[:,neuronNum[0]:neuronNum[0]+neuronNum[1]].mean(axis=1)
-AUD_ = df.iloc[:,neuronNum[0]+neuronNum[1]:neuronNum[0]+neuronNum[1]+neuronNum[2]].mean(axis=1)
-yLabel = df.index
-fig1 = plt.figure(figsize=(4,8))
+# name_ = 'PT' #______________________________________________
+# neuronList = neuronList_PT #______________________________________________
+# neuronNum = neuronNum_PT #______________________________________________
+# subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList,st_level=5,root='root',higherLevel=False)
+# figsize = (1,9)
+# rmSelf = False
+
+df__ = pa.getTargetProperty(neuronList=neuronList, prop_='project')  
+
+# In[3-1] bar plot
+SS_ = df__.iloc[:,0:neuronNum[0]]
+# # SS_ = SS_.drop(regionNameColor0[0]+'-ipsi')
+SS_raw = copy.deepcopy(SS_)
+if rmSelf:
+    SS_.loc[regionNameColor0[0]+'-ipsi'] = 0
+SS_=(np.log2(SS_/1000+1))
+SS_mean = SS_.mean(axis=1)
+SS_sem = SS_.std(axis=1)/math.sqrt(np.size(SS_,1))
+VIS_ = df__.iloc[:,neuronNum[0]:neuronNum[0]+neuronNum[1]]
+# # VIS_ = VIS_.drop(regionNameColor1[0]+'-ipsi')
+VIS_raw = copy.deepcopy(VIS_)
+if rmSelf:
+    VIS_.loc[regionNameColor1[0]+'-ipsi'] = 0
+VIS_=(np.log2(VIS_/1000+1))
+VIS_mean = VIS_.mean(axis=1)
+VIS_sem = VIS_.std(axis=1)/math.sqrt(np.size(VIS_,1))
+AUD_ = df__.iloc[:,neuronNum[0]+neuronNum[1]:neuronNum[0]+neuronNum[1]+neuronNum[2]]
+# # AUD_ = AUD_.drop(regionNameColor2[0]+'-ipsi')
+AUD_raw = copy.deepcopy(AUD_)
+if rmSelf:
+    AUD_.loc[regionNameColor2[0]+'-ipsi'] = 0
+AUD_=(np.log2(AUD_/1000+1))
+AUD_mean = AUD_.mean(axis=1)
+AUD_sem = AUD_.std(axis=1)/math.sqrt(np.size(AUD_,1))
+
+yLabel = df__.index
+fig1 = plt.figure(figsize=figsize)
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.3
 ytick=np.asarray(range(len(yLabel)))
-ax1.barh(y=ytick,width=np.asanyarray(SS_)/1000,height=bar_width,label=regionNameColor0[0],color=regionNameColor0[1])
-ax1.barh(y=ytick+bar_width,width=np.asanyarray(VIS_)/1000,height=bar_width,label=regionNameColor1[0],color=regionNameColor1[1])
-ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(AUD_)/1000,height=bar_width,label=regionNameColor2[0],color=regionNameColor2[1])
+ax1.barh(y=ytick,width=np.asanyarray(SS_mean),height=bar_width,label=regionNameColor0[0],color=regionNameColor0[1])
+ax1.barh(y=ytick+bar_width,width=np.asanyarray(VIS_mean),height=bar_width,label=regionNameColor1[0],color=regionNameColor1[1])
+ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(AUD_mean),height=bar_width,label=regionNameColor2[0],color=regionNameColor2[1])
 ax1.invert_yaxis()
 plt.yticks(ytick+bar_width, yLabel)
-plt.xlabel('Axon length (mm)')
+plt.xlabel('Axon length (log2(mm))')
 plt.legend()
+
+plt.errorbar(y=ytick,x=np.asanyarray(SS_mean),xerr=np.asanyarray(SS_sem),
+             fmt='+',ms=0,ecolor=regionNameColor0[1],color=regionNameColor0[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+bar_width,x=np.asanyarray(VIS_mean),xerr=np.asanyarray(VIS_sem),
+             fmt='+',ms=0,ecolor=regionNameColor1[1],color=regionNameColor1[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(AUD_mean),xerr=np.asanyarray(AUD_sem),
+             fmt='+',ms=0,ecolor=regionNameColor2[1],color=regionNameColor2[1],elinewidth=1,capsize=2,capthick=1)
 plt.savefig(dirName+name_+'_barGraph_axonLength_'+regionNameColor[0]+'.pdf',format='pdf')
 
+# # In[3-2] one way ANOVA
+p_anova = [];       p_AUD_SS = [];      p_AUD_VIS = [];     p_SS_VIS = []
+for regi_ in df__.index:
+    data0 = pd.DataFrame()
+    data0['weight'] = SS_raw.loc[regi_]
+    data0['group'] = regionNameColor0[0]
+    data1 = pd.DataFrame()
+    data1['weight'] = VIS_raw.loc[regi_]
+    data1['group'] = regionNameColor1[0]
+    data2 = pd.DataFrame()
+    data2['weight'] = AUD_raw.loc[regi_]
+    data2['group'] = regionNameColor2[0]
+    data = pd.concat([data0,data1,data2],axis=0)
+    model = ols('weight ~ group', data=data).fit()
+    anova_results = sm.stats.anova_lm(model, typ=2)
+    mc = multicomp.MultiComparison(data['weight'],data['group'])
+    tukeyhsd_results = mc.tukeyhsd()
+    # print(anova_results)
+    # print(tukeyhsd_results)
+    p_anova.append(anova_results.iloc[0,-1])
+    p_AUD_SS.append(tukeyhsd_results.pvalues[0])
+    p_AUD_VIS.append(tukeyhsd_results.pvalues[1])
+    p_SS_VIS.append(tukeyhsd_results.pvalues[2])
+
+res = pd.DataFrame()
+res['p_ANOVA'] = p_anova
+res['p_AUD_SS'] = p_AUD_SS
+res['p_AUD_VIS'] = p_AUD_VIS
+res['p_SS_VIS'] = p_SS_VIS
+res = res.set_index(df__.index)
+
+res.to_csv(dirName+name_+'_barGraph_axonLength_'+regionNameColor[0]+'_pValue.csv',sep=',',index=True,header=True)

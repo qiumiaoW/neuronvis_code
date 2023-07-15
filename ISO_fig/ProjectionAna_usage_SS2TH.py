@@ -390,3 +390,48 @@ ndf.pop('Smaller')
 fig = plt.figure(figsize=(0.8, 4), dpi=400)
 sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='',vmax=2)
 plt.savefig(dirName+'axon_Density_DORsm_DORpm.pdf',format='pdf')
+
+# In[10] DORpm vs DORsm
+maxY = 60 #_______________________________________
+f = dirName+ 'keepMainBranch/'+'occupy_Volume_rm001mm_ipsi.csv'
+volume_ = pd.read_csv(f)
+f = dirName+ 'keepMainBranch/'+'axon_Density_rm001mm_ipsi.csv'
+density_ = pd.read_csv(f)
+f = dirName+ 'keepMainBranch/'+'axon_Length_rm001mm_ipsi.csv'
+length_ = pd.read_csv(f)
+
+fig1 = plt.figure()
+ax1 = fig1.add_subplot(1, 1, 1)  
+binNum = 25
+ax1 = sns.histplot(data=volume_,x='DORpm',bins=range(0,int(8*1e7),int((8*1e7)/binNum)),kde=True,color='b')
+ax1 = sns.histplot(data=volume_,x='DORsm',bins=range(0,int(8*1e7),int((8*1e7)/binNum)),kde=True,color='r')
+ax1.set_xlabel("Volume ($\mu$m$^3$)")
+ax1.set_ylabel("Number of neurons")
+ax1.set_xlim([0,7*1e7])
+ax1.set_ylim([0,maxY])
+ax1.set_title(('{}').format(regionName))
+plt.savefig((dirName+'DORpm_vs_DORsm_occupy_Volume_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
+
+fig2 = plt.figure()
+ax2 = fig2.add_subplot(1, 1, 1)  
+binNum = 40
+ax2 = sns.histplot(data=density_,x='DORpm',bins=np.asanyarray(range(0,int(2*1e3),int((2*1e3)/binNum)))/1e3,kde=True,colo='b')
+ax2 = sns.histplot(data=density_,x='DORsm',bins=np.asanyarray(range(0,int(2*1e3),int((2*1e3)/binNum)))/1e3,kde=True,color='r',)
+ax2.set_xlabel("Axon density ($\mu$m$^-$$^2$)")  
+ax2.set_ylabel("Number of neurons")
+ax2.set_xlim([0.400,1.5])
+ax2.set_ylim([0,maxY])
+ax2.set_title(('{}').format(regionName))
+plt.savefig((dirName+'DORpm_vs_DORsm_axon_density_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
+
+fig3 = plt.figure()
+ax3 = fig3.add_subplot(1, 1, 1)  
+binNum = 20
+ax3 = sns.histplot(data=length_,x='DORpm',bins=range(0,int(5*1e1),int((5*1e1)/binNum)),kde=True,color='b')
+ax3 = sns.histplot(data=length_,x='DOspm',bins=range(0,int(5*1e1),int((5*1e1)/binNum)),kde=True,color='r')
+ax3.set_xlabel("Length (mm)")
+ax3.set_ylabel("Number of neurons")
+ax3.set_xlim([0,5*1e1])
+ax3.set_ylim([0,maxY])
+ax3.set_title(('{}').format(regionName))
+plt.savefig((dirName+'DORpm_vs_DORsm_length_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')

@@ -393,7 +393,7 @@ class ProjectionAna:
         # import pdb
         # pdb.set_trace()
         self.popNeuron(popId)
-        print('Soma depth in:',self.sourceRegion)
+        # print('Soma depth in:',self.sourceRegion)
         return self.somaDepth
     
     def getEndPosition(self,regionName=[],neuronList=[],side='bilateral',thresholdNum=0):    

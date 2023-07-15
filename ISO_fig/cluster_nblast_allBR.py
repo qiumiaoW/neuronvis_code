@@ -39,9 +39,10 @@ import plotly.express as pex
 import pickle
 import NeuronListID as NLID
 nlID = NLID.NeuronListID()
+import psutil
+
 
 ## In[0] initialization
-pa = copy.deepcopy(pa0)
 iondata = IONData.IONData()        
 regionNameColor0 = ['SS', [1.0,0.5,1.0]] # 437 neurons
 regionNameColor1 = ['VIS', [0.5,1.0,0.5]] # 84 neurons
@@ -77,7 +78,7 @@ threshold_terminal = 5
 #                 neuronList_.append(neuron)
 #     return neuronList_
             
-## In[1] get neuron list   
+# In[1] get neuron list   
 neuronList_PT = []
 neuronList_CT = []
 neuronList_IT = []
@@ -85,6 +86,7 @@ neuronNum_PT = []
 neuronNum_CT = []
 neuronNum_IT = []
 for regionNameColor_ in regionNameColor_all:
+    pa = copy.deepcopy(pa0)
     pa.setSourceRegion(regionNameColor_[0],regionNameColor_[1])
     neuronList_ = pa.getNeuronList(neuronList=[],checkSwc=False)
     ## In[0-0]
@@ -116,14 +118,17 @@ for regionNameColor_ in regionNameColor_all:
     neuronNum_IT.append(len(neuronList0_IT))
 
 # In[2]
-dirName = '../resource/'+regionNameColor[0]+'_nblast_20230710/'
+dirName = '../resource/'+regionNameColor[0]+'_nblast_20230713/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
 
-with open(dirName+'neuronList_and_num.pkl','wb') as f: 
-    pickle.dump([neuronNum_CT,neuronNum_PT,neuronNum_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT],f)
-    
+# with open(dirName+'neuronList_and_num.pkl','wb') as f: 
+#     pickle.dump([neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT],f)
+
+with open(dirName+'neuronList_and_num.pkl','rb') as f: 
+    [neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT] = pickle.load(f)
+
 dirName = dirName+'/IT/' #_______________________________________
 if not os.path.exists(dirName):
     os.mkdir(dirName) 
@@ -151,7 +156,9 @@ dps = navis.make_dotprops(neurons_um, k=20, resample=0.1)
 startT = time.time()
 aba = navis.nblast_allbyall(dps,n_cores=24, progress=False,normalized=True)
 endT = time.time()
-print('\nNeuron Num.:',len(neuronList_),'='*5,'Time:',endT - startT)
+# print('\nNeuron Num.:',len(neuronList),'='*5,'Time:',endT - startT)
+print(psutil.virtual_memory())
+print('__________________________________________',startT, 'to', endT)
 with open(dirName+'neuronList_and_aba.pkl','wb') as f: 
     pickle.dump([neuronList,aba],f)
 # In[2-2]
@@ -191,7 +198,7 @@ aba_dist = aba_dist.reset_index(drop = True)
 # # fig.savefig(dirName+regionNameColor[0]+'dendrogram.pdf')
 
 # In[5]
-cutTree = 100
+cutTree = 25
 dfT = aba_dist.T
 dfT = dfT.reset_index(drop = True)
 Z = hierarchy.linkage(dfT,  method='ward',
