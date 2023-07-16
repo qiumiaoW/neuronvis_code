@@ -36,6 +36,12 @@ import NeuronProcess
 import pickle
 from skimage import measure,io
 import trimesh
+import NeuronListID as NLID
+nlID = NLID.NeuronListID()
+import math
+import statsmodels.api as sm
+from statsmodels.formula.api import ols
+from statsmodels.stats import multicomp
 
 
 def distance_(p1,p2):
@@ -50,7 +56,7 @@ occupyRange = 20 # in um
 # In[0-0]
 pa = copy.deepcopy(pa_0)
 # regionNameColor = ['SS',[0,0,1]]
-regionNameColor_s = pa.setSourceRegion('AUD',color = [(1, 0, 1)])
+regionNameColor_s = pa.setSourceRegion('SS',color = [(1, 0, 1)])
 regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
 thresholdNum = 0
 prop_ = 'project'
@@ -59,7 +65,7 @@ neuronList = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230709/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230708/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -392,46 +398,156 @@ sns.heatmap(ndf*1000,cmap='coolwarm',yticklabels='',vmax=2)
 plt.savefig(dirName+'axon_Density_DORsm_DORpm.pdf',format='pdf')
 
 # In[10] DORpm vs DORsm
-maxY = 60 #_______________________________________
+maxY = 170 #_______________________________________
 f = dirName+ 'keepMainBranch/'+'occupy_Volume_rm001mm_ipsi.csv'
 volume_ = pd.read_csv(f)
+# volume_ = volume_.fillna(0)
 f = dirName+ 'keepMainBranch/'+'axon_Density_rm001mm_ipsi.csv'
 density_ = pd.read_csv(f)
+# density_ = density_.fillna(0)
 f = dirName+ 'keepMainBranch/'+'axon_Length_rm001mm_ipsi.csv'
-length_ = pd.read_csv(f)
+length_ = pd.read_csv(f,index_col=1)
+# length_ = length_.fillna(0)
 
+# In[10-1] 
 fig1 = plt.figure()
 ax1 = fig1.add_subplot(1, 1, 1)  
 binNum = 25
-ax1 = sns.histplot(data=volume_,x='DORpm',bins=range(0,int(8*1e7),int((8*1e7)/binNum)),kde=True,color='b')
-ax1 = sns.histplot(data=volume_,x='DORsm',bins=range(0,int(8*1e7),int((8*1e7)/binNum)),kde=True,color='r')
+ax1_0 = sns.histplot(data=volume_,x='DORpm',bins=range(0,int(8*1e7),int((8*1e7)/binNum)),kde=False,color='deepskyblue')
+ax1_1 = sns.histplot(data=volume_,x='DORsm',bins=range(0,int(8*1e7),int((8*1e7)/binNum)),kde=False,color='hotpink')
 ax1.set_xlabel("Volume ($\mu$m$^3$)")
 ax1.set_ylabel("Number of neurons")
 ax1.set_xlim([0,7*1e7])
 ax1.set_ylim([0,maxY])
-ax1.set_title(('{}').format(regionName))
-plt.savefig((dirName+'DORpm_vs_DORsm_occupy_Volume_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
+# ax1.set_title(('{}').format(regionName))
+plt.legend(labels=['DORpm','DORsm'])
+plt.savefig((dirName+'DORpm_vs_DORsm_occupy_Volume_num{:0>3d}.pdf').format(volume_.shape[0]),format='pdf')
 
 fig2 = plt.figure()
 ax2 = fig2.add_subplot(1, 1, 1)  
 binNum = 40
-ax2 = sns.histplot(data=density_,x='DORpm',bins=np.asanyarray(range(0,int(2*1e3),int((2*1e3)/binNum)))/1e3,kde=True,colo='b')
-ax2 = sns.histplot(data=density_,x='DORsm',bins=np.asanyarray(range(0,int(2*1e3),int((2*1e3)/binNum)))/1e3,kde=True,color='r',)
+ax2 = sns.histplot(data=density_*1000,x='DORpm',bins=np.asanyarray(range(0,int(2*1e3),int((2*1e3)/binNum)))/1e3,kde=False,color='deepskyblue')
+ax2 = sns.histplot(data=density_*1000,x='DORsm',bins=np.asanyarray(range(0,int(2*1e3),int((2*1e3)/binNum)))/1e3,kde=False,color='hotpink',)
 ax2.set_xlabel("Axon density ($\mu$m$^-$$^2$)")  
 ax2.set_ylabel("Number of neurons")
 ax2.set_xlim([0.400,1.5])
 ax2.set_ylim([0,maxY])
-ax2.set_title(('{}').format(regionName))
-plt.savefig((dirName+'DORpm_vs_DORsm_axon_density_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
+# ax2.set_title(('{}').format(regionName))
+plt.legend(labels=['DORpm','DORsm'])
+plt.savefig((dirName+'DORpm_vs_DORsm_axon_density_num{:0>3d}.pdf').format(density_.shape[0]),format='pdf')
 
 fig3 = plt.figure()
 ax3 = fig3.add_subplot(1, 1, 1)  
 binNum = 20
-ax3 = sns.histplot(data=length_,x='DORpm',bins=range(0,int(5*1e1),int((5*1e1)/binNum)),kde=True,color='b')
-ax3 = sns.histplot(data=length_,x='DOspm',bins=range(0,int(5*1e1),int((5*1e1)/binNum)),kde=True,color='r')
+ax3 = sns.histplot(data=length_*0.001,x='DORpm',bins=range(0,int(5*1e1),int((5*1e1)/binNum)),kde=False,color='deepskyblue')
+ax3 = sns.histplot(data=length_*0.001,x='DORsm',bins=range(0,int(5*1e1),int((5*1e1)/binNum)),kde=False,color='hotpink')
 ax3.set_xlabel("Length (mm)")
 ax3.set_ylabel("Number of neurons")
 ax3.set_xlim([0,5*1e1])
 ax3.set_ylim([0,maxY])
-ax3.set_title(('{}').format(regionName))
-plt.savefig((dirName+'DORpm_vs_DORsm_length_{}_num{:0>3d}.pdf').format(clusterTag,data.shape[0]),format='pdf')
+# ax3.set_title(('{}').format(regionName))
+plt.legend(labels=['DORpm','DORsm'])
+plt.savefig((dirName+'DORpm_vs_DORsm_length_num{:0>3d}.pdf').format(length_.shape[0]),format='pdf')
+
+# In[11] quantify projection strength
+f = '../resource/SS_2_TH_20230708/keepMainBranch/'+'axon_Length_rm001mm_ipsi.csv'
+data = pd.read_csv(f,index_col=1)
+nL_SS = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
+
+f = '../resource/VIS_2_TH_20230709/keepMainBranch/'+'axon_Length_rm001mm_ipsi.csv'
+data = pd.read_csv(f,index_col=1)
+nL_VIS = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
+
+f = '../resource/AUD_2_TH_20230709/keepMainBranch/'+'axon_Length_rm001mm_ipsi.csv'
+data = pd.read_csv(f,index_col=1)
+nL_AUD = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
+
+pa = copy.deepcopy(pa_0)
+pa.getTargetRegion(neuronList=nL_SS+nL_VIS+nL_AUD, st_level=9,root='TH',higherLevel=True)
+pa.getParentbr(subbrUnique_=pa.parentbrUnique)
+
+df__ = pa.getTargetProperty(neuronList=nL_SS+nL_VIS+nL_AUD, prop_=prop_)  
+
+# In[11-1]
+regionNameColor0 = ['SS', [1.0,0.5,1.0]]
+regionNameColor1 = ['VIS', [0.5,1.0,0.5]]
+regionNameColor2 = ['AUD', [0.5,0.5,1.0]]
+
+SS_ = df__.iloc[:,0:len(nL_SS)]
+SS_ = SS_.iloc[:int(df__.shape[0]/2),:] # get ipsi
+SS_raw = copy.deepcopy(SS_)
+SS_=(np.log2(SS_/1000+1))
+SS_mean = SS_.mean(axis=1)
+SS_sem = SS_.std(axis=1)/math.sqrt(np.size(SS_,1))
+
+VIS_ = df__.iloc[:,len(nL_SS):len(nL_SS)+len(nL_VIS)]
+VIS_ = VIS_.iloc[:int(df__.shape[0]/2),:] # get ipsi
+VIS_raw = copy.deepcopy(VIS_)
+VIS_=(np.log2(VIS_/1000+1))
+VIS_mean = VIS_.mean(axis=1)
+VIS_sem = VIS_.std(axis=1)/math.sqrt(np.size(VIS_,1))
+
+AUD_ = df__.iloc[:,len(nL_SS)+len(nL_VIS):len(nL_SS)+len(nL_VIS)+len(nL_AUD)]
+AUD_ = AUD_.iloc[:int(df__.shape[0]/2),:] # get ipsi
+AUD_raw = copy.deepcopy(AUD_)
+AUD_=(np.log2(AUD_/1000+1))
+AUD_mean = AUD_.mean(axis=1)
+AUD_sem = AUD_.std(axis=1)/math.sqrt(np.size(AUD_,1))
+
+figsize = (1,5.3)
+yLabel = pa.subbrUnique_
+fig1 = plt.figure(figsize=figsize)
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.3
+ytick=np.asarray(range(len(yLabel)))
+ax1.barh(y=ytick,width=np.asanyarray(SS_mean),height=bar_width,label=regionNameColor0[0],color=regionNameColor0[1])
+ax1.barh(y=ytick+bar_width,width=np.asanyarray(VIS_mean),height=bar_width,label=regionNameColor1[0],color=regionNameColor1[1])
+ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(AUD_mean),height=bar_width,label=regionNameColor2[0],color=regionNameColor2[1])
+ax1.invert_yaxis()
+plt.yticks(ytick+bar_width, yLabel)
+plt.xlabel('Axon length (log2(mm))')
+plt.legend()
+
+plt.errorbar(y=ytick,x=np.asanyarray(SS_mean),xerr=np.asanyarray(SS_sem),
+             fmt='+',ms=0,ecolor=regionNameColor0[1],color=regionNameColor0[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+bar_width,x=np.asanyarray(VIS_mean),xerr=np.asanyarray(VIS_sem),
+             fmt='+',ms=0,ecolor=regionNameColor1[1],color=regionNameColor1[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(AUD_mean),xerr=np.asanyarray(AUD_sem),
+             fmt='+',ms=0,ecolor=regionNameColor2[1],color=regionNameColor2[1],elinewidth=1,capsize=2,capthick=1)
+plt.savefig(dirName+'barGraph_axonLength_SS_VIS_AUD.pdf',format='pdf')
+
+# In[3-2] one way ANOVA
+p_anova = [];       p_AUD_SS = [];      p_AUD_VIS = [];     p_SS_VIS = []
+for regi_ in pa.subbrUnique_:
+    data0 = pd.DataFrame()
+    data0['weight'] = SS_raw.loc[regi_+'-ipsi']
+    data0['group'] = regionNameColor0[0]
+    data1 = pd.DataFrame()
+    data1['weight'] = VIS_raw.loc[regi_+'-ipsi']
+    data1['group'] = regionNameColor1[0]
+    data2 = pd.DataFrame()
+    data2['weight'] = AUD_raw.loc[regi_+'-ipsi']
+    data2['group'] = regionNameColor2[0]
+    data = pd.concat([data0,data1,data2],axis=0)
+    model = ols('weight ~ group', data=data).fit()
+    anova_results = sm.stats.anova_lm(model, typ=2)
+    mc = multicomp.MultiComparison(data['weight'],data['group'])
+    tukeyhsd_results = mc.tukeyhsd()
+    # print(anova_results)
+    # print(tukeyhsd_results)
+    p_anova.append(anova_results.iloc[0,-1])
+    p_AUD_SS.append(tukeyhsd_results.pvalues[0])
+    p_AUD_VIS.append(tukeyhsd_results.pvalues[1])
+    p_SS_VIS.append(tukeyhsd_results.pvalues[2])
+
+res = pd.DataFrame()
+res['p_ANOVA'] = p_anova
+res['p_AUD_SS'] = p_AUD_SS
+res['p_AUD_VIS'] = p_AUD_VIS
+res['p_SS_VIS'] = p_SS_VIS
+res = res.set_index(pd.Index(pa.subbrUnique_))
+
+res.to_csv(dirName+'barGraph_axonLength__SS_VIS_AUD_pValue.csv',sep=',',index=True,header=True)
+
+
+

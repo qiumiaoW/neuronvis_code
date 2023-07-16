@@ -495,7 +495,7 @@ class ProjectionAna:
         else:
             brName = self.targetRegion
         br_= self.br.getRegion(brName)
-        for neuron in neuronList:
+        for neuron in tqdm(neuronList):
             tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
             centroid = NeuronProcess.getCentroid(tree,br_,ipsi)
             if centroid is None:

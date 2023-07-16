@@ -52,6 +52,7 @@ from statsmodels.stats import multicomp
 
 
 ## In[0] initialization
+pa = copy.deepcopy(pa0)
 iondata = IONData.IONData()        
 regionNameColor0 = ['SS', [1.0,0.5,1.0]] # 437 neurons
 regionNameColor1 = ['VIS', [0.5,1.0,0.5]] # 84 neurons

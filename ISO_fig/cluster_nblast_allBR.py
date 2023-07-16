@@ -43,6 +43,7 @@ import psutil
 
 
 ## In[0] initialization
+pa = copy.deepcopy(pa0)
 iondata = IONData.IONData()        
 regionNameColor0 = ['SS', [1.0,0.5,1.0]] # 437 neurons
 regionNameColor1 = ['VIS', [0.5,1.0,0.5]] # 84 neurons
@@ -198,7 +199,7 @@ aba_dist = aba_dist.reset_index(drop = True)
 # # fig.savefig(dirName+regionNameColor[0]+'dendrogram.pdf')
 
 # In[5]
-cutTree = 25
+cutTree = 120
 dfT = aba_dist.T
 dfT = dfT.reset_index(drop = True)
 Z = hierarchy.linkage(dfT,  method='ward',

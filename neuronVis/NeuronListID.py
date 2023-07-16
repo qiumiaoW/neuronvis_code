@@ -25,12 +25,12 @@ class NeuronListID:
             neuronListID.append(n['sampleid']+n['name'])
         return neuronListID
     
-    def ID2List(self,neuronListID):
+    def ID2List(self,neuronListID,sampleidRange=[0,6],neuronidRange=[6,9]):
         neuronList = []
         for n in neuronListID:
             neuronid = {}
-            neuronid['sampleid'] = n[:6]
-            neuronid['name'] = n[6:]
+            neuronid['sampleid'] = n[sampleidRange[0]:sampleidRange[1]]
+            neuronid['name'] = n[neuronidRange[0]:neuronidRange[1]]+'.swc'
             neuronList.append(neuronid)
         return neuronList
     
