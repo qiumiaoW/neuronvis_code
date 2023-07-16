@@ -428,4 +428,61 @@ for regionName_1 in ['VAL']:
     neuronvis.render.savepng(dirName+pngName+'_manual.png')
     neuronvis.render.closeWindow()
 
+# In[6] axon in RT, from SS&VIS&AUD
+dirName = '../resource/'+regionNameColor0[0]+'_and_'+regionNameColor1[0]+'_and_'+regionNameColor2[0]+'_2_'+regionNameColor_t[0]+'_20230716/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+dirName_raw = copy.deepcopy(dirName)
+
+with open('../resource/SS_2_RT_20230715/neuronList.pkl','rb') as f: 
+    neuronList_SS = pickle.load(f)
+with open('../resource/VIS_2_RT_20230715/neuronList.pkl','rb') as f: 
+    neuronList_VIS = pickle.load(f)
+with open('../resource/AUD_2_RT_20230715/neuronList.pkl','rb') as f: 
+    neuronList_AUD = pickle.load(f)
+
+
+# In[5-1] show axon in RT
+regionName_1 = 'RT'
+pngName = 'right_axonInRT'
+re.setRegion(regionName=regionName_1,regionColor=[0.8,0.8,0.8])
+re.getRegionMask()
+ii = 0
+for neuron in tqdm(neuronList_SS[:]):
+    # pngName = neuronList_ID[ii]
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+    if edges:   
+        re.buildTree(edges,somaHide=True)
+        if ii == 0:
+            neuronvis = re.renderTree(lineWidth=2,color=regionNameColor0[1],somaColor=[1,1,1],
+                                   backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[])
+        else:
+            neuronvis = re.renderTree(lineWidth=1,color=regionNameColor0[1],somaColor=[1,1,1],
+                                   backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
+        # re.render3D()
+        # re.save3View(dirName, pngName)
+        # neuronvis.render.closeWindow()
+    ii += 1
+for neuron in tqdm(neuronList_VIS[:]):
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+    if edges:   
+        re.buildTree(edges,somaHide=True)
+        neuronvis = re.renderTree(lineWidth=1,color=regionNameColor1[1],somaColor=[1,1,1],
+                               backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
+for neuron in tqdm(neuronList_AUD[:]):
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+    if edges:   
+        re.buildTree(edges,somaHide=True)
+        neuronvis = re.renderTree(lineWidth=1,color=regionNameColor2[1],somaColor=[1,1,1],
+                               backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
+    
+neuronvis.render.setClip(enable=True,clipplane=[0,0,1,-5700.0])
+re.save3View(dirName,pngName)
+re.render3D()
+neuronvis.render.savepng(dirName+pngName+'_manual.png')
+neuronvis.render.closeWindow()
+
 
