@@ -30,6 +30,10 @@ import tensorflow as tf
 import pickle
 from tqdm import tqdm
 # sys.setrecursionlimit(100000)
+import math
+import statsmodels.api as sm
+from statsmodels.formula.api import ols
+from statsmodels.stats import multicomp
 
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
@@ -38,9 +42,10 @@ layerName = ['L1','L2/3','L4','L5','L6']
 # In[0-0]
 pa = copy.deepcopy(pa_0)
 regionNameColor = ['SSp',[1,0,1]]
+targetRegion = ['MOs',[0.5, 0.5, 0.5]]
 # In[0]
-dirName = '../resource/SSp_subRegion_2_MOp_20230707/'
-# dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
+# dirName = '../resource/SSp_subRegion_2_MOp_20230707/'
+dirName = '../resource/'+regionNameColor[0]+'_subRegion_2_'+targetRegion[0]+'_20230718/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
     
@@ -53,7 +58,7 @@ for child in subbr:
     if not ('1' in child.name or '2' in child.name or '4' in child.name or '5' in child.name or '6' in child.name):
         subbrList.append(child.name)
 # In[0-2]
-regionNameColor_t = pa.setTargetRegion('MOp',color = [0.5, 0.5, 0.5])
+regionNameColor_t = pa.setTargetRegion(targetRegion[0],color = targetRegion[1])
 endP_all = []; somaP_all = []; neuronList_all = []
 propIpsi_all = [];    propContra_all = []
 propIpsi_mean = [];    propContra_mean = []
@@ -65,10 +70,10 @@ for regionName in tqdm(subbrList):
     neuronList_all.append(neuronList)
 
     ## In[1] 
-    endP = pa.getEndPosition()
-    endP_all.append(endP)
-    somaP,_ = pa.getSomaPosition()
-    somaP_all.append(somaP)
+    endP = pa.getEndPosition() #_____________________
+    endP_all.append(endP) #_____________________
+    somaP,_ = pa.getSomaPosition() #_____________________
+    somaP_all.append(somaP) #_____________________
         
     propIpsi_all.append(pa.propIpsi)
     propContra_all.append(pa.propContra)
@@ -260,22 +265,29 @@ neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_.png')
 neuronvis.render.closeWindow()
 
 # In[5] compare projecting strength of MOp with MOs
-with open(('../resource/SSp_subRegion_2_MOp_20230519/prop.pkl'), 'rb') as f:
-    [ipsi_MOp,contra_MOp] = pickle.load(f)
-with open(('../resource/SSp_subRegion_2_MOs_20230518/prop.pkl'), 'rb') as f:
-    [ipsi_MOs,contra_MOs] = pickle.load(f)
-dirName = '../resource/SSp_subRegion_2_MOpVsMOs_20230519/'
+dirName = '../resource/SSp_subRegion_2_MOpVsMOs_20230718/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
+with open(('../resource/SSp_subRegion_2_MOpVsMOs_20230718/SSp_subRegion_2_MOp_20230718/prop.pkl'), 'rb') as f:
+    [ipsi_MOp,contra_MOp] = pickle.load(f)
+with open(('../resource/SSp_subRegion_2_MOpVsMOs_20230718/SSp_subRegion_2_MOs_20230718/prop.pkl'), 'rb') as f:
+    [ipsi_MOs,contra_MOs] = pickle.load(f)
 # In[5-1]
 regionNum = len(subbrList)
 ipsi_MOp_mean = []; contra_MOp_mean = []
 ipsi_MOs_mean = []; contra_MOs_mean = []
+ipsi_MOp_sem = []; contra_MOp_sem = []
+ipsi_MOs_sem = []; contra_MOs_sem = []
 for ii in range(regionNum):
     ipsi_MOp_mean.append(np.asarray(ipsi_MOp[ii]).mean())
     contra_MOp_mean.append(np.asarray(contra_MOp[ii]).mean())
     ipsi_MOs_mean.append(np.asarray(ipsi_MOs[ii]).mean())
     contra_MOs_mean.append(np.asarray(contra_MOs[ii]).mean())
+    
+    ipsi_MOp_sem.append(np.asarray(ipsi_MOp[ii]).std()/math.sqrt(len(ipsi_MOp[0])) )
+    contra_MOp_sem.append(np.asarray(contra_MOp[ii]).std()/math.sqrt(len(contra_MOp[0])) )
+    ipsi_MOs_sem.append(np.asarray(ipsi_MOs[ii]).std()/math.sqrt(len(ipsi_MOs[0])) )
+    contra_MOs_sem.append(np.asarray(contra_MOs[ii]).std()/math.sqrt(len(contra_MOs[0])) )
 
 # In[5-2]
 fig1 = plt.figure()
@@ -287,6 +299,10 @@ ax1.bar(x=xtick+bar_width/2,height=np.asanyarray(ipsi_MOs_mean)/1000,width=bar_w
 plt.xticks(xtick, subbrList)
 plt.ylabel('Mean axon length (mm)')
 plt.legend()
+plt.errorbar(x=xtick-bar_width/2,y=np.asanyarray(ipsi_MOp_mean)/1000,yerr=np.asanyarray(ipsi_MOp_sem)/1000,
+             fmt='+',ms=0,ecolor=[0.5,0,0.5],color=[0.5,0,0.5],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(x=xtick+bar_width/2,y=np.asanyarray(ipsi_MOs_mean)/1000,yerr=np.asanyarray(ipsi_MOs_sem)/1000,
+             fmt='+',ms=0,ecolor=[0,0.5,0],color=[0,0.5,0],elinewidth=1,capsize=2,capthick=1)
 plt.savefig(dirName+'barGraph_ipsi_axonLength_in_MOp_vs_MOs.pdf',format='pdf')
 # In[5-2]
 fig1 = plt.figure()
@@ -297,5 +313,89 @@ ax1.bar(x=xtick-bar_width/2,height=np.asanyarray(contra_MOp_mean)/1000,width=bar
 ax1.bar(x=xtick+bar_width/2,height=np.asanyarray(contra_MOs_mean)/1000,width=bar_width,label='MOs-contra',color=[0,0.5,0])
 plt.xticks(xtick, subbrList)
 plt.ylabel('Mean axon length (mm)')
+plt.ylim([0,3.5])
 plt.legend()
+plt.errorbar(x=xtick-bar_width/2,y=np.asanyarray(contra_MOp_mean)/1000,yerr=np.asanyarray(contra_MOp_sem)/1000,
+             fmt='+',ms=0,ecolor=[0.5,0,0.5],color=[0.5,0,0.5],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(x=xtick+bar_width/2,y=np.asanyarray(contra_MOs_mean)/1000,yerr=np.asanyarray(contra_MOs_sem)/1000,
+             fmt='+',ms=0,ecolor=[0,0.5,0],color=[0,0.5,0],elinewidth=1,capsize=2,capthick=1)
 plt.savefig(dirName+'barGraph_contra_axonLength_in_MOp_vs_MOs.pdf',format='pdf')
+
+# # In[5-3]  2 way anova
+# data0 = pd.DataFrame()
+# Length_ipsi_MOp = [];       Region2p = []
+# Length_ipsi_MOs = [];       Region2s = []
+# for ii in range(regionNum):
+#     Length_ipsi_MOp.extend(ipsi_MOp[ii])
+#     Region2p.extend([subbrList[ii]]*len(ipsi_MOp[ii]))
+    
+#     Length_ipsi_MOs.extend(ipsi_MOs[ii])
+#     Region2s.extend([subbrList[ii]]*len(ipsi_MOs[ii]))
+
+# Length_ipsi_MOp.extend(Length_ipsi_MOs)
+# Region2p.extend(Region2s)
+# data0['Length'] = Length_ipsi_MOp
+# data0['Source'] = Region2p
+# data0['Target'] = ['MOp']*(len(Region2p)-len(Region2s)) + ['MOs']*len(Region2s)
+
+# model = ols('Length~Source+Target+Source:Target',data=data0).fit()
+# anova_results = sm.stats.anova_lm(model)
+# print(anova_results)
+
+# mc = multicomp.MultiComparison(data0['Length'],data0['Source'])
+# tukeyhsd_results = mc.tukeyhsd()
+# print(tukeyhsd_results)
+# mc = multicomp.MultiComparison(data0['Length'],data0['Target'])
+# tukeyhsd_results = mc.tukeyhsd()
+# print(tukeyhsd_results)
+
+# res2 = multicomp.pairwise_tukeyhsd(data0['Length'],data0['Source'])
+# print(res2)
+
+# # xvals = np.arange(21)
+# # fig1 = plt.figure()
+# # plt.plot(xvals, res2.meandiffs, 'o')
+# # errors = np.ravel(np.diff(res2.confint)/2)
+# # plt.errorbar(xvals, res2.meandiffs, yerr=errors, ls='dotted')
+# # pair_labels = mc.groupsunique[np.column_stack(res2._multicomp.pairindices)]
+# # # plt.xticks(xvals, pair_labels.all())
+
+# In[3-2] one way ANOVA
+# MOp_ = ipsi_MOp;    MOs_ = ipsi_MOs;    name__ = 'ipsi'
+MOp_ = contra_MOp;    MOs_ = contra_MOs;    name__ = 'contra'
+p_anova = [];       p_tukeyhsd = []
+ii = 0
+for regi_ in subbrList:
+    data0 = pd.DataFrame()
+    data0['Length'] = MOp_[ii]
+    data0['Target'] = 'MOp'
+    data1 = pd.DataFrame()
+    data1['Length'] = MOs_[ii]
+    data1['Target'] = 'MOs'
+    data = pd.concat([data0,data1],axis=0)
+    model = ols('Length ~ Target', data=data).fit()
+    anova_results = sm.stats.anova_lm(model, typ=2)
+    mc = multicomp.MultiComparison(data['Length'],data['Target'])
+    tukeyhsd_results = mc.tukeyhsd()
+    # print(anova_results)
+    # print(tukeyhsd_results)
+    p_anova.append(anova_results.iloc[0,-1])
+    p_tukeyhsd.append(tukeyhsd_results.pvalues[0])
+    ii += 1
+
+res = pd.DataFrame()
+res['p_ANOVA'] = p_anova
+res['p_tukeyhsd'] = p_tukeyhsd
+# res = res.set_index(pd.Index(pa.subbrUnique_))
+res = res.set_index(pd.Index(subbrList))
+
+res.to_csv(dirName+'barGraph_axonLength_in_{}_MOp_vs_MOs_pValue.csv'.format(name__),sep=',',index=True,header=True)
+
+
+
+
+
+
+
+
+

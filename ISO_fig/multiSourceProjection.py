@@ -39,9 +39,9 @@ pa0 = copy.deepcopy(pa_0)
 pa1 = copy.deepcopy(pa_0)
 pa2 = copy.deepcopy(pa_0)
 
-regionNameColor_s0 = pa0.setSourceRegion('SS',color=[0.7, 0, 0.7])
-regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 0.7, 0])
-regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[0, 0, 0.7])
+regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1.0,0.5,1.0])
+regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0.5,1.0,0.5])
+regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[0.5,0.5,1.0])
 
 prop_ = 'project'
 # pa3 = copy.deepcopy(pa_0)
@@ -53,13 +53,13 @@ neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,p
 neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
 
 # In[0-1]
-dirName = '../resource/SS_VIS_AUD_projectionAna_20230707/'
+dirName = '../resource/SS_VIS_AUD_projectionAna_20230707_0717/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
-with open((dirName+'neuronList.json'), 'w') as f:
-    json.dump([neuronList0,neuronList1,neuronList2], f)
-# with open((dirName+'neuronList.json'), 'r') as f:
-#     neuronList0,neuronList1,neuronList2 = json.load(f)
+# with open((dirName+'neuronList.json'), 'w') as f:
+#     json.dump([neuronList0,neuronList1,neuronList2], f)
+with open(('../resource/SS_VIS_AUD_projectionAna_20230707/neuronList.json'), 'r') as f:
+    neuronList0,neuronList1,neuronList2 = json.load(f)
 # In[1] get target region
 regionTarget0, _ = pa0.getTargetRegion(neuronList=neuronList0,st_level=8,root='root')
 regionTarget1, _ = pa1.getTargetRegion(neuronList=neuronList1,st_level=8,root='root')
@@ -110,10 +110,10 @@ for regi in tqdm(regionIntersection[:]):
 # regionIntersection_ipsi_ = list(set(regionIntersection_ipsi_))
 print(regionIntersection_ipsi_)
 
-with open((dirName+'regionIntersection_ipsi_least{:0>1d}c.json').format(threshold_c+1), 'w') as f:
-    json.dump(regionIntersection_ipsi_, f)
-# with open((dirName+'regionIntersection_ipsi_least1c.json'), 'r') as f:
-#     regionIntersection_ipsi = json.load(f)
+# with open((dirName+'regionIntersection_ipsi_least{:0>1d}c.json').format(threshold_c+1), 'w') as f:
+#     json.dump(regionIntersection_ipsi_, f)
+with open((dirName+'regionIntersection_ipsi_least1c.json'), 'r') as f:
+    regionIntersection_ipsi = json.load(f)
 
 # In[2] check terminal number
 # regionIntersection_contra_ = []
@@ -199,7 +199,7 @@ with open((dirName+'regionIntersection_ipsi_least{:0>1d}c.json').format(threshol
 # neuronvis.render.savepng(dirName+'VISa_VISrl_manual.png')
 # neuronvis.render.closeWindow()    
 # In[3] get arbor length data frame of all neurons in sub regions
-with open((dirName+'regionIntersection_ipsi_least1c.json'), 'r') as f:
+with open(('../resource/SS_VIS_AUD_projectionAna_20230707/regionIntersection_ipsi_least1c.json'), 'r') as f:
     regionIntersection_ipsi = json.load(f)
 
 pa_ = copy.deepcopy(pa_0)
@@ -316,9 +316,9 @@ ax = plt.axes((0.2,0.1,0.6,0.88))
 # cm.register_cmap(cmap=my_cmap)
 g = sns.heatmap(nndf,cmap='plasma',\
                 yticklabels=subbr,xticklabels=[],cbar=True)   
-g.plot([0,len(neuronList0)],[-0.5,-0.5],lw=8,c='m')  
-g.plot([len(neuronList0),len(neuronList0)+len(neuronList1)],[-0.5,-0.5],lw=8,c='g') 
-g.plot([len(neuronList0)+len(neuronList1),len(neuronList0)+len(neuronList1)+len(neuronList2)],[-0.5,-0.5],lw=8,c='b') 
+g.plot([0,len(neuronList0)],[-0.5,-0.5],lw=8,c=regionNameColor_s0[1])  
+g.plot([len(neuronList0),len(neuronList0)+len(neuronList1)],[-0.5,-0.5],lw=8,c=regionNameColor_s1[1]) 
+g.plot([len(neuronList0)+len(neuronList1),len(neuronList0)+len(neuronList1)+len(neuronList2)],[-0.5,-0.5],lw=8,c=regionNameColor_s2[1]) 
 g.set_ylim([-1,len(pa_.subbrUnique_)])
 
 # In[3-2] br shade
@@ -357,9 +357,9 @@ fig = plt.figure(figsize=[8,8])
 ax = plt.axes((0.2,0.1,0.6,0.44))
 g = sns.heatmap(nndf,cmap='plasma',\
                 yticklabels=subbr,xticklabels=[],cbar=True)   
-g.plot([0,len(neuronList0)],[-0.2,-0.2],lw=8,c='m')  
-g.plot([len(neuronList0),len(neuronList0)+len(neuronList1)],[-0.2,-0.2],lw=8,c='g') 
-g.plot([len(neuronList0)+len(neuronList1),len(neuronList0)+len(neuronList1)+len(neuronList2)],[-0.2,-0.2],lw=8,c='b') 
+g.plot([0,len(neuronList0)],[-0.2,-0.2],lw=8,c=regionNameColor_s0[1])  
+g.plot([len(neuronList0),len(neuronList0)+len(neuronList1)],[-0.2,-0.2],lw=8,c=regionNameColor_s1[1]) 
+g.plot([len(neuronList0)+len(neuronList1),len(neuronList0)+len(neuronList1)+len(neuronList2)],[-0.2,-0.2],lw=8,c=regionNameColor_s2[1]) 
 g.set_ylim([-1,len(pa0.subbrUnique_)])
 g.grid(False)   
 

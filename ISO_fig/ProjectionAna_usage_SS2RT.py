@@ -37,6 +37,8 @@ import BrainRegion as BR
 br = BR.BrainRegion()
 br.praseJson()
 import cv2
+_,FP = iondata.getAnnotation()
+annotation, _ = nrrd.read(FP)
 
 
 # def angle(vec1, vec2, deg=True):
@@ -49,28 +51,44 @@ import cv2
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
 layerName = ['L1','L2/3','L4','L5','L6']
+regionNameColor0 = ['SSp', [(1.0,0.5,1.0)]]
+# regionNameColor0 = ['SSs', [(0.7,0,0.7)]]
+regionNameColor1 = ['VISp', [(0.5,1.0,0.5)]]
+regionNameColor2 = ['AUDp', [(0.5,0.5,1.0)]]
+thresholdNum = 0
+prop_ = 'project'
+
+# In[-1] lay5 6
+pa = copy.deepcopy(pa_0)
+pa.setSourceRegion(regionNameColor2[0],color = regionNameColor2[1])
+neuronList_all = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=thresholdNum,prop_=prop_)
+somaP, somaRegion = pa.getSomaPosition(st_level=11)
+neuronList_all_56 = []
+ii = 0
+for regi in somaRegion:
+    if '5' in regi or '6' in regi:
+        neuronList_all_56.append(neuronList_all[ii])
+    ii += 1
 
 # In[0-0]
 pa = copy.deepcopy(pa_0)
-regionNameColor0 = ['SS', [(1.0,0.5,1.0)]]
-regionNameColor1 = ['VIS', [(0.5,1.0,0.5)]]
-regionNameColor2 = ['AUD', [(0.5,0.5,1.0)]]
-regionNameColor_s = pa.setSourceRegion(regionNameColor0[0],color = regionNameColor0[1])
+regionNameColor_s = pa.setSourceRegion(regionNameColor2[0],color = regionNameColor2[1])
 regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
-thresholdNum = 0
-prop_ = 'project'
 # In[0]
 neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=thresholdNum,prop_=prop_)
-
+neuronList_56 = []
+for n in neuronList:
+    if n in neuronList_all_56:
+        neuronList_56.append(n)
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230715/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230717/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 dirName_raw = copy.deepcopy(dirName)
 
 with open(dirName+'neuronList.pkl','wb') as f: 
-    pickle.dump(neuronList,f)
+    pickle.dump([neuronList,neuronList_56,neuronList_all_56],f)
 # with open(dirName+'neuronList.pkl','rb') as f: 
 #     neuronList = pickle.load(f)
 # In[1] soma depth
@@ -134,10 +152,10 @@ xyz = []
 for points in endP:
     for p in points:
         xyz.append(list(np.asarray(p.xyz)/10))
-# with open(dirName+'endXYZ_'+regionNameColor_t[0]+'.pkl','wb') as f:
-#     pickle.dump(xyz, f)
-with open(dirName+'endXYZ_'+regionNameColor_t[0]+'.pkl','rb') as f:
-    xyz = pickle.load(f)
+with open(dirName+'endXYZ_'+regionNameColor_t[0]+'.pkl','wb') as f:
+    pickle.dump(xyz, f)
+# with open(dirName+'endXYZ_'+regionNameColor_t[0]+'.pkl','rb') as f:
+#     xyz = pickle.load(f)
 APList = [-0.34, -0.46, -0.70, -0.94, -1.22, -1.46, -1.7,-1.94,-2.18] # in mm
 # fig = plt.figure(figsize=(1.5, 3), dpi=300)
 ii = 1
@@ -484,5 +502,59 @@ re.save3View(dirName,pngName)
 re.render3D()
 neuronvis.render.savepng(dirName+pngName+'_manual.png')
 neuronvis.render.closeWindow()
+
+# In[6] SS vs VIS vs AUD
+dirName = '../resource/SS_VIS_AUD_2_RT_20230717/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+with open('../resource/SS_VIS_AUD_2_RT_20230717/SSp_2_RT_20230717/neuronList.pkl','rb') as f: 
+    [neuronList,neuronList_56_SSp,neuronList_all_56_SSp] = pickle.load(f)
+with open('../resource/SS_VIS_AUD_2_RT_20230717/SSs_2_RT_20230717/neuronList.pkl','rb') as f: 
+    [neuronList,neuronList_56_SSs,neuronList_all_56_SSs] = pickle.load(f)
+    
+with open('../resource/SS_VIS_AUD_2_RT_20230717/VIS_2_RT_20230717/neuronList.pkl','rb') as f: 
+    [neuronList,neuronList_56_VIS,neuronList_all_56_VIS] = pickle.load(f)
+with open('../resource/SS_VIS_AUD_2_RT_20230717/VISp_2_RT_20230717/neuronList.pkl','rb') as f: 
+    [neuronList,neuronList_56_VISp,neuronList_all_56_VISp] = pickle.load(f)
+    
+with open('../resource/SS_VIS_AUD_2_RT_20230717/AUD_2_RT_20230717/neuronList.pkl','rb') as f: 
+    [neuronList,neuronList_56_AUD,neuronList_all_56_AUD] = pickle.load(f)
+with open('../resource/SS_VIS_AUD_2_RT_20230717/AUDp_2_RT_20230717/neuronList.pkl','rb') as f: 
+    [neuronList,neuronList_56_AUDp,neuronList_all_56_AUDp] = pickle.load(f)
+
+num_SSp = len(neuronList_56_SSp)
+num_all_SSp = len(neuronList_all_56_SSp)
+num_SSs = len(neuronList_56_SSs)
+num_all_SSs = len(neuronList_all_56_SSs)
+
+num_VISp = len(neuronList_56_VISp)
+num_all_VISp = len(neuronList_all_56_VISp)
+num_HVIS = len(neuronList_56_VIS) - num_VISp
+num_all_HVIS = len(neuronList_all_56_VIS) - num_all_VISp
+
+num_AUDp = len(neuronList_56_AUDp)
+num_all_AUDp = len(neuronList_all_56_AUDp)
+num_HAUD = len(neuronList_56_AUD) - num_AUDp
+num_all_HAUD = len(neuronList_all_56_AUD) - num_all_AUDp
+
+# In[6-1] bar plot
+name_ = ['SSp','SSs','VISp','HVIS','AUDp','HAUD']
+pecentage_ = [num_SSp/num_all_SSp,num_SSs/num_all_SSs,num_VISp/num_all_VISp,
+              num_HVIS/num_all_HVIS,num_AUDp/num_all_AUDp,num_HAUD/num_all_HAUD,]
+fig1 = plt.figure(figsize=(8,6))
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.7
+xtick=np.asarray(range(len(pecentage_)))
+ax1.bar(x=xtick[:2],height=np.asanyarray(pecentage_[:2])*100,width=bar_width,label='',color=regionNameColor0[1])
+ax1.bar(x=xtick[2:4]+0.5,height=np.asanyarray(pecentage_[2:4])*100,width=bar_width,label='',color=regionNameColor1[1])
+ax1.bar(x=xtick[4:6]+0.5*2,height=np.asanyarray(pecentage_[4:6])*100,width=bar_width,label='',color=regionNameColor2[1])
+xtick_ = []
+xtick_.extend(list(xtick[:2]))
+xtick_.extend(list(xtick[2:4]+0.5))
+xtick_.extend(list(xtick[4:6]+0.5*2))
+plt.xticks(xtick_, name_)
+plt.ylabel('Percentage of L56 neurons (%)')
+# plt.legend()
+plt.savefig(dirName+'barGraph_percentage_of_L56_neurons_2_RT.pdf',format='pdf')
 
 

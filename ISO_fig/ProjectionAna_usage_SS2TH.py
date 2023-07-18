@@ -546,7 +546,7 @@ for regi_ in pa.subbrUnique_:
     data2['weight'] = AUD_raw.loc[regi_+'-ipsi']
     data2['group'] = regionNameColor2[0]
     data = pd.concat([data0,data1,data2],axis=0)
-    model = ols('weight ~ group', data=data).fit()
+    model = ols('weight ~ C(group)', data=data).fit()
     anova_results = sm.stats.anova_lm(model, typ=2)
     mc = multicomp.MultiComparison(data['weight'],data['group'])
     tukeyhsd_results = mc.tukeyhsd()
