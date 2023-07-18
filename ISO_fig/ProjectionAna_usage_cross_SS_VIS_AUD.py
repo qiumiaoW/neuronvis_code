@@ -202,7 +202,9 @@ for aL_ in [axonLength_0_1, axonLength_0_2, axonLength_0_1_2, axonLength_1_0, ax
 
 
 # In[2] to primary and higher areas
-dirName = '../resource/cross_SS_VIS_AUD_20230711/'
+dirName = '../resource/cross_SS_VIS_AUD_20230717/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
 
 dirName = dirName+'to_primary_higher_areas/'
 if not os.path.exists(dirName):
@@ -217,7 +219,7 @@ def getNeuronList_primary_higher(regionNameColor0,regionNameColor1,neuronList_0_
     neuronList_0_1_pOnly = [];      neuronList_0_1_ph = []
     for n in tqdm(neuronList_0_1_p):
         _,regionName_parent = pa.getTargetRegion(neuronList=[n], st_level=11,root=regionNameColor1[0],higherLevel=True)
-        if len(regionName_parent) == 1:
+        if len(regionName_parent) == 1 and regionNameColor1[0]+'p' in regionName_parent:
             neuronList_0_1_pOnly.append(n)
         else:
             neuronList_0_1_ph.append(n)
@@ -292,9 +294,9 @@ neuronList_1p_2, neuronList_1s_2 = getNeuronList_from_primary_higher(regionNameC
 neuronList_2p_0, neuronList_2s_0 = getNeuronList_from_primary_higher(regionNameColor2,regionNameColor0,neuronList_2_0)
 neuronList_2p_1, neuronList_2s_1 = getNeuronList_from_primary_higher(regionNameColor2,regionNameColor1,neuronList_2_1)
 
-# neuronList_0p, neuronList_0s = getNeuronList_from_primary_higher(regionNameColor0,[],neuronList_0)
-# neuronList_1p, neuronList_1s = getNeuronList_from_primary_higher(regionNameColor1,[],neuronList_1)
-# neuronList_2p, neuronList_2s = getNeuronList_from_primary_higher(regionNameColor2,[],neuronList_2)
+neuronList_0p, neuronList_0s = getNeuronList_from_primary_higher(regionNameColor0,[],neuronList_0)
+neuronList_1p, neuronList_1s = getNeuronList_from_primary_higher(regionNameColor1,[],neuronList_1)
+neuronList_2p, neuronList_2s = getNeuronList_from_primary_higher(regionNameColor2,[],neuronList_2)
 
 # In[3-1-1] bar plot
 name_ = ['SSptoVIS','SSptoAUD','SSstoVIS','SSstoAUD',

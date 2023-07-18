@@ -37,6 +37,9 @@ import seaborn as sns
 from matplotlib.patches import Patch
 import trimesh
 import Visual as nv
+import statsmodels.api as sm
+from statsmodels.formula.api import ols
+from statsmodels.stats import multicomp
 
 
 pa = copy.deepcopy(pa_0)
@@ -168,9 +171,9 @@ regionNameColor_t = pa_0.setTargetRegion('PTLp',color=[0, 0, 1])
 pa0 = copy.deepcopy(pa_0)
 pa1 = copy.deepcopy(pa_0)
 pa2 = copy.deepcopy(pa_0)
-regionNameColor_s0 = pa0.setSourceRegion('SS',color=[0.7, 0, 0.7])
-regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 0.7, 0])
-regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[0, 0, 0.7])
+regionNameColor_s0 = pa0.setSourceRegion('SS',color=[1.0,0.5,1.0])
+regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0.5,1.0,0.5])
+regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[0.5,0.5,1.0])
 prop_ = 'project'
 threshold_ = 0
 side_ = 'ipsi'
@@ -310,7 +313,7 @@ df.index = ['SS', 'VIS', 'AUD']
 ndf = copy.deepcopy(df)
 
 # In[2-0]
-dirName = '../resource/multiProjection2PTLp_rawAxonLength_20230708/'
+dirName = '../resource/multiProjection2PTLp_rawAxonLength_20230708_0717/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[2-1]
@@ -390,7 +393,8 @@ for mod in sorted(cluster_.unique())[:]:
 dfT__mean = dfT__mean.drop("Module",axis=0)
 dfT__se = dfT__se.drop("Module",axis=0)
 # In[2-3-1] bar plot
-fig1 = plt.figure()
+figsize = (2, 3)
+fig1 = plt.figure(figsize=figsize)
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.3
 ytick=np.asarray(range(len(dfT__mean.columns)))
@@ -401,7 +405,30 @@ ax1.invert_yaxis()
 plt.yticks(ticks=ytick+bar_width,labels=dfT__mean.columns)
 plt.xlabel('Mean axon length ($\mu$m)')
 plt.legend()
+
+plt.errorbar(y=ytick,x=np.asanyarray(dfT__mean.T['SS']),xerr=np.asanyarray(dfT__se.T['SS']),
+             fmt='+',ms=0,ecolor=regionNameColor_s0[1],color=regionNameColor_s0[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+bar_width,x=np.asanyarray(dfT__mean.T['VIS']),xerr=np.asanyarray(dfT__se.T['VIS']),
+             fmt='+',ms=0,ecolor=regionNameColor_s1[1],color=regionNameColor_s1[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(dfT__mean.T['AUD']),xerr=np.asanyarray(dfT__se.T['AUD']),
+             fmt='+',ms=0,ecolor=regionNameColor_s2[1],color=regionNameColor_s2[1],elinewidth=1,capsize=2,capthick=1)
+
 plt.savefig(dirName+'barGraph_projection_length_in_each_module.pdf',format='pdf')
+
+# In[3-2] 2 way ANOVA
+data0 = pd.DataFrame()
+data0['Length'] = pd.concat([dfT_['SS'],dfT_['VIS'],dfT_['AUD']],axis=0)
+data0['Region'] = ['SS']*dfT_.shape[0]+['VIS']*dfT_.shape[0]+['AUD']*dfT_.shape[0]
+data0['Module'] = pd.concat([dfT_['Module'],dfT_['Module'],dfT_['Module']],axis=0)
+model = ols('Length~Region+Module+Region:Module',data=data0).fit()
+anova_results = sm.stats.anova_lm(model)
+print(anova_results)
+mc = multicomp.MultiComparison(data0['Length'],data0['Module'])
+tukeyhsd_results = mc.tukeyhsd()
+print(tukeyhsd_results)
+mc = multicomp.MultiComparison(data0['Length'],data0['Region'])
+tukeyhsd_results = mc.tukeyhsd()
+print(tukeyhsd_results)
 # In[3] creat modules
 # with open(dirName+'cluster_.pkl', 'rb') as f:
 #     cluster_ = pickle.load(f)

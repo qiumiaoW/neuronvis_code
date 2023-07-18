@@ -64,8 +64,8 @@ prop_ = 'project'
 neuronList = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
 
 # In[0-1]
-# dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230708/'
+dirName = '../resource/SS_VIS_AUD_2_TH_20230716/'
+# dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230708/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -463,12 +463,13 @@ data = pd.read_csv(f,index_col=1)
 nL_AUD = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
 
 pa = copy.deepcopy(pa_0)
-pa.getTargetRegion(neuronList=nL_SS+nL_VIS+nL_AUD, st_level=9,root='TH',higherLevel=True)
-pa.getParentbr(subbrUnique_=pa.parentbrUnique)
+pa.getTargetRegion(neuronList=nL_SS+nL_VIS+nL_AUD, st_level=8,root='TH',higherLevel=True)
+# pa.getParentbr(subbrUnique_=pa.parentbrUnique)
 
 df__ = pa.getTargetProperty(neuronList=nL_SS+nL_VIS+nL_AUD, prop_=prop_)  
 
 # In[11-1]
+thres_ = 0.5 # in mm
 regionNameColor0 = ['SS', [1.0,0.5,1.0]]
 regionNameColor1 = ['VIS', [0.5,1.0,0.5]]
 regionNameColor2 = ['AUD', [0.5,0.5,1.0]]
@@ -494,7 +495,20 @@ AUD_=(np.log2(AUD_/1000+1))
 AUD_mean = AUD_.mean(axis=1)
 AUD_sem = AUD_.std(axis=1)/math.sqrt(np.size(AUD_,1))
 
-figsize = (1,5.3)
+sum_df = SS_mean + VIS_mean + AUD_mean
+SS_mean = SS_mean[sum_df>np.log2(thres_+1)]
+SS_sem = SS_sem[sum_df>np.log2(thres_+1)]
+VIS_mean = VIS_mean[sum_df>np.log2(thres_+1)]
+VIS_sem = VIS_sem[sum_df>np.log2(thres_+1)]
+AUD_mean = AUD_mean[sum_df>np.log2(thres_+1)]
+AUD_sem = AUD_sem[sum_df>np.log2(thres_+1)]
+
+sub__ = []
+for i in SS_mean.index:
+    sub__.append(i[:-5])
+pa.getParentbr(subbrUnique_=sub__)
+# In[11-2]
+figsize = (1, 4.3)
 yLabel = pa.subbrUnique_
 fig1 = plt.figure(figsize=figsize)
 ax1 = fig1.add_subplot(1, 1, 1)  
@@ -517,6 +531,9 @@ plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(AUD_mean),xerr=np.asanyarray(AU
 plt.savefig(dirName+'barGraph_axonLength_SS_VIS_AUD.pdf',format='pdf')
 
 # In[3-2] one way ANOVA
+SS_raw = SS_raw [sum_df>np.log2(thres_+1)]
+VIS_raw = VIS_raw[sum_df>np.log2(thres_+1)]
+AUD_raw = AUD_raw[sum_df>np.log2(thres_+1)]
 p_anova = [];       p_AUD_SS = [];      p_AUD_VIS = [];     p_SS_VIS = []
 for regi_ in pa.subbrUnique_:
     data0 = pd.DataFrame()
@@ -529,7 +546,7 @@ for regi_ in pa.subbrUnique_:
     data2['weight'] = AUD_raw.loc[regi_+'-ipsi']
     data2['group'] = regionNameColor2[0]
     data = pd.concat([data0,data1,data2],axis=0)
-    model = ols('weight ~ group', data=data).fit()
+    model = ols('weight ~ C(group)', data=data).fit()
     anova_results = sm.stats.anova_lm(model, typ=2)
     mc = multicomp.MultiComparison(data['weight'],data['group'])
     tukeyhsd_results = mc.tukeyhsd()
@@ -545,7 +562,8 @@ res['p_ANOVA'] = p_anova
 res['p_AUD_SS'] = p_AUD_SS
 res['p_AUD_VIS'] = p_AUD_VIS
 res['p_SS_VIS'] = p_SS_VIS
-res = res.set_index(pd.Index(pa.subbrUnique_))
+# res = res.set_index(pd.Index(pa.subbrUnique_))
+res = res.set_index(pd.Index(sub__))
 
 res.to_csv(dirName+'barGraph_axonLength__SS_VIS_AUD_pValue.csv',sep=',',index=True,header=True)
 
