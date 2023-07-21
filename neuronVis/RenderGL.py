@@ -446,7 +446,7 @@ class RenderGL:
 			if not glfw.init():
 				sys.exit()
 			self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-			glfw.window_hint(glfw.SAMPLES,16)
+			glfw.window_hint(glfw.SAMPLES,4)
 			# Create a windowed mode window and its OpenGL context
 			self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
 			if not self.window:
@@ -757,7 +757,7 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(3)
 	ga.geometry.drawModel='lines'
-	render.setPointSize(20)
+	render.setPointSize(1)
 	render.addGeometry(ga.geometry)
 	render.setView()
 	# render.setClip(True)

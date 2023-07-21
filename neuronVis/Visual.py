@@ -29,7 +29,7 @@ class neuronVis:
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
 		self.neuronWidth=1
-	def setLineWidth(self,width=2):
+	def setLineWidth(self,width=1):
 		self.neuronWidth=width
 		self.render.setLineWidth(width)
 
@@ -158,9 +158,9 @@ if __name__=="__main__":
 	tree= nt.NeuronTree()
 	tree.readFile('../resource/swc/All_reg_new/195037-53_reg.swc')
 	neuronvis.setLineWidth(2)
-	# neuronvis.addNeuronByID('210255','011.swc',color=[1,0,0],somaColor=[0,1,0],somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
+	neuronvis.addNeuronByID('17234','015.swc',color=[1,0,0],somaColor=[0,1,0],somaHide=False,axonHide=False,dendriteHide=False,isLine=True)
 	# neuronvis.addNeuronTree(tree,color=[1,0,0])
-	neuronvis.addNeuronByList(neuronlist[1:5],color=[1,0,0],mirrorToRight=True,isLine=True)
+	# neuronvis.addNeuronByList(neuronlist[1:5],color=[1,0,0],mirrorToRight=True,isLine=True)
 	# neuronvis.addNeuronByList(neuronlist[69:70],color=[0,1,0],mirrorToRight=True,isLine=False,highLight=True)
 
 	# neuronvis.render.savepng('../resource/testwxf.png')
