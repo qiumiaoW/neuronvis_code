@@ -308,7 +308,7 @@ dfT['SomaLayer'] = somaLayer
 dfT.T.to_csv(dirName+'all_percentage.csv')
 # In[7-2] one way ANOVA
 L_all = [L123_, L4_, L5_, L6_]
-somaLayer_ = list(set(somaLayer))
+somaLayer_ = list(sorted(set(somaLayer)))
 ii = 0
 p_anova = []
 res0 = pd.DataFrame()
@@ -343,6 +343,10 @@ ind.append('ANOVA')
 res0.loc[len(res0)] = p_anova
 res0 = res0.set_index(pd.Index(ind))
 res0.to_csv(dirName+'barGraph_percentage_of_endNum_pValue.csv',sep=',',index=True,header=True)
+
+# res = res0.T
+# res['ANOVA'] = p_anova
+# res = res.T
 
 
 

@@ -27,7 +27,7 @@ pa_0 = PA.ProjectionAna()
 from tqdm import tqdm
 import NeuronListID as NLID
 nlID = NLID.NeuronListID()
-
+import scipy
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
 layerName = ['L1','L2/3','L4','L5','L6']
@@ -67,7 +67,7 @@ neuronList_2_1 = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=t
 neuronList_2_0_1 = pa.getNeuronList(neuronList=neuronList_2_0,checkSwc=False,side='bilateral',thresholdNum=thresholdNum,prop_=prop_)
 
 # In[1-0]
-dirName = '../resource/cross_SS_VIS_AUD_20230711/'
+dirName = '../resource/cross_SS_VIS_AUD_20230724/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -84,7 +84,9 @@ fig1 = plt.figure(figsize=(12,6))
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.7
 xtick=np.asarray(range(len(pecentage_)))
-ax1.bar(x=xtick,height=np.asanyarray(pecentage_)*100,width=bar_width,label='',color='cornflowerblue')
+ax1.bar(x=xtick[:3],height=np.asanyarray(pecentage_[:3])*100,width=bar_width,label='',color=regionNameColor0[1])
+ax1.bar(x=xtick[3:6],height=np.asanyarray(pecentage_[3:6])*100,width=bar_width,label='',color=regionNameColor1[1])
+ax1.bar(x=xtick[6:9],height=np.asanyarray(pecentage_[6:9])*100,width=bar_width,label='',color=regionNameColor2[1])
 plt.xticks(xtick, name_)
 plt.ylabel('Percentage of neurons (%)')
 # plt.legend()
@@ -202,7 +204,7 @@ for aL_ in [axonLength_0_1, axonLength_0_2, axonLength_0_1_2, axonLength_1_0, ax
 
 
 # In[2] to primary and higher areas
-dirName = '../resource/cross_SS_VIS_AUD_20230717/'
+dirName = '../resource/cross_SS_VIS_AUD_20230724/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -237,39 +239,54 @@ neuronList_2_1_p, neuronList_2_1_h, neuronList_2_1_ph = getNeuronList_primary_hi
 
 # In[2-1-0] bar plot
 def barPlot(name_,regionNameColor0,neuronList_0_1_p, neuronList_0_1_h, neuronList_0_1_ph,neuronList_0_2_p, neuronList_0_2_h, neuronList_0_2_ph,neuronList_0_1,neuronList_0_2):
-    pecentage_ = [len(neuronList_0_1_p)/len(neuronList_0_1),len(neuronList_0_1_h)/len(neuronList_0_1),len(neuronList_0_1_ph)/len(neuronList_0_1),
-                  len(neuronList_0_2_p)/len(neuronList_0_2),len(neuronList_0_2_h)/len(neuronList_0_2),len(neuronList_0_2_ph)/len(neuronList_0_2)]
+    if len(name_) == 4:
+        pecentage_ = [len(neuronList_0_1_p)/len(neuronList_0_1),len(neuronList_0_1_h)/len(neuronList_0_1),
+                      len(neuronList_0_2_p)/len(neuronList_0_2),len(neuronList_0_2_h)/len(neuronList_0_2)]
+        with_ = 'withOut'
+        _,p0_1 = scipy.stats.fisher_exact([[len(neuronList_0_1_p),len(neuronList_0_1)-len(neuronList_0_1_p)],[len(neuronList_0_1_h),len(neuronList_0_1)-len(neuronList_0_1_h)]])
+        _,p0_2 = scipy.stats.fisher_exact([[len(neuronList_0_2_p),len(neuronList_0_2)-len(neuronList_0_2_p)],[len(neuronList_0_2_h),len(neuronList_0_2)-len(neuronList_0_2_h)]])
+    elif len(name_) == 6:
+        pecentage_ = [len(neuronList_0_1_p)/len(neuronList_0_1),len(neuronList_0_1_h)/len(neuronList_0_1),len(neuronList_0_1_ph)/len(neuronList_0_1),
+                      len(neuronList_0_2_p)/len(neuronList_0_2),len(neuronList_0_2_h)/len(neuronList_0_2),len(neuronList_0_2_ph)/len(neuronList_0_2)]
+        with_ = 'with'
     # pecentage_ = [len(neuronList_0_1_p)/len(neuronList_0),len(neuronList_0_1_h)/len(neuronList_0),len(neuronList_0_1_ph)/len(neuronList_0),
     #               len(neuronList_0_2_p)/len(neuronList_0),len(neuronList_0_2_h)/len(neuronList_0),len(neuronList_0_2_ph)/len(neuronList_0)]
     fig1 = plt.figure(figsize=(8,6))
     ax1 = fig1.add_subplot(1, 1, 1)  
     bar_width = 0.7
     xtick=np.asarray(range(len(pecentage_)))
-    ax1.bar(x=xtick,height=np.asanyarray(pecentage_)*100,width=bar_width,label='',color='cornflowerblue')
+    ax1.bar(x=xtick,height=np.asanyarray(pecentage_)*100,width=bar_width,label='',color=regionNameColor0[1])
     plt.xticks(xtick, name_)
     plt.ylabel('Percentage of neurons (%)')
+    if len(name_) == 4:
+        plt.title('p = {:.3f}  p = {:.3f} (Fisher exact test)'.format(p0_1,p0_2))
     # plt.legend()
     if len(neuronList_0_1) == len(neuronList_0_2):
-        plt.savefig(dirName+'barGraph_projection_percentage_devideAll{}.pdf'.format(regionNameColor0[0]),format='pdf')
+        plt.ylim(0,65)
+        plt.savefig(dirName+'barGraph_projection_percentage_devideAll{}_{}_ph.pdf'.format(regionNameColor0[0],with_),format='pdf')
     else:
-        plt.savefig(dirName+'barGraph_projection_percentage_devide{}to.pdf'.format(regionNameColor0[0]),format='pdf')
+        plt.ylim(0,105)
+        plt.savefig(dirName+'barGraph_projection_percentage_devide{}to_{}_ph.pdf'.format(regionNameColor0[0],with_),format='pdf')
 
-name_ = ['SStoVISp','SStoHVIS','SStoVISpandHVIS','SStoAUDp','SStoHAUD','SStoAUDpandHAUD']
+# name_ = ['SStoVISp','SStoHVIS','SStoVISpandHVIS','SStoAUDp','SStoHAUD','SStoAUDpandHAUD']
+name_ = ['SStoVISp','SStoHVIS','SStoAUDp','SStoHAUD']
 barPlot(name_,regionNameColor0,neuronList_0_1_p, neuronList_0_1_h, neuronList_0_1_ph,neuronList_0_2_p, neuronList_0_2_h, neuronList_0_2_ph,neuronList_0_1,neuronList_0_2)
 barPlot(name_,regionNameColor0,neuronList_0_1_p, neuronList_0_1_h, neuronList_0_1_ph,neuronList_0_2_p, neuronList_0_2_h, neuronList_0_2_ph,neuronList_0,neuronList_0)
 
-name_ = ['VIStoSSp','VIStoSSs','VIStoSSpandSSs','VIStoAUDp','VIStoHAUD','VIStoAUDpandHAUD']
+# name_ = ['VIStoSSp','VIStoSSs','VIStoSSpandSSs','VIStoAUDp','VIStoHAUD','VIStoAUDpandHAUD']
+name_ = ['VIStoSSp','VIStoSSs','VIStoAUDp','VIStoHAUD']
 barPlot(name_,regionNameColor1,neuronList_1_0_p, neuronList_1_0_h, neuronList_1_0_ph,neuronList_1_2_p, neuronList_1_2_h, neuronList_1_2_ph,neuronList_1_0,neuronList_1_2)
 barPlot(name_,regionNameColor1,neuronList_1_0_p, neuronList_1_0_h, neuronList_1_0_ph,neuronList_1_2_p, neuronList_1_2_h, neuronList_1_2_ph,neuronList_1,neuronList_1)
 
-name_ = ['AUDtoSSp','AUDtoSSs','AUDtoSSpandSSs','AUDtoVISp','AUDtoHVIS','AUDtoVISpandHVIS']
+# name_ = ['AUDtoSSp','AUDtoSSs','AUDtoSSpandSSs','AUDtoVISp','AUDtoHVIS','AUDtoVISpandHVIS']
+name_ = ['AUDtoSSp','AUDtoSSs','AUDtoVISp','AUDtoHVIS']
 barPlot(name_,regionNameColor2,neuronList_2_0_p, neuronList_2_0_h, neuronList_2_0_ph,neuronList_2_1_p, neuronList_2_1_h, neuronList_2_1_ph,neuronList_2_0,neuronList_2_1)
 barPlot(name_,regionNameColor2,neuronList_2_0_p, neuronList_2_0_h, neuronList_2_0_ph,neuronList_2_1_p, neuronList_2_1_h, neuronList_2_1_ph,neuronList_2,neuronList_2)
 
 
 
 # In[3] from primary and higher areas
-dirName = '../resource/cross_SS_VIS_AUD_20230711/'
+dirName = '../resource/cross_SS_VIS_AUD_20230724/'
 
 dirName = dirName+'from_primary_higher_areas/'
 if not os.path.exists(dirName):
@@ -308,13 +325,23 @@ pecentage_ = [len(neuronList_0p_1)/len(neuronList_0p),len(neuronList_0p_2)/len(n
               len(neuronList_1s_0)/len(neuronList_1s),len(neuronList_1s_2)/len(neuronList_1s),
               len(neuronList_2p_0)/len(neuronList_2p),len(neuronList_2p_1)/len(neuronList_2p),
               len(neuronList_2s_0)/len(neuronList_2s),len(neuronList_2s_1)/len(neuronList_2s)]
+pecentage_ = np.asanyarray(pecentage_)*100
+_,p0p = scipy.stats.fisher_exact([ [len(neuronList_0p_1),len(neuronList_0p)-len(neuronList_0p_1)], [len(neuronList_0p_2),len(neuronList_0p)-len(neuronList_0p_2)] ])
+_,p0s = scipy.stats.fisher_exact([ [len(neuronList_0s_1),len(neuronList_0s)-len(neuronList_0s_1)], [len(neuronList_0s_2),len(neuronList_0s)-len(neuronList_0s_2)] ])
+_,p1p = scipy.stats.fisher_exact([ [len(neuronList_1p_0),len(neuronList_1p)-len(neuronList_1p_0)], [len(neuronList_1p_2),len(neuronList_1p)-len(neuronList_1p_2)] ])
+_,p1s = scipy.stats.fisher_exact([ [len(neuronList_1s_0),len(neuronList_1s)-len(neuronList_1s_0)], [len(neuronList_1s_2),len(neuronList_1s)-len(neuronList_1s_2)] ])
+_,p2p = scipy.stats.fisher_exact([ [len(neuronList_2p_0),len(neuronList_2p)-len(neuronList_2p_0)], [len(neuronList_2p_1),len(neuronList_2p)-len(neuronList_2p_1)] ])
+_,p2s = scipy.stats.fisher_exact([ [len(neuronList_2s_0),len(neuronList_2s)-len(neuronList_2s_0)], [len(neuronList_2s_1),len(neuronList_2s)-len(neuronList_2s_1)] ])
 fig1 = plt.figure(figsize=(16,6))
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.7
 xtick=np.asarray(range(len(pecentage_)))
-ax1.bar(x=xtick,height=np.asanyarray(pecentage_)*100,width=bar_width,label='',color='cornflowerblue')
+ax1.bar(x=xtick[:4],height=pecentage_[:4],width=bar_width,label='',color=regionNameColor0[1])
+ax1.bar(x=xtick[4:8],height=pecentage_[4:8],width=bar_width,label='',color=regionNameColor1[1])
+ax1.bar(x=xtick[8:12],height=pecentage_[8:12],width=bar_width,label='',color=regionNameColor2[1])
 plt.xticks(xtick, name_)
 plt.ylabel('Percentage of neurons (%)')
+plt.title('p = {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} (Fisher exact test)'.format(p0p,p0s,p1p,p1s,p2p,p2s,))
 # plt.legend()
 plt.savefig(dirName+'barGraph_projection_percentage.pdf',format='pdf')
 
