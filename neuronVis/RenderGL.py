@@ -606,10 +606,10 @@ class RenderGL:
 			# time.sleep(0.1)
 			
 			# self.arcball.cursorCallback( self.window, self.size[0]/2+1/3, self.size[1]/2 );
-
+			model = glm.rotate( glm.radians(90/degreeCount), (1,0,0)) 
+			self.model=np.matmul(self.model.reshape(4,4),model)
 			if index>int(degreeCount*(start/90)):
-				model = glm.rotate( glm.radians(90/degreeCount), (1,0,0)) 
-				self.model=np.matmul(self.model.reshape(4,4),model)
+
 				self.savepng('../resource/animation/'+path+'/image'+str(index)+'.png')
 					# Swap front and back buffers
 
