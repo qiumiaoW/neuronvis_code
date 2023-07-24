@@ -11,3 +11,5 @@ glfw
 trimesh
 navis
 opencv-python
+-u kaleido
+mayavi
