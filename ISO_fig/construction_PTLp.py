@@ -40,6 +40,7 @@ import Visual as nv
 import statsmodels.api as sm
 from statsmodels.formula.api import ols
 from statsmodels.stats import multicomp
+import math
 
 
 pa = copy.deepcopy(pa_0)
@@ -283,21 +284,21 @@ with open(fn, 'wb') as f:
 #     pickle.dump(allBr_all, f)
 
 # In[2] cluster
-with open((dirName+'axonLength_all_SS_715_neurons.pkl'), 'rb') as f:
+with open(('../resource/multiProjection2PTLp_20230601/axonLength_all_SS_715_neurons.pkl'), 'rb') as f:
      axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
 # mat_ = mat.sum(1)
 mat__ = np.mean(mat_,axis=1)
 mat_all = copy.deepcopy(mat__)
-with open((dirName+'axonLength_all_VIS_379_neurons.pkl'), 'rb') as f:
+with open(('../resource/multiProjection2PTLp_20230601/axonLength_all_VIS_379_neurons.pkl'), 'rb') as f:
      axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
 # mat_ = mat.sum(1)
 mat__ = np.mean(mat_,axis=1)
 mat_all = np.vstack((mat_all,mat__))
-with open((dirName+'axonLength_all_AUD_198_neurons.pkl'), 'rb') as f:
+with open(('../resource/multiProjection2PTLp_20230601/axonLength_all_AUD_198_neurons.pkl'), 'rb') as f:
      axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
@@ -313,7 +314,7 @@ df.index = ['SS', 'VIS', 'AUD']
 ndf = copy.deepcopy(df)
 
 # In[2-0]
-dirName = '../resource/multiProjection2PTLp_rawAxonLength_20230708_0717/'
+dirName = '../resource/multiProjection2PTLp_rawAxonLength_20230708_0724/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[2-1]
@@ -429,6 +430,140 @@ print(tukeyhsd_results)
 mc = multicomp.MultiComparison(data0['Length'],data0['Region'])
 tukeyhsd_results = mc.tukeyhsd()
 print(tukeyhsd_results)
+
+# In[4-1] Quantification of axon length of each neuron in each module 
+neuronList = neuronList0 + neuronList1 + neuronList2
+axonLength_mod = []
+axonLength_mod_norm = []
+for mod in tqdm(sorted(cluster_.unique())[:]):
+    module_0mask = np.zeros(maskCluster.shape).astype(np.uint8)
+    for c in range(pieceNum):
+        for jj in range(len(layerList)):
+            if cluster_[c*len(layerList)+jj] == mod:
+                module_0mask += allBr_all[c*len(layerList)+jj]    
+    module_mask = np.zeros(maskCluster.shape).astype(np.uint8)
+    module_mask[module_0mask!=0] = 1
+    
+    axonLength = []
+    for neuron in tqdm(neuronList[:]):
+        if module_mask.max():
+            neuronT = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+            axonInLen_ = 0
+            rootz = int(neuronT.root.z/brMicron)
+            if module_mask.shape[2]>rootz:
+                somaSide = 'left'
+            else:
+                somaSide = 'right'
+            for edge in neuronT.edges:
+                pointsin = []
+                axonInLen = 0
+                for point in edge.data:
+                    # z=int(point.z/10) # left
+                    # z=allBr.shape[2]*2-int(point.z/10) # right
+                    if ipsi:
+                        z=int(point.z/brMicron) if module_mask.shape[2]>rootz else module_mask.shape[2]*2-int(point.z/brMicron) # ipsi
+                    else:
+                        z=int(point.z/brMicron) if module_mask.shape[2]<rootz else module_mask.shape[2]*2-int(point.z/brMicron) # contra
+                    if int(point.x/brMicron) >= module_mask.shape[0] or int(point.y/brMicron) >= module_mask.shape[1] or z >= module_mask.shape[2] or point.type == 3:
+                        continue 
+                    if module_mask[int(point.x/brMicron),int(point.y/brMicron),z]:
+                        if pointsin != []:
+                            axonInLen += distance_(pointsin[-1],point)
+                        pointsin.append(point)
+                axonInLen_ += axonInLen
+        else:
+            axonInLen_ = 0
+        if axonInLen_ > thresholdLen*1000:
+            axonLength.append(axonInLen_)
+        else:
+            axonLength.append(0)
+    axonLength_mod.append(axonLength)
+    axonLength_mod_norm.append(axonLength/module_mask.sum()) # normalized by block volume
+
+# In[4-2]
+data0 = pd.DataFrame()
+data0['Length'] = list(axonLength_mod_norm[0]) + list(axonLength_mod_norm[1]) +\
+                    list(axonLength_mod_norm[2]) + list(axonLength_mod_norm[3])
+data0['Region'] = ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2)+ \
+                    ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2) +\
+                        ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2) +\
+                            ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2)
+data0['Module'] = ['Module_0']*len(axonLength_mod[0]) + ['Module_1']*len(axonLength_mod[1]) +\
+                    ['Module_2']*len(axonLength_mod[2]) +['Module_3']*len(axonLength_mod[3])
+
+data0_SS = data0.loc[data0['Region']=='SS']
+data0_VIS = data0.loc[data0['Region']=='VIS']
+data0_AUD = data0.loc[data0['Region']=='AUD']
+SS_mean = [];   SS_sem = []
+VIS_mean = [];   VIS_sem = []
+AUD_mean = [];   AUD_sem = []
+for mod in sorted(cluster_.unique())[:]:
+    SS_mean.append( data0_SS.loc[data0_SS['Module']=='Module_{}'.format(mod)]['Length'].mean() )
+    SS_sem.append( data0_SS.loc[data0_SS['Module']=='Module_{}'.format(mod)]['Length'].std()/math.sqrt(len(neuronList0)) )
+    VIS_mean.append( data0_VIS.loc[data0_VIS['Module']=='Module_{}'.format(mod)]['Length'].mean() )
+    VIS_sem.append( data0_VIS.loc[data0_VIS['Module']=='Module_{}'.format(mod)]['Length'].std()/math.sqrt(len(neuronList1)) )
+    AUD_mean.append( data0_AUD.loc[data0_AUD['Module']=='Module_{}'.format(mod)]['Length'].mean() )
+    AUD_sem.append( data0_AUD.loc[data0_AUD['Module']=='Module_{}'.format(mod)]['Length'].std()/math.sqrt(len(neuronList2)) )
+
+# In[4-3]
+figsize = (2, 3)
+fig1 = plt.figure(figsize=figsize)
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.3
+ytick=np.asarray(range(len(cluster_.unique())))
+ax1.barh(y=ytick,width=np.asanyarray(SS_mean),height=bar_width,label=regionNameColor_s0[0],color=regionNameColor_s0[1])
+ax1.barh(y=ytick+bar_width,width=np.asanyarray(VIS_mean),height=bar_width,label=regionNameColor_s1[0],color=regionNameColor_s1[1])
+ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(AUD_mean),height=bar_width,label=regionNameColor_s2[0],color=regionNameColor_s2[1])
+ax1.invert_yaxis()
+plt.yticks(ticks=ytick+bar_width,labels=sorted(data0['Module'].unique()))
+plt.xlabel('Mean axon length ($\mu$m)')
+plt.legend()
+
+plt.errorbar(y=ytick,x=np.asanyarray(SS_mean),xerr=np.asanyarray(SS_sem),
+             fmt='+',ms=0,ecolor=regionNameColor_s0[1],color=regionNameColor_s0[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+bar_width,x=np.asanyarray(VIS_mean),xerr=np.asanyarray(VIS_sem),
+             fmt='+',ms=0,ecolor=regionNameColor_s1[1],color=regionNameColor_s1[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(AUD_mean),xerr=np.asanyarray(AUD_sem),
+             fmt='+',ms=0,ecolor=regionNameColor_s2[1],color=regionNameColor_s2[1],elinewidth=1,capsize=2,capthick=1)
+
+plt.savefig(dirName+'barGraph_projection_length_in_each_module.pdf',format='pdf')
+
+# In[4-4] 2 way ANOVA
+model = ols('Length~Region+Module+Region:Module',data=data0).fit()
+anova_results = sm.stats.anova_lm(model)
+print(anova_results)
+mc = multicomp.MultiComparison(data0['Length'],data0['Module'])
+tukeyhsd_results = mc.tukeyhsd()
+print(tukeyhsd_results)
+mc = multicomp.MultiComparison(data0['Length'],data0['Region'])
+tukeyhsd_results = mc.tukeyhsd()
+print(tukeyhsd_results)
+
+# In[4-5] 1 way ANOVA
+p_anova = [];       p_AUD_SS = [];      p_AUD_VIS = [];     p_SS_VIS = []
+for mod in sorted(cluster_.unique())[:]:
+    data0_mod = data0.loc[data0['Module']=='Module_{}'.format(mod)]
+    model = ols('Length~C(Region)',data=data0_mod).fit()
+    anova_results = sm.stats.anova_lm(model,typ=2)
+    # print(anova_results)
+    mc = multicomp.MultiComparison(data0_mod['Length'],data0_mod['Region'])
+    tukeyhsd_results = mc.tukeyhsd()
+    # print(tukeyhsd_results)
+    p_anova.append(anova_results.iloc[0,-1])
+    p_AUD_SS.append(tukeyhsd_results.pvalues[0])
+    p_AUD_VIS.append(tukeyhsd_results.pvalues[1])
+    p_SS_VIS.append(tukeyhsd_results.pvalues[2])
+
+res = pd.DataFrame()
+res['p_ANOVA'] = p_anova
+res['p_AUD_SS'] = p_AUD_SS
+res['p_AUD_VIS'] = p_AUD_VIS
+res['p_SS_VIS'] = p_SS_VIS
+# res = res.set_index(pd.Index(pa.subbrUnique_))
+res = res.set_index(pd.Index(sorted(cluster_.unique())))
+
+res.to_csv(dirName+'barGraph_projection_length_in_each_module_pValue.csv',sep=',',index=True,header=True)
+    
 # In[3] creat modules
 # with open(dirName+'cluster_.pkl', 'rb') as f:
 #     cluster_ = pickle.load(f)

@@ -352,7 +352,7 @@ subbr = list(nndf['Region'].values)
 parentbrUnique = list(set(parentbr))
 parentbrUnique.sort(key=parentbr.index)
 nndf.pop('Parent'); nndf.pop('Region')    
-
+# In[4-1]
 fig = plt.figure(figsize=[8,8])
 ax = plt.axes((0.2,0.1,0.6,0.44))
 g = sns.heatmap(nndf,cmap='plasma',\
@@ -382,8 +382,8 @@ plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.pdf',format='pdf',bbox_inche
 # plt.savefig(dirName+'all_axonLength_heamap_cbar_PPC.png')
     
 # In[5] quantify
-# regionRange = [6,12]
-regionRange = [0,6]
+regionRange = [6,12]
+# regionRange = [0,6]
 ndf_ = copy.deepcopy(nndf[regionRange[0]:regionRange[1]])
 ndf_[ndf_<1] = 0 # remove < 1 mm, np.log2(1000/1000+1) = 1
 num0 = len(neuronList0); num1 = len(neuronList1); num2 = len(neuronList2)
