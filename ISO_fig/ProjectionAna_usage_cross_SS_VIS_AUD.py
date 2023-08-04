@@ -75,6 +75,11 @@ dirName = dirName+'SS_VIS_AUD/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
     
+# In[1-1-1] Fisher exact test
+_,p0 = scipy.stats.fisher_exact([ [len(neuronList_0_1),len(neuronList_0)-len(neuronList_0_1)], [len(neuronList_0_2),len(neuronList_0)-len(neuronList_0_2)] ])
+_,p1 = scipy.stats.fisher_exact([ [len(neuronList_1_0),len(neuronList_1)-len(neuronList_1_0)], [len(neuronList_1_2),len(neuronList_1)-len(neuronList_1_2)] ])
+_,p2 = scipy.stats.fisher_exact([ [len(neuronList_2_0),len(neuronList_2)-len(neuronList_2_0)], [len(neuronList_2_1),len(neuronList_2)-len(neuronList_2_1)] ])
+
 # In[1-1] bar plot
 name_ = ['SStoVIS','SStoAUD','SStoVISandAUD','VIStoSS','VIStoAUD','VIStoSSandAUD','AUDtoSS','AUDtoVIS','AUDtoSSandVIS']
 pecentage_ = [len(neuronList_0_1)/len(neuronList_0),len(neuronList_0_2)/len(neuronList_0),len(neuronList_0_1_2)/len(neuronList_0),
@@ -89,6 +94,7 @@ ax1.bar(x=xtick[3:6],height=np.asanyarray(pecentage_[3:6])*100,width=bar_width,l
 ax1.bar(x=xtick[6:9],height=np.asanyarray(pecentage_[6:9])*100,width=bar_width,label='',color=regionNameColor2[1])
 plt.xticks(xtick, name_)
 plt.ylabel('Percentage of neurons (%)')
+plt.title('p = {:.3f} {:.3f} {:.3f} (Fisher exact test)'.format(p0,p1,p2))
 # plt.legend()
 plt.savefig(dirName+'barGraph_projection_percentage.pdf',format='pdf')
 

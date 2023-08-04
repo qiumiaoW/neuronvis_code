@@ -28,16 +28,22 @@ import BrainRegion as BR
 pa_0 = PA.ProjectionAna()
 import tensorflow as tf
 import pickle
+from tqdm import tqdm
+import NeuronProcess
+from scipy.stats import stats
 
+
+def distance_(p1,p2):
+    return ((p1.x-p2.x)**2+(p1.y-p2.y)**2+(p1.z-p2.z)**2)**0.5
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
 layerName = ['L1','L2/3','L4','L5','L6']
 
 # In[0-0]
 pa = copy.deepcopy(pa_0)
-regionNameColor = ['SSp',[1,0,1]]
+regionNameColor = ['SSp',[1,0.5,1]]
 # In[0]
-dirName = '../resource/SSp_subRegion_2_SSs_20230703/'
+dirName = '../resource/SSp_subRegion_2_SSs_20230726/'
 # dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -93,22 +99,22 @@ for endP in endP_all:
     jj += 1
 neuronvis.render.addGeometry(ga.geometry)
 neuronvis.render.setPointSize(5)
-neuronvis.render.setBackgroundColor([1,1,1])
-# neuronvis.clear(root=True,neurons=False,regions=False)
-neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_dorsal.png')
-neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
-neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_right.png')
-neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_posterior.png')
-neuronvis.render.run()  
-neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_.png')
-neuronvis.render.closeWindow()
+# neuronvis.render.setBackgroundColor([1,1,1])
+# # neuronvis.clear(root=True,neurons=False,regions=False)
+# neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_dorsal.png')
+# neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_right.png')
+# neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_posterior.png')
+# neuronvis.render.run()  
+# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_.png')
+# neuronvis.render.closeWindow()
 
-# In[2_1] soma vis
-neuronvis = nv.neuronVis((800,600))
+# # In[2_1] soma vis
+# neuronvis = nv.neuronVis((800,600))
 neuronvis.addRegion(regionNameColor[0],regionNameColor_t[1])
-# neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+# # neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
 ga = GeometryAdapter.GeometryAdapter()
 ga.geometry.drawModel='points'
 c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7]]
@@ -132,21 +138,21 @@ neuronvis.render.setPointSize(5)
 neuronvis.render.setBackgroundColor([1,1,1])
 # neuronvis.clear(root=True,neurons=False,regions=False)
 neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_dorsal.png')
+neuronvis.render.savepng(dirName+'EndSomaFrom_SSp_subRegionAll_dorsal.png')
 neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
-neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_right.png')
+neuronvis.render.savepng(dirName+'EndSomaFrom_SSp_subRegionAll_right.png')
 neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_posterior.png')
+neuronvis.render.savepng(dirName+'EndSomaFrom_SSp_subRegionAll_posterior.png')
 neuronvis.render.run()  
-neuronvis.render.savepng(dirName+'SomaFrom_SSp_subRegionAll_.png')
+neuronvis.render.savepng(dirName+'EndSomaFrom_SSp_subRegionAll_.png')
 neuronvis.render.closeWindow()
 
 # In[2_2] neuron vis
 neuronvis = nv.neuronVis((800,600))
-neuronvis.addRegion('VISC',regionNameColor_t[1]) # Visceral area
-neuronvis.addRegion('AI',regionNameColor_t[1]) # Agranular insular area
-neuronvis.addRegion('ECT',regionNameColor_t[1]) # Ectorhinal area
-neuronvis.addRegion('PERI',regionNameColor_t[1]) # Perirhinal area
+# neuronvis.addRegion('VISC',regionNameColor_t[1]) # Visceral area
+# neuronvis.addRegion('AI',regionNameColor_t[1]) # Agranular insular area
+# neuronvis.addRegion('ECT',regionNameColor_t[1]) # Ectorhinal area
+# neuronvis.addRegion('PERI',regionNameColor_t[1]) # Perirhinal area
 neuronvis.addRegion(regionNameColor[0],regionNameColor_t[1])
 neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
 c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7]]
@@ -242,3 +248,155 @@ neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_posterior.png'
 neuronvis.render.run()  
 neuronvis.render.savepng(dirName+'EndFittingFrom_SSp_subRegionAll_.png')
 neuronvis.render.closeWindow()
+
+# In[5] distance
+end_sub = []
+for endP in tqdm(endP_all):
+    end_right = []
+    for points in endP:
+        for p in points:
+            if p.z > 5700:
+                end_right.append(p)
+    end_sub.append(end_right)
+
+# In[5-1]
+distanceIn = [];    distanceOut = []
+distanceInMin = [];    distanceOutMin = []
+jj = 0
+for endP in tqdm(end_sub):
+    dist_in = [];   dist_out = []
+    dist_inMin = [];   dist_outMin = []
+    for p1 in endP:
+        d_in = [];      d_out = []
+        for p2 in endP:
+            d = distance_(p1, p2)
+            if d > 0:
+                d_in.append(d)
+        ii = 0
+        for endP3 in end_sub:
+            if ii != jj:
+                for p3 in endP3:
+                    d = distance_(p1, p3)
+                    d_out.append(d)
+            ii += 1
+        
+        dist_in.extend(d_in)
+        dist_out.extend(d_out)
+        dist_inMin.append(np.array(d_in).min())
+        dist_outMin.append(np.array(d_out).min())
+    distanceIn.append(dist_in)
+    distanceOut.append(dist_out)
+    distanceInMin.append(dist_inMin)
+    distanceOutMin.append(dist_outMin)
+    jj += 1
+    
+# In[5-2]
+P_ = []
+for ii in tqdm(range(len(end_sub))[0:]):
+    in_ = distanceIn[ii]
+    out_ = distanceOut[ii]
+    _, pValue = stats.ranksums(in_,out_)
+    P_.append(pValue)
+    
+    fig1 = plt.figure(figsize=(2,3))
+    ax1 = fig1.add_subplot(1, 1, 1)  
+    # binNum = 25
+    
+    data_ = pd.DataFrame()
+    data_['Distance within'] = in_
+    # ax1_0 = sns.histplot(data=data_,x='Distance within',kde=True,color='deepskyblue')
+    ax1_0 = sns.kdeplot(data=data_,x='Distance within',shade='fill',color=[0.5,0,1])
+    
+    data_ = pd.DataFrame()
+    data_['Distance between'] = out_
+    # ax1_1 = sns.histplot(data=data_,x='Distance between',kde=True,color='hotpink')
+    ax1_1 = sns.kdeplot(data=data_,x='Distance between',shade='fill',color=[1,0.5,0])
+    
+    ax1.set_xlabel("Distance (mm)")
+    ax1.set_ylabel("Number of terminals")
+    ax1.set_xlim([-200,4200])
+    ax1.set_xticks([0,2000,4000],[0,2,4])
+    ax1.set_ylim([0,0.0012])
+    ax1.set_title('p = {:.3f} (Ranksums test)'.format(pValue))
+    plt.legend(labels=['Within','Between'])
+    
+    # plt.savefig((dirName+'distance_hist_within_vs_between_subBr_{}.pdf').format(subbrList[ii]),format='pdf')
+    plt.savefig((dirName+'distance_kedplot_within_vs_between_subBr_{}.pdf').format(subbrList[ii]),format='pdf')
+
+# In[5-3]
+in_mean = [];       out_mean = []
+for ii in tqdm(range(len(end_sub))):
+    in_ = distanceIn[ii]
+    out_ = distanceOut[ii]
+    in_mean.append( np.array(in_).mean() )
+    out_mean.append( np.array(out_).mean())
+
+# In[5-4]
+a = np.array(in_mean)
+b = np.array(out_mean)
+_, pValue = stats.ranksums(a,b)
+
+fig1 = plt.figure(figsize=(2,3))
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.7
+xtick=np.asarray(range(2))
+ax1.bar(x=xtick,height=np.asanyarray([b.mean(),a.mean()])/1000,width=bar_width,label='',color=regionNameColor[1])
+plt.xticks(xtick, ['Between', 'Within'])
+plt.ylabel('Mean distance (mm)')
+plt.title('p = {:.3f} (Ranksums test)'.format(pValue))
+plt.ylim(0,3)
+# plt.legend()
+
+plt.errorbar(x=xtick,y=np.asanyarray([b.mean(),a.mean()])/1000,yerr=np.asanyarray([b.std()/(len(b)**0.5),a.std()/(len(a)**0.5)])/1000,
+             fmt='+',ms=0,ecolor=regionNameColor[1],color=regionNameColor[1],elinewidth=1,capsize=10,capthick=1)
+
+plt.savefig(dirName+'barGraph_end_mean_distance_from_sub_{}.pdf'.format(regionNameColor[0]),format='pdf')
+
+# In[6] overlap
+density_ = [];      points_all = []
+for endP in tqdm(endP_all):
+    points_ = []
+    for points in endP:
+        points__ = []
+        for p in points:
+            if p.z < 5700: # rm left
+                continue
+            points__.append(p.xyz)
+        points_.extend(points__)
+    density_.append( NeuronProcess.densityEstimation3D( np.array(points_) ) )
+    points_all.extend(points_)
+density_all = NeuronProcess.densityEstimation3D( np.array(points_all) )
+
+# In[6-1]
+overlap_ = [];      overlap_2all = []
+jj = 0
+for d1 in density_:
+    overlap_2all.append(NeuronProcess.getOverlap(d1, density_all))
+    ii = 0
+    for d2 in density_:
+        if ii != jj:
+            overlap_.append(NeuronProcess.getOverlap(d1, d2))
+        ii += 1    
+    jj += 1
+
+# In[6-2]
+a = np.array(overlap_)
+b = np.array(overlap_2all)
+_, pValue = stats.ranksums(a,b)
+
+fig1 = plt.figure(figsize=(2,3))
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.7
+xtick=np.asarray(range(2))
+ax1.bar(x=xtick,height=np.asanyarray([b.mean(),a.mean()])*100,width=bar_width,label='',color=regionNameColor[1])
+plt.xticks(xtick, ['All areas', 'Each other'])
+plt.ylabel('Overlap rate (%)')
+plt.title('p = {:.3f} (Ranksums test)'.format(pValue))
+plt.ylim(0,65)
+# plt.legend()
+
+plt.errorbar(x=xtick,y=np.asanyarray([b.mean(),a.mean()])*100,yerr=np.asanyarray([b.std()/(len(b)**0.5),a.std()/(len(a)**0.5)])*100,
+             fmt='+',ms=0,ecolor=regionNameColor[1],color=regionNameColor[1],elinewidth=1,capsize=10,capthick=1)
+
+plt.savefig(dirName+'barGraph_end_overlap rate_from_sub_{}.pdf'.format(regionNameColor[0]),format='pdf')
+

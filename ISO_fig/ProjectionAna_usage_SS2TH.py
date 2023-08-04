@@ -64,7 +64,7 @@ prop_ = 'project'
 neuronList = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
 
 # In[0-1]
-dirName = '../resource/SS_VIS_AUD_2_TH_20230716/'
+dirName = '../resource/SS_VIS_AUD_2_TH_20230708_0716_0804/'
 # dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230708/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -450,29 +450,55 @@ plt.legend(labels=['DORpm','DORsm'])
 plt.savefig((dirName+'DORpm_vs_DORsm_length_num{:0>3d}.pdf').format(length_.shape[0]),format='pdf')
 
 # In[11] quantify projection strength
+regionNameColor0 = ['SS', [1.0,0.5,1.0]]
+regionNameColor1 = ['VIS', [0.5,1.0,0.5]]
+regionNameColor2 = ['AUD', [0.5,0.5,1.0]]
+# layer_ = '6'
+layer_ = 'h'
 f = '../resource/SS_2_TH_20230708/keepMainBranch/'+'axon_Length_rm001mm_ipsi.csv'
 data = pd.read_csv(f,index_col=1)
-nL_SS = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
+nL_SS_all = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
+nL_SS_p = [];     nL_SS_h = []
+for neuron in nL_SS_all:
+    # if layer_ in neuron['region']:
+    if regionNameColor0[0]+'p' in neuron['region']:
+        nL_SS_p.append(neuron)
+    else:
+        nL_SS_h.append(neuron)
 
 f = '../resource/VIS_2_TH_20230709/keepMainBranch/'+'axon_Length_rm001mm_ipsi.csv'
 data = pd.read_csv(f,index_col=1)
-nL_VIS = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
+nL_VIS_all = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
+nL_VIS_p = [];     nL_VIS_h = []
+for neuron in nL_VIS_all:
+    # if layer_ in neuron['region']:
+    if regionNameColor1[0]+'p' in neuron['region']:
+        nL_VIS_p.append(neuron)
+    else:
+        nL_VIS_h.append(neuron)
 
 f = '../resource/AUD_2_TH_20230709/keepMainBranch/'+'axon_Length_rm001mm_ipsi.csv'
 data = pd.read_csv(f,index_col=1)
-nL_AUD = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
+nL_AUD_all = nlID.listAddRegion(nlID.ID2List(data.index,neuronidRange=[7,10]))
+nL_AUD_p = [];     nL_AUD_h = []
+for neuron in nL_AUD_all:
+    # if layer_ in neuron['region']:
+    if regionNameColor2[0]+'p' in neuron['region']:
+        nL_AUD_p.append(neuron)
+    else:
+        nL_AUD_h.append(neuron)
 
+nL_SS = nL_SS_h + nL_SS_p
+nL_VIS = nL_VIS_h + nL_VIS_p
+nL_AUD = nL_AUD_h + nL_AUD_p
 pa = copy.deepcopy(pa_0)
-pa.getTargetRegion(neuronList=nL_SS+nL_VIS+nL_AUD, st_level=8,root='TH',higherLevel=True)
+pa.getTargetRegion(neuronList=nL_SS+nL_VIS+nL_AUD, st_level=9,root='TH',higherLevel=True)
 # pa.getParentbr(subbrUnique_=pa.parentbrUnique)
 
 df__ = pa.getTargetProperty(neuronList=nL_SS+nL_VIS+nL_AUD, prop_=prop_)  
 
 # In[11-1]
 thres_ = 0.5 # in mm
-regionNameColor0 = ['SS', [1.0,0.5,1.0]]
-regionNameColor1 = ['VIS', [0.5,1.0,0.5]]
-regionNameColor2 = ['AUD', [0.5,0.5,1.0]]
 
 SS_ = df__.iloc[:,0:len(nL_SS)]
 SS_ = SS_.iloc[:int(df__.shape[0]/2),:] # get ipsi
@@ -528,22 +554,22 @@ plt.errorbar(y=ytick+bar_width,x=np.asanyarray(VIS_mean),xerr=np.asanyarray(VIS_
              fmt='+',ms=0,ecolor=regionNameColor1[1],color=regionNameColor1[1],elinewidth=1,capsize=2,capthick=1)
 plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(AUD_mean),xerr=np.asanyarray(AUD_sem),
              fmt='+',ms=0,ecolor=regionNameColor2[1],color=regionNameColor2[1],elinewidth=1,capsize=2,capthick=1)
-plt.savefig(dirName+'barGraph_axonLength_SS_VIS_AUD.pdf',format='pdf')
+plt.savefig(dirName+'barGraph_axonLength_SS_VIS_AUD_{}.pdf'.format(layer_),format='pdf')
 
-# In[3-2] one way ANOVA
-SS_raw = SS_raw [sum_df>np.log2(thres_+1)]
-VIS_raw = VIS_raw[sum_df>np.log2(thres_+1)]
-AUD_raw = AUD_raw[sum_df>np.log2(thres_+1)]
+# In[11-3] one way ANOVA
+SS_raw_ = SS_raw[sum_df>np.log2(thres_+1)]
+VIS_raw_ = VIS_raw[sum_df>np.log2(thres_+1)]
+AUD_raw_ = AUD_raw[sum_df>np.log2(thres_+1)]
 p_anova = [];       p_AUD_SS = [];      p_AUD_VIS = [];     p_SS_VIS = []
 for regi_ in pa.subbrUnique_:
     data0 = pd.DataFrame()
-    data0['weight'] = SS_raw.loc[regi_+'-ipsi']
+    data0['weight'] = SS_raw_.loc[regi_+'-ipsi']
     data0['group'] = regionNameColor0[0]
     data1 = pd.DataFrame()
-    data1['weight'] = VIS_raw.loc[regi_+'-ipsi']
+    data1['weight'] = VIS_raw_.loc[regi_+'-ipsi']
     data1['group'] = regionNameColor1[0]
     data2 = pd.DataFrame()
-    data2['weight'] = AUD_raw.loc[regi_+'-ipsi']
+    data2['weight'] = AUD_raw_.loc[regi_+'-ipsi']
     data2['group'] = regionNameColor2[0]
     data = pd.concat([data0,data1,data2],axis=0)
     model = ols('weight ~ C(group)', data=data).fit()
@@ -565,7 +591,121 @@ res['p_SS_VIS'] = p_SS_VIS
 # res = res.set_index(pd.Index(pa.subbrUnique_))
 res = res.set_index(pd.Index(sub__))
 
-res.to_csv(dirName+'barGraph_axonLength__SS_VIS_AUD_pValue.csv',sep=',',index=True,header=True)
+res.to_csv(dirName+'barGraph_axonLength__SS_VIS_AUD_{}_pValue.csv'.format(layer_),sep=',',index=True,header=True)
+
+# In[12] pearoson correlation
+regionNameColor = regionNameColor0
+SS_raw_ = SS_raw[sum_df>np.log2(thres_+1)]
+SS_raw_ = SS_raw_.set_index(pd.Index(sub__))
+df_0 = SS_raw_.T
+cutTree = 1.6
+
+# regionNameColor = regionNameColor1
+# VIS_raw_ = VIS_raw[sum_df>np.log2(thres_+1)]
+# VIS_raw_ = VIS_raw_.set_index(pd.Index(sub__))
+# df_0 = VIS_raw_.T
+# cutTree = 1.9
+
+# regionNameColor = regionNameColor2
+# AUD_raw_ = AUD_raw[sum_df>np.log2(thres_+1)]
+# AUD_raw_ = AUD_raw_.set_index(pd.Index(sub__))
+# df_0 = AUD_raw_.T
+# cutTree = 1.9
+
+# df_0=(np.log2(df_0/1000+1))
+corr_ = df_0.corr(method="pearson")
+
+# In[12-1] cluster
+cutTree = 1.6
+dfT = corr_
+dfT = dfT.reset_index(drop = True)
+Z = hierarchy.linkage(dfT,  method='ward',
+                      metric='euclidean', optimal_ordering=False)
+fig = plt.figure(figsize=(3.5, 1.5), dpi=300)
+ax = fig.add_subplot(1, 1, 1) 
+ax.set_ylabel("Distance") 
+color_list = ['r','g','b','c','m','y','chocolate','gold','lawngreen','dodgerblue','blueviolet','hotpink','gray']
+hierarchy.set_link_color_palette(color_list)
+dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
+                          above_threshold_color='k')
+# fig.savefig((dirName+regionNameColor[0]+'_dendrogram_{:0>3d}cells.pdf'.format(df_0.shape[0])),format='pdf')
+
+# In[12-2]
+df_c = pd.DataFrame()
+df_c['leaves'] = dn['leaves']
+df_c['leaves_color_list'] = dn['leaves_color_list']
+df_c.index = np.asarray(dfT.index)[dn['leaves']]
+df_c = df_c.sort_values(by='leaves',ascending=True,axis = 0)
+
+color_list_dic = {}
+colormap = []
+ii = 0
+for c in color_list:
+    color_list_dic[c] = ii
+    colormap.append(matplotlib.colors.to_rgb(c))
+    ii += 1
+    
+cluster = []
+for i in df_c['leaves_color_list']:
+    cluster.append(color_list_dic.get(i)) 
+
+# # In[5-2]
+# temp = max(score)
+# maxScoreInd = score.index(temp)
+# print(Z[maxScoreInd+1,2])
+# cluster = hierarchy.cut_tree(Z, height=Z[maxScoreInd+1,2]) # automatic
+# cluster = hierarchy.cut_tree(Z, height=cutTree) # Customized, height=6.5 for SS, height=8 for VIS
+dfT['Module'] = np.array(cluster)+1
+clusterTag = sorted(np.unique(cluster))
+print(clusterTag)
+cluster_ = dfT.pop("Module")
+dfT = dfT.set_index(pd.Index(sub__))
+
+# # In[5-3]
+# c_cent = (len(clusterTag)+3)//2
+# cc = sns.diverging_palette(10,100, s=80, l=30, n=len(clusterTag)+3)
+# cc.remove(cc[c_cent]);  cc.remove(cc[c_cent-1]);  cc.remove(cc[c_cent-1])
+# c_cent = (len(clusterTag)*2+3)//2
+# cc = sns.diverging_palette(10,100, s=80, l=30, n=len(clusterTag)*2+3)
+# cc.remove(cc[c_cent]);  cc.remove(cc[c_cent-1]);  cc.remove(cc[c_cent-1])
+# cc = cc[0::2]
+# lut2 = dict(zip(cluster_.unique(),cc))
+# c_cluster = cluster_.map(lut2)
+lut2 = dict(zip(sorted(cluster_.unique()),color_list))
+c_cluster = cluster_.map(lut2)
+g = sns.clustermap(dfT, fmt="d", metric='euclidean', method='ward', cmap='seismic',
+                   xticklabels=True, yticklabels=True, row_cluster=True, 
+                   row_colors=c_cluster,col_colors=c_cluster,vmin=-2,vmax=2)
+
+species = pd.Series(data = c_cluster)
+lut = dict(sorted(zip(pd.Series(cluster_).unique(), species.unique())))
+handles = [Patch(facecolor=lut[Key]) for Key in lut]
+plt.legend(handles, lut, title='Module',
+            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
+fig = g.fig
+# fig.savefig(dirName+regionNameColor[0]+'_clusterHeatmap_clusterLegend.pdf',format='pdf')
+
+# In[13] Neuron ID overlap rate
+pa = copy.deepcopy(pa_0)
+id_ = []
+for r in tqdm(sub__):
+    pa.setSourceRegion(regionNameColor[0],regionNameColor[1])
+    pa.setTargetRegion(r)
+    id_.append(nlID.list2ID( pa.getNeuronList(prop_='project',side='ipsi',thresholdNum=0) ))
+
+# In[13-1] overlap rate
+overlapRate = np.zeros((len[id_],len[id_]))
+jj = 0
+for id_1 in id_:
+    ii = 0
+    for id_2 in id_:
+        overlapRate[jj,ii] = len(set(id_1).intersection(id_2))/len(set(id_1).union(id_2))
+        ii += 1
+    jj += 1
+
+
+
+
 
 
 

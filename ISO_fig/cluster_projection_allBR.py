@@ -70,6 +70,7 @@ neuronList_IT = []
 neuronNum_PT = []
 neuronNum_CT = []
 neuronNum_IT = []
+neuronList_CT_rm = []
 for regionNameColor_ in regionNameColor_all[0:]:
     pa = copy.deepcopy(pa0)
     pa.setSourceRegion(regionNameColor_[0],regionNameColor_[1])
@@ -101,21 +102,23 @@ for regionNameColor_ in regionNameColor_all[0:]:
     neuronNum_PT.append(len(neuronList0_PT))
     neuronNum_CT.append(len(neuronList0_CT))
     neuronNum_IT.append(len(neuronList0_IT))
+    neuronList_CT_rm.extend(neuronList0_5)
 
 
 # In[2]
-dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230713/'
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230803/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
 # with open(dirName+'neuronList_and_num.pkl','wb') as f: 
-#     pickle.dump([neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT],f)
-# with open(dirName+'neuronList_and_num.pkl','rb') as f: 
-#     [neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT] = pickle.load(f)
+#     pickle.dump([neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT,neuronList_CT_rm],f)
+# with open('../resource/SS_VIS_AUD_clusterEuclidean_20230713/neuronList_and_num.pkl','rb') as f: 
+#     [neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT,neuronList_CT_rm] = pickle.load(f)
 
-neuronList = neuronList_IT #________________________________________________________
+neuronList = neuronList_CT #________________________________________________________
+neuronNum = neuronNum_CT #_________________________________________________________
 
-dirName = dirName + 'IT/' #__________________________________________________________
+dirName = dirName + 'CT/' #__________________________________________________________
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[3] get arbor length data frame of all neurons
@@ -138,8 +141,15 @@ for i in sub_[:int(len(sub_)/2)]:
     sub.append(i[:-5])
 # df__ = df.sort_values(by=['DORpm-ipsi','DORpm-contra','DORsm-ipsi','DORsm-contra'],ascending=False,axis = 1)
 # In[5]
-cutTree = 45
+cutTree = 14
 dfT = nndf.T
+# dfT.loc[0:neuronNum[0],regionNameColor0[0]+'-ipsi'] = 0
+# dfT.loc[neuronNum[0]:neuronNum[0]+neuronNum[1],regionNameColor1[0]+'-ipsi'] = 0
+# dfT.loc[neuronNum[0]+neuronNum[1]:np.array(neuronNum).sum(),regionNameColor2[0]+'-ipsi'] = 0
+# dfT.pop('VERM-ipsi')
+# dfT.pop('VERM-contra')
+# dfT.pop('HEM-ipsi')
+# dfT.pop('HEM-contra')
 # lengthSSipsi = dfT.pop(regionNameColor[0]+'-ipsi')
 # increaseWeight = 3
 # raw1 = dfT['MY-sen-ipsi']
@@ -372,6 +382,10 @@ dfAllMean1_cotra = dfAllMean1.iloc[len(pa.parentbrIpsi):,:]
 dfAllMean = pd.concat([dfAllMean1_cotra,dfAllMean1_ipsi],axis=0)
 # dfAllMean = dfAllMean1.iloc[::-1]
 # dfAllMean = dfAllMean.drop(regionNameColor[0]+'-ipsi',axis=0)
+# dfAllMean = dfAllMean.drop('VERM-ipsi',axis=0)
+# dfAllMean = dfAllMean.drop('VERM-contra',axis=0)
+# dfAllMean = dfAllMean.drop('HEM-ipsi',axis=0)
+# dfAllMean = dfAllMean.drop('HEM-contra',axis=0)
 parent_ = dfAllMean.pop('Parent')
 # dfAllMean1 = dfAllMean1.drop('SS-ipsi',axis=0)
 # parent1_ = dfAllMean1.pop('Parent')
@@ -387,25 +401,26 @@ plt.xticks(ticks=range(dfAllMean.shape[1]),labels=dfAllMean.columns,rotation=45)
 plt.yticks(ticks=range(dfAllMean.shape[0]),labels=dfAllMean.index)
 plt.xlim([0-0.5,dfAllMean.shape[1]-0.5])
 plt.ylim([0-1,dfAllMean.shape[0]])
-# ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2-0.5,dfAllMean.shape[0]/2-0.5],'--')
-ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2,dfAllMean.shape[0]/2],'--')
+ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2-0.5,dfAllMean.shape[0]/2-0.5],'--')
+# ax.plot([0-0.5,dfAllMean.shape[1]-0.5],[dfAllMean.shape[0]/2,dfAllMean.shape[0]/2],'--')
 
 # # In[7-2] br shade
-layerName = []
-# for ln in pa.parentbrUnique[::-1]:
-for ln in pa.parentbrUnique:
-    layerName.append(ln+'-contra')
-# for ln in pa.parentbrUnique[::-1]:
-for ln in pa.parentbrUnique:
-    layerName.append(ln+'-ipsi')
-# layerName_ = pa.parentbrIpsi + pa.parentbrContra
+# layerName = []
+# # for ln in pa.parentbrUnique[::-1]:
+# for ln in pa.parentbrUnique:
+#     layerName.append(ln+'-contra')
+# # for ln in pa.parentbrUnique[::-1]:
+# for ln in pa.parentbrUnique:
+#     layerName.append(ln+'-ipsi')
+# # layerName_ = pa.parentbrIpsi + pa.parentbrContra
+layerName = parent_.unique()
 layerName_ = list(parent_)
 fontsize = 10
 ii = 0
 ymin = 0 - 0.5
 tx = ax.get_xlim()[1]*1.02
 
-for ln in layerName[:len(pa.parentbrUnique)]:
+for ln in layerName[:int(len(layerName)/2)]:
     layer = layerName_.index(ln)+layerName_.count(ln)-1+0.5
     ymax = layer
     ymean = (ymin + ymax) / 2    
@@ -418,7 +433,7 @@ for ln in layerName[:len(pa.parentbrUnique)]:
     ymin = ymax
     ii += 1
     
-for ln in layerName[len(pa.parentbrUnique):]:
+for ln in layerName[int(len(layerName)/2):]:
     layer = layerName_.index(ln)+layerName_.count(ln)-1+0.5
     ymax = layer
     ymean = (ymin + ymax) / 2    
@@ -467,7 +482,7 @@ for tag in clusterTag[:]:
     data = pd.DataFrame(somaDepth_, columns=['Depth'])
     fig = plt.figure()
     ax1 = fig.add_subplot(1, 1, 1)  
-    ax1 = sns.kdeplot(data=data,y='Depth',shade='fill',color='r')
+    ax1 = sns.kdeplot(data=data,y='Depth',shade='fill',color=color_list[tag])
     ax1.set_ylabel("Depth ($\mu$m)")  
     ax1.set_ylim([0,1250])
     ax1.invert_yaxis()    
@@ -595,22 +610,27 @@ plt.legend()
 plt.savefig(dirName+'barGraph_somaNum_'+regionNameColor[0]+'.pdf',format='pdf')
 
 # In[3] quantify projection strength
-name_ = 'IT' #______________________________________________
-neuronList = neuronList_IT #______________________________________________
-neuronNum = neuronNum_IT #______________________________________________
-subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList,st_level=6,root='Isocortex',higherLevel=False)
-figsize = (1,5)
-rmSelf = True
+# name_ = 'IT' #______________________________________________
+# neuronList = neuronList_IT #______________________________________________
+# neuronNum = neuronNum_IT #______________________________________________
+# subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList,st_level=6,root='Isocortex',higherLevel=False)
+# figsize = (1,5)
+# rmSelf = True
 
-# name_ = 'PT' #______________________________________________
-# neuronList = neuronList_PT #______________________________________________
-# neuronNum = neuronNum_PT #______________________________________________
-# subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList,st_level=5,root='root',higherLevel=False)
-# figsize = (1,9)
-# rmSelf = False
+name_ = 'PT' #______________________________________________
+neuronList = neuronList_PT #______________________________________________
+neuronNum = neuronNum_PT #______________________________________________
+subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=neuronList,st_level=5,root='root',higherLevel=False)
+figsize = (1,8)
+rmSelf = False
 
 df__ = pa.getTargetProperty(neuronList=neuronList, prop_='project')  
 
+df__ = df__.drop('CBX-ipsi')
+df__ = df__.drop('CBX-contra')
+df__ = df__.drop('CBN-ipsi')
+df__ = df__.drop('CBN-contra')
+# a = df__.loc[~(df__==0).all(axis=1)] *****************************************************
 # In[3-1] bar plot
 SS_ = df__.iloc[:,0:neuronNum[0]]
 # # SS_ = SS_.drop(regionNameColor0[0]+'-ipsi')
@@ -658,7 +678,7 @@ plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(AUD_mean),xerr=np.asanyarray(AU
              fmt='+',ms=0,ecolor=regionNameColor2[1],color=regionNameColor2[1],elinewidth=1,capsize=2,capthick=1)
 plt.savefig(dirName+name_+'_barGraph_axonLength_'+regionNameColor[0]+'.pdf',format='pdf')
 
-# # In[3-2] one way ANOVA
+# In[3-2] one way ANOVA
 p_anova = [];       p_AUD_SS = [];      p_AUD_VIS = [];     p_SS_VIS = []
 for regi_ in df__.index:
     data0 = pd.DataFrame()

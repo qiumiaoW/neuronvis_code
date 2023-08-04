@@ -483,7 +483,7 @@ for tag in clusterTag[:]:
     data = pd.DataFrame(somaDepth_, columns=['Depth'])
     fig = plt.figure()
     ax1 = fig.add_subplot(1, 1, 1)  
-    ax1 = sns.kdeplot(data=data,y='Depth',shade='fill',color='r')
+    ax1 = sns.kdeplot(data=data,y='Depth',shade='fill',color=color_list[tag])
     ax1.set_ylabel("Depth ($\mu$m)")  
     ax1.set_ylim([0,1250])
     ax1.invert_yaxis()    

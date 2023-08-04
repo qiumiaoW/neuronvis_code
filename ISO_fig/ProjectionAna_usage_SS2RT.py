@@ -39,6 +39,7 @@ br.praseJson()
 import cv2
 _,FP = iondata.getAnnotation()
 annotation, _ = nrrd.read(FP)
+import scipy
 
 
 # def angle(vec1, vec2, deg=True):
@@ -504,7 +505,7 @@ neuronvis.render.savepng(dirName+pngName+'_manual.png')
 neuronvis.render.closeWindow()
 
 # In[6] SS vs VIS vs AUD
-dirName = '../resource/SS_VIS_AUD_2_RT_20230717/'
+dirName = '../resource/SS_VIS_AUD_2_RT_20230717_0729/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 with open('../resource/SS_VIS_AUD_2_RT_20230717/SSp_2_RT_20230717/neuronList.pkl','rb') as f: 
@@ -537,6 +538,10 @@ num_all_AUDp = len(neuronList_all_56_AUDp)
 num_HAUD = len(neuronList_56_AUD) - num_AUDp
 num_all_HAUD = len(neuronList_all_56_AUD) - num_all_AUDp
 
+_,p0 = scipy.stats.fisher_exact([ [num_SSp,num_all_SSp-num_SSp], [num_SSs,num_all_SSs-num_SSs] ])
+_,p1 = scipy.stats.fisher_exact([ [num_VISp,num_all_VISp-num_VISp], [num_HVIS,num_all_HVIS-num_HVIS] ])
+_,p2 = scipy.stats.fisher_exact([ [num_AUDp,num_all_AUDp-num_AUDp], [num_HAUD,num_all_HAUD-num_HAUD] ])
+
 # In[6-1] bar plot
 name_ = ['SSp','SSs','VISp','HVIS','AUDp','HAUD']
 pecentage_ = [num_SSp/num_all_SSp,num_SSs/num_all_SSs,num_VISp/num_all_VISp,
@@ -554,7 +559,8 @@ xtick_.extend(list(xtick[2:4]+0.5))
 xtick_.extend(list(xtick[4:6]+0.5*2))
 plt.xticks(xtick_, name_)
 plt.ylabel('Percentage of L56 neurons (%)')
+plt.title('p = {:.3f} {:.3f} {:.3f} (Fisher exact test)'.format(p0,p1,p2))
 # plt.legend()
-plt.savefig(dirName+'barGraph_percentage_of_L56_neurons_2_RT.pdf',format='pdf')
+plt.savefig(dirName+'barGraph_percentage_of_L56_neurons_2_RT_FisherTest.pdf',format='pdf')
 
 
