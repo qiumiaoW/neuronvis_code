@@ -136,8 +136,13 @@ nrrd.write((dirName+regionNameColor[0]+'_{:0>3d}pieces.nrrd').format(pieceNum),m
 # In[4] show cluster
 # with open((dirName+'color_cluster.pkl'), 'rb') as f:
 #      [colormap,clusterLabel_,clusterLabel] = pickle.load(f)
-colormap = [[1, 0, 0], [0, 1, 0], [0, 0, 1],[1, 1, 0], [0, 1, 1], [1, 0, 1],
-            [0.5, 0, 0], [0, 0.5, 0], [0, 0, 0.5],[0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]
+# colormap = [[1, 0, 0], [0, 1, 0], [0, 0, 1],[1, 1, 0], [0, 1, 1], [1, 0, 1],
+#             [0.5, 0, 0], [0, 0.5, 0], [0, 0, 0.5],[0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]
+ndfT = (np.log2(dfT/1000+1))
+temp0 = dfT['SS'] - dfT['SS']
+temp1 = dfT['VIS']
+temp2 = dfT['AUD'] - dfT['AUD']
+colormap = np.asarray([1-temp0/np.max(temp0),1-temp1/np.max(temp1),1-temp2/np.max(temp2)]).T
 fig = plt.figure()
 ax = fig.add_subplot(111, projection = '3d')
 ii = 0
@@ -153,14 +158,14 @@ for c in clusterLabel_:
     #                         [vert[1] for vert in verts],
     #                         [vert[2] for vert in verts],
     #                         faces,color = (1,0,0))
-    ax.scatter(cluster_[:,0],cluster_[:,1],cluster_[:,2],',',s=2,c=colormap[ii])
+    ax.scatter(cluster_[::10,0],cluster_[::10,1],cluster_[::10,2],',',s=2,c=colormap[ii])
     if ii >= 11:
         ii = 0
     else:
         ii += 1
 ax.axis('off')
 # fig.savefig((dirName+regionNameColor[0]+'_{:0>3d}pieces.pdf').format(pieceNum),format='pdf')
-# fig.savefig((dirName+regionNameColor[0]+'_{:0>3d}pieces.png').format(pieceNum))
+# fig.savefig((dirName+regionNameColor[0]+'_{:0>3d}pieces_VIS.png').format(pieceNum))
 # with open((dirName+'color_cluster.pkl'), 'wb') as f:
 #     pickle.dump([colormap,clusterLabel_,clusterLabel], f)
 # fig.savefig((dirName+regionNameColor[0]+'_{:0>3d}blocks.pdf').format(pieceNum),format='pdf')
