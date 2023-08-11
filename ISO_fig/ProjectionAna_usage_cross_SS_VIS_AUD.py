@@ -292,8 +292,9 @@ barPlot(name_,regionNameColor2,neuronList_2_0_p, neuronList_2_0_h, neuronList_2_
 
 
 # In[3] from primary and higher areas
-dirName = '../resource/cross_SS_VIS_AUD_20230724/'
-
+dirName = '../resource/cross_SS_VIS_AUD_20230804/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
 dirName = dirName+'from_primary_higher_areas/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -338,6 +339,14 @@ _,p1p = scipy.stats.fisher_exact([ [len(neuronList_1p_0),len(neuronList_1p)-len(
 _,p1s = scipy.stats.fisher_exact([ [len(neuronList_1s_0),len(neuronList_1s)-len(neuronList_1s_0)], [len(neuronList_1s_2),len(neuronList_1s)-len(neuronList_1s_2)] ])
 _,p2p = scipy.stats.fisher_exact([ [len(neuronList_2p_0),len(neuronList_2p)-len(neuronList_2p_0)], [len(neuronList_2p_1),len(neuronList_2p)-len(neuronList_2p_1)] ])
 _,p2s = scipy.stats.fisher_exact([ [len(neuronList_2s_0),len(neuronList_2s)-len(neuronList_2s_0)], [len(neuronList_2s_1),len(neuronList_2s)-len(neuronList_2s_1)] ])
+
+_,p01 = scipy.stats.fisher_exact([ [len(neuronList_0p_1),len(neuronList_0_1)-len(neuronList_0p_1)], [len(neuronList_0s_1),len(neuronList_0_1)-len(neuronList_0s_1)] ])
+_,p02 = scipy.stats.fisher_exact([ [len(neuronList_0p_2),len(neuronList_0_2)-len(neuronList_0p_2)], [len(neuronList_0s_2),len(neuronList_0_2)-len(neuronList_0s_2)] ])
+_,p10 = scipy.stats.fisher_exact([ [len(neuronList_1p_0),len(neuronList_1_0)-len(neuronList_1p_0)], [len(neuronList_1s_0),len(neuronList_1_0)-len(neuronList_1s_0)] ])
+_,p12 = scipy.stats.fisher_exact([ [len(neuronList_1p_2),len(neuronList_1_2)-len(neuronList_1p_2)], [len(neuronList_1s_2),len(neuronList_1_2)-len(neuronList_1s_2)] ])
+_,p20 = scipy.stats.fisher_exact([ [len(neuronList_2p_0),len(neuronList_2_0)-len(neuronList_2p_0)], [len(neuronList_2s_0),len(neuronList_2_0)-len(neuronList_2s_0)] ])
+_,p21 = scipy.stats.fisher_exact([ [len(neuronList_2p_1),len(neuronList_2_1)-len(neuronList_2p_1)], [len(neuronList_2s_1),len(neuronList_2_1)-len(neuronList_2s_1)] ])
+
 fig1 = plt.figure(figsize=(16,6))
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.7
@@ -347,7 +356,8 @@ ax1.bar(x=xtick[4:8],height=pecentage_[4:8],width=bar_width,label='',color=regio
 ax1.bar(x=xtick[8:12],height=pecentage_[8:12],width=bar_width,label='',color=regionNameColor2[1])
 plt.xticks(xtick, name_)
 plt.ylabel('Percentage of neurons (%)')
-plt.title('p = {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} (Fisher exact test)'.format(p0p,p0s,p1p,p1s,p2p,p2s,))
+plt.title('p = {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} (Fisher exact test)\n\
+          p = {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} {:.3f}'.format(p0p,p0s,p1p,p1s,p2p,p2s,p01,p02,p10,p12,p20,p21))
 # plt.legend()
 plt.savefig(dirName+'barGraph_projection_percentage.pdf',format='pdf')
 
