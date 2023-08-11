@@ -43,7 +43,7 @@ layerName = ['L1','L2/3','L4','L5','L6']
 pa = copy.deepcopy(pa_0)
 regionNameColor = ['SSp',[1,0.5,1]]
 # In[0]
-dirName = '../resource/SSp_subRegion_2_MO_20230726/'
+dirName = '../resource/SSp_subRegion_2_MO_20230807/'
 # dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -71,10 +71,18 @@ for regionName in subbrList:
     endP_all.append(endP)
     somaP,_ = pa.getSomaPosition()
     somaP_all.append(somaP)
+
+# In[1]
+regi = regionNameColor_t[0]+'p'
+br1= br.getRegion(regi)
+br1.annotation()
+regiMask = br1.readdata.astype(np.uint8) # left mask only
+print('Region(left) mask of:',regi)
+
 # In[2] end vis
 neuronvis = nv.neuronVis((800,600))
 # neuronvis.addRegion(regionNameColor_s[0],regionNameColor_s[1])
-neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+neuronvis.addRegion(regi,regionNameColor_t[1])
 ga = GeometryAdapter.GeometryAdapter()
 ga.geometry.drawModel='points'
 c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7]]
@@ -86,32 +94,36 @@ for endP in endP_all:
     neuronNum.append(len(endP))
     for points in endP:
         for p in points:        
-            # if points.xyz[2] < 5700:
-            #     points.xyz[2] = 11400 - points.xyz[2] # mirror to right
-            ga.geometry.addPoint(p.xyz,color = c_set[jj])
-            if ii > 0:
-                ga.geometry.addIndex(ii-1)
-                ga.geometry.addIndex(ii)
-            ii += 1
-            if 1:#p.xyz[2] > 5700:
-                X.append(p.xyz)
-                Y.append(c_set[jj])
+            x = int(p.xyz[0]/10)
+            y = int(p.xyz[1]/10)
+            z = int(p.xyz[2]/10)
+            if p.xyz[2] > 5700:
+                z = 1140 - z # mirror to left
+            if regiMask[x,y,z]:
+                ga.geometry.addPoint(p.xyz,color = c_set[jj])
+                if ii > 0:
+                    ga.geometry.addIndex(ii-1)
+                    ga.geometry.addIndex(ii)
+                ii += 1
+                if 1:#p.xyz[2] > 5700:
+                    X.append(p.xyz)
+                    Y.append(c_set[jj])
     jj += 1
 neuronvis.render.addGeometry(ga.geometry)
 neuronvis.render.setPointSize(5)
 neuronvis.render.setBackgroundColor([1,1,1])
 # neuronvis.clear(root=True,neurons=False,regions=False)
-# neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_dorsal.png')
-# neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
-# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_right.png')
-# neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_posterior.png')
-# neuronvis.render.run()  
-# neuronvis.render.savepng(dirName+'EndFrom_SSp_subRegionAll_.png')
-# neuronvis.render.closeWindow()
+neuronvis.render.setLookAt(eye=(0,-20000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng(dirName+'{}EndFrom_SSp_subRegionAll_dorsal.png'.format(regi))
+neuronvis.render.setLookAt(eye=(0,0,20000),center=(0,0,0),up=(-1,0,0)) # right
+neuronvis.render.savepng(dirName+'{}EndFrom_SSp_subRegionAll_right.png'.format(regi))
+neuronvis.render.setLookAt(eye=(20000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+neuronvis.render.savepng(dirName+'{}EndFrom_SSp_subRegionAll_posterior.png'.format(regi))
+neuronvis.render.run()  
+neuronvis.render.savepng(dirName+'{}EndFrom_SSp_subRegionAll_.png'.format(regi))
+neuronvis.render.closeWindow()
 
-# # In[2_1] soma vis
+# In[2_1] soma vis
 # neuronvis = nv.neuronVis((800,600))
 neuronvis.addRegion(regionNameColor[0],regionNameColor_t[1])
 # neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
