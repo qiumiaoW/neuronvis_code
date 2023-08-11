@@ -22,10 +22,10 @@ pa0 = PA.ProjectionAna()
 
 # In[0] initialization
 pa = copy.deepcopy(pa0)
-# regionNameColor = ['AUD', [(0,0,1.0)]] # 165 neurons 
+regionNameColor = ['AUD', [(0,0,1.0)]] # 165 neurons 
 # regionNameColor = ['VIS', [(0,1.0,0)]] # 286 neurons
-regionNameColor = ['SS', [(1.0,0,1.0)]] # 1633 neurons
-dirName = '../resource/'+regionNameColor[0]+'_somaPosition_20230704/'
+# regionNameColor = ['SS', [(1.0,0,1.0)]] # 1633 neurons
+dirName = '../resource/'+regionNameColor[0]+'_somaPosition_20230808/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
     

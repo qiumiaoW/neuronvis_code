@@ -58,22 +58,23 @@ regionNameColor1 = ['VISp', [(0.5,1.0,0.5)]]
 regionNameColor2 = ['AUDp', [(0.5,0.5,1.0)]]
 thresholdNum = 0
 prop_ = 'project'
+layer_ = '6'
 
 # In[-1] lay5 6
 pa = copy.deepcopy(pa_0)
-pa.setSourceRegion(regionNameColor2[0],color = regionNameColor2[1])
+pa.setSourceRegion(regionNameColor0[0],color = regionNameColor0[1])
 neuronList_all = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=thresholdNum,prop_=prop_)
 somaP, somaRegion = pa.getSomaPosition(st_level=11)
 neuronList_all_56 = []
 ii = 0
 for regi in somaRegion:
-    if '5' in regi or '6' in regi:
+    if layer_ in regi:
         neuronList_all_56.append(neuronList_all[ii])
     ii += 1
 
 # In[0-0]
 pa = copy.deepcopy(pa_0)
-regionNameColor_s = pa.setSourceRegion(regionNameColor2[0],color = regionNameColor2[1])
+regionNameColor_s = pa.setSourceRegion(regionNameColor0[0],color = regionNameColor0[1])
 regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
 # In[0]
 neuronList = pa.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=thresholdNum,prop_=prop_)
@@ -83,7 +84,8 @@ for n in neuronList:
         neuronList_56.append(n)
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230717/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230807/'
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230807/L'+layer_+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 dirName_raw = copy.deepcopy(dirName)
@@ -128,7 +130,7 @@ for ln in pa.layerName:
 fig.savefig((dirName+regionNameColor_s[0]+'_{:0>3d}somaLayerDistribution.pdf').format(len(somaD)),format='pdf')
 
 # In[2] terminal position
-endP = pa.getEndPosition()
+endP = pa.getEndPosition(neuronList=neuronList_56)
 # somaP_all = pa.somaPosition
 # In[2-1]
 nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
@@ -155,8 +157,8 @@ for points in endP:
         xyz.append(list(np.asarray(p.xyz)/10))
 with open(dirName+'endXYZ_'+regionNameColor_t[0]+'.pkl','wb') as f:
     pickle.dump(xyz, f)
-# with open(dirName+'endXYZ_'+regionNameColor_t[0]+'.pkl','rb') as f:
-#     xyz = pickle.load(f)
+with open(dirName+'L5/endXYZ_'+regionNameColor_t[0]+'.pkl','rb') as f:
+    xyz1 = pickle.load(f)
 APList = [-0.34, -0.46, -0.70, -0.94, -1.22, -1.46, -1.7,-1.94,-2.18] # in mm
 # fig = plt.figure(figsize=(1.5, 3), dpi=300)
 ii = 1
@@ -193,7 +195,18 @@ for AP in APList:
             xyz_.append(p)
            
     if xyz_ != []:
-        plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=regionNameColor_s[1],marker=',',zorder=1)
+        # plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=regionNameColor_s[1],marker=',',zorder=1)
+        plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=[0,1,1],marker=',',zorder=1)
+    xyz_ = []
+    for p in xyz1:
+        if p[0]-10 < x < p[0]+10:
+            # if p[2] < 570:
+            p[2] = 1140 - p[2]
+            xyz_.append(p)
+           
+    if xyz_ != []:
+        # plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=regionNameColor_s[1],marker=',',zorder=1)
+        plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=[1,1,0],marker=',',zorder=1)
     plt.box(on=False)
     plt.xticks(ticks=[])
     plt.yticks(ticks=[])
