@@ -215,8 +215,8 @@ layerList = ['p']
 neuronList = neuronList0[:] #__________________________________________________________
 region = 'SS' #__________________________________________________________
 
-# with open('../resource/SSp_construction_20230807/allBr_all.pkl', 'rb') as f:
-#     allBr_all = pickle.load(f)
+with open('../resource/SSp_construction_20230807/allBr_all.pkl', 'rb') as f:
+    allBr_all = pickle.load(f)
 startT = time.time()
 axonLength_all = []
 axonLength_all_norm = []
@@ -225,8 +225,8 @@ for c in tqdm(range(pieceNum)):
     allBr_ = np.zeros(maskCluster.shape).astype(np.uint8)
     allBr_[maskCluster==c+1] = c+1
     allBr = copy.deepcopy(allBr_)
-    # axonLength_layer = []    
-    # axonLength_layer_norm = []
+    axonLength_layer = []    
+    axonLength_layer_norm = []
     jj = 0
     for layer in tqdm(layerList):
     #     maskBr_ = np.zeros(maskBr.shape).astype(np.uint8)
@@ -290,21 +290,21 @@ with open(fn, 'wb') as f:
 #     pickle.dump(allBr_all, f)
 
 # In[2] cluster
-with open(('../resource/multiProjection2MOs_20230716/axonLength_all_SS_1196_neurons.pkl'), 'rb') as f:
+with open(('../resource/SSp_construction_20230807/axonLength_all_SS_3287_neurons.pkl'), 'rb') as f:
      axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
 mat_ = mat.sum(1) # column, combine layers
 mat__ = np.mean(mat_,axis=1)
 mat_all = copy.deepcopy(mat__)
-with open(('../resource/multiProjection2MOs_20230716/axonLength_all_VIS_109_neurons.pkl'), 'rb') as f:
+with open(('../resource/SSp_construction_20230807/axonLength_all_VIS_298_neurons.pkl'), 'rb') as f:
      axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
 mat_ = mat.sum(1)
 mat__ = np.mean(mat_,axis=1)
 mat_all = np.vstack((mat_all,mat__))
-with open(('../resource/multiProjection2MOs_20230716/axonLength_all_AUD_084_neurons.pkl'), 'rb') as f:
+with open(('../resource/SSp_construction_20230807/axonLength_all_AUD_315_neurons.pkl'), 'rb') as f:
      axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
@@ -357,7 +357,7 @@ for c in color_list:
 cluster = []
 for i in df_c['leaves_color_list']:
     if color_list_dic.get(i) or color_list_dic.get(i) == 0:
-        cluster.append(color_list_dic.get(i)) 
+        cluster.append(color_list_dic.get(i)+1) 
     else:
         cluster.append(-1)
 cluster_n = []
@@ -374,7 +374,7 @@ cluster_ = dfT.pop("Module")
 lut2 = dict(zip(sorted(cluster_.unique()),color_list))
 c_cluster = cluster_.map(lut2)
 g = sns.clustermap(dfT.T, fmt="d", metric='euclidean', method='ward', cmap='plasma',
-                   xticklabels=True, yticklabels=True, row_cluster=False, 
+                   xticklabels=False, yticklabels=True, row_cluster=False, 
                    col_colors=c_cluster)
 
 species = pd.Series(data = c_cluster)
@@ -469,8 +469,8 @@ for mod in tqdm(sorted(cluster_.unique())[:]):
 # In[4-2]
 Length_ = [];   Region_ = [];   Module_ = []
 for mod in sorted(cluster_.unique())[:]:
-    # Length_.extend( axonLength_mod_norm[mod] ) 
-    Length_.extend( axonLength_mod_norm[mod]*1000/8 ) # mm/mm^3
+    # Length_.extend( axonLength_mod_norm[mod-1] ) 
+    Length_.extend( axonLength_mod_norm[mod-1]*1000/8 ) # mm/mm^3
     Region_.extend( ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2) )
     Module_.extend( ['Module_{}'.format(mod)]*len(axonLength_mod[0]) )
 
@@ -595,7 +595,7 @@ for mod in sorted(cluster_.unique())[:]:
     # neuronvis.addRegion('{}5'.format(regionNameColor[0]),[0,0,0])
     neuronvis.addRegion('{}'.format(regionNameColor[0]),[0,0,0])
     # neuronvis.addRegion('VISrl',[0,0,0])
-    neuronvis.addRegion(regionFileName=(dirName+'{}_{}.obj').format(regionNameColor[0],moduleName),color=matplotlib.colors.to_rgb(color_list[mod]))
+    neuronvis.addRegion(regionFileName=(dirName+'{}_{}.obj').format(regionNameColor[0],moduleName),color=matplotlib.colors.to_rgb(color_list[mod-1]))
     neuronvis.render.setBackgroundColor([1,1,1])        
     neuronvis.clear(root=True,neurons=False,regions=False)
     neuronvis.render.setClip(enable=True,clipplane=[0,0,-1,5700.0])
@@ -612,7 +612,7 @@ neuronvis = nv.neuronVis((1200,900),renderModel=0)
 # neuronvis.addRegion('VISrl',[0,0,0])
 for mod in sorted(cluster_.unique()):
     moduleName = 'module_{}'.format(mod)
-    neuronvis.addRegion(regionFileName=(dirName+'{}_{}.obj').format(regionNameColor[0],moduleName),color=colormap[mod])
+    neuronvis.addRegion(regionFileName=(dirName+'{}_{}.obj').format(regionNameColor[0],moduleName),color=colormap[mod-1])
 neuronvis.render.setBackgroundColor([1,1,1])        
 neuronvis.clear(root=True,neurons=False,regions=False)
 neuronvis.render.setClip(enable=True,clipplane=[0,0,-1,5700.0])
