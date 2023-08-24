@@ -506,9 +506,9 @@ res0.to_csv(dirName+'barGraph_percentage_of_endNum_pValue.csv',sep=',',index=Tru
 
 # # In[5-4]
 # # somaP_D = np.asarray([somaP[:,0],somaD,somaP[:,2]]).T
-# model_=PCA(n_components=1)
-# somaP_1 = model_.fit_transform(somaP)
-# centroid_1 = model_.fit_transform(centroid)
+model_=PCA(n_components=1)
+somaP_1 = model_.fit_transform(somaP)
+centroid_1 = model_.fit_transform(centroid)
 
 # fig = plt.figure()
 # ax = fig.add_subplot(1, 1, 1)  

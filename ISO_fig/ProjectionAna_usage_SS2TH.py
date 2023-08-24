@@ -64,7 +64,7 @@ prop_ = 'project'
 neuronList = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
 
 # In[0-1]
-dirName = '../resource/SS_VIS_AUD_2_TH_20230708_0716_0804/'
+dirName = '../resource/SS_VIS_AUD_2_TH_20230708_0716_0807/'
 # dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230708/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -488,9 +488,9 @@ for neuron in nL_AUD_all:
     else:
         nL_AUD_h.append(neuron)
 
-nL_SS = nL_SS_p
-nL_VIS = nL_VIS_p
-nL_AUD = nL_AUD_p
+nL_SS = nL_SS_all
+nL_VIS = nL_VIS_all
+nL_AUD = nL_AUD_all
 neuronList=nL_SS+nL_VIS+nL_AUD
 pa = copy.deepcopy(pa_0)
 pa.getTargetRegion(neuronList=neuronList, st_level=8,root='TH',higherLevel=True)
@@ -537,8 +537,8 @@ for i in SS_mean.index:
 pa.getParentbr(subbrUnique_=sub__)
 # In[11-2]
 # figsize = (1, 4.3)
-figsize = (1, 3)
-yLabel = pa.subbrUnique_
+figsize = (1, 5)
+yLabel = SS_mean.index
 fig1 = plt.figure(figsize=figsize)
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.3
@@ -548,6 +548,7 @@ ax1.barh(y=ytick+bar_width,width=np.asanyarray(VIS_mean),height=bar_width,label=
 ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(AUD_mean),height=bar_width,label=regionNameColor2[0],color=regionNameColor2[1])
 ax1.invert_yaxis()
 plt.yticks(ytick+bar_width, yLabel)
+plt.xlim(0,3.5)
 plt.xlabel('Axon length (log2(mm))')
 plt.legend()
 
@@ -560,19 +561,20 @@ plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(AUD_mean),xerr=np.asanyarray(AU
 plt.savefig(dirName+'barGraph_axonLength_SS_VIS_AUD_{}.pdf'.format(layer_),format='pdf')
 
 # In[11-3] one way ANOVA
-SS_raw_ = SS_raw[sum_df>np.log2(thres_+1)]
-VIS_raw_ = VIS_raw[sum_df>np.log2(thres_+1)]
-AUD_raw_ = AUD_raw[sum_df>np.log2(thres_+1)]
+# SS_raw_ = SS_raw[sum_df>np.log2(thres_+1)]
+# VIS_raw_ = VIS_raw[sum_df>np.log2(thres_+1)]
+# AUD_raw_ = AUD_raw[sum_df>np.log2(thres_+1)]
 p_anova = [];       p_AUD_SS = [];      p_AUD_VIS = [];     p_SS_VIS = []
-for regi_ in pa.subbrUnique_:
+# for regi_ in pa.subbrUnique_:
+for regi_ in SS_mean.index:
     data0 = pd.DataFrame()
-    data0['weight'] = SS_raw_.loc[regi_+'-ipsi']
+    data0['weight'] = SS_raw_[regi_]
     data0['group'] = regionNameColor0[0]
     data1 = pd.DataFrame()
-    data1['weight'] = VIS_raw_.loc[regi_+'-ipsi']
+    data1['weight'] = VIS_raw_[regi_]
     data1['group'] = regionNameColor1[0]
     data2 = pd.DataFrame()
-    data2['weight'] = AUD_raw_.loc[regi_+'-ipsi']
+    data2['weight'] = AUD_raw_[regi_]
     data2['group'] = regionNameColor2[0]
     data = pd.concat([data0,data1,data2],axis=0)
     model = ols('weight ~ C(group)', data=data).fit()
@@ -592,7 +594,7 @@ res['p_AUD_SS'] = p_AUD_SS
 res['p_AUD_VIS'] = p_AUD_VIS
 res['p_SS_VIS'] = p_SS_VIS
 # res = res.set_index(pd.Index(pa.subbrUnique_))
-res = res.set_index(pd.Index(sub__))
+res = res.set_index(SS_mean.index)
 
 res.to_csv(dirName+'barGraph_axonLength__SS_VIS_AUD_{}_pValue.csv'.format(layer_),sep=',',index=True,header=True)
 
@@ -622,6 +624,59 @@ cutTree = 1.9
 
 # df_0=(np.log2(df_0/1000+1))
 corr_ = df_0.corr(method="pearson")
+
+# In[12-4-1]
+def regionPick(layer_='p',position_=2):
+    lab_ = []
+    for n in nL_:
+        if layer_.isdigit():
+            if layer_ in n['region']:
+                lab_.append(True)
+            else:
+                lab_.append(False)
+        else:
+            if n['region'][position_] == layer_ and \
+                (n['region'][position_+1].isdigit() or n['region'][position_+1]=='-'):
+                lab_.append(True)
+            else:
+                lab_.append(False)
+    return lab_
+
+layer_ = 'p'
+
+regiSequency = ['POL','PoT','MG','PIL','SGN','LGd','LGv','LD','LP','RT','VP','PO']
+df_1 = df_0[regiSequency]
+df_1_SS = df_1.iloc[0:len(nL_SS),:]
+df_1_VIS = df_1.iloc[len(nL_SS):len(nL_SS)+len(nL_VIS),:]
+df_1_AUD = df_1.iloc[len(nL_SS)+len(nL_VIS):len(nL_SS)+len(nL_VIS)+len(nL_AUD),:]
+SS_ = df_1_SS.loc[~(df_1_SS==0).all(axis=1), :]
+VIS_ = df_1_VIS.loc[~(df_1_VIS==0).all(axis=1), :]
+AUD_ = df_1_AUD.loc[~(df_1_AUD==0).all(axis=1), :]
+
+id_ = SS_.index
+nL_ = nlID.listAddRegion( nlID.ID2List(id_,neuronidRange=[7,10]) )
+SS_raw_ = SS_[regionPick(layer_=layer_,position_=2)]
+# SS_raw_ = SS_[~np.array(regionPick(layer_='p',position_=2))]
+id_ = VIS_.index
+nL_ = nlID.listAddRegion( nlID.ID2List(id_,neuronidRange=[7,10]) )
+VIS_raw_ = VIS_[regionPick(layer_=layer_,position_=3)]
+# VIS_raw_ = VIS_[~np.array(regionPick(layer_='p',position_=3))]
+id_ = AUD_.index
+nL_ = nlID.listAddRegion( nlID.ID2List(id_,neuronidRange=[7,10]) )
+AUD_raw_ = AUD_[regionPick(layer_=layer_,position_=3)]
+# AUD_raw_ = AUD_[~np.array(regionPick(layer_='p',position_=3))]
+
+SS_ = (np.log2(SS_raw_/1000+1))
+VIS_ = (np.log2(VIS_raw_/1000+1))
+AUD_ = (np.log2(AUD_raw_/1000+1))
+SS_mean = ( SS_.mean(axis=0) )
+SS_sem = ( SS_.std(axis=0)/math.sqrt(len(SS_)) )
+VIS_mean = ( VIS_.mean(axis=0) )
+VIS_sem = ( VIS_.std(axis=0)/math.sqrt(len(VIS_)) )
+AUD_mean = ( AUD_.mean(axis=0) )
+AUD_sem = ( AUD_.std(axis=0)/math.sqrt(len(AUD_)) )
+
+# go to # In[11-2]
 
 # In[12-1] cluster
 # cutTree = 1.6
@@ -730,6 +785,8 @@ for tag in clusterTag:
             jj += 1
             break
 # In[12-4] 
+# clusterTag = [1,2,3,4] #_____________________________________________________
+# regiNum = [2,5,4,4] #_____________________________________________________
 # def regionPick(layer_):
 #     lab_ = []
 #     for n in nL_:
@@ -755,7 +812,7 @@ SS_num = [];    SS_mean = [];   SS_sem = [];   SS_all = []
 VIS_num = [];    VIS_mean = [];   VIS_sem = [];   VIS_all = []
 AUD_num = [];    AUD_mean = [];   AUD_sem = [];   AUD_all = []
 for tag in clusterTag:
-    with open((dirName+regionNameColor[0]+'_regionList_cluster_{:0>3d}_{:0>3d}regions.json').format(tag,regiNum[tag-1]), 'r') as result_file:
+    with open(('../resource/SS_VIS_AUD_2_TH_20230708_0716_0804/SS_VIS_AUD_regionList_cluster_{:0>3d}_{:0>3d}regions.json').format(tag,regiNum[tag-1]), 'r') as result_file:
         regiList_ = json.load(result_file)
     df_module = df_0[regiList_]
     df_module_SS = df_module.iloc[0:len(nL_SS),:]
@@ -794,7 +851,7 @@ for tag in clusterTag:
     AUD_mean.append( AUD_.mean(axis=0) )
     AUD_sem.append( AUD_.std(axis=0)/math.sqrt(len(AUD_)) )
 
-# In[11-2]
+# In[12-5]
 figsize = (1, 3)
 yLabel = ['Module_'+str(tag) for tag in clusterTag]
 fig1 = plt.figure(figsize=figsize)
@@ -818,7 +875,7 @@ plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(AUD_mean),xerr=np.asanyarray(AU
              fmt='+',ms=0,ecolor=regionNameColor2[1],color=regionNameColor2[1],elinewidth=1,capsize=2,capthick=1)
 plt.savefig(dirName+'module_barGraph_axonLength_SS_VIS_AUD_{}.pdf'.format(layer_),format='pdf')
 
-# In[11-3] one way ANOVA
+# In[12-6] one way ANOVA
 p_anova = [];       p_AUD_SS = [];      p_AUD_VIS = [];     p_SS_VIS = []
 for ii in range(len(clusterTag)):
     data0 = pd.DataFrame()
