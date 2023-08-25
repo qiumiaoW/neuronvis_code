@@ -294,7 +294,7 @@ if __name__=="__main__":
     # neuronlist=iondata.getNeuronListBySampleID('000002')
     # neuronlist=iondata.getNeuronListBySomaRegion('AI')
     info = iondata.getSampleInfo('221043')
-    neuronlist=iondata.getNeuronListBySomaBrainRegion('PTLp')
+    neuronlist=iondata.getNeuronListBySampleID('221043')
     # print(AINeuronlist)
     # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
     # projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')

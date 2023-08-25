@@ -85,6 +85,7 @@ class FNTCube:
                     progress+=1
                     print('finished '+str(progress)+'/'+str(si*sj*sk))
         # return self.getVolumeFromIndex(self.cubeIndex[0],self.cubeIndex[1],self.cubeIndex[2])
+        self.volume=volume
         return volume
         
     def phraseCatalog(self):
@@ -214,13 +215,12 @@ class VolumeRender(app.Canvas):
         self.point.set_gl_state(depth_test=False)
         self.point.antialias = True
 
-    def drawPoints(self,points):
+
+    
+    def physicalPoint2LocalPoint(self,physicalPoints,isImageCoord=False):
         shape = self.volume1._vol_shape
-        # shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]
-        
-        self.point = scene.visuals.Markers(parent=self.view.scene,size=0.02,scaling=False)
-        pos = []
-        for point in points:
+        pos=[]
+        for point in physicalPoints:
             x=point[0]
             y=point[1]
             z=point[2]
@@ -229,7 +229,15 @@ class VolumeRender(app.Canvas):
 
             localPoint = [imageCoord[0] - self.cube.startIndex[0],imageCoord[1] - self.cube.startIndex[1],imageCoord[2] - self.cube.startIndex[2]]
             pointtemp = [(localPoint[0]-shape[2]/2)*self.cube.pixelSpace[0],(localPoint[1]-shape[1]/2)*self.cube.pixelSpace[1],(localPoint[2]-shape[0]/2)*self.cube.pixelSpace[2]]
-            pos.append(pointtemp)
+            if isImageCoord:
+                pos.append(localPoint)
+            else:
+                pos.append(pointtemp)
+        return pos
+
+    def drawPoints(self,points):
+        self.point = scene.visuals.Markers(parent=self.view.scene,size=0.02,scaling=False)
+        pos=self.physicalPoint2LocalPoint(points)
         self.point.set_data(pos=np.array(pos))
         s = STTransform(translate=self.cam3.center)
         affine = s.as_matrix()
@@ -402,7 +410,7 @@ if __name__ == '__main__':
     # cube.setMouseCoord(6220.28,3380.16,6409.23) # th
     # cube.setMouseCoord(6016.28,3820.16,6315.23) # th
     cube.setMouseCoord(3316.73,4630.76,5811.05) # th
-    cube.radiu=2
+    cube.radiu=1
 
     # cube.setMouseCoord(3459.95,1743.75,6370.94) #mean=137
     
