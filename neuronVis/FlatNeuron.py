@@ -63,7 +63,7 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
     maxx =0
     print(0)
     for p in neurontree.points:
-        if p.z>5700:
+        if p.z<5700:
             p.xyz[2]=11400-p.xyz[2]
     print(1)
     
@@ -74,7 +74,8 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
         for point in edge.data[0:-1:20]:
             points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
         point=edge.data[-1]
-        points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
+        if point.xyz[0]/20<grid.shape[0] and  point.xyz[1]/20<grid.shape[1] and  point.xyz[2]/20<grid.shape[2]:
+            points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
         out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,
                                         dv2,copy.deepcopy(points),depth=depth0,outp1=outp1,outp2=outp2,outp3=outp3,inp1=inp1,inp2=inp2,inp3=inp3)
         
@@ -90,7 +91,7 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
                 if maxx<points[ii][0]:
                     maxx = points[ii][0]
                 newedgeh.append([points[ii][0],depth,points[ii][2]])
-                newedgev.append(out[ii][1])
+                newedgev.append(points[ii])
             ii += 1
         if len(newedgeh)>0:
             newedgesh.append(newedgeh)
@@ -121,16 +122,22 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
     # fig,ax = plt.subplots(figsize=(16,17))
     plt.close()
     print(3)
+    outpx,outpxHeader = nrrd.read("../resource/outpx.nrrd",index_order='F')
+    outpy,outpyHeader = nrrd.read("../resource/outpy.nrrd",index_order='F')
     for edge in newedgesv:
         prePoint = None
         for p in edge:
-            p2d = Flatmap.map2Flatmap(flatenPara,np.array(p)*2,True)
-            if prePoint is not None and len(p2d)==2:
-                # rr,cc = draw.line(int(prePoint[1]),int(prePoint[0]),int(p2d[1]),int(p2d[0]))
-                # if sum:
-                #     img[rr,cc] = img[rr,cc]+1
-                # else:
-                #     img[rr,cc] = [0,0,255,255]
+            p2d = Flatmap.map2FlatmapIndex(flatenPara,np.array(p)*2,outpx,outpy)
+            # p2d = Flatmap.map2Flatmap(flatenPara,np.array(p)*2,True)
+            if prePoint is not None and len(p2d)==2 and p2d[0]>0 and p2d[1]>0 and prePoint[0]>0 and prePoint[1]>0:
+                lenp = abs(float(prePoint[0])-float(p2d[0]))+abs(float(prePoint[1])-float(p2d[1]))
+                if lenp>20:
+                    print(p2d,prePoint,lenp)
+                rr,cc = draw.line(int(prePoint[1]),int(prePoint[0]),int(p2d[1]),int(p2d[0]))
+                if sum:
+                    img[rr,cc] = img[rr,cc]+1
+                else:
+                    img[rr,cc] = [0,0,255,255]
                 pass
             if len(p2d)==2:
                 prePoint =p2d

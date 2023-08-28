@@ -446,7 +446,7 @@ class RenderGL:
 			if not glfw.init():
 				sys.exit()
 			self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-			glfw.window_hint(glfw.SAMPLES,16)
+			glfw.window_hint(glfw.SAMPLES,4)
 			# Create a windowed mode window and its OpenGL context
 			self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
 			if not self.window:
@@ -599,19 +599,27 @@ class RenderGL:
 		
 
 		self.arcball.mouseEvent = 1
-		degreeCount=312/400*self.size[0]
+		degreeCount=250
 		index=0
 		count=int(degreeCount*(start/90+1))
 		while not glfw.window_should_close(self.window) and count>index:
 			# time.sleep(0.1)
-			self.on_mouse_callback( self.window, self.size[0]/2+index/3, self.size[1]/2 );
-			index+=1
+			
+			# self.arcball.cursorCallback( self.window, self.size[0]/2+1/3, self.size[1]/2 );
+			model = glm.rotate( glm.radians(90/degreeCount), (1,0,0)) 
+			self.model=np.matmul(self.model.reshape(4,4),model)
 			if index>int(degreeCount*(start/90)):
+
 				self.savepng('../resource/animation/'+path+'/image'+str(index)+'.png')
 					# Swap front and back buffers
-			glfw.swap_buffers(self.window)
-			# Poll for and process events
-			glfw.poll_events()
+
+				glfw.swap_buffers(self.window)
+				# Poll for and process events
+				glfw.poll_events()
+
+			# self.arcball.prevPos = self.arcball.toScreenCoord( self.size[0]/2, self.size[1]/2 )
+
+			index+=1
 		self.closeWindow()
 
 	def run(self):
@@ -757,13 +765,13 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(3)
 	ga.geometry.drawModel='lines'
-	render.setPointSize(20)
+	render.setPointSize(1)
 	render.addGeometry(ga.geometry)
 	render.setView()
 	# render.setClip(True)
 	# render.savepng('../resource/test3.png')
-	# render.animation()
-	render.run()
+	render.animation(start=90)
+	# render.run()
 
 
 

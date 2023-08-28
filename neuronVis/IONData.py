@@ -61,7 +61,7 @@ class IONData:
 
 
 #       fuzzy search
-    def getNeuronListBySomaRegion(self,regionName,fuzzy=True):
+    def getNeuronListBySomaRegion(self,regionName,fuzzy=True): # fuzzy=True 模糊搜索
         url='http://'+self.ip+'/neuronbrowser/api/user/neuronsBySoma?region='+regionName
         res=requests.get(url) #返回一个消息实体
         while res.status_code!=200:
@@ -78,7 +78,7 @@ class IONData:
                     neurons.append(neuron)
             return neurons
 
-    def getNeuronListBySomaBrainRegion(self,regionName):
+    def getNeuronListBySomaBrainRegion(self,regionName): # 可以搜索大脑区神经元
         br = BrainRegion.BrainRegion()
         br.praseJson()
         subbrlist=br.getRegionList(regionName)
@@ -88,7 +88,16 @@ class IONData:
             if len(ns)>0:
                 neurons.extend(ns)
         return neurons
-        
+    def getNeuronListByProjectBrainRegion(self,regionName): # 可搜索投射到大脑区的神经元 慎用！！慢！！且有重复，暂未去除
+        br = BrainRegion.BrainRegion()
+        br.praseJson()
+        subbrlist=br.getRegionList(regionName)
+        neurons=[]
+        for subregion in subbrlist:
+            ns = self.getNeuronListByProjectRegion(subregion[0])
+            if len(ns)>0:
+                neurons.extend(ns)
+        return neurons
 
     def getNeuronListBySampleID(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
@@ -285,7 +294,7 @@ if __name__=="__main__":
     # neuronlist=iondata.getNeuronListBySampleID('000002')
     # neuronlist=iondata.getNeuronListBySomaRegion('AI')
     info = iondata.getSampleInfo('221043')
-    neuronlist=iondata.getNeuronListBySomaBrainRegion('PTLp')
+    neuronlist=iondata.getNeuronListBySampleID('221043')
     # print(AINeuronlist)
     # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
     # projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
