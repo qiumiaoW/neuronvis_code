@@ -19,7 +19,7 @@ def createScene(neuronlist,filename,color=None):
 
         else:
             neu["color"]=color
-        neu['mirror']=neuron['mirror']
+        neu['mirror']=neuron['mirror'] # 0 or 1 
         neu["name"]=neuron['name']
         neu["sampleid"]=neuron['sampleid']
         if 'soma' in neuron.keys():
