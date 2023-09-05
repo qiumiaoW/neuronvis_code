@@ -54,12 +54,12 @@ x1 = (-1000*float(B1)+5472) # in um
 x2 = (-1000*float(B2)+5472)
 lim = [[x1,0,0],[x2,8000,11400]] # [[0,0,0],[13200,8000,11400]]
 # In[0]
-side = 'onlybi'
+side = 'onlyco'
 neuronList = pa.getNeuronList(checkSwc=False,side=side,thresholdNum=thresholdNum,prop_=prop_,somaLim=lim)
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230821/'+side+'_{:}/'.format(len(neuronList))
+dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230829/'+side+'_{:}/'.format(len(neuronList))
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -94,7 +94,7 @@ regiMask1 = br1.readdata.astype(np.uint8) # left mask only
 print('Region(left) mask of:',regi)
 APList = np.asarray(range(-74,44,2))/10 # in mm
 
-# In[1-3] find edge of brain region 
+# In[4] find edge of brain region 
 for AP in APList:
     # y = int(1000*float(1.2)/10)
     x = int( (-1000*AP + 5472)/10 )
@@ -155,5 +155,15 @@ for AP in APList:
     fig.savefig(dirName+'slice_AP_{:.2f}_mm.pdf'.format(AP))
     fig.savefig(dirName+'slice_AP_{:.2f}_mm.png'.format(AP))
 
+# In[5]
+neuronvis = nv.neuronVis((800,600),renderModel=0)
+neuronvis.addRegion(regionNameColor_s[0],regionNameColor_s[1])
+neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
+neuronvis.addNeuronByList( neuronList,color=[0,1,1],mirrorToRight=True,dendriteHide=True )
+neuronvis.render.setLineWidth(1)
+neuronvis.render.setBackgroundColor([1,1,1])
+# re.render3D(neuronvis=neuronvis)
+re.save3View(dirName, pngName=side,dist=20000,neuronvis=neuronvis)
+neuronvis.render.closeWindow()
 
 

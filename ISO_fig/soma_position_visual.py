@@ -31,7 +31,7 @@ if not os.path.exists(dirName):
     
 # In[1] get neuron list           
 pa.setSourceRegion(regionNameColor[0],regionNameColor[1])
-neuronList_ = pa.getNeuronList(neuronList=[],checkSwc=False)
+neuronList_ = pa.getNeuronList(neuronList=[],checkSwc=False,exclude='0')
 
 # In[2] show soma
 neuronvis = nv.neuronVis((800,600))

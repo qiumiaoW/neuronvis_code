@@ -12,12 +12,16 @@ else:
 CURRENT_FILE_PATH = os.path.dirname(_file_name)
 sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
 import IONData
+import requests, time, json
 
 
 class NeuronListID:
     
     def __init__(self):
         self.iondata = IONData.IONData()
+        self.ip='10.10.48.110'
+        #bap.cebsit.ac.cn
+        self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
         
     def list2ID(self,neuronList):
         neuronListID = []
@@ -37,7 +41,47 @@ class NeuronListID:
     def listAddRegion(self,neuronList):
         neuronList_ = []
         for n in neuronList:
-            property_ = self.iondata.getNeuronPropertyByID(n['sampleid'],n['name'])
-            n['region'] = property_['somaregion']
-            neuronList_.append(n)
+            url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+n['sampleid']
+            res=requests.get(url) #返回一个消息实体
+            while res.status_code!=200:
+                print("try again")
+                time.sleep(1)
+                res=requests.get(url) 
+            ns= json.loads(res.text)
+            for ns_ in ns:
+                if ns_['name'] == n['name']:
+                    info = self.iondata.getSampleInfo(n['sampleid'])
+                    ns_['mouseline'] = info[0]['transgenic_line']
+                    ns_['projectid'] = info[0]['project_id']
+            # property_ = self.iondata.getNeuronPropertyByID(n['sampleid'],n['name'])
+            # n['region'] = property_['somaregion']
+                    neuronList_.append(ns_)
+                    break
         return neuronList_
+    
+    def listAddInfo(self,neuronList): # the same as listAddRegion
+        neuronList_ = []
+        for n in neuronList:
+            url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+n['sampleid']
+            res=requests.get(url) #返回一个消息实体
+            while res.status_code!=200:
+                print("try again")
+                time.sleep(1)
+                res=requests.get(url) 
+            ns= json.loads(res.text)
+            for ns_ in ns:
+                if ns_['name'] == n['name']:
+                    info = self.iondata.getSampleInfo(n['sampleid'])
+                    ns_['mouseline'] = info[0]['transgenic_line']
+                    ns_['projectid'] = info[0]['project_id']
+            # property_ = self.iondata.getNeuronPropertyByID(n['sampleid'],n['name'])
+            # n['region'] = property_['somaregion']
+                    neuronList_.append(ns_)
+                    break
+        return neuronList_
+
+if __name__=="__main__":
+    import NeuronListID as NLID
+    nlID = NLID.NeuronListID()
+    a = [{'name': '138.swc','sampleid': '221476'}]
+    a2 = nlID.listAddRegion(a[0:1])

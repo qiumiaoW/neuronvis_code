@@ -148,10 +148,10 @@ class ProjectionAna:
         print('Targer region:', self.targetRegion)
         return [regionName,color]
             
-    def getNeuronList(self,neuronList=[],prop_='project',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=[],somaSide='unknown'):
+    def getNeuronList(self,neuronList=[],prop_='project',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=[],somaSide='unknown',exclude=[]):
         print('Soma limit xyz:',somaLim)
         if not neuronList:
-            neuronList = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc,somaLim) 
+            neuronList = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc,somaLim,exclude) 
         elif 'sourceRegion' in dir(self):
             subRegion0 = self.br.getRegionList(self.sourceRegion) 
             subRegionName0 = []
@@ -160,6 +160,9 @@ class ProjectionAna:
             allBr = self.re.getRegionMask(self.sourceRegion)
             neuronList_ = []
             for neuron in tqdm(neuronList):
+                if exclude:
+                    if neuron['exclude'] not in exclude: #'0': OK, '1': wrong, '2': undecided
+                        continue
                 # if neuron['region'] not in subRegionName0:
                 #     continue
                 self.setProperty(neuron, prop_)

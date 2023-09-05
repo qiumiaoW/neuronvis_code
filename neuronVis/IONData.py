@@ -91,7 +91,7 @@ class IONData:
                 neurons.extend(ns)
         return neurons
         
-    def getExactNeuronListBySomaRegion(self,regionName,checkSwc=False,somaLim=[]):
+    def getExactNeuronListBySomaRegion(self,regionName,checkSwc=False,somaLim=[],exclude=[]):
         br = BR.BrainRegion()
         br.praseJson()
         _,FP = IONData.getAnnotation(self)
@@ -104,6 +104,9 @@ class IONData:
         neuronList = IONData.getNeuronListBySomaBrainRegion(self,regionName)
         neuronList_ = []
         for neuron in neuronList:
+            if exclude:
+                if neuron['exclude'] not in exclude: #'0': OK, '1': wrong, '2': undecided
+                    continue
             if neuron['sampleid'] != '000001' and neuron['sampleid'] != '000002':
                 if checkSwc:
                     tree = self.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
