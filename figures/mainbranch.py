@@ -1,3 +1,4 @@
+#In[]
 import sys,copy,os,inspect
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
@@ -27,15 +28,7 @@ def loadClusterCSV(filename,cluster=None):
             neuronScene.append(neurondict)
     return neuronScene
 
-def GetFirstOrderEdges(edgesForCluster,parentedge):
-    for child in parentedge.children:
-        if child.order!=0:
-            edge = SwcLoader.Edge()
-            edgesForCluster.append(edge)
-            for p in child.data:
-                edge.addPoint(SwcLoader.Point([p.index,p.type,p.x,p.y,p.z,p.ratio,p.parentIndex]))
-            child.maxDepth=1
-            GetFirstOrderEdges(edgesForCluster,child)
+
 
 
 #In[1]
@@ -87,7 +80,7 @@ for neuron in neurons[7:8]:
     for edge in mainbranch:
         for child in edge.children:
             if child.order!=0:
-                GetFirstOrderEdges(edgesForCluster,child)
+                NeuronProcess.GetFirstOrderEdges(edgesForCluster,child)
 
     newneuron=SwcLoader.NeuronTree()
     if len(mainbranch):
