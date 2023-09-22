@@ -12,7 +12,7 @@ import time
 import Node
 import Arcball
 import GeometryAdapter
-
+from pathlib import Path
 if hasattr(sys.modules[__name__], '__file__'):
 	_file_name = __file__
 else:
@@ -504,6 +504,10 @@ class RenderGL:
 		np_arr2=np.flip(np_arr2,axis=0)
 
 		img = Image.fromarray(np_arr2)
+		path = Path(filename)
+		path = path.parent
+		if not path.exists():
+			path.mkdir(parents=True, exist_ok=True)
 		img.save(filename)
 		pass
 
