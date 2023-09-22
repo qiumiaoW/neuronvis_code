@@ -51,7 +51,7 @@ void main (void) {
 	else{
 		vs_out.color  =vec4(color,1.0);
 		}
-	if (type>5)
+	if (type>=13)
 		vs_out.color  =colors[int(type-13)];
 	fColor=vs_out.color;
 	vs_out.model = model;
