@@ -28,6 +28,7 @@ uniform mat4 projection;
 layout (location = 0) in vec3 position;
 layout (location = 1) in vec3 vertexcolor;
 layout (location = 2) in vec3 normal;
+layout (location = 3) in float type;
 uniform vec3 color;
 uniform int isVertexcolor;
 out vec4 fColor;
@@ -42,6 +43,7 @@ out VS_OUT {
 } vs_out;
 out vec4 position2;
 	out vec3 light;
+vec4 colors[]=vec4[10](vec4(1,0,0,0), vec4(1,0.67,0,0), vec4(0.75,0.24,1,0),vec4(0,0,1,0),vec4(0,1,0,0),vec4(0,0.67,0,0),vec4(0,0.67,1,0),vec4(0.67,1,0,0),vec4(0.67,0,1,0),vec4(1,0.33,1,0));
 
 void main (void) {
 	if (isVertexcolor>0)
@@ -49,6 +51,8 @@ void main (void) {
 	else{
 		vs_out.color  =vec4(color,1.0);
 		}
+	if (type>5)
+		vs_out.color  =colors[int(type-13)];
 	fColor=vs_out.color;
 	vs_out.model = model;
 	vs_out.projection = projection;
@@ -295,7 +299,7 @@ class GeometryGLHandle:
 			self.ebo=glGenBuffers(1);
 			# set up VBOs
 			vertexData = np.array(self.Geometry.vertex, np.float32).reshape(-1)
-			self.vertexBuffer = glGenBuffers(4)
+			self.vertexBuffer = glGenBuffers(5)
 			glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[0])
 			glBufferData(GL_ARRAY_BUFFER, 4*vertexData.size, vertexData, 
 						GL_STATIC_DRAW)
@@ -308,6 +312,7 @@ class GeometryGLHandle:
 			glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[1])
 			glBufferData(GL_ARRAY_BUFFER, 4*(normalData.size), normalData, 
 						GL_STATIC_DRAW)
+
 			loc = glGetAttribLocation(self.program, b"normal")
 			if loc>=0:
 				glEnableVertexAttribArray(loc)
@@ -341,6 +346,17 @@ class GeometryGLHandle:
 			else:
 				# glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 0)
 				pass
+			if len(self.Geometry.types)==len(self.Geometry.vertex):
+
+				typeData = np.array(self.Geometry.types, np.uint32)
+				glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[4])
+				glBufferData(GL_ARRAY_BUFFER, 4*(typeData.size), typeData, 
+							GL_STATIC_DRAW)
+				loc = glGetAttribLocation(self.program, b"type")
+				if loc>=0:
+					glEnableVertexAttribArray(loc)
+					glVertexAttribPointer(loc, 1, GL_UNSIGNED_INT, GL_FALSE, 0, None)
+
 
 			self.textureID = 0
 			
@@ -570,7 +586,7 @@ class RenderGL:
 				else:
 					glLineWidth(geo.Geometry.width)
 
-				glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
+				glDrawElements(GL_LINES, len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 				if geo.Geometry.width>1:
 					glDisable(GL_POLYGON_OFFSET_FILL)
 			elif geo.Geometry.drawModel=='triangles' :

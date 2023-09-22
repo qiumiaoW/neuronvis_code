@@ -200,6 +200,7 @@ class GeometryAdapter:
 				if mirror:
 					xyz[2]=11400-xyz[2]
 				dendrite.addPoint(xyz)
+				dendrite.addType(point.type)
 				dendrite.addNormal(normal)
 				if edgestart>0:
 					dendrite.addIndex(start-1)
@@ -289,8 +290,10 @@ class GeometryAdapter:
 					intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
 					# axon.addPoint(xyz,color=[intensity,intensity,intensity])
 					axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
+					axon.addType(point.type)
 				else:
 					axon.addPoint(xyz)
+					axon.addType(point.type)
 				axon.addNormal(normal)
 				if edgestart>0:
 					axon.addIndex(start-1)
