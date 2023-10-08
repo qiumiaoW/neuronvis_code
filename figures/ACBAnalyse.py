@@ -17,28 +17,64 @@ matplotlib.use('module://matplotlib_inline.backend_inline')
 %matplotlib inline
 iondata = IONData.IONData()
 
+br = BR.BrainRegion()
+br.praseJson()
 
 # %% Get all the neuron info
 
 samples=['230012','230013','230014','230015','230016','221459']
+d1samples=['230012','230013']
+d2samples=['230014','230015']
+ChATsamples=['230016','221459']
 neurons=[]
+d1neurons=[]
+d2neurons=[]
+ChATneurons=[]
 for sample in samples:
     neurons.extend(iondata.getNeuronListBySampleID(sample))
 print(len(neurons))
+for sample in d1samples:
+    d1neurons.extend(iondata.getNeuronListBySampleID(sample))
+for sample in d2samples:
+    d2neurons.extend(iondata.getNeuronListBySampleID(sample))
+for sample in ChATsamples:
+    ChATneurons.extend(iondata.getNeuronListBySampleID(sample))
 
 
 # %% create scene
 ACBneurons=[]
 Otherneurons=[]
-for neuron in neurons:
+for neuron in d1neurons:
     if neuron['region']=='ACB':
         neuron['color']={'r':'255','g':'0','b':'0'}
         ACBneurons.append(neuron)
     else:
         neuron['color']={'r':'0','g':'200','b':'0'}
         Otherneurons.append(neuron)
+D1ACBneurons=ACBneurons
+Scene.createScene(neuronlist=ACBneurons,filename='../resource/scene/STRD1ACBneurons.nv')
 
-Scene.createScene(neuronlist=neurons,filename='../resource/scene/STRneurons.nv')
+ACBneurons=[]
+for neuron in d2neurons:
+    if neuron['region']=='ACB':
+        neuron['color']={'r':'0','g':'255','b':'0'}
+        ACBneurons.append(neuron)
+    else:
+        neuron['color']={'r':'0','g':'200','b':'0'}
+        Otherneurons.append(neuron)
+D2ACBneurons=ACBneurons
+Scene.createScene(neuronlist=ACBneurons,filename='../resource/scene/STRD2ACBneurons.nv')
+
+ACBneurons=[]
+for neuron in ChATneurons:
+    if neuron['region']=='ACB':
+        neuron['color']={'r':'0','g':'0','b':'255'}
+        ACBneurons.append(neuron)
+    else:
+        neuron['color']={'r':'0','g':'200','b':'0'}
+        Otherneurons.append(neuron)
+ChATACBneurons=ACBneurons
+Scene.createScene(neuronlist=ACBneurons,filename='../resource/scene/STRChATACBneurons.nv')
 
 
 # %% 
@@ -52,9 +88,63 @@ newindex = projectregiondf.sum(1).sort_values(ascending=False).index[0:55]
 projectregiondf=projectregiondf.loc[newindex,:]
 data =projectregiondf.to_numpy().astype(np.float32)
 data=(np.log2(data/100.0+1))
+propmat=[]
+indexs=[]
 
-df2 = pd.DataFrame(data, index=projectregiondf.index, columns=projectregiondf.columns)
-sns.clustermap(df2,figsize=[50,20])
+for neuron in neurons:
+    property = iondata.getNeuronPropertyByID(neuron['sampleid'], neuron['name'])
+    indexs.append(neuron['sampleid']+ neuron['name'])
+    brproperty=BR.RegionProperty(copy.deepcopy(br))
+    brpropertyLeft=BR.RegionProperty(copy.deepcopy(br))
+    brpropertyRight=BR.RegionProperty(copy.deepcopy(br))
+    brproperty.setProperty(property['projectregion'])
+    brpropertyLeft.setProperty(property['projectleftregion'])
+    brpropertyRight.setProperty(property['projectrightregion'])
+    prop=[]
+
+    target_regions = list(newindex)
+    for targetRegion in target_regions:
+        regionsum = brproperty.getSumProperty(targetRegion[14:])
+        regionleft = brpropertyLeft.getSumProperty(targetRegion[14:])
+        regionright = brpropertyRight.getSumProperty(targetRegion[14:])
+        ipsi=0
+        contra=0
+        if property['somapoint'][2]<5700:
+            ipsi=regionleft
+            contra=regionright
+        else:
+            ipsi=regionright
+            contra=regionleft
+        prop.append(ipsi)
+    propmat.append(prop)
+
+
+# %%
+indexs=[]
+for neuron in neurons:
+
+    indexs.append(neuron['sampleid']+ neuron['name'])
+df = pd.DataFrame(propmat,index=indexs,columns=list(newindex))
+d1list=[]
+d1indexs=[]
+d2indexs=[]
+ChATindexs=[]
+for neuron in D1ACBneurons:
+    d1indexs.append(neuron['sampleid']+ neuron['name'])
+for neuron in D2ACBneurons:
+    d2indexs.append(neuron['sampleid']+ neuron['name'])
+for neuron in ChATACBneurons:
+    ChATindexs.append(neuron['sampleid']+ neuron['name'])
+d1df = df.loc[d1indexs]
+d2df = df.loc[d2indexs]
+ChATdf = df.loc[ChATindexs]
+
+data =d1df.to_numpy().astype(np.float32)
+data=(np.log2(data/100.0+1))
+
+df2 = pd.DataFrame(data, index=d1df.index, columns=d1df.columns)
+df2=df2.T
+sns.clustermap(df2,row_cluster=False,figsize=[5,15])
 
 
 # %% ACBneruons
@@ -69,7 +159,7 @@ acbdata=(np.log2(acbdata/100.0+1))
 
 acbdf2 = pd.DataFrame(acbdata, index=acbprojectregiondf.index, columns=acbprojectregiondf.columns)
 # fig,ax = plt.subplots(figsize=(13,7))
-sns.clustermap(acbdf2,figsize=[15,20])
+sns.clustermap(acbdf2,row_cluster=False,figsize=[10,20])
 
 
 # %% [markdown]

@@ -24,22 +24,35 @@ br.praseJson()
 # %%
 neuronSpcd = Scene.scene2List('../resource/scene/spcdNeurons.nv')
 neuronth = Scene.scene2List('../resource/scene/th183neurons.nv')
+neuronpb = Scene.scene2List('../resource/scene/pb.nv')
 
-# %%
+# %% TH region
 
 thregion = br.getRegion('TH')
 res = iondata.getStructureMask25(thregion.ID)
 readdata,header = nrrd.read(res[1],index_order='F')
-mins = [222,103,110]
+mins = [220,103,110]
 length=[142,122,235]
 maxs=[362,225,345]
 thdata=readdata[mins[0]:(mins[0]+length[0]),mins[1]:(mins[1]+length[1]),mins[2]:(mins[2]+length[2])]
-origindata = copy.deepcopy(thdata)
+originTHdata = copy.deepcopy(thdata)
 # thregion.pointsIn()
+
+# %% PB region
+
+pbregion = br.getRegion('PB')
+res = iondata.getStructureMask25(pbregion.ID)
+readPBdata,header = nrrd.read(res[1],index_order='F')
+mins = [391,139,138]
+length=[50,64,180]
+maxs=[441,203,318]
+
+pbdata=readPBdata[mins[0]:(mins[0]+length[0]),mins[1]:(mins[1]+length[1]),mins[2]:(mins[2]+length[2])]
+originPBdata = copy.deepcopy(pbdata)
 
 # %%
 secondneurons={}
-for secondNeuron in neuronth:
+for secondNeuron in neuronpb:
     secondNeuronTree = iondata.getNeuronTreeByID(secondNeuron['sampleid'],secondNeuron['name'])
     secondneurons[secondNeuron['sampleid']+secondNeuron['name']]=secondNeuronTree
 # %%
@@ -49,19 +62,19 @@ for neuron in neuronSpcd:
     linkneurons=[]
     neuronTree = iondata.getNeuronTreeByID(neuron['sampleid'],neuron['name'])
     ps = neuronTree.terminals
-    thdata = copy.deepcopy(origindata)
+    thdata = copy.deepcopy(originPBdata)
     for p in ps:
         if p.x/25<maxs[0] and p.y/25<maxs[1] and p.z/25<maxs[2] and p.x/25>mins[0] and p.y/25>mins[1] and p.z/25>mins[2]:
             thdata[int(p.x/25-mins[0]),int(p.y/25-mins[1]),int(p.z/25-mins[2])]= thdata[int(p.x/25-mins[0]),int(p.y/25-mins[1]),int(p.z/25-mins[2])]+1
-    if np.sum(thdata)==np.sum(origindata):
+    if np.sum(thdata)==np.sum(originPBdata):
         print('not project to TH')
         continue
-    for secondNeuron in neuronth:
+    for secondNeuron in neuronpb:
         secondNeuronTree = secondneurons[secondNeuron['sampleid']+secondNeuron['name']]
         rootP = secondNeuronTree.root
         rootcoord = [int(rootP.x/25-mins[0]),int(rootP.y/25-mins[1]),int(rootP.z/25-mins[2])]
         if rootcoord[0]>0 and rootcoord[0]<length[0] and rootcoord[1]>0 and rootcoord[1]<length[1] and rootcoord[2]>0 and rootcoord[2]<length[2] :
-            origindataSum = (np.sum(origindata[(rootcoord[0]-2):(rootcoord[0]+2),(rootcoord[1]-2):(rootcoord[1]+2),(rootcoord[2]-2):(rootcoord[2]+2)]))
+            origindataSum = (np.sum(originPBdata[(rootcoord[0]-2):(rootcoord[0]+2),(rootcoord[1]-2):(rootcoord[1]+2),(rootcoord[2]-2):(rootcoord[2]+2)]))
             dataSum = (np.sum(thdata[(rootcoord[0]-2):(rootcoord[0]+2),(rootcoord[1]-2):(rootcoord[1]+2),(rootcoord[2]-2):(rootcoord[2]+2)]))
             if dataSum-origindataSum>1:
                 print(dataSum-origindataSum)
@@ -91,7 +104,7 @@ for key,val in neuronDICT.items():
         linkedNeurons.append(neuron)
     
 print(linkedNeurons)
-Scene.createScene(linkedNeurons,'../resource/scene/linkedNeurons.nv')
+Scene.createScene(linkedNeurons,'../resource/scene/linkedPBNeurons.nv')
 
 
 # %%
