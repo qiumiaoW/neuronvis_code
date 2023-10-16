@@ -31,7 +31,7 @@ neuronVis is a tool for mouse neuron analyse .
     sys.path.append(your git repository+"/neuronVis")
 
 ## Get Data Example
-* https://gitee.com/bigduduwxf/neuron-vis/blob/master/figures/getDataExample.ipynb
+* https://gitee.com/bigduduwxf/neuron-vis/blob/master/analyseCase/getDataExample.ipynb
 
 ### Get neuron list by sampleid
     from IONData import  IONData 
