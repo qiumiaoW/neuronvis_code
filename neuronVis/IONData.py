@@ -93,12 +93,24 @@ class IONData:
         br.praseJson()
         subbrlist=br.getRegionList(regionName)
         neurons=[]
+        neuronsOut=[]
         for subregion in subbrlist:
             ns = self.getNeuronListByProjectRegion(subregion[0])
             if len(ns)>0:
                 neurons.extend(ns)
                 # neurons= list(set(neurons))
-        return neurons
+        df =pd.DataFrame(neurons)
+        df2 = df.drop_duplicates()
+        for neuron in df2.values.tolist():
+            neurondict={}
+            neurondict['name']=neuron[0]
+            neurondict['sampleid']=neuron[1]
+            neurondict['region']=neuron[2]
+            neurondict['type']=neuron[3]
+            neurondict['exclude']=neuron[4]
+            neurondict['comment']=neuron[5]
+            neuronsOut.append(neurondict)
+        return neuronsOut
 
     def getNeuronListBySampleID(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
