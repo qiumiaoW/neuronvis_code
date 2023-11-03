@@ -88,7 +88,7 @@ class IONData:
             if len(ns)>0:
                 neurons.extend(ns)
         return neurons
-    def getNeuronListByProjectBrainRegion(self,regionName): # 可搜索投射到大脑区的神经元 慎用！！慢！！且有重复，暂未去除
+    def getNeuronListByProjectBrainRegion(self,regionName): # 可搜索投射到大脑区的神经元
         br = BrainRegion.BrainRegion()
         br.praseJson()
         subbrlist=br.getRegionList(regionName)
@@ -97,6 +97,7 @@ class IONData:
             ns = self.getNeuronListByProjectRegion(subregion[0])
             if len(ns)>0:
                 neurons.extend(ns)
+                # neurons= list(set(neurons))
         return neurons
 
     def getNeuronListBySampleID(self,sampleid):
