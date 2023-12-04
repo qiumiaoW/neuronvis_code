@@ -96,6 +96,6 @@ def mergeScene(filename):
 if __name__=="__main__":
 
 
-    neurons = scene2List('../resource/scene/19subtype/19Subtype-1.nv')
+    mergeScene('../resource/scene/19subtype/19Subtype-1.nv')
     
     pass
