@@ -2,6 +2,7 @@ import json,time
 import random
 from pathlib import Path
 import subprocess
+import IONData
 def execute_command(command):
     process = subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,shell=True)
     output,error=process.communicate()
@@ -68,8 +69,10 @@ def joinScene(filename):
     execute_command(command)
 def mergeScene(filename):
     neurons = scene2List(filename)
+    iondata =IONData.IONData()
 
     for neuron in neurons:
+        iondata.getNeuronByID(sampleid=neuron['sampleid'],neuronid=neuron['name'])
         name = '../resource/swc/'+neuron['sampleid']+'/'+neuron['name']
         result = Path(name+'.fnt')
         if not result.exists():
@@ -77,14 +80,14 @@ def mergeScene(filename):
     groupLength=int(len(neurons)/2)
     group1=neurons[0:groupLength]
     group2=neurons[groupLength:2*groupLength]
-    output = 'E:/workspace/project/neuron-vis/neuronVis/../resource/swc_merge/'
+    output = '../resource/swc_merge/'
     for i in range(groupLength):
         command='fnt-merge.exe '
         neuron1= group1[i]
         neuron2= group2[i]
-        name1 = 'E:/workspace/project/neuron-vis/neuronVis/../resource/swc/'+neuron1['sampleid']+'/'+neuron1['name']
+        name1 = '../resource/swc/'+neuron1['sampleid']+'/'+neuron1['name']
         fntname1=name1+'.fnt'
-        name2 = 'E:/workspace/project/neuron-vis/neuronVis/../resource/swc/'+neuron2['sampleid']+'/'+neuron2['name']
+        name2 = '../resource/swc/'+neuron2['sampleid']+'/'+neuron2['name']
         fntname2=name2+'.fnt'
         command=command+' '+fntname1+' '+fntname2
         command+=' -o '+output+str(i)+'merge.fnt'
