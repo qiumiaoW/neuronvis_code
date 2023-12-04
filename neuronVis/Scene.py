@@ -1,5 +1,13 @@
 import json,time
 import random
+from pathlib import Path
+import subprocess
+def execute_command(command):
+    process = subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,shell=True)
+    output,error=process.communicate()
+    output=output.decode('utf-8')
+    print(output)
+
 def createScene(neuronlist,filename,color=None):
     # f=open('../resource/template.nv', encoding='gbk')
 
@@ -38,10 +46,53 @@ def scene2List(filename):
     scene = json.load(f)
     neurons=scene['Neurons']
     return neurons
-if __name__=="__main__":
-    f=open('../resource/MPO_esr1_neurons_ID.json', encoding='gbk')
-    neuronlist =  json.load(f)
-    createScene(neuronlist,"../resource/test.nv")
+def swc2fnt(filename):
 
-    scene2List('../resource/scene/cluster3_spcd20220628_spcd.nv')
+    command='fnt-from-swc.exe '+filename+' '+ filename+'.fnt'
+    print(command)
+    execute_command(command)
+def joinScene(filename):
+
+    neurons = scene2List(filename)
+
+    for neuron in neurons:
+        name = '../resource/swc/'+neuron['sampleid']+'/'+neuron['name']
+        swc2fnt(name)
+    command='fnt-join.exe '
+    for neuron in neurons:
+        name = '../resource/swc/'+neuron['sampleid']+'/'+neuron['name']
+        fntname=name+'.fnt'
+        command+=' '+fntname
+    command+=' -o '+filename+'join.fnt'
+    print(command)
+    execute_command(command)
+def mergeScene(filename):
+    neurons = scene2List(filename)
+
+    for neuron in neurons:
+        name = '../resource/swc/'+neuron['sampleid']+'/'+neuron['name']
+        result = Path(name+'.fnt')
+        if not result.exists():
+            swc2fnt(name)
+    groupLength=int(len(neurons)/2)
+    group1=neurons[0:groupLength]
+    group2=neurons[groupLength:2*groupLength]
+    output = 'E:/workspace/project/neuron-vis/neuronVis/../resource/swc_merge/'
+    for i in range(groupLength):
+        command='fnt-merge.exe '
+        neuron1= group1[i]
+        neuron2= group2[i]
+        name1 = 'E:/workspace/project/neuron-vis/neuronVis/../resource/swc/'+neuron1['sampleid']+'/'+neuron1['name']
+        fntname1=name1+'.fnt'
+        name2 = 'E:/workspace/project/neuron-vis/neuronVis/../resource/swc/'+neuron2['sampleid']+'/'+neuron2['name']
+        fntname2=name2+'.fnt'
+        command=command+' '+fntname1+' '+fntname2
+        command+=' -o '+output+str(i)+'merge.fnt'
+        print(command)
+        execute_command(command)
+if __name__=="__main__":
+
+
+    neurons = scene2List('../resource/scene/19subtype/19Subtype-1.nv')
+    
     pass
