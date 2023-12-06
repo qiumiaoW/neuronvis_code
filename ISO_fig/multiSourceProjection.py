@@ -53,7 +53,7 @@ neuronList1 = pa1.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,p
 neuronList2 = pa2.getNeuronList(checkSwc=False,side='bilateral',thresholdNum=0,prop_=prop_)
 
 # In[0-1]
-dirName = '../resource/SS_VIS_AUD_projectionAna_20230707_0717/'
+dirName = '../resource/SS_VIS_AUD_projectionAna_20230707_1124/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # with open((dirName+'neuronList.json'), 'w') as f:
@@ -204,6 +204,16 @@ with open(('../resource/SS_VIS_AUD_projectionAna_20230707/regionIntersection_ips
 
 pa_ = copy.deepcopy(pa_0)
 pa_.getParentbr(subbrUnique_=regionIntersection_ipsi)
+
+ii = 0
+reg = []
+for r in pa_.regionList_:
+    if 'SS' not in pa_.parentbr_[ii] and 'VIS' not in pa_.parentbr_[ii] and 'AUD' not in pa_.parentbr_[ii]:
+        reg.append(r)    
+    ii += 1
+pa_ = copy.deepcopy(pa_0)
+pa_.getParentbr(subbrUnique_=reg)
+
 neuronListAll = neuronList0+neuronList1+neuronList2
 df = pa_.getTargetProperty(neuronList=neuronListAll, prop_=prop_)  
 
@@ -286,11 +296,13 @@ fig = plt.figure(figsize=(5, 10), dpi=100)
 ax = fig.add_subplot(1, 1, 1)
 bar_width = 0.3
 ytick=np.asarray(range(len(subbr)))
-ax.barh(y=ytick,width=np.asanyarray(perc0_),height=bar_width,label=regionNameColor_s0[0],color=regionNameColor_s0[1])
-ax.barh(y=ytick+bar_width,width=np.asanyarray(perc1_),height=bar_width,label=regionNameColor_s1[0],color=regionNameColor_s1[1])
-ax.barh(y=ytick+2*bar_width,width=np.asanyarray(perc2_),height=bar_width,label=regionNameColor_s2[0],color=regionNameColor_s2[1])
+ax.barh(y=ytick,width=np.asanyarray(perc0_)*100,height=bar_width,label=regionNameColor_s0[0],color=regionNameColor_s0[1])
+ax.barh(y=ytick+bar_width,width=np.asanyarray(perc1_)*100,height=bar_width,label=regionNameColor_s1[0],color=regionNameColor_s1[1])
+ax.barh(y=ytick+2*bar_width,width=np.asanyarray(perc2_)*100,height=bar_width,label=regionNameColor_s2[0],color=regionNameColor_s2[1])
+ax.plot([5,5],[-0.5,len(subbr)+0.5],'r--',)
 plt.yticks(ytick+bar_width, subbr)
-plt.xlabel('Percentage of projection neurons')
+plt.ylim([-0.5,len(subbr)+0.5])
+plt.xlabel('Percentage of projection neurons (%)')
 plt.legend()
 plt.savefig(dirName+'barGraph_percentage_of_projection_neurons_removeSelf.pdf',format='pdf')
 

@@ -37,7 +37,7 @@ layerName = ['L1','L2/3','L4','L5','L6']
 pa = copy.deepcopy(pa_0)
 regionNameColor = ['VIS',[1,0,1]]
 # In[0]
-dirName = '../resource/VIS_subRegion_2_MO_20230703/'
+dirName = '../resource/VIS_subRegion_2_MOs_202301114/'
 # dirName = '../resource/SSp_subRegion_2_SSs/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -51,7 +51,7 @@ for child in subbr:
     if not ('1' in child.name or '2' in child.name or '4' in child.name or '5' in child.name or '6' in child.name):
         subbrList.append(child.name)
 # In[0-2]
-regionNameColor_t = pa.setTargetRegion('MO',color = [0.5, 0.5, 0.5])
+regionNameColor_t = pa.setTargetRegion('MOs',color = [0.5, 0.5, 0.5])
 endP_all = []; somaP_all = []; neuronList_all = []
 for regionName in subbrList:
     regionNameColor_s = pa.setSourceRegion(regionName, color = [1, 0, 1])
@@ -149,12 +149,12 @@ neuronvis.addRegion('ECT',regionNameColor_t[1]) # Ectorhinal area
 neuronvis.addRegion('PERI',regionNameColor_t[1]) # Perirhinal area
 neuronvis.addRegion(regionNameColor[0],regionNameColor_t[1])
 neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
-c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7]]
-c_setName = ['y','m','g','r','k','c','b']
+c_set = [[0.7, 0.7, 0], [1, 0, 1], [0, 0.7, 0], [1, 0, 0], [0, 0 ,0], [0, 1, 1], [0, 0, 0.7],[1,0.5,0]]
+c_setName = ['y','m','g','r','k','c','b','orange']
 ii = 0; jj = 0; neuronID_ex = []
 for nList in neuronList_all:
     # neuronvis.addRegion(subbrList[jj],c_set[jj])
-    neuron = nList[2]
+    neuron = nList[0]
     neuronID_ex.append(neuron['sampleid']+neuron['name'][:-4])
     neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],color=c_set[jj],somaColor=np.asanyarray(c_set[jj])/2,dendriteHide=True,mirrorToRight=True)
     jj += 1
@@ -177,7 +177,7 @@ df['Region name'] = subbrList
 df['Number of neurons'] = neuronNum
 df['Color name'] = c_setName
 df['RGB value'] = c_set
-df['example ID'] = neuronID_ex
+# df['example ID'] = neuronID_ex
 df.to_csv(dirName+'subRegionName_neuronNum_colorSet.csv')
 # with open((dirName+'endP_somaP.pkl'), 'w') as f:
 #     pickle.dump((endP_all,somaP_all), f) 

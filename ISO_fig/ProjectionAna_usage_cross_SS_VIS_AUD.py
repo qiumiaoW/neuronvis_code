@@ -28,6 +28,11 @@ from tqdm import tqdm
 import NeuronListID as NLID
 nlID = NLID.NeuronListID()
 import scipy
+import Flatmap
+import cv2
+import pickle
+import time
+
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
 layerName = ['L1','L2/3','L4','L5','L6']
@@ -143,6 +148,14 @@ pa = copy.deepcopy(pa_0)
 regionName0_sub,regionName0 = pa.getTargetRegion(neuronList=neuronList_0, st_level=11,root=regionNameColor0[0],higherLevel=True)
 regionName1_sub,regionName1 = pa.getTargetRegion(neuronList=neuronList_1, st_level=11,root=regionNameColor1[0],higherLevel=True)
 regionName2_sub,regionName2 = pa.getTargetRegion(neuronList=neuronList_2, st_level=11,root=regionNameColor2[0],higherLevel=True)
+
+regionName0_sub_p,regionName0_p = pa.getTargetRegion(neuronList=neuronList_0, st_level=11,root=regionNameColor0[0]+'p',higherLevel=True)
+regionName1_sub_p,regionName1_p = pa.getTargetRegion(neuronList=neuronList_1, st_level=11,root=regionNameColor1[0]+'p',higherLevel=True)
+regionName2_sub_p,regionName2_p = pa.getTargetRegion(neuronList=neuronList_2, st_level=11,root=regionNameColor2[0]+'p',higherLevel=True)
+
+regionName0_sub_h = list(set(regionName0_sub).difference(regionName0_sub_p))
+regionName1_sub_h = list(set(regionName1_sub).difference(regionName1_sub_p))
+regionName2_sub_h = list(set(regionName2_sub).difference(regionName2_sub_p))
 
 def getArborLengthEachLayer(neuronList,regionName_sub):
     ipsi1 = 0;      ipsi2 = 0;     ipsi4 = 0;     ipsi5 = 0;     ipsi6 = 0;
@@ -456,64 +469,380 @@ for aL_ in [axonLength_0p_1, axonLength_0p_2, axonLength_0s_1, axonLength_0s_2,
     fig1.savefig((dirName+name_[jj]+'_{:0>3d}_axonLayerDistribution_heatmap.pdf').format(np.size(aL_,1)),format='pdf')
     jj += 1
 
+# In[4] from primary or higher areas to primary or higher areas
+dirName = '../resource/cross_SS_VIS_AUD_20231128/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+# with open(dirName+'neuronLists.pkl','wb') as f:
+#     pickle.dump((neuronList_0,neuronList_1,neuronList_2,neuronList_0_1,neuronList_0_2,\
+#                  neuronList_1_0,neuronList_1_2,neuronList_2_0,neuronList_2_1,\
+#                      neuronList_0_1_2,neuronList_1_0_2,neuronList_2_0_1),f)
+with open(dirName+'neuronLists.pkl','rb') as f:
+    neuronList_0,neuronList_1,neuronList_2,neuronList_0_1,neuronList_0_2,\
+                 neuronList_1_0,neuronList_1_2,neuronList_2_0,neuronList_2_1,\
+                     neuronList_0_1_2,neuronList_1_0_2,neuronList_2_0_1 = pickle.load(f)
+                     
+dirName = dirName+'from_primary_higher_areas_to_primary_higher_areas/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+
+# In[4-1]
+pa = copy.deepcopy(pa_0)
+def getNeuronList_primary_higher(regionNameColor0,regionNameColor1,neuronList_0_1): # 0 to 1
+    regionNameColor_s = pa.setSourceRegion(regionNameColor0[0],regionNameColor0[1])
+    regionNameColor_t = pa.setTargetRegion(regionNameColor1[0]+'p',regionNameColor1[1])
+    neuronList_0_1_p = pa.getNeuronList(neuronList=neuronList_0_1,checkSwc=False,side='bilateral',thresholdNum=thresholdNum,prop_=prop_)
+    neuronList_0_1_pOnly = [];      neuronList_0_1_ph = []
+    for n in tqdm(neuronList_0_1_p):
+        _,regionName_parent = pa.getTargetRegion(neuronList=[n], st_level=11,root=regionNameColor1[0],higherLevel=True)
+        if len(regionName_parent) == 1 and regionNameColor1[0]+'p' in regionName_parent:
+            neuronList_0_1_pOnly.append(n)
+        else:
+            neuronList_0_1_ph.append(n)
+    neuronList_0_1_h = nlID.listAddRegion(nlID.ID2List( set(nlID.list2ID(neuronList_0_1)).difference(nlID.list2ID(neuronList_0_1_pOnly)) ))
+    return neuronList_0_1_p, neuronList_0_1_h, neuronList_0_1_ph
+
+def getNeuronList_from_primary_higher(regionNameColor0,regionNameColor1,neuronList_0_1):
+    pa = copy.deepcopy(pa_0)
+    regionNameColor_s = pa.setSourceRegion(regionNameColor0[0]+'p',regionNameColor0[1])
+    if regionNameColor1:
+        regionNameColor_t = pa.setTargetRegion(regionNameColor1[0],regionNameColor1[1])
+    neuronList_0p_1 = pa.getNeuronList(neuronList=neuronList_0_1,checkSwc=False,side='bilateral',thresholdNum=thresholdNum,prop_=prop_)
+    neuronList_0s_1 = nlID.listAddRegion(nlID.ID2List( set(nlID.list2ID(neuronList_0_1)).difference(nlID.list2ID(neuronList_0p_1)) ))
+    return neuronList_0p_1, neuronList_0s_1
+
+neuronList_0_1_p, neuronList_0_1_h, neuronList_0_1_ph = getNeuronList_primary_higher(regionNameColor0,regionNameColor1,neuronList_0_1)
+neuronList_0_2_p, neuronList_0_2_h, neuronList_0_2_ph = getNeuronList_primary_higher(regionNameColor0,regionNameColor2,neuronList_0_2)
+
+neuronList_1_0_p, neuronList_1_0_h, neuronList_1_0_ph = getNeuronList_primary_higher(regionNameColor1,regionNameColor0,neuronList_1_0)
+neuronList_1_2_p, neuronList_1_2_h, neuronList_1_2_ph = getNeuronList_primary_higher(regionNameColor1,regionNameColor2,neuronList_1_2)
+
+neuronList_2_0_p, neuronList_2_0_h, neuronList_2_0_ph = getNeuronList_primary_higher(regionNameColor2,regionNameColor0,neuronList_2_0)
+neuronList_2_1_p, neuronList_2_1_h, neuronList_2_1_ph = getNeuronList_primary_higher(regionNameColor2,regionNameColor1,neuronList_2_1)
 
 
-# In[2] 
-pa.getTargetRegion(neuronList=neuronList, st_level=11,root='VIS',higherLevel=True)
-df = pa.getTargetProperty(neuronList=neuronList, prop_=prop_)  
+neuronList_0p_1p, neuronList_0s_1p = getNeuronList_from_primary_higher(regionNameColor0,regionNameColor1,neuronList_0_1_p)
+neuronList_0p_1h, neuronList_0s_1h = getNeuronList_from_primary_higher(regionNameColor0,regionNameColor1,neuronList_0_1_h)
+neuronList_0p_2p, neuronList_0s_2p = getNeuronList_from_primary_higher(regionNameColor0,regionNameColor2,neuronList_0_2_p)
+neuronList_0p_2h, neuronList_0s_2h = getNeuronList_from_primary_higher(regionNameColor0,regionNameColor2,neuronList_0_2_h)
 
-# In[7] quantify
-legend_ = regionNameColor_s[0]+' to '+regionNameColor_t[0]
-df_ = df.iloc[:int(df.shape[0]/2),:]
-region = pa.regionList_
-parent_ = pa.parentbrUnique
-region_all = []
-for regionName in parent_:
-    subRegion = pa.br.getRegionList(regionName)
-    subRegionName = []
-    for sub in subRegion:
-        if regionNameColor_t[0] in sub[0]:
-            if '1' in sub[0] or '2' in sub[0] or '4' in sub[0] or '5' in sub[0] or '6' in sub[0] :
-                subRegionName.append(sub[0])
-    region_all.extend(subRegionName)
-region_miss = set(region_all).difference(region)
-for region in region_miss:
-    df_.loc[region] = 0
-df_ = df_.sort_index(ascending=True)
-BR_mean = []
-ii = 0
-for br in pa.parentbrUnique:    
-    BR_mean.append( df_.iloc[ii*6:(ii+1)*6,:].sum(axis=0).mean() )
-    ii += 1
-fig1 = plt.figure()
+neuronList_1p_0p, neuronList_1s_0p = getNeuronList_from_primary_higher(regionNameColor1,regionNameColor0,neuronList_1_0_p)
+neuronList_1p_0h, neuronList_1s_0h = getNeuronList_from_primary_higher(regionNameColor1,regionNameColor0,neuronList_1_0_h)
+neuronList_1p_2p, neuronList_1s_2p = getNeuronList_from_primary_higher(regionNameColor1,regionNameColor2,neuronList_1_2_p)
+neuronList_1p_2h, neuronList_1s_2h = getNeuronList_from_primary_higher(regionNameColor1,regionNameColor2,neuronList_1_2_h)
+
+neuronList_2p_0p, neuronList_2s_0p = getNeuronList_from_primary_higher(regionNameColor2,regionNameColor0,neuronList_2_0_p)
+neuronList_2p_0h, neuronList_2s_0h = getNeuronList_from_primary_higher(regionNameColor2,regionNameColor0,neuronList_2_0_h)
+neuronList_2p_1p, neuronList_2s_1p = getNeuronList_from_primary_higher(regionNameColor2,regionNameColor1,neuronList_2_1_p)
+neuronList_2p_1h, neuronList_2s_1h = getNeuronList_from_primary_higher(regionNameColor2,regionNameColor1,neuronList_2_1_h)
+
+neuronList_0p, neuronList_0s = getNeuronList_from_primary_higher(regionNameColor0,[],neuronList_0)
+neuronList_1p, neuronList_1s = getNeuronList_from_primary_higher(regionNameColor1,[],neuronList_1)
+neuronList_2p, neuronList_2s = getNeuronList_from_primary_higher(regionNameColor2,[],neuronList_2)
+
+# In[4-1-1]  bar plot
+name_ = ['SSptoVISp','SSptoHVIS','SSptoAUDp','SSptoHAUD','SSstoVISp','SSstoHVIS','SSstoAUDp','SSstoHAUD',
+         'VISptoSSp','VISptoSSs','VISptoAUDp','VISptoHAUD','HVIStoSSp','HVIStoSSs','HVIStoAUDp','HVIStoHAUD',
+         'AUDptoSSp','AUDptoSSs','AUDptoVISp','AUDptoHVIS','HAUDtoSSp','HAUDtoSSs','HAUDtoVISp','HAUDtoHVIS']
+pecentage_ = [len(neuronList_0p_1p)/len(neuronList_0p),len(neuronList_0p_1h)/len(neuronList_0p),
+              len(neuronList_0p_2p)/len(neuronList_0p),len(neuronList_0p_2h)/len(neuronList_0p),
+              len(neuronList_0s_1p)/len(neuronList_0s),len(neuronList_0s_1h)/len(neuronList_0s),
+              len(neuronList_0s_2p)/len(neuronList_0s),len(neuronList_0s_2h)/len(neuronList_0s),
+              len(neuronList_1p_0p)/len(neuronList_1p),len(neuronList_1p_0h)/len(neuronList_1p),
+              len(neuronList_1p_2p)/len(neuronList_1p),len(neuronList_1p_2h)/len(neuronList_1p),
+              len(neuronList_1s_0p)/len(neuronList_1s),len(neuronList_1s_0h)/len(neuronList_1s),
+              len(neuronList_1s_2p)/len(neuronList_1s),len(neuronList_1s_2h)/len(neuronList_1s),
+              len(neuronList_2p_0p)/len(neuronList_2p),len(neuronList_2p_0h)/len(neuronList_2p),
+              len(neuronList_2p_1p)/len(neuronList_2p),len(neuronList_2p_1h)/len(neuronList_2p),
+              len(neuronList_2s_0p)/len(neuronList_2s),len(neuronList_2s_0h)/len(neuronList_2s),
+              len(neuronList_2s_1p)/len(neuronList_2s),len(neuronList_2s_1h)/len(neuronList_2s)]
+pecentage_ = np.asanyarray(pecentage_)*100
+_,p0p1 = scipy.stats.fisher_exact([ [len(neuronList_0p_1p),len(neuronList_0p)-len(neuronList_0p_1p)], [len(neuronList_0p_1h),len(neuronList_0p)-len(neuronList_0p_1h)] ])
+_,p0p2 = scipy.stats.fisher_exact([ [len(neuronList_0p_2p),len(neuronList_0p)-len(neuronList_0p_2p)], [len(neuronList_0p_2h),len(neuronList_0p)-len(neuronList_0p_2h)] ])
+
+_,p0s1 = scipy.stats.fisher_exact([ [len(neuronList_0s_1p),len(neuronList_0s)-len(neuronList_0s_1p)], [len(neuronList_0s_1h),len(neuronList_0s)-len(neuronList_0s_1h)] ])
+_,p0s2 = scipy.stats.fisher_exact([ [len(neuronList_0s_2p),len(neuronList_0s)-len(neuronList_0s_2p)], [len(neuronList_0s_2h),len(neuronList_0s)-len(neuronList_0s_2h)] ])
+
+_,p1p0 = scipy.stats.fisher_exact([ [len(neuronList_1p_0p),len(neuronList_1p)-len(neuronList_1p_0p)], [len(neuronList_1p_0h),len(neuronList_1p)-len(neuronList_1p_0h)] ])
+_,p1p2 = scipy.stats.fisher_exact([ [len(neuronList_1p_2p),len(neuronList_1p)-len(neuronList_1p_2p)], [len(neuronList_1p_2h),len(neuronList_1p)-len(neuronList_1p_2h)] ])
+
+_,p1s0 = scipy.stats.fisher_exact([ [len(neuronList_1s_0p),len(neuronList_1s)-len(neuronList_1s_0p)], [len(neuronList_1s_0h),len(neuronList_1s)-len(neuronList_1s_0h)] ])
+_,p1s2 = scipy.stats.fisher_exact([ [len(neuronList_1s_2p),len(neuronList_1s)-len(neuronList_1s_2p)], [len(neuronList_1s_2h),len(neuronList_1s)-len(neuronList_1s_2h)] ])
+
+_,p2p0 = scipy.stats.fisher_exact([ [len(neuronList_2p_0p),len(neuronList_2p)-len(neuronList_2p_0p)], [len(neuronList_2p_0h),len(neuronList_2p)-len(neuronList_2p_0h)] ])
+_,p2p1 = scipy.stats.fisher_exact([ [len(neuronList_2p_1p),len(neuronList_2p)-len(neuronList_2p_1p)], [len(neuronList_2p_1h),len(neuronList_2p)-len(neuronList_2p_1h)] ])
+
+_,p2s0 = scipy.stats.fisher_exact([ [len(neuronList_2s_0p),len(neuronList_2s)-len(neuronList_2s_0p)], [len(neuronList_2s_0h),len(neuronList_2s)-len(neuronList_2s_0h)] ])
+_,p2s1 = scipy.stats.fisher_exact([ [len(neuronList_2s_1p),len(neuronList_2s)-len(neuronList_2s_1p)], [len(neuronList_2s_1h),len(neuronList_2s)-len(neuronList_2s_1h)] ])
+
+fig1 = plt.figure(figsize=(30,6))
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.7
-xtick=np.asarray(range(len(BR_mean)))
-ax1.bar(x=xtick,height=np.asanyarray(BR_mean)/1000,width=bar_width,label=legend_,color=[0,0,0])
-plt.xticks(xtick, pa.parentbrUnique)
-plt.ylabel('Mean axon length (mm)')
-plt.legend()
-plt.savefig(dirName+'barGraph_ipsi_axonLength_subbr.pdf',format='pdf')
+xtick=np.asarray(range(len(pecentage_)))
+ax1.bar(x=xtick[:8],height=pecentage_[:8],width=bar_width,label='',color=regionNameColor0[1])
+ax1.bar(x=xtick[8:16],height=pecentage_[8:16],width=bar_width,label='',color=regionNameColor1[1])
+ax1.bar(x=xtick[16:24],height=pecentage_[16:24],width=bar_width,label='',color=regionNameColor2[1])
+plt.xticks(xtick, name_)
+plt.ylabel('Percentage of neurons (%)')
+plt.title('p = {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} (Fisher exact test)\n\
+          p = {:.3f} {:.3f} {:.3f} {:.3f} {:.3f} {:.3f}'.format(p0p1,p0p2,p0s1,p0s2,p1p0,p1p2,p1s0,p1s2,p2p0,p2p1,p2s0,p2s1))
+# plt.legend()
+plt.savefig(dirName+'barGraph_projection_percentage.pdf',format='pdf')
 
-layerName_ = copy.deepcopy(layerName)
-layerName_.append('L6b')
-layer_mean = []
+# In[4-2] soma depth    
+somaD_ = []
+pa = copy.deepcopy(pa_0)
+for nL_ in [neuronList_0p_1p, neuronList_0p_1h, neuronList_0p_2p, neuronList_0p_2h, 
+            neuronList_0s_1p, neuronList_0s_1h, neuronList_0s_2p, neuronList_0s_2h,
+            neuronList_1p_0p, neuronList_1p_0h, neuronList_1p_2p, neuronList_1p_2h,
+            neuronList_1s_0p, neuronList_1s_0h, neuronList_1s_2p, neuronList_1s_2h,
+            neuronList_2p_0p, neuronList_2p_0h, neuronList_2p_1p, neuronList_2p_1h,
+            neuronList_2s_0p, neuronList_2s_0h, neuronList_2s_1p, neuronList_2s_1h]:
+    somaD_.append(pa.getSomaDepth(neuronList=nL_))
+# In[4-2-1] hist plot
+jj = 0
+for d in somaD_:
+    data = pd.DataFrame(d, columns=['Depth'])
+    fig = plt.figure(figsize=(2,6))
+    ax1 = fig.add_subplot(1, 1, 1)  
+    ax1 = sns.kdeplot(data=data,y='Depth',color='k',bw_adjust=.5)
+    ax1.set_ylabel("Depth ($\mu$m)")  
+    ax1.set_ylim([0,1250])
+    ax1.invert_yaxis()    
+    # ax1.set_title('Somas in '+regionNameColor[0])
+    
+    fontsize = 10
+    ii = 0
+    ymin = 0
+    tx1 = ax1.get_xlim()[1]*(1.05)
+    # tx2 = ax2.get_xlim()[1]*(1.05)
+    for ln in pa.layerName:
+        ymax = pa.layer[ii]
+        ymean = (ymin + ymax) / 2    
+        if (ii % 2) == 0:
+            ax1.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+            # ax2.axhspan(ymin, ymax, color='grey', alpha=0.2, linewidth=0)
+        # else:
+        #     ax1.axhspan(ymin, ymax, color='grey', alpha=0.1, linewidth=0)
+        if fontsize>0:
+            ax1.text(tx1, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+            # ax2.text(tx2, ymean, ln, fontdict={'va':'center', 'ha':'left', 'fontsize':fontsize})    
+        ymin = ymax
+        ii += 1
+    
+    fig.savefig((dirName+name_[jj]+'_{:0>3d}_somaLayerDistribution.pdf').format(len(d)),format='pdf')
+    fig.savefig((dirName+name_[jj]+'_{:0>3d}_somaLayerDistribution.png').format(len(d)))
+    jj += 1
+
+# In[4-3] axon length
+# go to # In[1-3] axon length
+axonLength_0p_1p = getArborLengthEachLayer(neuronList_0p_1p,regionName1_sub_p)
+print('________________________________1/12')
+axonLength_0p_1h = getArborLengthEachLayer(neuronList_0p_1h,regionName1_sub_h)
+print('________________________________1/12')
+axonLength_0p_2p = getArborLengthEachLayer(neuronList_0p_2p,regionName2_sub_p)
+print('________________________________2/12')
+axonLength_0p_2h = getArborLengthEachLayer(neuronList_0p_2h,regionName2_sub_h)
+print('________________________________2/12')
+axonLength_0s_1p = getArborLengthEachLayer(neuronList_0s_1p,regionName1_sub_p)
+print('________________________________3/12')
+axonLength_0s_1h = getArborLengthEachLayer(neuronList_0s_1h,regionName1_sub_h)
+print('________________________________3/12')
+axonLength_0s_2p = getArborLengthEachLayer(neuronList_0s_2p,regionName2_sub_p)
+print('________________________________4/12')
+axonLength_0s_2h = getArborLengthEachLayer(neuronList_0s_2h,regionName2_sub_h)
+print('________________________________4/12')
+
+axonLength_1p_0p = getArborLengthEachLayer(neuronList_1p_0p,regionName0_sub_p)
+print('________________________________5/12')
+axonLength_1p_0h = getArborLengthEachLayer(neuronList_1p_0h,regionName0_sub_h)
+print('________________________________5/12')
+axonLength_1p_2p = getArborLengthEachLayer(neuronList_1p_2p,regionName2_sub_p)
+print('________________________________6/12')
+axonLength_1p_2h = getArborLengthEachLayer(neuronList_1p_2h,regionName2_sub_h)
+print('________________________________6/12')
+axonLength_1s_0p = getArborLengthEachLayer(neuronList_1s_0p,regionName0_sub_p)
+print('________________________________7/12')
+axonLength_1s_0h = getArborLengthEachLayer(neuronList_1s_0h,regionName0_sub_h)
+print('________________________________7/12')
+axonLength_1s_2p = getArborLengthEachLayer(neuronList_1s_2p,regionName2_sub_p)
+print('________________________________8/12')
+axonLength_1s_2h = getArborLengthEachLayer(neuronList_1s_2h,regionName2_sub_h)
+print('________________________________8/12')
+
+axonLength_2p_0p = getArborLengthEachLayer(neuronList_2p_0p,regionName0_sub_p)
+print('________________________________9/12')
+axonLength_2p_0h = getArborLengthEachLayer(neuronList_2p_0h,regionName0_sub_h)
+print('________________________________9/12')
+axonLength_2p_1p = getArborLengthEachLayer(neuronList_2p_1p,regionName1_sub_p)
+print('________________________________10/12')
+axonLength_2p_1h = getArborLengthEachLayer(neuronList_2p_1h,regionName1_sub_h)
+print('________________________________10/12')
+axonLength_2s_0p = getArborLengthEachLayer(neuronList_2s_0p,regionName0_sub_p)
+print('________________________________11/12')
+axonLength_2s_0h = getArborLengthEachLayer(neuronList_2s_0h,regionName0_sub_h)
+print('________________________________11/12')
+axonLength_2s_1p = getArborLengthEachLayer(neuronList_2s_1p,regionName1_sub_p)
+print('________________________________12/12')
+axonLength_2s_1h = getArborLengthEachLayer(neuronList_2s_1h,regionName1_sub_h)
+print('________________________________12/12')
+
+aL_all = [axonLength_0p_1p, axonLength_0p_1h, axonLength_0p_2p, axonLength_0p_2h, axonLength_0s_1p, axonLength_0s_1h, axonLength_0s_2p, axonLength_0s_2h,
+            axonLength_1p_0p, axonLength_1p_0h, axonLength_1p_2p, axonLength_1p_2h, axonLength_1s_0p, axonLength_1s_0h, axonLength_1s_2p, axonLength_1s_2h,
+            axonLength_2p_0p, axonLength_2p_0h, axonLength_2p_1p, axonLength_2p_1h, axonLength_2s_0p, axonLength_2s_0p, axonLength_2s_1p, axonLength_2s_1h]
+with open(dirName+'axonLength.pkl','wb') as f:
+    pickle.dump((aL_all),f)
+# In[4-3-1] hist plot
+jj = 0
+for aL_ in aL_all[:]:
+    aL_layer = np.asarray(aL_).mean(axis=1)
+    # fig1 = plt.figure(figsize=(2,6))
+    # ax1 = fig1.add_subplot(1, 1, 1)  
+    # bar_width = 0.7
+    # ytick=np.asarray(range(len(aL_layer)))                     
+    # ax1.barh(y=ytick,width=np.asanyarray(aL_layer)/np.asanyarray(aL_layer).max(),height=bar_width,label=name_[jj],color=[0,0,0])
+    # plt.yticks(ytick, layerName)
+    # ax1.invert_yaxis()  
+    # plt.legend()
+    # plt.xlabel('Normalized mean axon length')   
+    # fig1.savefig((dirName+name_[jj]+'_{:0>3d}_axonLayerDistribution_bar.pdf').format(np.size(aL_,1)),format='pdf')
+    
+    data = pd.DataFrame(np.asanyarray(aL_layer)/np.asanyarray(aL_layer).max(), columns=['Mean axon length'])
+    data.set_index(pd.Index(layerName))
+    fig1 = plt.figure(figsize=(2,6))
+    sns.heatmap(data=data,vmax=1,center=0,cmap='Spectral',yticklabels=layerName,
+                linewidths=1,annot=True,annot_kws={'size':12, 'color':'m'})
+    fig1.savefig((dirName+name_[jj]+'_{:0>3d}_axonLayerDistribution_heatmap_mean_norm.pdf').format(np.size(aL_,1)),format='pdf')
+    jj += 1
+    time.sleep(1)
+
+# In[4-4] flat map
+dirName = dirName+'flatMap/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+
+# In[4-4-1]
+flatenPara = Flatmap.createSurfaceGraph()
 ii = 0
-for br in layerName_:    
-    layer_mean.append( df_.iloc[range(ii,df_.shape[0],6),:].sum(axis=0).mean() )
-    ii += 1
-L_mean = layer_mean[0:4]
-L_mean.append(layer_mean[4]+layer_mean[5])
-fig1 = plt.figure()
-ax1 = fig1.add_subplot(1, 1, 1)  
-bar_width = 0.7
-xtick=np.asarray(range(len(L_mean)))
-ax1.bar(x=xtick,height=np.asanyarray(L_mean)/1000,width=bar_width,label=legend_,color=[0,0,0])
-plt.xticks(xtick, layerName)
-plt.ylabel('Mean axon length (mm)')
-plt.legend()
-plt.savefig(dirName+'barGraph_ipsi_axonLength_layer.pdf',format='pdf')
+regionSet = [regionName1_sub_p, regionName1_sub_h, regionName2_sub_p, regionName2_sub_h,
+             regionName1_sub_p, regionName1_sub_h, regionName2_sub_p, regionName2_sub_h,
+             regionName0_sub_p, regionName0_sub_h, regionName2_sub_p, regionName2_sub_h,
+             regionName0_sub_p, regionName0_sub_h, regionName2_sub_p, regionName2_sub_h,
+             regionName0_sub_p, regionName0_sub_h, regionName1_sub_p, regionName1_sub_h,
+             regionName0_sub_p, regionName0_sub_h, regionName1_sub_p, regionName1_sub_h]
+colorSet = [(127,0,127), (0,127,0), (127,127,0),(0,0,127)]
+nLSet = [neuronList_0p_1p, neuronList_0p_1h, neuronList_0p_2p, neuronList_0p_2h, 
+            neuronList_0s_1p, neuronList_0s_1h, neuronList_0s_2p, neuronList_0s_2h,
+            neuronList_1p_0p, neuronList_1p_0h, neuronList_1p_2p, neuronList_1p_2h,
+            neuronList_1s_0p, neuronList_1s_0h, neuronList_1s_2p, neuronList_1s_2h,
+            neuronList_2p_0p, neuronList_2p_0h, neuronList_2p_1p, neuronList_2p_1h,
+            neuronList_2s_0p, neuronList_2s_0h, neuronList_2s_1p, neuronList_2s_1h]
+# for nL_ in tqdm(nLSet[ii:]):
+#     pa = copy.deepcopy(pa_0)    
+#     endP = pa.getEndPosition(neuronList=nL_,regionName=regionSet[ii],side='bilateral',thresholdNum=0,mirrorToRight=True)
+#     somaP, _ = pa.getSomaPosition()
+#     flattened_position_ = []
+#     for p in endP:
+#         pa.p2d(p)
+#         position = pa.pointOut20
+#         flattened_position=[]
+#         for p in position:
+#             flattened_position.append(Flatmap.map2Flatmap(flatenPara,np.array(p)*2,findNearest=True))
+#         flattened_position_.extend(flattened_position)
+#     pa.p2d(somaP)
+#     position = pa.pointOut20
+#     flattened_position=[]
+#     for p in position:
+#         flattened_position.append(Flatmap.map2Flatmap(flatenPara,np.array(p)*2,findNearest=True))
+#     flattened_position_.extend(flattened_position)
+#     flatmapedge=cv2.imread('../resource/flatmapedge2.png',1) # 20 um
+#     jj = ii
+#     while jj>=4:
+#         jj = jj-4
+#     for p in flattened_position_:
+#         cv2.circle(flatmapedge, (int(p[0]), int(p[1])),3,colorSet[jj],-1)
+#     fig1 = plt.figure()
+#     plt.imshow(flatmapedge)
+#     plt.box(on=False)
+#     plt.xticks(ticks=[])
+#     plt.yticks(ticks=[])
+#     plt.savefig((dirName+name_[ii]+'_{:0>3d}_flatmap.pdf').format(len(somaP)),format='pdf' )
+#     ii += 1
 
+flattened_position_all = []
+for nL_ in tqdm(nLSet[ii:]):
+    pa = copy.deepcopy(pa_0)    
+    endP = pa.getEndPosition(neuronList=nL_,regionName=regionSet[ii],side='bilateral',thresholdNum=0,mirrorToRight=True)
+    somaP, _ = pa.getSomaPosition()
+    flattened_position_ = []
+    for p in endP:
+        pa.p2d(p)
+        position = pa.pointOut20
+        flattened_position=[]
+        for p in position:
+            flattened_position.append(Flatmap.map2Flatmap(flatenPara,np.array(p)*2,findNearest=True))
+        flattened_position_.extend(flattened_position)
+    pa.p2d(somaP)
+    position = pa.pointOut20
+    flattened_position=[]
+    for p in position:
+        flattened_position.append(Flatmap.map2Flatmap(flatenPara,np.array(p)*2,findNearest=True))
+    flattened_position_.extend(flattened_position)
+    flattened_position_all.append(flattened_position_)
+    if ii%4 == 0:
+        flatmapedge=cv2.imread('../resource/flatmapedge2.png',1) # 20 um
+    jj = ii
+    while jj>=4:
+        jj = jj-4
+    for p in flattened_position_:
+        cv2.circle(flatmapedge, (int(p[0]), int(p[1])),3,colorSet[jj],-1)
+    if ii%4 == 3:
+        if ii//4 == 0:
+            rn_ = regionNameColor0[0]+'p'
+        elif ii//4 == 1:
+            rn_ = regionNameColor0[0]+'s'
+        elif ii//4 == 2:
+            rn_ = regionNameColor1[0]+'p'
+        elif ii//4 == 3:
+            rn_ = 'H' + regionNameColor1[0]
+        elif ii//4 == 4:
+            rn_ = regionNameColor2[0]+'p'
+        elif ii//4 == 5:
+            rn_ = 'H' + regionNameColor2[0]
+        fig1 = plt.figure()
+        plt.imshow(flatmapedge)
+        plt.box(on=False)
+        plt.xticks(ticks=[])
+        plt.yticks(ticks=[])
+        # plt.savefig( (dirName+name_[ii]+'_{:0>3d}_flatmap.pdf').format(len(somaP)),format='pdf' )
+        plt.savefig( (dirName+rn_+'_flatmap.pdf'),format='pdf' )
+    ii += 1
+
+with open(dirName+'flattened_position_all.pkl','wb') as f: 
+    pickle.dump([flattened_position_all,nLSet,regionSet],f)
+
+with open('../resource/cross_SS_VIS_AUD_20231023/from_primary_higher_areas_to_primary_higher_areas/flatMap/flattened_position_all.pkl','rb') as f: 
+    flattened_position_all,nLSet,regionSet = pickle.load(f)
+
+# In[4-4-2]
+somaNum = [96,279,130,443,19,78,99,247,52,4,3,16,167,66,71,164,89,148,66,182,186,293,102,292]
+ii = 0
+for flattened_position_ in flattened_position_all[:]:
+    end_ = flattened_position_[:-somaNum[ii]]
+    soma_ = flattened_position_[-somaNum[ii]:]
+    flatmapedge=cv2.imread('../resource/flatmapedge2.png',1) # 20 um
+    for p in end_:
+        cv2.circle(flatmapedge, (int(p[0]), int(p[1])),3,[127,0,127],-1)
+    for p in soma_:
+        cv2.circle(flatmapedge, (int(p[0]), int(p[1])),3,[0,127,0],-1)
+    fig1 = plt.figure()
+    plt.imshow(flatmapedge)
+    plt.box(on=False)
+    plt.xticks(ticks=[])
+    plt.yticks(ticks=[])
+    plt.savefig( (dirName+name_[ii]+'_{:0>3d}_flatmap.pdf').format(somaNum[ii]),format='pdf' )
+    ii += 1
+    time.sleep(0.5)
 
 
 

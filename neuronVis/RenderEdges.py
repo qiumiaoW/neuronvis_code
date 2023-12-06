@@ -17,6 +17,7 @@ import GeometryAdapter
 import SwcLoader
 import BrainRegion as BR 
 import numpy as np
+import Node
 
 
 class RenderEdges:
@@ -98,7 +99,7 @@ class RenderEdges:
         self.tree = newTree
         self.somaHide = somaHide
 
-    def renderTree(self,tree=[],lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[],clip=[]):        
+    def renderTree(self,tree=[],lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],backgroundColor=[1,1,1],clearRoot=True,clearRegion=True,axis_=False,neuronvis=[],clip=[]):        
         tag = False
         if not neuronvis:
             neuronvis = nv.neuronVis((1200,900),renderModel=0)  
@@ -112,7 +113,7 @@ class RenderEdges:
         neuronvis.addNeuronTree(tree,'temp',color=color,somaHide=self.somaHide,somaColor=somaColor)        
         neuronvis.render.setLineWidth(lineWidth)
         neuronvis.render.setBackgroundColor(backgroundColor)        
-        neuronvis.clear(root=clearRoot,neurons=False,regions=False)
+        neuronvis.clear(root=clearRoot,neurons=False,regions=clearRegion)
             
         if axis_:
             ga = GeometryAdapter.GeometryAdapter() # axis-x
@@ -151,10 +152,56 @@ class RenderEdges:
         if not neuronvis:
             neuronvis = self.neuronvis
         neuronvis.render.setLookAt(eye=(0,-1*dist,0),center=(0,0,0),up=(-1,0,0)) # dorsal
-        neuronvis.render.savepng(dirName+pngName+'_dorsal.png')
+        neuronvis.render.savepng(dirName+'dorsal_'+pngName+'.png')
         neuronvis.render.setLookAt(eye=(0,0,-1*dist),center=(0,0,0),up=(-1,0,0)) # left
-        neuronvis.render.savepng(dirName+pngName+'_left.png')
+        neuronvis.render.savepng(dirName+'left_'+pngName+'.png')
         neuronvis.render.setLookAt(eye=(0,0,+1*dist),center=(0,0,0),up=(-1,0,0)) # right
-        neuronvis.render.savepng(dirName+pngName+'_right.png')
+        neuronvis.render.savepng(dirName+'right_'+pngName+'.png')
         neuronvis.render.setLookAt(eye=(1*dist,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
-        neuronvis.render.savepng(dirName+pngName+'_posterior.png')
+        neuronvis.render.savepng(dirName+'posterior_'+pngName+'.png')
+        
+        
+    def buildDendrite(self,tree,trans=[],mirror=False,somaHide=True):
+        if not trans:
+            trans = tree.root.xyz
+        point_ = np.zeros(7); point_[1] = 3
+        dendrite = []
+        for edge in tree.edges:
+            dendrite_ = SwcLoader.Edge()
+            if edge.data[0].type!=3:
+                continue
+            for index in range(len(edge.data)):
+                point = edge.data[index]
+                prepoint = point
+                if index>0:
+                    prepoint=edge.data[index-1]
+                normal = [prepoint.x-point.x,prepoint.y-point.y,prepoint.z-point.z]
+                if normal[0]==0 and normal[1]==0 and normal[2]==0:
+                    normal=[0,0,1]
+
+                xyz = point.xyz.copy()
+                if mirror:
+                    xyz[2]=11400-xyz[2]
+                xyz_ = list(np.asarray(xyz)+np.asarray(trans)-np.asarray(tree.root.xyz))
+                point_[2:5] = xyz_
+                p1 = SwcLoader.Point(point_)
+                dendrite_.addPoint(p1)
+            if len(point.children)>0:
+                for child in point.children:
+                    xyz = child.xyz.copy()
+                    if mirror:
+                        xyz[2]=11400-xyz[2]
+                    xyz_ = list(np.asarray(xyz)+np.asarray(trans)-np.asarray(tree.root.xyz))
+                    point_[2:5] = xyz_
+                    p1 = SwcLoader.Point(point_)
+                    dendrite_.addPoint(p1)
+            dendrite.append(dendrite_)        
+        self.somaHide = somaHide
+        if not dendrite:
+            self.dendrite = []
+            return
+        dendriteTree = SwcLoader.NeuronTree()
+        dendriteTree.edges = dendrite
+        dendriteTree.rootAxonEdge = dendrite[0]
+        dendriteTree.root = dendrite[0].data[0]
+        self.dendrite = dendriteTree

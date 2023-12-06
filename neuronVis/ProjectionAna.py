@@ -148,7 +148,7 @@ class ProjectionAna:
         print('Targer region:', self.targetRegion)
         return [regionName,color]
             
-    def getNeuronList(self,neuronList=[],prop_='project',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=[],somaSide='unknown',exclude=[]):
+    def getNeuronList(self,neuronList=[],prop_='project',checkSwc=False,side='bilateral',thresholdNum=0,somaLim=[],somaSide='unknown',exclude='02',local=False):
         print('Soma limit xyz:',somaLim)
         if not neuronList:
             neuronList = self.iondata.getExactNeuronListBySomaRegion(self.sourceRegion,checkSwc,somaLim,exclude) 
@@ -190,6 +190,7 @@ class ProjectionAna:
         self.propContra = []
         for neuron in tqdm(neuronList):
             self.setProperty(neuron, prop_)
+            ipsi_all, contra_all = self.getPropertyBiRegion('root',somaSide=somaSide)
             ipsi, contra = self.getPropertyBiRegion(self.targetRegion,somaSide=somaSide)
             if 'only' in side:
                 if 'onlybi' in side:
@@ -199,9 +200,14 @@ class ProjectionAna:
                         self.propContra.append(contra)
                 elif 'onlyip' in side:
                     if ipsi > thresholdNum and contra <= thresholdNum:
-                        self.nList.append(neuron)
-                        self.propIpsi.append(ipsi)
-                        self.propContra.append(contra)
+                        if local and ipsi == ipsi_all:
+                            self.nList.append(neuron)
+                            self.propIpsi.append(ipsi)
+                            self.propContra.append(contra)
+                        if not local:
+                            self.nList.append(neuron)
+                            self.propIpsi.append(ipsi)
+                            self.propContra.append(contra)
                 elif 'onlyco' in side:
                     if contra > thresholdNum and ipsi <= thresholdNum:
                         self.nList.append(neuron)
@@ -399,22 +405,28 @@ class ProjectionAna:
         # print('Soma depth in:',self.sourceRegion)
         return self.somaDepth
     
-    def getEndPosition(self,regionName=[],neuronList=[],side='bilateral',thresholdNum=0):    
+    def getEndPosition(self,regionName=[],neuronList=[],side='bilateral',thresholdNum=0,mirrorToRight=True):    
         if neuronList:
             nList = neuronList
             self.nList = nList
         else:
             nList = self.nList
+        brName = []
         if regionName:
-            brName = regionName
+            if isinstance(regionName, list):
+                brName = regionName
+            else:
+                brName.append(regionName)
         else:
-            brName = self.targetRegion
-        subRegionID = self.getSubRegionId(brName)
+            brName.append(self.targetRegion)
+        subRegionID = []
+        for brName_ in brName:
+            subRegionID.extend( self.getSubRegionId(brName_) )
         self.endPosition = []
         # self.endNum = []
         popId = []
         ii = 0
-        for neuron in tqdm(nList):
+        for neuron in nList:
             tree = self.iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])                
             # num = 0
             endPosition_ = []
@@ -424,9 +436,10 @@ class ProjectionAna:
                     continue
                 regionID = self.annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
                 if regionID in subRegionID:
-                    if tree.root.z < 5700: # mirror to right
-                        p.xyz[2] = 11400 - p.xyz[2]  
-                        p.z = 11400 - p.z
+                    if mirrorToRight:
+                        if tree.root.z < 5700: # mirror to right
+                            p.xyz[2] = 11400 - p.xyz[2]  
+                            p.z = 11400 - p.z
                     if 'bi' in side:
                         endPosition_.append(p)
                     if 'ip' in side:
@@ -441,6 +454,7 @@ class ProjectionAna:
             if len(endPosition_) <= thresholdNum :
                 popId.append(ii)
             ii += 1
+        self.endPosition_all = self.endPosition
         self.popNeuron(popId = popId)
         print('End point in:',brName)
         return self.endPosition

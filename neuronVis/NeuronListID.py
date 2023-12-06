@@ -13,6 +13,7 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
 import IONData
 import requests, time, json
+from tqdm import tqdm
 
 
 class NeuronListID:
@@ -61,7 +62,7 @@ class NeuronListID:
     
     def listAddInfo(self,neuronList): # the same as listAddRegion
         neuronList_ = []
-        for n in neuronList:
+        for n in tqdm(neuronList):
             url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+n['sampleid']
             res=requests.get(url) #返回一个消息实体
             while res.status_code!=200:
@@ -73,6 +74,19 @@ class NeuronListID:
                 if ns_['name'] == n['name']:
                     info = self.iondata.getSampleInfo(n['sampleid'])
                     ns_['mouseline'] = info[0]['transgenic_line']
+                    if ns_['mouseline']:
+                        if 'Cux2' in ns_['mouseline'] or 'Wfs1' in ns_['mouseline'] or 'PlexinD1' in ns_['mouseline']:
+                            ns_['genelayer'] = '123'
+                        elif 'Rorb' in ns_['mouseline'] or 'Scnn1a' in ns_['mouseline']:
+                            ns_['genelayer'] = '4'
+                        elif 'Rbp4' in ns_['mouseline'] or 'Tlx3' in ns_['mouseline']:
+                            ns_['genelayer'] = '5'
+                        elif 'Ntsr1' in ns_['mouseline'] or 'Tle4' in ns_['mouseline']:
+                            ns_['genelayer'] = '6'
+                        else:
+                            ns_['genelayer'] = 'wt'
+                    else:
+                        ns_['genelayer'] = 'wt'
                     ns_['projectid'] = info[0]['project_id']
             # property_ = self.iondata.getNeuronPropertyByID(n['sampleid'],n['name'])
             # n['region'] = property_['somaregion']

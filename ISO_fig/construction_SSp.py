@@ -702,3 +702,29 @@ re.save3View(dirName_,pngName,dist=10000,neuronvis=neuronvis)
 neuronvis.render.run()
 neuronvis.render.savepng(dirName_+pngName+'_manual.png')
 neuronvis.render.closeWindow()
+
+# In[4_3] show br in neuronvis
+dirName = '../resource/show_br_20230909/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+
+neuronvis = nv.neuronVis((1200,900),renderModel=0)
+# neuronvis.addRegion('VISa',[0,0,0])
+# neuronvis.addRegion('VISrl',[0,0,0])
+neuronvis.addRegion('SSp',[0,0,0])
+neuronvis.addRegion('SS',[1,0,1])
+neuronvis.addRegion('VIS',[0,1,0])
+neuronvis.addRegion('AUD',[0,0,1])
+
+neuronvis.render.setBackgroundColor([1,1,1])        
+# neuronvis.clear(root=True,neurons=False,regions=False)
+neuronvis.render.setClip(enable=True,clipplane=[0,0,-1,5700.0])
+re.save3View(dirName,'SSp',dist=20000,neuronvis=neuronvis)
+neuronvis.render.run()
+neuronvis.render.savepng(dirName+'SSp_manual_0.png')
+neuronvis.render.closeWindow()
+
+
+
+
+

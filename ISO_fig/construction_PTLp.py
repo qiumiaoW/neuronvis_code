@@ -288,21 +288,21 @@ with open(('../resource/multiProjection2PTLp_20230601/axonLength_all_SS_715_neur
      axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
-# mat_ = mat.sum(1)
+mat_ = mat.sum(1) # column, combine layers
 mat__ = np.mean(mat_,axis=1)
 mat_all = copy.deepcopy(mat__)
 with open(('../resource/multiProjection2PTLp_20230601/axonLength_all_VIS_379_neurons.pkl'), 'rb') as f:
      axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
-# mat_ = mat.sum(1)
+mat_ = mat.sum(1)
 mat__ = np.mean(mat_,axis=1)
 mat_all = np.vstack((mat_all,mat__))
 with open(('../resource/multiProjection2PTLp_20230601/axonLength_all_AUD_198_neurons.pkl'), 'rb') as f:
      axonLength_all, axonLength_all_norm = pickle.load(f)
 mat = np.asarray(axonLength_all)
 mat_ = mat.reshape(mat.shape[0]*mat.shape[1],mat.shape[2])
-# mat_ = mat.sum(1)
+mat_ = mat.sum(1)
 mat__ = np.mean(mat_,axis=1)
 mat_all = np.vstack((mat_all,mat__))
 df = pd.DataFrame(mat_all)
@@ -314,11 +314,11 @@ df.index = ['SS', 'VIS', 'AUD']
 ndf = copy.deepcopy(df)
 
 # In[2-0]
-dirName = '../resource/multiProjection2PTLp_rawAxonLength_20230708_0724/'
+dirName = '../resource/multiProjection2PTLp_rawAxonLength_20230708_1125_column/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[2-1]
-cutTree = 250 # 11 for VIS
+cutTree = 500 # 11 for VIS
 dfT = ndf.T
 dfT = dfT.reset_index(drop = True)
 Z = hierarchy.linkage(dfT,  method='ward',
@@ -383,53 +383,53 @@ fig.savefig(dirName+regionNameColor[0]+'_clusterHeatmap_clusterLegend.pdf')
 # with open(dirName+'cluster_.pkl', 'wb') as f:
 #     pickle.dump(cluster_, f)
 # In[2-3] Quantification of axon length in each module
-dfT['Module'] = cluster_n
-dfT_ = dfT.sort_values(by='Module',ascending=True,axis = 0)
-dfT__mean = pd.DataFrame()
-dfT__se = pd.DataFrame()
-for mod in sorted(cluster_.unique())[:]:
-    dfT_temp = dfT_.loc[dfT_['Module']==mod]
-    dfT__mean['Module_{}'.format(mod)] = np.mean(dfT_temp)
-    dfT__se['Module_{}'.format(mod)] = np.mean(dfT_temp)/(dfT_temp.shape[0]**0.5)
-dfT__mean = dfT__mean.drop("Module",axis=0)
-dfT__se = dfT__se.drop("Module",axis=0)
-# In[2-3-1] bar plot
-figsize = (2, 3)
-fig1 = plt.figure(figsize=figsize)
-ax1 = fig1.add_subplot(1, 1, 1)  
-bar_width = 0.3
-ytick=np.asarray(range(len(dfT__mean.columns)))
-ax1.barh(y=ytick,width=np.asanyarray(dfT__mean.T['SS']),height=bar_width,label=regionNameColor_s0[0],color=regionNameColor_s0[1])
-ax1.barh(y=ytick+bar_width,width=np.asanyarray(dfT__mean.T['VIS']),height=bar_width,label=regionNameColor_s1[0],color=regionNameColor_s1[1])
-ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(dfT__mean.T['AUD']),height=bar_width,label=regionNameColor_s2[0],color=regionNameColor_s2[1])
-ax1.invert_yaxis()
-plt.yticks(ticks=ytick+bar_width,labels=dfT__mean.columns)
-plt.xlabel('Mean axon length ($\mu$m)')
-plt.legend()
+# dfT['Module'] = cluster_n
+# dfT_ = dfT.sort_values(by='Module',ascending=True,axis = 0)
+# dfT__mean = pd.DataFrame()
+# dfT__se = pd.DataFrame()
+# for mod in sorted(cluster_.unique())[:]:
+#     dfT_temp = dfT_.loc[dfT_['Module']==mod]
+#     dfT__mean['Module_{}'.format(mod)] = np.mean(dfT_temp)
+#     dfT__se['Module_{}'.format(mod)] = np.mean(dfT_temp)/(dfT_temp.shape[0]**0.5)
+# dfT__mean = dfT__mean.drop("Module",axis=0)
+# dfT__se = dfT__se.drop("Module",axis=0)
+# # In[2-3-1] bar plot
+# figsize = (2, 3)
+# fig1 = plt.figure(figsize=figsize)
+# ax1 = fig1.add_subplot(1, 1, 1)  
+# bar_width = 0.3
+# ytick=np.asarray(range(len(dfT__mean.columns)))
+# ax1.barh(y=ytick,width=np.asanyarray(dfT__mean.T['SS']),height=bar_width,label=regionNameColor_s0[0],color=regionNameColor_s0[1])
+# ax1.barh(y=ytick+bar_width,width=np.asanyarray(dfT__mean.T['VIS']),height=bar_width,label=regionNameColor_s1[0],color=regionNameColor_s1[1])
+# ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(dfT__mean.T['AUD']),height=bar_width,label=regionNameColor_s2[0],color=regionNameColor_s2[1])
+# ax1.invert_yaxis()
+# plt.yticks(ticks=ytick+bar_width,labels=dfT__mean.columns)
+# plt.xlabel('Mean axon length ($\mu$m)')
+# plt.legend()
 
-plt.errorbar(y=ytick,x=np.asanyarray(dfT__mean.T['SS']),xerr=np.asanyarray(dfT__se.T['SS']),
-             fmt='+',ms=0,ecolor=regionNameColor_s0[1],color=regionNameColor_s0[1],elinewidth=1,capsize=2,capthick=1)
-plt.errorbar(y=ytick+bar_width,x=np.asanyarray(dfT__mean.T['VIS']),xerr=np.asanyarray(dfT__se.T['VIS']),
-             fmt='+',ms=0,ecolor=regionNameColor_s1[1],color=regionNameColor_s1[1],elinewidth=1,capsize=2,capthick=1)
-plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(dfT__mean.T['AUD']),xerr=np.asanyarray(dfT__se.T['AUD']),
-             fmt='+',ms=0,ecolor=regionNameColor_s2[1],color=regionNameColor_s2[1],elinewidth=1,capsize=2,capthick=1)
+# plt.errorbar(y=ytick,x=np.asanyarray(dfT__mean.T['SS']),xerr=np.asanyarray(dfT__se.T['SS']),
+#              fmt='+',ms=0,ecolor=regionNameColor_s0[1],color=regionNameColor_s0[1],elinewidth=1,capsize=2,capthick=1)
+# plt.errorbar(y=ytick+bar_width,x=np.asanyarray(dfT__mean.T['VIS']),xerr=np.asanyarray(dfT__se.T['VIS']),
+#              fmt='+',ms=0,ecolor=regionNameColor_s1[1],color=regionNameColor_s1[1],elinewidth=1,capsize=2,capthick=1)
+# plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(dfT__mean.T['AUD']),xerr=np.asanyarray(dfT__se.T['AUD']),
+#              fmt='+',ms=0,ecolor=regionNameColor_s2[1],color=regionNameColor_s2[1],elinewidth=1,capsize=2,capthick=1)
 
-plt.savefig(dirName+'barGraph_projection_length_in_each_module.pdf',format='pdf')
+# plt.savefig(dirName+'barGraph_projection_length_in_each_module.pdf',format='pdf')
 
-# In[3-2] 2 way ANOVA
-data0 = pd.DataFrame()
-data0['Length'] = pd.concat([dfT_['SS'],dfT_['VIS'],dfT_['AUD']],axis=0)
-data0['Region'] = ['SS']*dfT_.shape[0]+['VIS']*dfT_.shape[0]+['AUD']*dfT_.shape[0]
-data0['Module'] = pd.concat([dfT_['Module'],dfT_['Module'],dfT_['Module']],axis=0)
-model = ols('Length~Region+Module+Region:Module',data=data0).fit()
-anova_results = sm.stats.anova_lm(model)
-print(anova_results)
-mc = multicomp.MultiComparison(data0['Length'],data0['Module'])
-tukeyhsd_results = mc.tukeyhsd()
-print(tukeyhsd_results)
-mc = multicomp.MultiComparison(data0['Length'],data0['Region'])
-tukeyhsd_results = mc.tukeyhsd()
-print(tukeyhsd_results)
+# # In[3-2] 2 way ANOVA
+# data0 = pd.DataFrame()
+# data0['Length'] = pd.concat([dfT_['SS'],dfT_['VIS'],dfT_['AUD']],axis=0)
+# data0['Region'] = ['SS']*dfT_.shape[0]+['VIS']*dfT_.shape[0]+['AUD']*dfT_.shape[0]
+# data0['Module'] = pd.concat([dfT_['Module'],dfT_['Module'],dfT_['Module']],axis=0)
+# model = ols('Length~Region+Module+Region:Module',data=data0).fit()
+# anova_results = sm.stats.anova_lm(model)
+# print(anova_results)
+# mc = multicomp.MultiComparison(data0['Length'],data0['Module'])
+# tukeyhsd_results = mc.tukeyhsd()
+# print(tukeyhsd_results)
+# mc = multicomp.MultiComparison(data0['Length'],data0['Region'])
+# tukeyhsd_results = mc.tukeyhsd()
+# print(tukeyhsd_results)
 
 # In[4-1] Quantification of axon length of each neuron in each module 
 neuronList = neuronList0 + neuronList1 + neuronList2
@@ -438,9 +438,13 @@ axonLength_mod_norm = []
 for mod in tqdm(sorted(cluster_.unique())[:]):
     module_0mask = np.zeros(maskCluster.shape).astype(np.uint8)
     for c in range(pieceNum):
-        for jj in range(len(layerList)):
-            if cluster_[c*len(layerList)+jj] == mod:
-                module_0mask += allBr_all[c*len(layerList)+jj]    
+        module_0mask_ = np.zeros(maskCluster.shape).astype(np.uint8)
+        if cluster_[c] == mod:
+            module_0mask_[maskCluster==c+1] = 1
+            module_0mask += module_0mask_
+        # for jj in range(len(layerList)):
+        #     if cluster_[c*len(layerList)+jj] == mod:
+        #         module_0mask += allBr_all[c*len(layerList)+jj]    
     module_mask = np.zeros(maskCluster.shape).astype(np.uint8)
     module_mask[module_0mask!=0] = 1
     
@@ -481,15 +485,17 @@ for mod in tqdm(sorted(cluster_.unique())[:]):
     axonLength_mod_norm.append(axonLength/module_mask.sum()) # normalized by block volume
 
 # In[4-2]
-data0 = pd.DataFrame()
-data0['Length'] = list(axonLength_mod_norm[0]) + list(axonLength_mod_norm[1]) +\
-                    list(axonLength_mod_norm[2]) + list(axonLength_mod_norm[3])
-data0['Region'] = ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2)+ \
-                    ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2) +\
-                        ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2) +\
-                            ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2)
-data0['Module'] = ['Module_0']*len(axonLength_mod[0]) + ['Module_1']*len(axonLength_mod[1]) +\
-                    ['Module_2']*len(axonLength_mod[2]) +['Module_3']*len(axonLength_mod[3])
+Length_ = [];   Region_ = [];   Module_ = []
+for mod in sorted(cluster_.unique())[:]:
+    # Length_.extend( axonLength_mod_norm[mod] ) 
+    Length_.extend( axonLength_mod_norm[mod]*1000/8 ) # mm/mm^3
+    Region_.extend( ['SS']*len(neuronList0)+['VIS']*len(neuronList1)+['AUD']*len(neuronList2) )
+    Module_.extend( ['Module_{}'.format(mod)]*len(axonLength_mod[0]) )
+
+data0 = pd.DataFrame()    
+data0['Length'] = Length_
+data0['Region'] = Region_
+data0['Module'] = Module_
 
 data0_SS = data0.loc[data0['Region']=='SS']
 data0_VIS = data0.loc[data0['Region']=='VIS']
@@ -506,7 +512,7 @@ for mod in sorted(cluster_.unique())[:]:
     AUD_sem.append( data0_AUD.loc[data0_AUD['Module']=='Module_{}'.format(mod)]['Length'].std()/math.sqrt(len(neuronList2)) )
 
 # In[4-3]
-figsize = (2, 3)
+figsize = (2, 2)
 fig1 = plt.figure(figsize=figsize)
 ax1 = fig1.add_subplot(1, 1, 1)  
 bar_width = 0.3
@@ -516,7 +522,8 @@ ax1.barh(y=ytick+bar_width,width=np.asanyarray(VIS_mean),height=bar_width,label=
 ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(AUD_mean),height=bar_width,label=regionNameColor_s2[0],color=regionNameColor_s2[1])
 ax1.invert_yaxis()
 plt.yticks(ticks=ytick+bar_width,labels=sorted(data0['Module'].unique()))
-plt.xlabel('Mean axon length ($\mu$m)')
+# plt.xlabel('Mean axon length ($\mu$m)')
+plt.xlabel('Normalized mean axon length (mm/mm$^3$)')
 plt.legend()
 
 plt.errorbar(y=ytick,x=np.asanyarray(SS_mean),xerr=np.asanyarray(SS_sem),
@@ -578,13 +585,13 @@ res.to_csv(dirName+'barGraph_projection_length_in_each_module_pValue.csv',sep=',
 for mod in sorted(cluster_.unique())[:]:
     module_0mask = np.zeros(maskCluster.shape).astype(np.uint8)
     for c in range(pieceNum):
-        # module_0mask_ = np.zeros(maskCluster.shape).astype(np.uint8)
-        # if cluster_[c] == mod:
-        #     module_0mask_[maskCluster==c+1] = 1
-        #     module_0mask += module_0mask_
-        for jj in range(len(layerList)):
-            if cluster_[c*len(layerList)+jj] == mod:
-                module_0mask += allBr_all[c*len(layerList)+jj]
+        module_0mask_ = np.zeros(maskCluster.shape).astype(np.uint8)
+        if cluster_[c] == mod:
+            module_0mask_[maskCluster==c+1] = 1
+            module_0mask += module_0mask_
+        # for jj in range(len(layerList)):
+        #     if cluster_[c*len(layerList)+jj] == mod:
+        #         module_0mask += allBr_all[c*len(layerList)+jj]
                 
     # # In[3-1] save nrrd and obj
     moduleName = 'module_{}'.format(mod)
@@ -603,15 +610,15 @@ for mod in sorted(cluster_.unique())[:]:
     # # In[3-2] show obj in neuronvis
     neuronvis = nv.neuronVis((1200,900))
     # neuronvis.addRegion('VISa1',[0,0,0])
-    neuronvis.addRegion('VISa2/3',[0,0,0])
-    neuronvis.addRegion('VISa5',[0,0,0])
+    # neuronvis.addRegion('VISa2/3',[0,0,0])
+    # neuronvis.addRegion('VISa5',[0,0,0])
     neuronvis.addRegion('VISa',[0,0,0])
     neuronvis.addRegion('VISrl',[0,0,0])
     neuronvis.addRegion(regionFileName=(dirName+'PTLp_{}.obj').format(moduleName),color=matplotlib.colors.to_rgb(color_list[mod]))
     neuronvis.render.setBackgroundColor([1,1,1])        
     neuronvis.clear(root=True,neurons=False,regions=False)
     neuronvis.render.setClip(enable=True,clipplane=[0,0,-1,5700.0])
-    re.save3View(dirName, moduleName,dist=10000,neuronvis=neuronvis)
+    re.save3View(dirName, moduleName,dist=15000,neuronvis=neuronvis)
     neuronvis.render.run()
     neuronvis.render.savepng(dirName+moduleName+'_manual_0.png')
     neuronvis.render.closeWindow()
@@ -628,7 +635,7 @@ for mod in sorted(cluster_.unique()):
 neuronvis.render.setBackgroundColor([1,1,1])        
 neuronvis.clear(root=True,neurons=False,regions=False)
 neuronvis.render.setClip(enable=True,clipplane=[0,0,-1,5700.0])
-re.save3View(dirName,'PTLp_module_all',dist=10000,neuronvis=neuronvis)
+re.save3View(dirName,'PTLp_module_all',dist=15000,neuronvis=neuronvis)
 neuronvis.render.run()
 neuronvis.render.savepng(dirName+'PTLp_module_all_manual_1.png')
 neuronvis.render.closeWindow()
@@ -637,7 +644,8 @@ neuronvis.render.closeWindow()
 dirName_ = dirName+'example/'
 if not os.path.exists(dirName_):
     os.mkdir(dirName_)
-regionNameColor_t = pa_0.setTargetRegion('VISa2/3',color=[0, 0, 1])
+# regionNameColor_t = pa_0.setTargetRegion('VISa2/3',color=[0, 0, 1])
+regionNameColor_t = pa_0.setTargetRegion('PTLp',color=[0, 0, 1])
 pa0 = copy.deepcopy(pa_0)
 pa1 = copy.deepcopy(pa_0)
 pa2 = copy.deepcopy(pa_0)
@@ -645,7 +653,7 @@ regionNameColor_s0 = pa0.setSourceRegion('SS',color=[0.7, 0, 0.7])
 regionNameColor_s1 = pa1.setSourceRegion('VIS',color=[0, 0.7, 0])
 regionNameColor_s2 = pa2.setSourceRegion('AUD',color=[0, 0, 0.7])
 prop_ = 'project'
-threshold_ = 2000
+threshold_ = 5000
 side_ = 'ipsi'
 brMicron = 20
 ipsi = True
@@ -656,20 +664,24 @@ neuronList1 = pa1.getNeuronList(checkSwc=False,side=side_,thresholdNum=threshold
 neuronList2 = pa2.getNeuronList(checkSwc=False,side=side_,thresholdNum=threshold_,prop_=prop_)
 
 # In[4_2] show obj in neuronvis
-mod = 0
+# mod = 0
+mod = 'all'
 moduleName = 'module_{}'.format(mod)
-module_mask = nrrd.read(dirName+'PTLp_{}.nrrd'.format(moduleName))[0] # 20 um
-re.allBr = module_mask.repeat(2, axis = 0).repeat(2, axis = 1).repeat(2, axis = 2) # 10 um
-re.regionName = 'VISa'
-re.regionColor = [0,0,1]
+# module_mask = nrrd.read(dirName+'PTLp_{}.nrrd'.format(moduleName))[0] # 20 um
+# re.allBr = module_mask.repeat(2, axis = 0).repeat(2, axis = 1).repeat(2, axis = 2) # 10 um
+# re.regionName = 'VISa'
+# re.regionColor = [0,0,1]
+re.setRegion('PTLp',[0,0,0])
+re.getRegionMask()
 neuronvis = nv.neuronVis((1200,900),renderModel=0)
-neuronvis.addRegion('VISa2/3',[0,0,0])
+neuronvis.addRegion('VISrl',[0,0,0])
 # neuronvis.addRegion('VISa5',[0,0,0])
 neuronvis.addRegion('VISa',[0,0,0])
 # neuronvis.addRegion('SS',[0,0,0])
 # neuronvis.addRegion('VIS',[0,0,0])
 # neuronvis.addRegion('AUD',[0,0,0])
-neuronvis.addRegion(regionFileName=(dirName+'PTLp_{}.obj').format(moduleName),color=colormap[mod])
+# neuronvis.addRegion(regionFileName=(dirName+'PTLp_{}.obj').format(moduleName),color=colormap[mod])
+neuronvis.addRegion(re.regionName,color=re.regionColor)
 neuronvis.render.setBackgroundColor([1,1,1])
 ii = 1
 neuron0 = neuronList0[ii]
@@ -681,7 +693,7 @@ edges = re.tree2edges(tree,side='right')
 if edges:   
     re.buildTree(edges,somaHide=True)
     neuronvis = re.renderTree(lineWidth=2,color=regionNameColor_s0[1],somaColor=[1,1,1],
-                               backgroundColor=[1,1,1],clearRoot=True,neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+                               backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,neuronvis=neuronvis,clip=[0,0,1,-5700.0])
 # neuronvis.addNeuronByID(neuron0['sampleid'], neuron0['name'],color=[1, 0.8, 1],mirrorToRight=True,dendriteHide=True)
 ii = 31
 neuron1 = neuronList1[ii]
@@ -693,7 +705,7 @@ edges = re.tree2edges(tree,side='right')
 if edges:   
     re.buildTree(edges,somaHide=True)
     neuronvis = re.renderTree(lineWidth=2,color=regionNameColor_s1[1],somaColor=[1,1,1],
-                                backgroundColor=[1,1,1],clearRoot=True,neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+                                backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,neuronvis=neuronvis,clip=[0,0,1,-5700.0])
 # neuronvis.addNeuronByID(neuron1['sampleid'], neuron1['name'],color=[0.8,1,0.8],mirrorToRight=True,dendriteHide=True)
 ii = 17
 neuron2 = neuronList2[ii]
@@ -705,7 +717,7 @@ edges = re.tree2edges(tree,side='right')
 if edges:   
     re.buildTree(edges,somaHide=True)
     neuronvis = re.renderTree(lineWidth=2,color=regionNameColor_s2[1],somaColor=[1,1,1],
-                                backgroundColor=[1,1,1],clearRoot=True,neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+                                backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,neuronvis=neuronvis,clip=[0,0,1,-5700.0])
 # neuronvis.addNeuronByID(neuron2['sampleid'], neuron2['name'],color=[0.8,0.8,1],mirrorToRight=True,dendriteHide=True)
 # neuronvis.render.setLineWidth(1)
 # pngName = neuron0['sampleid']+neuron0['name'][:-4]+'_'+neuron1['sampleid']+neuron1['name'][:-4]+'_'+neuron2['sampleid']+neuron2['name'][:-4]
