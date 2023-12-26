@@ -156,7 +156,7 @@ if __name__=="__main__":
 	# Scene.createScene(neurons,"../resource/test.nv")
 	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
 	tree= nt.NeuronTree()
-	tree.readFile('../resource/swc_merge/subtype3/merge/2-0merge.swc')
+	tree.readFile('../resource/swc_merge/subtype6/merge/3-0merge.swc')
 	neuronvis.setLineWidth(2)
 	# neuronvis.addNeuronByID('17234','015.swc',color=[1,0,0],somaColor=[0,1,0],somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
 	neuronvis.addNeuronTree(tree,color=[1,0,0],isLine=False)

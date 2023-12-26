@@ -242,8 +242,8 @@ class GeometryAdapter:
 					if mirror:
 						fromPxyz[2]=11400-fromPxyz[2]
 						toPxyz[2]=11400-toPxyz[2]
-					vts =self.computeCylinderVertexs(fromPxyz, toPxyz, axon.width*4000/256)
-					# vts =self.computeCylinderVertexs(fromPxyz, toPxyz, ((fromP.ratio+toP.ratio)/2.0+0.5) *4000/256)
+					# vts =self.computeCylinderVertexs(fromPxyz, toPxyz, axon.width*4000/256)
+					vts =self.computeCylinderVertexs(fromPxyz, toPxyz, ((fromP.ratio+toP.ratio)/2.0+0.5) *4000/256)
 					if pre_vts and len(pre_vts)==len(vts):
 						for i in range(7):
 							vts[i*2]=pre_vts[i*2+1]
