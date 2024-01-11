@@ -81,7 +81,7 @@ neuronList_AUD2TH = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thres
 regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
 neuronList_AUD2RT = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
 # In[0-1]
-dirName = '../resource/SS_VIS_AUD_2_TH_20231127_1128/'
+dirName = '../resource/SS_VIS_AUD_2_TH_20231127_20240111/'
 # dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230708/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -194,19 +194,24 @@ plt.savefig(dirName+'barGraph_RT_percentage_SS_VIS_AUD_PvsH.pdf',format='pdf')
 #     os.mkdir(dirName)
 # In[3-0]
 thresholdNum_ = 2
-layer_ = 'h' #_____________________________________________
-nL_SS2TH__ = nL_SS2TH_6 #_____________________________________________
-nL_VIS2TH__ = nL_VIS2TH_6 #_____________________________________________
-nL_AUD2TH__ = nL_AUD2TH_6 #_____________________________________________
+# layer_ = 'h' #_____________________________________________
+# nL_SS2TH__ = nL_SS2TH_6 #_____________________________________________
+# nL_VIS2TH__ = nL_VIS2TH_6 #_____________________________________________
+# nL_AUD2TH__ = nL_AUD2TH_6 #_____________________________________________
+layer_ = 'all' #_____________________________________________
+nL_SS2TH__ = neuronList_SS2TH #_____________________________________________
+nL_VIS2TH__ = neuronList_VIS2TH #_____________________________________________
+nL_AUD2TH__ = neuronList_AUD2TH #_____________________________________________
 
 neuronList=nL_SS2TH__+nL_VIS2TH__+nL_AUD2TH__
 pa = copy.deepcopy(pa_0)
 # pa.getParentbr(['RT','DORsm','DORpm'])
-regiSequency = ['POL','PoT','MGd','MGv','PIL','SGN','MGm','LGd-co','LGv','LD','LP','RT','VPL','PO','VPM'] # st_level=9
+regiSequency = ['POL','PoT','MGd','MGv','PIL','SGN','MGm','LGd-co','LGv','LD','LP','VPL','PO','VPM','RT'] # st_level=9
 pa.getParentbr(regiSequency)
 df__ = pa.getTargetProperty(neuronList=neuronList, prop_=prop_)
 # In[3-1]
 df__T = df__.iloc[:int(df__.shape[0]/2),:].T
+df__T[df__T<=thresholdNum_] = 0
 # df__T['DORpm-ipsi'] = df__T['DORpm-ipsi'] - df__T['RT-ipsi']
 df__T_ = pd.DataFrame()
 df__T_['m1'] = df__T['POL-ipsi'] + df__T['PoT-ipsi']
@@ -368,7 +373,66 @@ for AA in [SS_, VIS_, AUD_]:
 
 with open((dirName+('RTnum_SS_VIS_AUD_{}.pkl').format(layer_)), 'wb') as result_file:
     pickle.dump((m1_rate,m2_rate,m3_rate,m4_rate,m1,m2,m3,m4,m1_RT,m2_RT,m3_RT,m4_RT,nL_noRT,nL_RT), result_file) 
-    
+
+# In[5-3]
+SS_rate_ = [m1_rate[0],m2_rate[0],m3_rate[0],m4_rate[0]]
+SS_num_ = [m1[0],m2[0],m3[0],m4[0]]
+SS_RTnum_ = [m1_RT[0],m2_RT[0],m3_RT[0],m4_RT[0]]
+VIS_rate_ = [m1_rate[1],m2_rate[1],m3_rate[1],m4_rate[1]]
+VIS_num_ = [m1[1],m2[1],m3[1],m4[1]]
+VIS_RTnum_ = [m1_RT[1],m2_RT[1],m3_RT[1],m4_RT[1]]
+AUD_rate_ = [m1_rate[2],m2_rate[2],m3_rate[2],m4_rate[2]]
+AUD_num_ = [m1[2],m2[2],m3[2],m4[2]]
+AUD_RTnum_ = [m1_RT[2],m2_RT[2],m3_RT[2],m4_RT[2]]
+
+figsize = (3.5, 2)
+xLabel = ['Module 1', 'Module 2', 'Module 3', 'Module 4']
+bar_width = 0.3
+fig1 = plt.figure(figsize=figsize)
+ax1 = fig1.add_subplot(1, 1, 1)  
+xtick=np.asarray(range(len(xLabel)))
+ax1.bar(x=xtick-bar_width,width=bar_width,height=np.asanyarray(SS_rate_)*100,label='SS',color=regionNameColor0[1])
+ax1.bar(x=xtick,width=bar_width,height=np.asanyarray(VIS_rate_)*100,label='VIS',color=regionNameColor1[1])
+ax1.bar(x=xtick+bar_width,width=bar_width,height=np.asanyarray(AUD_rate_)*100,label='AUD',color=regionNameColor2[1])
+plt.xticks(xtick, xLabel,rotation=45)
+plt.ylim(0,90)
+plt.ylabel('Percentage of neurons\nprojecting to RT (%)')
+plt.legend()
+for ii in range(len(SS_RTnum_)):
+    _,pMii_01 = scipy.stats.fisher_exact([ [SS_RTnum_[ii],SS_num_[ii]-SS_RTnum_[ii]], [VIS_RTnum_[ii],VIS_num_[ii]-VIS_RTnum_[ii]] ])
+    print('Module',ii+1,'SS vs VIS:  fisher_exact P = ', pMii_01)
+    _,pMii_02 = scipy.stats.fisher_exact([ [SS_RTnum_[ii],SS_num_[ii]-SS_RTnum_[ii]], [AUD_RTnum_[ii],AUD_num_[ii]-AUD_RTnum_[ii]] ])
+    print('Module',ii+1,'SS vs AUD:  fisher_exact P = ', pMii_02)
+    _,pMii_12 = scipy.stats.fisher_exact([ [VIS_RTnum_[ii],VIS_num_[ii]-VIS_RTnum_[ii]], [AUD_RTnum_[ii],AUD_num_[ii]-AUD_RTnum_[ii]] ])
+    print('Module',ii+1,'VSI vs AUD: fisher_exact P = ', pMii_12)
+plt.savefig(dirName+'barGraph_RT_percentage_of_{}_{}_{}.pdf'.format(regionNameColor0[0],regionNameColor1[0],regionNameColor2[0]),format='pdf')
+
+# In[5-4]
+SS_num_rate = np.asarray(SS_num_)/len(neuronList_SS2TH)
+VIS_num_rate = np.asarray(VIS_num_)/len(neuronList_VIS2TH)
+AUD_num_rate = np.asarray(AUD_num_)/len(neuronList_AUD2TH)
+figsize = (3.5, 2)
+xLabel = ['Module 1', 'Module 2', 'Module 3', 'Module 4']
+bar_width = 0.3
+fig1 = plt.figure(figsize=figsize)
+ax1 = fig1.add_subplot(1, 1, 1)  
+xtick=np.asarray(range(len(xLabel)))
+ax1.bar(x=xtick-bar_width,width=bar_width,height=np.asanyarray(SS_num_rate)*100,label='SS',color=regionNameColor0[1])
+ax1.bar(x=xtick,width=bar_width,height=np.asanyarray(VIS_num_rate)*100,label='VIS',color=regionNameColor1[1])
+ax1.bar(x=xtick+bar_width,width=bar_width,height=np.asanyarray(AUD_num_rate)*100,label='AUD',color=regionNameColor2[1])
+plt.xticks(xtick, xLabel,rotation=45)
+plt.ylim(0,110)
+plt.ylabel('Percentage of neurons\nprojecting to each module (%)')
+plt.legend()
+for ii in range(len(SS_RTnum_)):
+    _,pMii_01 = scipy.stats.fisher_exact([ [SS_num_[ii],len(neuronList_SS2TH)-SS_num_[ii]], [VIS_num_[ii],len(neuronList_VIS2TH)-VIS_num_[ii]] ])
+    print('Module',ii+1,'SS vs VIS:  fisher_exact P = ', pMii_01)
+    _,pMii_02 = scipy.stats.fisher_exact([ [SS_RTnum_[ii],len(neuronList_SS2TH)-SS_RTnum_[ii]], [AUD_num_[ii],len(neuronList_AUD2TH)-AUD_num_[ii]] ])
+    print('Module',ii+1,'SS vs AUD:  fisher_exact P = ', pMii_02)
+    _,pMii_12 = scipy.stats.fisher_exact([ [VIS_num_[ii],len(neuronList_VIS2TH)-VIS_num_[ii]], [AUD_num_[ii],len(neuronList_AUD2TH)-AUD_num_[ii]] ])
+    print('Module',ii+1,'VSI vs AUD: fisher_exact P = ', pMii_12)
+plt.savefig(dirName+'barGraph_eachModule_percentage_of_{}_{}_{}.pdf'.format(regionNameColor0[0],regionNameColor1[0],regionNameColor2[0]),format='pdf')
+
 # In[5]
 with open((dirName+'RTnum_SS_VIS_AUD_p.pkl'), 'rb') as result_file:
     m1_rate,m2_rate,m3_rate,m4_rate,m1,m2,m3,m4,m1_RT,m2_RT,m3_RT,m4_RT,nL_noRT5,nL_RT5 = pickle.load(result_file)
