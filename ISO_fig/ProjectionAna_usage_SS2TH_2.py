@@ -93,6 +93,7 @@ if not os.path.exists(dirName):
 regionNameColor0 = ['SS', [1.0,0.5,1.0]]
 regionNameColor1 = ['VIS', [0.5,1.0,0.5]]
 regionNameColor2 = ['AUD', [0.5,0.5,1.0]]
+regionNameColor_set = [regionNameColor0, regionNameColor1, regionNameColor2]
 
 with open(('../resource/SS_VIS_AUD_2_TH_20231127/neuronList_SS_VIS_AUD.pkl'), 'rb') as result_file:
     neuronList_SS,neuronList_SS2TH,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2TH,neuronList_VIS2RT,\
@@ -226,6 +227,92 @@ SS_ = df__T_.T.iloc[:,0:len(nL_SS2TH__)]
 VIS_ = df__T_.T.iloc[:,len(nL_SS2TH__):len(nL_SS2TH__)+len(nL_VIS2TH__)]
 AUD_ = df__T_.T.iloc[:,len(nL_SS2TH__)+len(nL_VIS2TH__):len(nL_SS2TH__)+len(nL_VIS2TH__)+len(nL_AUD2TH__)]
 
+# In[3-2]
+df__TT = df__T.T
+sub__ = []
+for i in df__TT.index:
+    sub__.append(i[:-5])
+df__TT = df__TT.set_index(pd.Index(sub__))
+df__T__ = df__TT.T[regiSequency]
+df_1_SS = df__T__.iloc[0:len(nL_SS2TH__),:]
+df_1_VIS = df__T__.iloc[len(nL_SS2TH__):len(nL_SS2TH__)+len(nL_VIS2TH__),:]
+df_1_AUD = df__T__.iloc[len(nL_SS2TH__)+len(nL_VIS2TH__):len(nL_SS2TH__)+len(nL_VIS2TH__)+len(nL_AUD2TH__),:]
+SS__ = df_1_SS.loc[~(df_1_SS==0).all(axis=1), :]
+VIS__ = df_1_VIS.loc[~(df_1_VIS==0).all(axis=1), :]
+AUD__ = df_1_AUD.loc[~(df_1_AUD==0).all(axis=1), :]
+
+SS_mean = ( SS__.mean(axis=0) )
+SS_sem = ( SS__.std(axis=0)/math.sqrt(len(SS__)) )
+VIS_mean = ( VIS__.mean(axis=0) )
+VIS_sem = ( VIS__.std(axis=0)/math.sqrt(len(VIS__)) )
+AUD_mean = ( AUD__.mean(axis=0) )
+AUD_sem = ( AUD__.std(axis=0)/math.sqrt(len(AUD__)) )
+
+thres_ = 0
+sum_mean = SS_mean + VIS_mean + AUD_mean
+SS_mean[sum_mean<thres_] = 0
+SS_sem[sum_mean<thres_] = 0
+VIS_mean[sum_mean<thres_] = 0
+VIS_sem[sum_mean<thres_] = 0
+AUD_mean[sum_mean<thres_] = 0
+AUD_sem[sum_mean<thres_] = 0
+
+figsize = (1, 5)
+yLabel = SS_mean.index
+fig1 = plt.figure(figsize=figsize)
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.3
+ytick=np.asarray(range(len(yLabel)))
+ax1.barh(y=ytick,width=np.asanyarray(SS_mean),height=bar_width,label=regionNameColor0[0],color=regionNameColor0[1])
+ax1.barh(y=ytick+bar_width,width=np.asanyarray(VIS_mean),height=bar_width,label=regionNameColor1[0],color=regionNameColor1[1])
+ax1.barh(y=ytick+2*bar_width,width=np.asanyarray(AUD_mean),height=bar_width,label=regionNameColor2[0],color=regionNameColor2[1])
+ax1.invert_yaxis()
+plt.yticks(ytick+bar_width, yLabel)
+plt.xlim(0,40)
+plt.xlabel('Terminal number')
+plt.legend()
+
+plt.errorbar(y=ytick,x=np.asanyarray(SS_mean),xerr=np.asanyarray(SS_sem),
+             fmt='+',ms=0,ecolor=regionNameColor0[1],color=regionNameColor0[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+bar_width,x=np.asanyarray(VIS_mean),xerr=np.asanyarray(VIS_sem),
+             fmt='+',ms=0,ecolor=regionNameColor1[1],color=regionNameColor1[1],elinewidth=1,capsize=2,capthick=1)
+plt.errorbar(y=ytick+2*bar_width,x=np.asanyarray(AUD_mean),xerr=np.asanyarray(AUD_sem),
+             fmt='+',ms=0,ecolor=regionNameColor2[1],color=regionNameColor2[1],elinewidth=1,capsize=2,capthick=1)
+plt.savefig(dirName+'barGraph_terminalNumber_SS_VIS_AUD_{}.pdf'.format(layer_),format='pdf')
+
+p_anova = [];       p_AUD_SS = [];      p_AUD_VIS = [];     p_SS_VIS = []
+# for regi_ in pa.subbrUnique_:
+for regi_ in SS_mean.index:
+    data0 = pd.DataFrame()
+    data0['weight'] = SS__[regi_]
+    data0['group'] = regionNameColor0[0]
+    data1 = pd.DataFrame()
+    data1['weight'] = VIS__[regi_]
+    data1['group'] = regionNameColor1[0]
+    data2 = pd.DataFrame()
+    data2['weight'] = AUD__[regi_]
+    data2['group'] = regionNameColor2[0]
+    data = pd.concat([data0,data1,data2],axis=0)
+    model = ols('weight ~ C(group)', data=data).fit()
+    anova_results = sm.stats.anova_lm(model, typ=2)
+    mc = multicomp.MultiComparison(data['weight'],data['group'])
+    tukeyhsd_results = mc.tukeyhsd()
+    # print(anova_results)
+    # print(tukeyhsd_results)
+    p_anova.append(anova_results.iloc[0,-1])
+    p_AUD_SS.append(tukeyhsd_results.pvalues[0])
+    p_AUD_VIS.append(tukeyhsd_results.pvalues[1])
+    p_SS_VIS.append(tukeyhsd_results.pvalues[2])
+
+res = pd.DataFrame()
+res['p_ANOVA'] = p_anova
+res['p_AUD_SS'] = p_AUD_SS
+res['p_AUD_VIS'] = p_AUD_VIS
+res['p_SS_VIS'] = p_SS_VIS
+# res = res.set_index(pd.Index(pa.subbrUnique_))
+res = res.set_index(SS_mean.index)
+
+res.to_csv(dirName+'barGraph_terminalNumber_SS_VIS_AUD_{}_pValue.csv'.format(layer_),sep=',',index=True,header=True)
 # In[4] RT analysis
 # DORsm_num_ = [];    DORpm_num_ = [];    RTsm_num_ = [];    RTpm_num_ = [];    
 # DORsm_rate = [];    DORpm_rate = [];    nL_noRT = [];    nL_RT = []
@@ -559,8 +646,34 @@ for ii in range(3)[0:1]:
         jj += 1
 neuronvis.render.closeWindow()
 
-
-
+# In[6] show axon in VP
+neuronList_set = [neuronList_SS2TH, neuronList_VIS2TH, neuronList_AUD2TH]
+for ii in range(len(regionNameColor_set))[1:3]:
+    neuronList1 = neuronList_set[ii]
+    regionName_1 = 'VPL'
+    re.setRegion(regionName=regionName_1,regionColor=[0,0,0])
+    pngName = '{}_2_'.format(regionNameColor_set[ii][0])+re.regionName+'_right'
+    re.getRegionMask()
+    neuronvis = nv.neuronVis((1200,900),renderModel=0) 
+    neuronvis.addRegion(re.regionName,re.regionColor)
+    
+    for neuron in tqdm(neuronList1[:]):
+        # pngName = neuronList_ID[ii]
+        tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+        edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+        if edges:   
+            re.buildTree(edges,somaHide=True)
+            neuronvis = re.renderTree(lineWidth=1,color=regionNameColor_set[ii][1],somaColor=[1,1,1],
+                                   backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
+                                   neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+            # re.render3D()
+            # re.save3View(dirName, pngName)
+            # neuronvis.render.closeWindow()        
+    re.save3View(dirName,pngName,dist=10000)
+    re.addAxis()
+    re.render3D()
+    neuronvis.render.savepng(dirName+'manual_'+pngName+'.png')
+    neuronvis.render.closeWindow()
 
 
 

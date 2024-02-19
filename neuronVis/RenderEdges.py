@@ -142,6 +142,31 @@ class RenderEdges:
         self.neuronvis = neuronvis
         return neuronvis
     
+    def addAxis(self,neuronvis=[]):
+        if not neuronvis:
+            neuronvis = self.neuronvis
+        ga = GeometryAdapter.GeometryAdapter() # axis-x
+        ga.geometry.drawModel='lines'
+        ga.geometry.addPoint([2000,5000,6000],color = [1,0,0])
+        ga.geometry.addPoint([3500,5000,6000],color = [1,0,0])
+        ga.geometry.addIndex(0)
+        ga.geometry.addIndex(1)
+        neuronvis.render.addGeometry(ga.geometry)
+        ga = GeometryAdapter.GeometryAdapter() # axis-y
+        ga.geometry.drawModel='lines'
+        ga.geometry.addPoint([2000,5000,6000],color = [0,1,0])
+        ga.geometry.addPoint([2000,6500,6000],color = [0,1,0])
+        ga.geometry.addIndex(0)
+        ga.geometry.addIndex(1)
+        neuronvis.render.addGeometry(ga.geometry)
+        ga = GeometryAdapter.GeometryAdapter() # axis-z
+        ga.geometry.drawModel='lines'
+        ga.geometry.addPoint([2000,5000,6000],color = [0,0,1])
+        ga.geometry.addPoint([2000,5000,7500],color = [0,0,1])
+        ga.geometry.addIndex(0)
+        ga.geometry.addIndex(1)
+        neuronvis.render.addGeometry(ga.geometry)
+        
     def render3D(self,neuronvis=[]):
         if not neuronvis:
             neuronvis = self.neuronvis

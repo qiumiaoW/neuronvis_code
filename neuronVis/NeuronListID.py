@@ -24,10 +24,13 @@ class NeuronListID:
         #bap.cebsit.ac.cn
         self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
         
-    def list2ID(self,neuronList):
+    def list2ID(self,neuronList,index=False):
         neuronListID = []
         for n in neuronList:
-            neuronListID.append(n['sampleid']+n['name'])
+            if index:
+                neuronListID.append(n['sampleid']+'-'+n['name']+'.swc')
+            else:
+                neuronListID.append(n['sampleid']+n['name'])            
         return neuronListID
     
     def ID2List(self,neuronListID,sampleidRange=[0,6],neuronidRange=[6,9]):
