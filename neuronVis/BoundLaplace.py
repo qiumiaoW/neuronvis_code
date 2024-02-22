@@ -84,12 +84,15 @@ def FastTrilinearInterpolant(image,point):
     i =int(point[0])
     j =int(point[1])
     k =int(point[2])
+    #print([i, j, k])
     # fill the coefficients
     coefs=[0,0,0,0,0,0,0,0]
     coefs[0] = image[ i  , j  , k   ]
     coefs[1] = image[ i  , j  , k+1 ]
     coefs[2] = image[ i  , j+1, k   ]
     coefs[3] = image[ i  , j+1, k+1 ]
+    #print(image[659, 1, 1])
+    #print([i+1, j, k])
     coefs[4] = image[ i+1, j  , k   ]
     coefs[5] = image[ i+1, j  , k+1 ]
     coefs[6] = image[ i+1, j+1, k   ]

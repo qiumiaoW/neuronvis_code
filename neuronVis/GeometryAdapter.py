@@ -1,6 +1,6 @@
-import sys,os
+import sys, os
 import numpy as np
-from vispy.geometry import MeshData,create_sphere
+from vispy.geometry import MeshData, create_sphere
 from SwcLoader import *
 
 from IONData  import IONData
