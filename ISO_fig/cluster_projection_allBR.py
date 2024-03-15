@@ -86,8 +86,23 @@ for regionNameColor_ in regionNameColor_all[0:]:
     neuronList0_4 = pa.getNeuronList(neuronList=neuronList_,checkSwc=False,side='bilateral',thresholdNum=0,prop_='project')
     # # In[0-0-0]
     neuronList0_PT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList0_2)).union(nlID.list2ID(neuronList0_3)).union(nlID.list2ID(neuronList0_4))))
+    n_ = []
+    for n in neuronList0_PT:
+        if 'IT' not in n['type'] and 'CT' not in n['type'] :        
+            n_.append(n)
+    neuronList0_PT = n_
     neuronList0_CT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList0_1)).difference(nlID.list2ID(neuronList0_PT))))
+    n_ = []
+    for n in neuronList0_CT:
+        if 'IT' not in n['type'] and 'PT' not in n['type'] :        
+            n_.append(n)
+    neuronList0_CT = n_
     neuronList0_IT = nlID.listAddRegion(nlID.ID2List(set(nlID.list2ID(neuronList_)).difference(nlID.list2ID(neuronList0_PT)).difference(nlID.list2ID(neuronList0_CT))))
+    n_ = []
+    for n in neuronList0_IT:
+        if 'PT' not in n['type'] and 'CT' not in n['type'] :        
+            n_.append(n)
+    neuronList0_IT = n_
     """
     neuronList0_PT = neuronList0_MY.union(neuronList0_P).union(neuronList0_MB)
     neuronList0_CT = neuronList0_TH.difference(neuronList0_PT)
@@ -106,12 +121,12 @@ for regionNameColor_ in regionNameColor_all[0:]:
 
 
 # In[2]
-dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20230803/'
+dirName = '../resource/'+regionNameColor[0]+'_clusterEuclidean_20240229/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
-# with open(dirName+'neuronList_and_num.pkl','wb') as f: 
-#     pickle.dump([neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT,neuronList_CT_rm],f)
+with open(dirName+'neuronList_and_num.pkl','wb') as f: 
+    pickle.dump([neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT,neuronList_CT_rm],f)
 # with open('../resource/SS_VIS_AUD_clusterEuclidean_20230713/neuronList_and_num.pkl','rb') as f: 
 #     [neuronList_CT,neuronList_PT,neuronList_IT,neuronNum_CT,neuronNum_PT,neuronNum_IT,neuronList_CT_rm] = pickle.load(f)
 

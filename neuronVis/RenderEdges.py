@@ -99,7 +99,7 @@ class RenderEdges:
         self.tree = newTree
         self.somaHide = somaHide
 
-    def renderTree(self,tree=[],lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],backgroundColor=[1,1,1],clearRoot=True,clearRegion=True,axis_=False,neuronvis=[],clip=[]):        
+    def renderTree(self,tree=[],lineWidth=2,color=[0,0.5,0],somaColor=[1,1,1],backgroundColor=[1,1,1],clearRoot=False,clearRegion=False,axis_=False,neuronvis=[],clip=[]):        
         tag = False
         if not neuronvis:
             neuronvis = nv.neuronVis((1200,900),renderModel=0)  
