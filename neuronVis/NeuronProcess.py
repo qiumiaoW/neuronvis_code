@@ -8,16 +8,6 @@ import matplotlib
 matplotlib.use('Qt5Agg') 
 import matplotlib.pyplot as plt
 
-def GetFirstOrderEdges(edgesForCluster,parentedge):
-    for child in parentedge.children:
-        if child.order!=0:
-            edge = SwcLoader.Edge()
-            edgesForCluster.append(edge)
-            for p in child.data:
-                edge.addPoint(SwcLoader.Point([p.index,p.type,p.x,p.y,p.z,p.ratio,p.parentIndex]))
-            child.maxDepth=1
-            GetFirstOrderEdges(edgesForCluster,child)
-			
 def OrderChildren(neuronTree,edge,parentOrder,currentOrder=-1):
 
 	order = parentOrder

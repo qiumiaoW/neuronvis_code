@@ -17,7 +17,6 @@ class Geometry(Node):
 		self.drawModel='triangles'
 		self.vertex=[]
 		self.normal=[]
-		self.types=[]
 		self.index=[]
 		self.bound=[]
 		self.color=[]
@@ -36,8 +35,7 @@ class Geometry(Node):
 			self.color.append(color)
 		if texcoord:
 			self.texcoord.append(texcoord)
-	def addType(self,type):
-		self.types.append(type)
+
 	def addIndex(self,index):
 		self.index.append(index)
 	def addNormal(self,normal):

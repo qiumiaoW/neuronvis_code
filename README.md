@@ -30,15 +30,6 @@ neuronVis is a tool for mouse neuron analyse .
     import sys
     sys.path.append(your git repository+"/neuronVis")
 
-## Get Data Example
-* https://gitee.com/bigduduwxf/neuron-vis/blob/master/analyseCase/getDataExample.ipynb
-
-## Get all Data in ION (only allowed in ION, some samples are not public)
-    in IONData.py line 19
-    //self.ip='bap.cebsit.ac.cn'
-    or :
-    iondata.ip='10.10.48.110'
-
 ### Get neuron list by sampleid
     from IONData import  IONData 
     import SwcLoader

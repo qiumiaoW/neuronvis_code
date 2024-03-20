@@ -85,7 +85,6 @@ class FNTCube:
                     progress+=1
                     print('finished '+str(progress)+'/'+str(si*sj*sk))
         # return self.getVolumeFromIndex(self.cubeIndex[0],self.cubeIndex[1],self.cubeIndex[2])
-        self.volume=volume
         return volume
         
     def phraseCatalog(self):
@@ -117,23 +116,6 @@ class FNTCube:
         self.radiu = radiu
         pass
 
-    def physicalPoint2LocalPoint(self,physicalPoints,isImageCoord=False):
-        shape = self.volume.shape
-        pos=[]
-        for point in physicalPoints:
-            x=point[0]
-            y=point[1]
-            z=point[2]
-            imageCoord = [int(x/self.pixelSpace[0]),int(y/self.pixelSpace[1]),int(z/self.pixelSpace[2])]
-            # imageCoord = cube.imageCoord
-
-            localPoint = [imageCoord[0] - self.startIndex[0],imageCoord[1] - self.startIndex[1],imageCoord[2] - self.startIndex[2]]
-            pointtemp = [(localPoint[0]-shape[2]/2)*self.pixelSpace[0],(localPoint[1]-shape[1]/2)*self.pixelSpace[1],(localPoint[2]-shape[0]/2)*self.pixelSpace[2]]
-            if isImageCoord:
-                pos.append(localPoint)
-            else:
-                pos.append(pointtemp)
-        return pos
 
 class VolumeRender(app.Canvas):
 
@@ -232,13 +214,22 @@ class VolumeRender(app.Canvas):
         self.point.set_gl_state(depth_test=False)
         self.point.antialias = True
 
-
-    
-
-
     def drawPoints(self,points):
+        shape = self.volume1._vol_shape
+        # shape = [shape[2]*cube.pixelSpace[0]/2,shape[1]*cube.pixelSpace[1]/2,shape[0]/2]
+        
         self.point = scene.visuals.Markers(parent=self.view.scene,size=0.02,scaling=False)
-        pos=self.cube.physicalPoint2LocalPoint(points)
+        pos = []
+        for point in points:
+            x=point[0]
+            y=point[1]
+            z=point[2]
+            imageCoord = [int(x/self.cube.pixelSpace[0]),int(y/self.cube.pixelSpace[1]),int(z/self.cube.pixelSpace[2])]
+            # imageCoord = cube.imageCoord
+
+            localPoint = [imageCoord[0] - self.cube.startIndex[0],imageCoord[1] - self.cube.startIndex[1],imageCoord[2] - self.cube.startIndex[2]]
+            pointtemp = [(localPoint[0]-shape[2]/2)*self.cube.pixelSpace[0],(localPoint[1]-shape[1]/2)*self.cube.pixelSpace[1],(localPoint[2]-shape[0]/2)*self.cube.pixelSpace[2]]
+            pos.append(pointtemp)
         self.point.set_data(pos=np.array(pos))
         s = STTransform(translate=self.cam3.center)
         affine = s.as_matrix()
@@ -411,7 +402,7 @@ if __name__ == '__main__':
     # cube.setMouseCoord(6220.28,3380.16,6409.23) # th
     # cube.setMouseCoord(6016.28,3820.16,6315.23) # th
     cube.setMouseCoord(3316.73,4630.76,5811.05) # th
-    cube.radiu=1
+    cube.radiu=2
 
     # cube.setMouseCoord(3459.95,1743.75,6370.94) #mean=137
     

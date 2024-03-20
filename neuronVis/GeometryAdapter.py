@@ -1,6 +1,6 @@
-import sys,os
+import sys, os
 import numpy as np
-from vispy.geometry import MeshData,create_sphere
+from vispy.geometry import MeshData, create_sphere
 from SwcLoader import *
 
 from IONData  import IONData
@@ -200,7 +200,6 @@ class GeometryAdapter:
 				if mirror:
 					xyz[2]=11400-xyz[2]
 				dendrite.addPoint(xyz)
-				dendrite.addType(point.type)
 				dendrite.addNormal(normal)
 				if edgestart>0:
 					dendrite.addIndex(start-1)
@@ -224,8 +223,7 @@ class GeometryAdapter:
 
 		for edge in neuron.edges:
 			edgestart=0
-			# if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0 and edge.data[0].type!=12 and edge.data[0].type!=10 and edge.data[0].type!=11:
-			if edge.data[0].type==3:
+			if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0 and edge.data[0].type!=12 and edge.data[0].type!=10 and edge.data[0].type!=11:
 				continue
 			fromP=None
 			pre_vts=None
@@ -242,8 +240,7 @@ class GeometryAdapter:
 					if mirror:
 						fromPxyz[2]=11400-fromPxyz[2]
 						toPxyz[2]=11400-toPxyz[2]
-					# vts =self.computeCylinderVertexs(fromPxyz, toPxyz, axon.width*4000/256)
-					vts =self.computeCylinderVertexs(fromPxyz, toPxyz, ((fromP.ratio+toP.ratio)/2.0+0.5) *4000/256)
+					vts =self.computeCylinderVertexs(fromPxyz, toPxyz, axon.width*4000/256)
 					if pre_vts and len(pre_vts)==len(vts):
 						for i in range(7):
 							vts[i*2]=pre_vts[i*2+1]
@@ -271,8 +268,7 @@ class GeometryAdapter:
 
 		for edge in neuron.edges:
 			edgestart=0
-			# if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0 and edge.data[0].type!=12 and edge.data[0].type!=10 and edge.data[0].type!=11:
-			if edge.data[0].type==3:
+			if edge.data[0].type!=1 and edge.data[0].type!=2 and edge.data[0].type!=0 and edge.data[0].type!=12 and edge.data[0].type!=10 and edge.data[0].type!=11:
 				continue
 			index=0
 			points = edge.data[::10]
@@ -291,10 +287,8 @@ class GeometryAdapter:
 					intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
 					# axon.addPoint(xyz,color=[intensity,intensity,intensity])
 					axon.addPoint(xyz,color=colormap[edge.maxDepth%11])
-					axon.addType(point.type)
 				else:
 					axon.addPoint(xyz)
-					axon.addType(point.type)
 				axon.addNormal(normal)
 				if edgestart>0:
 					axon.addIndex(start-1)

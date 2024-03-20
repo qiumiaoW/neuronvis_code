@@ -1,4 +1,3 @@
-
 import matplotlib.pyplot as plt
 from skimage import draw, io
 import matplotlib
@@ -74,8 +73,7 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
         for point in edge.data[0:-1:20]:
             points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
         point=edge.data[-1]
-        if point.xyz[0]/20<grid.shape[0] and  point.xyz[1]/20<grid.shape[1] and  point.xyz[2]/20<grid.shape[2]:
-            points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
+        points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
         out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,
                                         dv2,copy.deepcopy(points),depth=depth0,outp1=outp1,outp2=outp2,outp3=outp3,inp1=inp1,inp2=inp2,inp3=inp3)
         

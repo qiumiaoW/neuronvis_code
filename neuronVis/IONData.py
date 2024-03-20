@@ -16,7 +16,7 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 class IONData:
     def __init__(self):
         self.ip='10.10.48.110'
-        self.ip='bap.cebsit.ac.cn'
+        #bap.cebsit.ac.cn
         self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
 
     def getSoma(self,sampleid):
@@ -93,24 +93,11 @@ class IONData:
         br.praseJson()
         subbrlist=br.getRegionList(regionName)
         neurons=[]
-        neuronsOut=[]
         for subregion in subbrlist:
             ns = self.getNeuronListByProjectRegion(subregion[0])
             if len(ns)>0:
                 neurons.extend(ns)
-                # neurons= list(set(neurons))
-        df =pd.DataFrame(neurons)
-        df2 = df.drop_duplicates()
-        for neuron in df2.values.tolist():
-            neurondict={}
-            neurondict['name']=neuron[0]
-            neurondict['sampleid']=neuron[1]
-            neurondict['region']=neuron[2]
-            neurondict['type']=neuron[3]
-            neurondict['exclude']=neuron[4]
-            neurondict['comment']=neuron[5]
-            neuronsOut.append(neurondict)
-        return neuronsOut
+        return neurons
 
     def getNeuronListBySampleID(self,sampleid):
         url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+sampleid
@@ -212,7 +199,7 @@ class IONData:
             Path(pathstr).mkdir(parents=True, exist_ok=True)
             url='http://'+self.ip+'/neuronbrowser/api/user/getSWC?sampleid='+sampleid+'&&neuronid='+neuronid
             res=requests.get(url) 
-            if res.status_code != 200 or res.text=='':
+            if res.status_code != 200:
                 print('requests :',res.status_code,url,'try again')
                 time.sleep(0.2)
                 return self.getNeuronByID(sampleid,neuronid)
@@ -307,13 +294,16 @@ if __name__=="__main__":
     # neuronlist=iondata.getNeuronListBySampleID('000002')
     # neuronlist=iondata.getNeuronListBySomaRegion('AI')
     info = iondata.getSampleInfo('221043')
-    neuronlist=iondata.getNeuronListBySampleID('221043')
-    iondata.getNeuronByID(neuronlist[0]['sampleid'],neuronlist[0]['name'])
+    neuronlist=iondata.getNeuronListBySomaBrainRegion('PTLp')
     # print(AINeuronlist)
     # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
     # projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
     # print(projectPAGNeuronlist)
 
+    prodf = iondata.getPropertiesDF(neuronlist,True)
+    
+    matData = prodf.values[:,1:].transpose()
+    print(matData)
 
     # distance = spatial.distance.pdist(matData.astype(float))
     # linkresult = linkage(distance,method='average',metric='euclidean')

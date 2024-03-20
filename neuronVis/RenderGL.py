@@ -12,7 +12,7 @@ import time
 import Node
 import Arcball
 import GeometryAdapter
-from pathlib import Path
+
 if hasattr(sys.modules[__name__], '__file__'):
 	_file_name = __file__
 else:
@@ -28,7 +28,6 @@ uniform mat4 projection;
 layout (location = 0) in vec3 position;
 layout (location = 1) in vec3 vertexcolor;
 layout (location = 2) in vec3 normal;
-layout (location = 3) in float type;
 uniform vec3 color;
 uniform int isVertexcolor;
 out vec4 fColor;
@@ -43,7 +42,6 @@ out VS_OUT {
 } vs_out;
 out vec4 position2;
 	out vec3 light;
-vec4 colors[]=vec4[10](vec4(1,0,0,0), vec4(1,0.67,0,0), vec4(0.75,0.24,1,0),vec4(0,0,1,0),vec4(0,1,0,0),vec4(0,0.67,0,0),vec4(0,0.67,1,0),vec4(0.67,1,0,0),vec4(0.67,0,1,0),vec4(1,0.33,1,0));
 
 void main (void) {
 	if (isVertexcolor>0)
@@ -51,8 +49,6 @@ void main (void) {
 	else{
 		vs_out.color  =vec4(color,1.0);
 		}
-	if (type>=13)
-		vs_out.color  =colors[int(type-13)];
 	fColor=vs_out.color;
 	vs_out.model = model;
 	vs_out.projection = projection;
@@ -249,21 +245,6 @@ fragShaderMap = """
 						//fColor =  vec4(color.xyz, 1.0f);
 					}
 					"""
-fragShaderPoints = """
-						#version 430 core\n
-						in vec3 tnorm;
-					in vec3 vertcolor;
-					in vec3 light;
-					in vec3 view_direction;
-					in vec2 v_texture;
-					out vec4 fColor;
-					uniform sampler2D s_texture;
-
-					void main(void) {
-						vec4  color = vec4(vertcolor, 1.0);
-						fColor=color;
-					}
-					"""
 fragShader1 = """
 						#version 430 core\n
 						in vec3 tnorm;
@@ -299,9 +280,7 @@ class GeometryGLHandle:
 				else:
 					self.program = glutils.loadShaders(vertShader1, fragShader1)
 			elif self.Geometry.drawModel=='normal':
-				self.program = glutils.loadShaders(vertShader1, fragShaderMap)
-			elif self.Geometry.drawModel=='points':
-				self.program = glutils.loadShaders(vertShader1, fragShaderPoints)
+				self.program = glutils.loadShaders(vertShader1, fragShadermap)
 			elif self.Geometry.drawModel=='lines' :
 				self.program = glutils.loadShaders(neuronVertShader, neuronFragShaderLine)
 			else:
@@ -316,7 +295,7 @@ class GeometryGLHandle:
 			self.ebo=glGenBuffers(1);
 			# set up VBOs
 			vertexData = np.array(self.Geometry.vertex, np.float32).reshape(-1)
-			self.vertexBuffer = glGenBuffers(5)
+			self.vertexBuffer = glGenBuffers(4)
 			glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[0])
 			glBufferData(GL_ARRAY_BUFFER, 4*vertexData.size, vertexData, 
 						GL_STATIC_DRAW)
@@ -329,7 +308,6 @@ class GeometryGLHandle:
 			glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[1])
 			glBufferData(GL_ARRAY_BUFFER, 4*(normalData.size), normalData, 
 						GL_STATIC_DRAW)
-
 			loc = glGetAttribLocation(self.program, b"normal")
 			if loc>=0:
 				glEnableVertexAttribArray(loc)
@@ -363,17 +341,6 @@ class GeometryGLHandle:
 			else:
 				# glUniform1i(glGetUniformLocation(self.program, "isVertexcolor"), 0)
 				pass
-			if len(self.Geometry.types)==len(self.Geometry.vertex):
-
-				typeData = np.array(self.Geometry.types, np.uint32)
-				glBindBuffer(GL_ARRAY_BUFFER, self.vertexBuffer[4])
-				glBufferData(GL_ARRAY_BUFFER, 4*(typeData.size), typeData, 
-							GL_STATIC_DRAW)
-				loc = glGetAttribLocation(self.program, b"type")
-				if loc>=0:
-					glEnableVertexAttribArray(loc)
-					glVertexAttribPointer(loc, 1, GL_UNSIGNED_INT, GL_FALSE, 0, None)
-
 
 			self.textureID = 0
 			
@@ -445,8 +412,8 @@ class RenderGL:
 		r=size[0]/ float(size[1])
 		self.fov=45
 		# self.projection=glm.perspective(self.fov, size[0] / float(size[1]),1, 1500.0)
-		# self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),self.near, self.far)
-		self.projection = glutils.ortho(-size[0]*r*20, size[0]*r*20, size[0]*20,-size[0]*20, -30000, 30000)
+		self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),self.near, self.far)
+		# self.projection = glutils.ortho(-size[0]*r, size[0]*r, size[0],-size[0], -1500, 1500)
 		self.geometries.append(self.rootMesh)
 		self.prepos=[0,0]
 		self.action=''
@@ -479,7 +446,7 @@ class RenderGL:
 			if not glfw.init():
 				sys.exit()
 			self.arcball= Arcball.Arcball( size[0], size[1], 0.1, True, True );
-			glfw.window_hint(glfw.SAMPLES,4)
+			glfw.window_hint(glfw.SAMPLES,16)
 			# Create a windowed mode window and its OpenGL context
 			self.window = glfw.create_window(size[0], size[1], "neuronVis", None, None)
 			if not self.window:
@@ -537,10 +504,6 @@ class RenderGL:
 		np_arr2=np.flip(np_arr2,axis=0)
 
 		img = Image.fromarray(np_arr2)
-		path = Path(filename)
-		path = path.parent
-		if not path.exists():
-			path.mkdir(parents=True, exist_ok=True)
 		img.save(filename)
 		pass
 
@@ -603,7 +566,7 @@ class RenderGL:
 				else:
 					glLineWidth(geo.Geometry.width)
 
-				glDrawElements(GL_LINES, len(geo.Geometry.index), GL_UNSIGNED_INT,None)
+				glDrawElements(GL_LINES, 3*len(geo.Geometry.index), GL_UNSIGNED_INT,None)
 				if geo.Geometry.width>1:
 					glDisable(GL_POLYGON_OFFSET_FILL)
 			elif geo.Geometry.drawModel=='triangles' :
@@ -636,27 +599,19 @@ class RenderGL:
 		
 
 		self.arcball.mouseEvent = 1
-		degreeCount=250
+		degreeCount=312/400*self.size[0]
 		index=0
 		count=int(degreeCount*(start/90+1))
 		while not glfw.window_should_close(self.window) and count>index:
 			# time.sleep(0.1)
-			
-			# self.arcball.cursorCallback( self.window, self.size[0]/2+1/3, self.size[1]/2 );
-			model = glm.rotate( glm.radians(90/degreeCount), (1,0,0)) 
-			self.model=np.matmul(self.model.reshape(4,4),model)
+			self.on_mouse_callback( self.window, self.size[0]/2+index/3, self.size[1]/2 );
+			index+=1
 			if index>int(degreeCount*(start/90)):
-
 				self.savepng('../resource/animation/'+path+'/image'+str(index)+'.png')
 					# Swap front and back buffers
-
-				glfw.swap_buffers(self.window)
-				# Poll for and process events
-				glfw.poll_events()
-
-			# self.arcball.prevPos = self.arcball.toScreenCoord( self.size[0]/2, self.size[1]/2 )
-
-			index+=1
+			glfw.swap_buffers(self.window)
+			# Poll for and process events
+			glfw.poll_events()
 		self.closeWindow()
 
 	def run(self):
@@ -714,9 +669,8 @@ class RenderGL:
 		self.arcball.resize(w,h)
 		if h>0:
 			glViewport(0, 0, w, h)
-			# self.projection = glutils.perspective(self.fov, w / float(h),self.near, self.far)
-			self.projection = glutils.ortho(-w*10, w*10, h*10,-h*10, -30000, 30000)
-			
+			self.projection = glutils.perspective(self.fov, w / float(h),self.near, self.far)
+
 		pass
 	def define_rotate_angle(self, touch):
 		x_angle = (touch.dx/self.width)*360
@@ -776,11 +730,11 @@ if __name__ == '__main__':
 	# render.setLineWidth(4.0)
 	ga = GeometryAdapter.GeometryAdapter()
 	ga.geometry.addPoint([10000,10000,10000],[1.0,1.0,1.0])
-	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,1.0])
-	ga.geometry.addPoint([5000,0.000,15000],[1.0,1.0,1.0])
-	ga.geometry.addPoint([5.000,0.000,15000],[1.0,1.0,1.0])
-	ga.geometry.addPoint([5000,0.000,1.5000],[1.0,1.0,1.0])
-	ga.geometry.addPoint([1000,0.000,1500],[1.0,1.0,1.0])
+	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,.0])
+	ga.geometry.addPoint([5000,0.000,15000],[1.0,0.0,.0])
+	ga.geometry.addPoint([5.000,0.000,15000],[1.0,1.0,.0])
+	ga.geometry.addPoint([5000,0.000,1.5000],[1.0,1.0,.0])
+	ga.geometry.addPoint([1000,0.000,1500],[1.0,1.0,.0])
 
 	ga.geometry.addNormal([5000,5000,5000])
 	ga.geometry.addNormal([5000,5000,5000])
@@ -802,13 +756,13 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(3)
-	ga.geometry.drawModel='points'
-	render.setPointSize(10)
+	ga.geometry.drawModel='lines'
+	render.setPointSize(20)
 	render.addGeometry(ga.geometry)
 	render.setView()
 	# render.setClip(True)
 	# render.savepng('../resource/test3.png')
-	# render.animation(start=90)
+	# render.animation()
 	render.run()
 
 

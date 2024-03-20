@@ -31,11 +31,6 @@ class BrainRegion:
 				self.name=self.json[0]['acronym']
 				self.childrenjson=self.json[0]['children']
 				self.st_level=self.json[0]['st_level']
-			self.parse(self.childrenjson)
-			br =BrainRegion()
-			br.name='unknow'
-			br.ID=0
-			self.children.append(br)
 		else:
 			self.ID=jsonobj['id']
 			self.parentID=jsonobj['parent_structure_id']
@@ -46,11 +41,7 @@ class BrainRegion:
 			self.st_level=jsonobj['st_level']
 			pass
 
-			self.parse(self.childrenjson)
-		# br =BrainRegion()
-		# br.name='unknow'
-		# br.ID=0
-		# self.children.append(br)
+		self.parse(self.childrenjson)
 	def annotation(self):
 		iondata=IONData.IONData()
 	
@@ -84,7 +75,10 @@ class BrainRegion:
 			br =BrainRegion()
 			br.praseJson(child)
 			self.children.append(br)
-
+		br =BrainRegion()
+		br.name='unknow'
+		br.ID=0
+		self.children.append(br)
 
 	def getRegion(self,name=None,id=None):
 		

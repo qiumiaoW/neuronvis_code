@@ -29,7 +29,7 @@ class neuronVis:
 		self.regions={}
 		self.regions['root']=self.render.rootMesh
 		self.neuronWidth=1
-	def setLineWidth(self,width=1):
+	def setLineWidth(self,width=2):
 		self.neuronWidth=width
 		self.render.setLineWidth(width)
 
@@ -146,7 +146,7 @@ if __name__=="__main__":
 	# neuronvis.addRegion('CLA',[0.5,1.0,0.5])
 	# neuronvis.addRegion( color=[0.5, 1.0, 0.5],regionFileName="D:/neuron-vis/resource/allobj/Layer3.obj")
 	iondata = IONData()
-	# neuronlist = iondata.getNeuronListBySampleID('220239')
+	neuronlist = iondata.getNeuronListBySampleID('220239')
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)
@@ -156,18 +156,11 @@ if __name__=="__main__":
 	# Scene.createScene(neurons,"../resource/test.nv")
 	# neuronvis.render.setLookAt((5000,0,15000),(5000,0,0),(0,-1,0))
 	tree= nt.NeuronTree()
-	tree.readFile('../resource/swc_merge/subtype6/merge/3-0merge.swc')
+	tree.readFile('../resource/swc/All_reg_new/195037-53_reg.swc')
 	neuronvis.setLineWidth(2)
-	# neuronvis.addNeuronByID('17234','015.swc',color=[1,0,0],somaColor=[0,1,0],somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
-	neuronvis.addNeuronTree(tree,color=[1,0,0],isLine=False)
-	# tree= nt.NeuronTree()
-	# tree.readFile('../resource/swc_merge/2-1merge.swc')
-	# neuronvis.addNeuronTree(tree,color=[0,1,0],isLine=False)
-	# tree= nt.NeuronTree()
-	# tree.readFile('../resource/swc_merge/2-2merge.swc')
-	# neuronvis.addNeuronTree(tree,color=[0,0,1],isLine=False)
-
-	# neuronvis.addNeuronByList(neuronlist[:],color=[1,0,0],mirrorToRight=True,isLine=True)
+	# neuronvis.addNeuronByID('210255','011.swc',color=[1,0,0],somaColor=[0,1,0],somaHide=False,axonHide=False,dendriteHide=False,isLine=False)
+	# neuronvis.addNeuronTree(tree,color=[1,0,0])
+	neuronvis.addNeuronByList(neuronlist[1:5],color=[1,0,0],mirrorToRight=True,isLine=True)
 	# neuronvis.addNeuronByList(neuronlist[69:70],color=[0,1,0],mirrorToRight=True,isLine=False,highLight=True)
 
 	# neuronvis.render.savepng('../resource/testwxf.png')
