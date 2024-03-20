@@ -16,7 +16,7 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 class IONData:
     def __init__(self):
         self.ip='10.10.48.110'
-        #bap.cebsit.ac.cn
+        # self.ip='bap.cebsit.ac.cn'
         self.localResourcePath=CURRENT_FILE_PATH+"/../resource"
 
     def getSoma(self,sampleid):
