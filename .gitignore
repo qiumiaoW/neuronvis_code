@@ -4,6 +4,7 @@
 
 /build
 /resource
+/figures
 /source/pycontrol/__pycache__
 /source/pycontrol/build/MainWindow
 /source/pycontrol/dist/MainWindow
