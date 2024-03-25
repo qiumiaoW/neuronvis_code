@@ -7,6 +7,7 @@ import pandas as pd
 import sys
 import os
 import BrainRegion
+import nrrd
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
 else:
@@ -281,6 +282,46 @@ class IONData:
             url='http://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/structure_masks/structure_masks_25/'+"structure_"+str(id)+".nrrd"
             self.downloadfile(url,filepathstr)
             return [True,filepathstr]
+    def getExactNeuronListBySomaRegion(self,regionName,checkSwc=False,somaLim=[],exclude=[]):
+        br = BrainRegion.BrainRegion()
+        br.praseJson()
+        _,FP = IONData.getAnnotation(self)
+        annotation, _ = nrrd.read(FP)
+        subRegion0 = br.getRegionList(regionName)
+        subRegionID0 = []
+        for sub_ in subRegion0:
+            subRegionID0.append(sub_[-1])
+        
+        neuronList = IONData.getNeuronListBySomaBrainRegion(self,regionName)
+        neuronList_ = []
+        for neuron in neuronList:
+            if exclude:
+                if neuron['exclude'] not in exclude: #'0': OK, '1': wrong, '2': undecided
+                    continue
+            if neuron['sampleid'] != '000001' and neuron['sampleid'] != '000002':
+                if checkSwc:
+                    tree = self.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+                    if somaLim: # somaLim = [[0,0,0],[13200,8000,11400]]
+                        if tree.root[0] < somaLim[0][0] or tree.root[0] > somaLim[1][0] \
+                            or tree.root[1] < somaLim[0][1] or tree.root[1] > somaLim[1][1] \
+                                or tree.root[2] < somaLim[0][2] or tree.root[2] > somaLim[1][2]:
+                                    continue
+                    regionID = annotation[int(tree.root.x/10),int(tree.root.y/10),int(tree.root.z/10)]
+                else:
+                    property_ = IONData.getNeuronPropertyByID( self,
+                        neuron['sampleid'], neuron['name']) # neuron in neuronList:
+                    if not property_:
+                        continue
+                    rootxyz = property_['somapoint']
+                    if somaLim: # somaLim = [[0,0,0],[13200,8000,11400]]
+                        if rootxyz[0] < somaLim[0][0] or rootxyz[0] > somaLim[1][0] \
+                            or rootxyz[1] < somaLim[0][1] or rootxyz[1] > somaLim[1][1] \
+                                or rootxyz[2] < somaLim[0][2] or rootxyz[2] > somaLim[1][2]:
+                                    continue
+                    regionID = annotation[int(rootxyz[0]/10),int(rootxyz[1]/10),int(rootxyz[2]/10)]
+                if regionID in subRegionID0:
+                    neuronList_.append(neuron)
+        return neuronList_
 
 if __name__=="__main__":
     from scipy.cluster.hierarchy import linkage ,fcluster,fclusterdata,dendrogram
