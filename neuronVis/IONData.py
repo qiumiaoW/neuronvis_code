@@ -308,8 +308,7 @@ class IONData:
                                     continue
                     regionID = annotation[int(tree.root.x/10),int(tree.root.y/10),int(tree.root.z/10)]
                 else:
-                    property_ = IONData.getNeuronPropertyByID( self,
-                        neuron['sampleid'], neuron['name']) # neuron in neuronList:
+                    property_ = IONData.getNeuronPropertyByID(self, neuron['sampleid'], neuron['name']) # neuron in neuronList:
                     if not property_:
                         continue
                     rootxyz = property_['somapoint']

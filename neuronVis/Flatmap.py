@@ -76,16 +76,16 @@ def createSurfaceGraph():
 
         flatenPara=[verts,flag_vertex_superficial,length]
 
-        joblib.dump(flatenPara, '../resource/flatenPara.pkl')
+        joblib.dump(flatenPara, 'D:/neuron-vis/resource/flatenPara.pkl')
     else:
-        flatenPara = joblib.load('../resource/flatenPara.pkl')
+        flatenPara = joblib.load('D:/neuron-vis/resource/flatenPara.pkl')
     return flatenPara
 def map2FlatmapIndex(flatenPara,point,outpx=None,outpy=None):
     if point[0]==0 and point[1]==0 and point[2]==0:
         return [0,0]
     if outpx is None or outpy is None:
-        outpx,outpxHeader = nrrd.read("../resource/outpx.nrrd",index_order='F')
-        outpy,outpyHeader = nrrd.read("../resource/outpy.nrrd",index_order='F')
+        outpx,outpxHeader = nrrd.read("D:/neuron-vis/resource/outpx.nrrd",index_order='F')
+        outpy,outpyHeader = nrrd.read("D:/neuron-vis/resource/outpy.nrrd",index_order='F')
     p2d=[]
     x = outpx[int(point[0]/2+0.5),int(point[1]/2+0.5),int(point[2]/2+0.5)]
     y = outpy[int(point[0]/2+0.5),int(point[1]/2+0.5),int(point[2]/2+0.5)]
@@ -161,13 +161,13 @@ def createFlatmap(flatenPara):
         # print(tmpRow,tmpCol,tmpSlice)
         # print(coordinate_flatmap[iVertex, 1], coordinate_flatmap[iVertex, 0])
         image_flatmap[int(coordinate_flatmap[iVertex, 1]), int(coordinate_flatmap[iVertex, 0])] =annotation[tmpRow, tmpCol, tmpSlice]
-    nrrd.write('../resource/flatmap.nrrd',image_flatmap.T)
+    nrrd.write('D:/neuron-vis/resource/flatmap.nrrd',image_flatmap.T)
     print('write the flatmap to ../resource/flatmap.nrrd')
 
 def createISOModuleFlatmap(flatenPara):
     iondata = IONData.IONData()
     # res,annotationPath= iondata.getAnnotation()
-    annotation,annoHeader = nrrd.read("../resource/moduleiso-10.nrrd",index_order='F')
+    annotation,annoHeader = nrrd.read("D:/neuron-vis/resource/moduleiso-10.nrrd",index_order='F')
 
     verts = flatenPara[0]
     flag_vertex_superficial = flatenPara[1]
@@ -195,7 +195,7 @@ def createISOModuleFlatmap(flatenPara):
         # print(tmpRow,tmpCol,tmpSlice)
         # print(coordinate_flatmap[iVertex, 1], coordinate_flatmap[iVertex, 0])
         image_flatmap[int(coordinate_flatmap[iVertex, 1]), int(coordinate_flatmap[iVertex, 0])] =annotation[tmpRow, tmpCol, tmpSlice]
-    nrrd.write('../resource/isomoduleflatmap.nrrd',image_flatmap.T)
+    nrrd.write('D:/neuron-vis/resource/isomoduleflatmap.nrrd',image_flatmap.T)
     print('write the flatmap to ../resource/isomoduleflatmap.nrrd')
 if __name__=="__main__":
     import numpy as np
@@ -205,7 +205,7 @@ if __name__=="__main__":
 # In[0] load points
     point=[]
     pointjson=[]
-    with open("../resource/newDataall.json") as jsonfile:
+    with open("D:/neuron-vis/resource/newDataall.json") as jsonfile:
         pointjson=json.load(jsonfile)
         # print(json[0])
         index=0
@@ -268,7 +268,7 @@ if __name__=="__main__":
         print("point:",index,p2d)
         pointjson[index]['flatmap']=p2d
         index+=1
-    with open("../resource/injectout.json","w") as f:
+    with open("D:/neuron-vis/resource/injectout.json","w") as f:
         json.dump(pointjson,f)
     print("test")
     
