@@ -49,7 +49,7 @@ class neuronVis:
 		ga.somaColor=somaColor
 		ga.setMirrorToRight(mirrorToRight)
 		ga.readByID(sampleid,neuronid,somaHide,axonHide,dendriteHide,somaRadius)
-		ga.geometry.name=sampleid+'-'+neuronid
+		ga.geometry.name=str(sampleid)+'-'+str(neuronid)
 		ga.geometry.highLight=highLight
 		self.neurons[ga.geometry.name]=ga.geometry
 		self.render.addGeometry(ga.geometry,color,highLight)
