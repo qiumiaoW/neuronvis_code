@@ -157,7 +157,7 @@ class Render(app.Canvas):
 	def setBackgroundColor(self,color):
 		gloo.set_state(clear_color=color)
 
-	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(1,0,0)):
+	def LookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(1,0,0)):
 		self.view=glm.transpose(glm.lookAt(eye,center,up))
 
 		pass
