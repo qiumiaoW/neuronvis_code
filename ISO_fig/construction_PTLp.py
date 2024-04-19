@@ -41,6 +41,8 @@ import statsmodels.api as sm
 from statsmodels.formula.api import ols
 from statsmodels.stats import multicomp
 import math
+import Flatmap
+import cv2
 
 
 pa = copy.deepcopy(pa_0)
@@ -186,13 +188,73 @@ neuronList0 = pa0.getNeuronList(checkSwc=False,side=side_,thresholdNum=threshold
 neuronList1 = pa1.getNeuronList(checkSwc=False,side=side_,thresholdNum=threshold_,prop_=prop_)
 neuronList2 = pa2.getNeuronList(checkSwc=False,side=side_,thresholdNum=threshold_,prop_=prop_)
 # In[0-2]
-dirName = '../resource/multiProjection2PTLp_20230601/'
+dirName = '../resource/multiProjection2PTLp_20240320/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # with open((dirName+'neuronList0_1_2.json'), 'w') as f:
 #     json.dump([neuronList0,neuronList1,neuronList2], f)
 with open((dirName+'neuronList0_1_2.json'), 'r') as f:
     [neuronList0,neuronList1,neuronList2] = json.load(f)
+
+# In[5]
+pa0.getSomaPosition()
+somaP0 = pa0.somaPosition
+pa1.getSomaPosition()
+somaP1 = pa1.somaPosition
+pa2.getSomaPosition()
+somaP2 = pa2.somaPosition
+# In[5-1]
+xyz0 = []
+for p in somaP0:
+    xyz0.append(p.xyz)
+xyz1 = []
+for p in somaP1:
+    xyz1.append(p.xyz)
+xyz2 = []
+for p in somaP2:
+    xyz2.append(p.xyz)
+
+# with open((dirName+'somaXYZ0_1_2.pkl'), 'wb') as f:
+#     pickle.dump([xyz0,xyz1,xyz2], f)
+with open((dirName+'somaXYZ0_1_2.pkl'), 'rb') as f:
+    xyz0,xyz1,xyz2 = pickle.load(f)
+# In[5-2]
+flatenPara = Flatmap.createSurfaceGraph()
+
+pa0.p2d(xyz0)
+position = pa0.pointOut20
+flattened_position0=[]
+for p in position:
+    flattened_position0.append(Flatmap.map2Flatmap(flatenPara,np.array(p)*2,findNearest=True))
+
+pa1.p2d(xyz1)
+position = pa1.pointOut20
+flattened_position1=[]
+for p in position:
+    flattened_position1.append(Flatmap.map2Flatmap(flatenPara,np.array(p)*2,findNearest=True))
+
+pa2.p2d(xyz2)
+position = pa2.pointOut20
+flattened_position2=[]
+for p in position:
+    flattened_position2.append(Flatmap.map2Flatmap(flatenPara,np.array(p)*2,findNearest=True))
+
+# In[5-3]
+flatmapedge=cv2.imread('../resource/flatmapedge2.png',1) # 20 um
+for p in flattened_position0:
+    cv2.circle(flatmapedge, (int(p[0]), int(p[1])),3,[255,127,255],-1)
+for p in flattened_position1:
+    cv2.circle(flatmapedge, (int(p[0]), int(p[1])),3,[127,255,127],-1)
+for p in flattened_position2:
+    cv2.circle(flatmapedge, (int(p[0]), int(p[1])),3,[127,127,255],-1)
+fig1 = plt.figure()
+plt.imshow(flatmapedge)
+plt.box(on=False)
+plt.xticks(ticks=[])
+plt.yticks(ticks=[])
+plt.savefig( (dirName+'soma_flatmap.pdf'),format='pdf' )
+
+
 # In[1] axon length
 maskCluster = nrrd.read('../resource/PTLp_construction_20230417/PTLp_020pieces.nrrd')[0]
 

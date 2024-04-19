@@ -381,6 +381,9 @@ class ProjectionAna:
             if 'somaPosition' in dir(self):
                 somaPosition_ = [i for num,i in enumerate(self.somaPosition) if num not in popId]
                 self.somaPosition = somaPosition_
+            if 'somaRegion' in dir(self):
+                somaRegion_ = [i for num,i in enumerate(self.somaRegion) if num not in popId]
+                self.somaRegion = somaRegion_
             if 'somaDepth' in dir(self):
                 somaDepth_ = [i for num,i in enumerate(self.somaDepth) if num not in popId]
                 self.somaDepth = somaDepth_
@@ -472,10 +475,13 @@ class ProjectionAna:
         ii = 0
         popId = []
         self.endDepth = []
+        self.endPosition = []
         for endPosition_ in tqdm(endPosition):            
             endDepth_ = self.p2d(endPosition_)
             delInd = list(np.where(np.asarray(endDepth_)==0)[0])
             endDepth__ = [i for num,i in enumerate(endDepth_) if num not in delInd]
+            endPosition__ = [i for num,i in enumerate(endPosition_) if num not in delInd]
+            self.endPosition.append(endPosition__)
             self.endDepth.append(endDepth__)
             if len(endDepth__) <= thresholdNum:
                 popId.append(ii)

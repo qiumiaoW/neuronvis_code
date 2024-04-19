@@ -57,7 +57,7 @@ pa = copy.deepcopy(pa_0)
 prop_ = 'terminal'
 thresholdNum = 5
 thresholdNum_ = 2
-regionNameColor_s = pa.setSourceRegion('PIR',color = [(1, 0.5, 1)])
+regionNameColor_s = pa.setSourceRegion('BLA',color = [(1, 0.5, 1)])
 nL_ = pa.getNeuronList(thresholdNum=thresholdNum,prop_=prop_,exclude='0',somaLim=lim)
 # regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
 # nL_2TH = pa.getNeuronList(thresholdNum=thresholdNum,prop_=prop_,exclude='0',somaLim=lim)
@@ -65,7 +65,7 @@ regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
 nL_2RT = pa.getNeuronList(thresholdNum=thresholdNum,prop_=prop_,exclude='0',somaLim=lim)
 # nL_not2RT = nlID.listAddInfo(nlID.ID2List( set(nlID.list2ID(nL_2TH)).difference(set(nlID.list2ID(nL_2RT))) ))
 # In[0-1]
-dirName = '../resource/'+regionNameColor_s[0]+'2'+regionNameColor_t[0]+'_20240314/'
+dirName = '../resource/'+regionNameColor_s[0]+'2'+regionNameColor_t[0]+'_20240318/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
     

@@ -94,6 +94,7 @@ data2Ch2['z'] = data2Ch2['z']*25
 # In[1] show CH1 cells in 3D brain
 point_color = [0,0.5,0]
 neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion('TH',[0,0,0])
 neuronvis.addRegion('VISa',[0,0,0])
 neuronvis.addRegion('VISrl',[0,0,0])
 neuronvis.addRegion('SS',[1,0.5,1])

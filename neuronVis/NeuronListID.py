@@ -87,9 +87,10 @@ class NeuronListID:
                         elif 'Ntsr1' in ns_['mouseline'] or 'Tle4' in ns_['mouseline']:
                             ns_['genelayer'] = '6'
                         else:
-                            ns_['genelayer'] = 'wt'
+                            ns_['genelayer'] = '0'
                     else:
-                        ns_['genelayer'] = 'wt'
+                        ns_['genelayer'] = '0'
+                        ns_['mouseline'] = 'C57BL/6J'
                     ns_['projectid'] = info[0]['project_id']
             # property_ = self.iondata.getNeuronPropertyByID(n['sampleid'],n['name'])
             # n['region'] = property_['somaregion']
