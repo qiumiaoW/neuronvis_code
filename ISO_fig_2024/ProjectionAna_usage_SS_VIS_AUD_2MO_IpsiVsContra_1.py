@@ -272,6 +272,7 @@ for ii in range(3)[0:1]:
 for ii in range(3)[0:1]:
     with open((dirName+'{}_2_MO_somaD_endP_endD_somaP_somaRegion_nList.pkl').format(regionNameColor_all[ii][0]), 'rb') as f:
         somaD,endP_,endD,somaP_,somaRegion,nList = pickle.load(f)
+    
     pa.p2d(somaP_)
     position = pa.pointOut20
     flattened_position=[]
@@ -279,13 +280,25 @@ for ii in range(3)[0:1]:
         flattened_position.append(Flatmap.map2Flatmap(flatenPara,np.array(p)*2,findNearest=True))
     flatmapedge=cv2.imread('../resource/flatmapedge.png',1) # 20 um
     for p in flattened_position:
-        cv2.circle(flatmapedge, (int(p[0]), int(p[1])),3,np.array(regionNameColor_all[ii][1])*255,-1)
+        if p:
+            cv2.circle(flatmapedge, (int(p[0]), int(p[1])),4,np.array(regionNameColor_all[ii][1])*255,-1)
+        
+    for endP__ in endP_:
+        pa.p2d(endP__)
+        position = pa.pointOut20
+        flattened_position=[]
+        for p in position:
+            flattened_position.append(Flatmap.map2Flatmap(flatenPara,np.array(p)*2,findNearest=True))
+        for p in flattened_position:
+            if p:
+                cv2.circle(flatmapedge, (int(p[0]), int(p[1])),4,255-np.array(regionNameColor_all[1][1])*255,-1)
+    
     fig1 = plt.figure()
     plt.imshow(flatmapedge)
     plt.box(on=False)
     plt.xticks(ticks=[])
     plt.yticks(ticks=[])
-    plt.savefig((dirName+regionNameColor_all[ii][0]+'_{:0>3d}soma_flatmap.pdf').format(len(somaP_)),format='pdf' )
+    plt.savefig((dirName+regionNameColor_all[ii][0]+'_{:0>3d}soma_end_flatmap.pdf').format(len(somaP_)),format='pdf' )
 
 # In[5] symmetry analysis
 for ii in range(3)[:]:
@@ -351,7 +364,7 @@ regionNameColor_t = pa_0.setTargetRegion('STR',color = [0.5, 0.5, 0.5])
 with open((dirName+'nList_all_.pkl'), 'rb') as f:
     nList_all_ = pickle.load(f)
 nList_2STR = []
-for ii in range(3)[0:]: 
+for ii in range(3)[1:2]: 
     pa = copy.deepcopy(pa_0)
     regionNameColor_s = pa.setSourceRegion(regionNameColor_all[ii][0],regionNameColor_all[ii][1])
     neuronList = pa.getNeuronList(neuronList=nList_all_[ii],checkSwc=False,side='bilateral'
