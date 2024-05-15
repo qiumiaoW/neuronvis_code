@@ -32,14 +32,30 @@ import Flatmap
 import NeuronListID as NLID
 nlID = NLID.NeuronListID()
 import Visual as nv
-
+import RenderEdges
+re = RenderEdges.RenderEdges()
 
 # In[0-0]
 pa = copy.deepcopy(pa_0)
 thresholdNum = 5
+prop_ = 'terminal'
 color_ = 'b'
 regionNameColor_s = pa.setSourceRegion('ORB',color = [(1, 0, 1)])
-
+regionNameColor_t = pa.setTargetRegion('VISp',color = [(1, 0, 1)])
+nL_ = pa.getNeuronList(thresholdNum=thresholdNum*2,prop_=prop_,side='onlyipsi')
+dirName = '../resource/'+regionNameColor_s[0]+'to'+regionNameColor_t[0]+'_20240511/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+pngName = '{}neurons'.format(len(nL_[0:10]))
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion(regionNameColor_s[0],[(0.5,0.5,0.5)])
+neuronvis.addRegion(regionNameColor_t[0],[(0.5,0.5,0.5)])
+neuronvis.addNeuronByList(nL_[0:10],dendriteHide=True,mirrorToRight=True,axonHide=False)
+neuronvis.render.setLineWidth(1.0)
+neuronvis.render.setBackgroundColor([1,1,1])
+re.save3View(dirName,pngName,15000,neuronvis)
+neuronvis.render.run()
+neuronvis.render.closeWindow()
 # In[0-1]
 # dirName = '../resource/zyj_'+regionNameColor_s[0]+'_20230906/'
 dirName = '../resource/zyj_'+regionNameColor_s[0]+'_20230915/'

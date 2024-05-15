@@ -421,6 +421,25 @@ res = res.set_index(pd.Index(xLabel))
 
 res.to_csv(dirName1+'barGraph_terminalNumber_eachModule_SS_VIS_AUD_{}_pValue.csv'.format(layer_),sep=',',index=True,header=True)
 
+# In[2-6] show module
+dist = 6500
+colormap = [[0.7, 0, 0], [0, 0.7, 0], [0, 0, 0.7],[0.7, 0.7, 0], [0, 0.7, 0.7], [0.7, 0, 0.7],
+            [0.3, 0, 0], [0, 0.3, 0], [0, 0, 0.3],[0.3, 0.3, 0], [0, 0.3, 0.3], [0.3, 0, 0.3]]
+# regionList = ['PIL','MGm','MGd','MGv','PoT','POL','SGN']
+# regionList = ['LGv','LGd-co','LD','LP']
+regionList = ['PF','VAL','VPL','PO','VPM']
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion('TH',[0.5,0.5,0.5])
+for ii in range(len(regionList)):
+    neuronvis.addRegion(regionList[ii],colormap[ii])
+neuronvis.render.setBackgroundColor([1,1,1])        
+neuronvis.clear(root=True,neurons=False,regions=False)
+neuronvis.render.setClip(enable=True,clipplane=[0,0,1,-5700.0] )
+neuronvis.render.setLookAt(eye=(0,-1*dist,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+neuronvis.render.savepng(dirName1+'module3_dorsal.png')
+# neuronvis.render.run()
+neuronvis.render.closeWindow()
+
 # In[3] cre analysis(L5, L6)
 dirName2 = dirName+'creAna/'
 if not os.path.exists(dirName2):
