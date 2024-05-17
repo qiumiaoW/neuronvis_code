@@ -73,7 +73,7 @@ with open(('../resource/2024_Ana_1/SS_VIS_AUD_2_TH_20240422/neuronList_SS_VIS_AU
     neuronList_SS,neuronList_SS2TH,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2TH,neuronList_VIS2RT,\
         neuronList_AUD,neuronList_AUD2TH,neuronList_AUD2RT = pickle.load(result_file) 
 neuronList_ = neuronList_VIS2TH
-areas = ['LGv','LD','LP']
+areas = ['LGd','LD','LP']
 pa.getParentbr(subbrUnique_=areas)
 df = pa.getTargetProperty(neuronList=neuronList_, prop_=prop_) 
 
@@ -83,7 +83,7 @@ df_1[df_1<=thresholdNum_subRegion] = 0
 df_1[df_1>0] = 1
 # In[0-1]
 # dirName = '../resource/SS_VIS_AUD_2_TH_20231127_20240111/'
-dirName = '../resource/2024_Ana_1/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_coProjecting_20240510_1/'
+dirName = '../resource/2024_Ana_1/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_coProjecting_20240510_2/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # with open((dirName+'neuronList_SS_VIS_AUD.pkl'), 'wb') as result_file:
@@ -204,7 +204,7 @@ pValue.to_csv(dirName+'fisher_exact_pValue_L5vsL6_totals.csv')
 # In[4] example
 df_2 = copy.deepcopy(df.iloc[0:len(areas)])
 df_2.set_index(df_1.index,inplace=True)
-df_2[df_2<=thresholdNum*4] = 0
+df_2[df_2<=thresholdNum*2] = 0
 df_3 = df_2.loc[:,(df_2!=0).all(axis=0)]
 nL_id = df_3.T.index
 nL_ = nlID.ID2List(nL_id,neuronidRange=[7,10])

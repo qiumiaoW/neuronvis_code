@@ -236,7 +236,10 @@ for neuron in nL_[0:]:
 neuronvis.render.closeWindow()
 
 # In[5] primary vs higher
-dirName = '../resource/2024_Ana_1/SS_2_TH_coProjecting_20240510/'
+dirName = '../resource/2024_Ana_1/SS_VIS_AUD_2_TH_coProjecting_20240517/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+    
 with open('../resource/2024_Ana_1/SS_2_TH_coProjecting_20240510/df.pkl', 'rb') as result_file:
     df = pickle.load(result_file)
     
@@ -252,7 +255,7 @@ nL_SS = nlID.listAddInfo(nL_)
 
 _, nL_SS_p, nL_SS_h = regionPick(nL_SS,layer_='p',position_=len(regionNameColor_set[0][0]))
 
-with open('../resource/2024_Ana_1/VIS_2_TH_coProjecting_20240510_1/df.pkl', 'rb') as result_file:
+with open('../resource/2024_Ana_1/VIS_2_TH_coProjecting_20240510_2/df.pkl', 'rb') as result_file:
     df = pickle.load(result_file)
     
 df_1 = copy.deepcopy(df.iloc[0:3])
