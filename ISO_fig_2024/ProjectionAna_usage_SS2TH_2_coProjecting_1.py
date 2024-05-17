@@ -186,15 +186,17 @@ fig['totals'].set_xlim([490,0])
 plt.savefig((dirName+'upsetplot_aggression_L5andL6.pdf'),format='pdf')
 
 # In[3-2] fisher_exact test
-pValue = pd.DataFrame(val_5).T
+pValue = pd.DataFrame(aaa.intersections)
+pValue['p'] = 0
 for ii in range(len(val_5)):
-     _,pValue[ii] = scipy.stats.fisher_exact([ [val_5[ii],val_5.sum()-val_5[ii]], [val_6[ii],val_6.sum()-val_6[ii]] ])
+     _,pValue['p'].iloc[ii] = scipy.stats.fisher_exact([ [val_5[ii],val_5.sum()-val_5[ii]], [val_6[ii],val_6.sum()-val_6[ii]] ])
 
 pValue.to_csv(dirName+'fisher_exact_pValue_L5vsL6_intersections.csv')
  
-pValue = pd.DataFrame(totals_5).T
+pValue = pd.DataFrame(aaa.totals)
+pValue['p'] = 0
 for ii in range(len(totals_5)):
-     _,pValue[ii] = scipy.stats.fisher_exact([ [totals_5[ii],val_5.sum()-totals_5[ii]], [totals_6[ii],val_6.sum()-totals_6[ii]] ])
+     _,pValue['p'].iloc[ii] = scipy.stats.fisher_exact([ [totals_5[ii],val_5.sum()-totals_5[ii]], [totals_6[ii],val_6.sum()-totals_6[ii]] ])
 
 pValue.to_csv(dirName+'fisher_exact_pValue_L5vsL6_totals.csv')
 
@@ -234,6 +236,7 @@ for neuron in nL_[0:]:
 neuronvis.render.closeWindow()
 
 # In[5] primary vs higher
+dirName = '../resource/2024_Ana_1/SS_2_TH_coProjecting_20240510/'
 with open('../resource/2024_Ana_1/SS_2_TH_coProjecting_20240510/df.pkl', 'rb') as result_file:
     df = pickle.load(result_file)
     
@@ -282,9 +285,9 @@ _, nL_AUD_p, nL_AUD_h = regionPick(nL_AUD,layer_='p',position_=len(regionNameCol
 rate_p = [len(nL_SS_p)/len(nL_SS),len(nL_VIS_p)/len(nL_VIS),len(nL_AUD_p)/len(nL_AUD)]
 rate_h = 1 - np.array(rate_p)
 
-_,pSS = scipy.stats.fisher_exact([ [len(nL_SS_p),len(nL_SS_h)], [len(nL_SS_h),len(nL_SS_p)] ])
-_,pVIS = scipy.stats.fisher_exact([ [len(nL_VIS_p),len(nL_VIS_h)], [len(nL_VIS_h),len(nL_VIS_p)] ])
-_,pAUD= scipy.stats.fisher_exact([ [len(nL_AUD_p),len(nL_AUD_h)], [len(nL_AUD_h),len(nL_AUD_p)] ])
+_,pSS = scipy.stats.fisher_exact([ [len(nL_SS_p),len(nL_VIS_p)+len(nL_AUD_p)], [len(nL_SS_h),len(nL_VIS_h)+len(nL_AUD_h)] ])
+_,pVIS = scipy.stats.fisher_exact([ [len(nL_VIS_p),len(nL_SS_p)+len(nL_AUD_p)], [len(nL_VIS_h),len(nL_SS_h)+len(nL_AUD_h)] ])
+_,pAUD= scipy.stats.fisher_exact([ [len(nL_AUD_p),len(nL_SS_p)+len(nL_VIS_p)], [len(nL_AUD_h),len(nL_SS_h)+len(nL_VIS_h)] ])
 
 # In[5-1]
 figsize = (3, 2)

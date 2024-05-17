@@ -184,15 +184,17 @@ fig['totals'].set_xlim([140,0])
 plt.savefig((dirName+'upsetplot_aggression_L5andL6.pdf'),format='pdf')
 
 # In[3-2] fisher_exact test
-pValue = pd.DataFrame(val_5).T
+pValue = pd.DataFrame(aaa.intersections)
+pValue['p'] = 0
 for ii in range(len(val_5)):
-     _,pValue[ii] = scipy.stats.fisher_exact([ [val_5[ii],val_5.sum()-val_5[ii]], [val_6[ii],val_6.sum()-val_6[ii]] ])
+     _,pValue['p'].iloc[ii] = scipy.stats.fisher_exact([ [val_5[ii],val_5.sum()-val_5[ii]], [val_6[ii],val_6.sum()-val_6[ii]] ])
 
 pValue.to_csv(dirName+'fisher_exact_pValue_L5vsL6_intersections.csv')
  
-pValue = pd.DataFrame(totals_5).T
+pValue = pd.DataFrame(aaa.totals)
+pValue['p'] = 0
 for ii in range(len(totals_5)):
-     _,pValue[ii] = scipy.stats.fisher_exact([ [totals_5[ii],val_5.sum()-totals_5[ii]], [totals_6[ii],val_6.sum()-totals_6[ii]] ])
+     _,pValue['p'].iloc[ii] = scipy.stats.fisher_exact([ [totals_5[ii],val_5.sum()-totals_5[ii]], [totals_6[ii],val_6.sum()-totals_6[ii]] ])
 
 pValue.to_csv(dirName+'fisher_exact_pValue_L5vsL6_totals.csv')
 

@@ -35,6 +35,7 @@ import BrainRegion as BR
 br = BR.BrainRegion()
 br.praseJson()
 import cv2
+import pickle
 
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
@@ -54,15 +55,19 @@ x1 = (-1000*float(B1)+5472) # in um
 x2 = (-1000*float(B2)+5472)
 lim = [[x1,0,0],[x2,8000,11400]] # [[0,0,0],[13200,8000,11400]]
 # In[0]
-side = 'onlyco'
+side = 'onlyip'
 neuronList = pa.getNeuronList(checkSwc=False,side=side,thresholdNum=thresholdNum,prop_=prop_,somaLim=lim)
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230829/'+side+'_{:}/'.format(len(neuronList))
+dirName0 = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20240516/'
+if not os.path.exists(dirName0):
+    os.mkdir(dirName0)
+dirName = dirName0+side+'_{:}/'.format(len(neuronList))
 if not os.path.exists(dirName):
     os.mkdir(dirName)
-
+with open((dirName+'neuronList.pkl'), 'wb') as result_file:
+    pickle.dump(neuronList, result_file) 
 # In[1] somaP, endP
 somaP,_ = pa.getSomaPosition()
 endP = pa.getEndPosition()
@@ -157,13 +162,18 @@ for AP in APList:
 
 # In[5]
 neuronvis = nv.neuronVis((800,600),renderModel=0)
-neuronvis.addRegion(regionNameColor_s[0],regionNameColor_s[1])
-neuronvis.addRegion(regionNameColor_t[0],regionNameColor_t[1])
-neuronvis.addNeuronByList( neuronList,color=[0,1,1],mirrorToRight=True,dendriteHide=True )
-neuronvis.render.setLineWidth(1)
+neuronvis.addRegion(regionNameColor_s[0],[0,0,0])
+neuronvis.addRegion(regionNameColor_t[0],[0,0,0])
 neuronvis.render.setBackgroundColor([1,1,1])
-# re.render3D(neuronvis=neuronvis)
-re.save3View(dirName, pngName=side,dist=20000,neuronvis=neuronvis)
+ii = 0
+for neuron in neuronList:
+    pngName ='{:0>3d}'.format(ii)+'_'+neuron['sampleid']+'_'+neuron['name']
+    neuronvis.addNeuronByID( neuron['sampleid'],neuron['name'],color=[0.7,0,0],somaColor=[0.3,0.7,0.7],mirrorToRight=True,dendriteHide=True )
+    neuronvis.render.setLineWidth(2)
+    # re.render3D(neuronvis=neuronvis)
+    re.save3View(dirName, pngName=pngName,dist=20000,neuronvis=neuronvis)
+    neuronvis.clear(root=False,regions=False,neurons=True)
+    ii += 1
 neuronvis.render.closeWindow()
 
 
