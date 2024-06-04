@@ -20,7 +20,7 @@ neuronVis is a tool for mouse neuron analyse .
 
 * git clone https://gitee.com/bigduduwxf/neuron-vis.git
 
-* Download the resource from http://10.10.48.110/bap/neuronVis/resource.zip and decompressed to the directory neuronvis  
+* Download the resource from http://bap.cebsit.ac.cn/bap/neuronVis/resource.zip and decompressed to the directory neuronvis  
 
 * conda env create -f env.yml
 
