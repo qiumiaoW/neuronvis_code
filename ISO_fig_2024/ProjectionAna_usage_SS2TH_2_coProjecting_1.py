@@ -64,8 +64,8 @@ occupyRange = 20 # in um
 thresholdNum = 5
 thresholdNum_subRegion = 2
 prop_ = 'terminal'
-# In[0-0]
 pa = copy.deepcopy(pa_0)
+# In[0-0]
 regionNameColor_s = pa.setSourceRegion('SS',color = [(1, 0, 1)])
 regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
 # neuronList_SS2TH = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)

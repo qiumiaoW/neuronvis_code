@@ -18,7 +18,7 @@ import SwcLoader
 import BrainRegion as BR 
 import numpy as np
 import Node
-
+import scipy
 
 class RenderEdges:
     
@@ -33,14 +33,18 @@ class RenderEdges:
         self.regionColor = regionColor
         print('Region name:',regionName)
         
-    def getRegionMask(self,regionName=[],regionID=None):
+    def getRegionMask(self,regionName=[],regionID=None,dilateRadius=[],iterations=1):
         if not regionName:
             regionName = self.regionName
         self.regionName = regionName
         br1= self.br.getRegion(name=regionName,id=regionID)
         if regionName:
             br1.annotation()
-            self.allBr = br1.readdata.astype(np.uint8) 
+            allBr_ = br1.readdata.astype(np.uint8) 
+            self.allBr = allBr_
+            if dilateRadius:
+                dilation = scipy.ndimage.binary_dilation(allBr_, structure=np.ones(dilateRadius),iterations=iterations)
+                self.allBr = dilation
             print('Region(left) mask of:',regionName)
             return self.allBr
         else:
