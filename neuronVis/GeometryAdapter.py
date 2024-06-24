@@ -92,7 +92,7 @@ class GeometryAdapter:
 
 	def parse(self,neuron):
 		mirror=False
-		if neuron.root.z<5700 and self.mirrorToRight:
+		if  self.mirrorToRight:
 			mirror=True
 		meshdata = create_sphere(radius=neuron.somaRadius)
 		rootxyz = neuron.root.xyz.copy()
