@@ -249,6 +249,21 @@ fragShaderMap = """
 						//fColor =  vec4(color.xyz, 1.0f);
 					}
 					"""
+fragShaderPoints = """
+						#version 430 core\n
+						in vec3 tnorm;
+					in vec3 vertcolor;
+					in vec3 light;
+					in vec3 view_direction;
+					in vec2 v_texture;
+					out vec4 fColor;
+					uniform sampler2D s_texture;
+
+					void main(void) {
+						vec4  color = vec4(vertcolor, 1.0);
+						fColor=color;
+					}
+					"""
 fragShader1 = """
 						#version 430 core\n
 						in vec3 tnorm;
@@ -284,7 +299,9 @@ class GeometryGLHandle:
 				else:
 					self.program = glutils.loadShaders(vertShader1, fragShader1)
 			elif self.Geometry.drawModel=='normal':
-				self.program = glutils.loadShaders(vertShader1, fragShadermap)
+				self.program = glutils.loadShaders(vertShader1, fragShaderMap)
+			elif self.Geometry.drawModel=='points':
+				self.program = glutils.loadShaders(vertShader1, fragShaderPoints)
 			elif self.Geometry.drawModel=='lines' :
 				self.program = glutils.loadShaders(neuronVertShader, neuronFragShaderLine)
 			else:
@@ -428,8 +445,8 @@ class RenderGL:
 		r=size[0]/ float(size[1])
 		self.fov=45
 		# self.projection=glm.perspective(self.fov, size[0] / float(size[1]),1, 1500.0)
-		self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),self.near, self.far)
-		# self.projection = glutils.ortho(-size[0]*r, size[0]*r, size[0],-size[0], -1500, 1500)
+		# self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),self.near, self.far)
+		self.projection = glutils.ortho(-size[0]*r*20, size[0]*r*20, size[0]*20,-size[0]*20, -30000, 30000)
 		self.geometries.append(self.rootMesh)
 		self.prepos=[0,0]
 		self.action=''
@@ -697,8 +714,9 @@ class RenderGL:
 		self.arcball.resize(w,h)
 		if h>0:
 			glViewport(0, 0, w, h)
-			self.projection = glutils.perspective(self.fov, w / float(h),self.near, self.far)
-
+			# self.projection = glutils.perspective(self.fov, w / float(h),self.near, self.far)
+			self.projection = glutils.ortho(-w*10, w*10, h*10,-h*10, -30000, 30000)
+			
 		pass
 	def define_rotate_angle(self, touch):
 		x_angle = (touch.dx/self.width)*360
@@ -758,11 +776,11 @@ if __name__ == '__main__':
 	# render.setLineWidth(4.0)
 	ga = GeometryAdapter.GeometryAdapter()
 	ga.geometry.addPoint([10000,10000,10000],[1.0,1.0,1.0])
-	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,.0])
-	ga.geometry.addPoint([5000,0.000,15000],[1.0,0.0,.0])
-	ga.geometry.addPoint([5.000,0.000,15000],[1.0,1.0,.0])
-	ga.geometry.addPoint([5000,0.000,1.5000],[1.0,1.0,.0])
-	ga.geometry.addPoint([1000,0.000,1500],[1.0,1.0,.0])
+	ga.geometry.addPoint([5000,5000,5000],[1.0,1.0,1.0])
+	ga.geometry.addPoint([5000,0.000,15000],[1.0,1.0,1.0])
+	ga.geometry.addPoint([5.000,0.000,15000],[1.0,1.0,1.0])
+	ga.geometry.addPoint([5000,0.000,1.5000],[1.0,1.0,1.0])
+	ga.geometry.addPoint([1000,0.000,1500],[1.0,1.0,1.0])
 
 	ga.geometry.addNormal([5000,5000,5000])
 	ga.geometry.addNormal([5000,5000,5000])
@@ -784,14 +802,14 @@ if __name__ == '__main__':
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(5)
 	ga.geometry.addIndex(3)
-	ga.geometry.drawModel='lines'
-	render.setPointSize(1)
+	ga.geometry.drawModel='points'
+	render.setPointSize(10)
 	render.addGeometry(ga.geometry)
 	render.setView()
 	# render.setClip(True)
 	# render.savepng('../resource/test3.png')
-	render.animation(start=90)
-	# render.run()
+	# render.animation(start=90)
+	render.run()
 
 
 

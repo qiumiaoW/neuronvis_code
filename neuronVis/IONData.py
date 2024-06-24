@@ -212,7 +212,7 @@ class IONData:
             Path(pathstr).mkdir(parents=True, exist_ok=True)
             url='http://'+self.ip+'/neuronbrowser/api/user/getSWC?sampleid='+sampleid+'&&neuronid='+neuronid
             res=requests.get(url) 
-            if res.status_code != 200:
+            if res.status_code != 200 or res.text=='':
                 print('requests :',res.status_code,url,'try again')
                 time.sleep(0.2)
                 return self.getNeuronByID(sampleid,neuronid)
@@ -308,15 +308,12 @@ if __name__=="__main__":
     # neuronlist=iondata.getNeuronListBySomaRegion('AI')
     info = iondata.getSampleInfo('221043')
     neuronlist=iondata.getNeuronListBySampleID('221043')
+    iondata.getNeuronByID(neuronlist[0]['sampleid'],neuronlist[0]['name'])
     # print(AINeuronlist)
     # terminalPAGNeuronlist=iondata.getNeuronListByTerminalRegion('PAG')
     # projectPAGNeuronlist=iondata.getNeuronListByProjectRegion('SO')
     # print(projectPAGNeuronlist)
 
-    prodf = iondata.getPropertiesDF(neuronlist,True)
-    
-    matData = prodf.values[:,1:].transpose()
-    print(matData)
 
     # distance = spatial.distance.pdist(matData.astype(float))
     # linkresult = linkage(distance,method='average',metric='euclidean')

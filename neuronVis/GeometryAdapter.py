@@ -78,10 +78,11 @@ class GeometryAdapter:
 		neuron.dendriteHide = dendriteHide
 		self.parse(neuron)
 
-	def readByID(self,sampleid,neuronid,somaHide=False,axonHide=False,dendriteHide=False):
+	def readByID(self,sampleid,neuronid,somaHide=False,axonHide=False,dendriteHide=False,somaRadius=200):
 		self.geometry.name=sampleid+'-'+neuronid
 		iondata =IONData()
 		neuron = iondata.getNeuronTreeByID(sampleid, neuronid)
+		neuron.somaRadius=somaRadius
 		neuron.width=self.width
 		neuron.somaHide = somaHide
 		neuron.axonHide = axonHide
@@ -91,7 +92,7 @@ class GeometryAdapter:
 
 	def parse(self,neuron):
 		mirror=False
-		if neuron.root.z<5700 and self.mirrorToRight:
+		if  self.mirrorToRight:
 			mirror=True
 		meshdata = create_sphere(radius=neuron.somaRadius)
 		rootxyz = neuron.root.xyz.copy()
