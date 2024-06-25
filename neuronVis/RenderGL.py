@@ -445,8 +445,8 @@ class RenderGL:
 		r=size[0]/ float(size[1])
 		self.fov=45
 		# self.projection=glm.perspective(self.fov, size[0] / float(size[1]),1, 1500.0)
-		# self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),self.near, self.far)
-		self.projection = glutils.ortho(-size[0]*r*20, size[0]*r*20, size[0]*20,-size[0]*20, -30000, 30000)
+		self.projection = glutils.perspective(self.fov, size[0] / float(size[1]),self.near, self.far)
+		# self.projection = glutils.ortho(-size[0]*r*20, size[0]*r*20, size[0]*20,-size[0]*20, -30000, 30000)
 		self.geometries.append(self.rootMesh)
 		self.prepos=[0,0]
 		self.action=''
@@ -714,8 +714,8 @@ class RenderGL:
 		self.arcball.resize(w,h)
 		if h>0:
 			glViewport(0, 0, w, h)
-			# self.projection = glutils.perspective(self.fov, w / float(h),self.near, self.far)
-			self.projection = glutils.ortho(-w*10, w*10, h*10,-h*10, -30000, 30000)
+			self.projection = glutils.perspective(self.fov, w / float(h),self.near, self.far)
+			# self.projection = glutils.ortho(-w*10, w*10, h*10,-h*10, -30000, 30000)
 			
 		pass
 	def define_rotate_angle(self, touch):
