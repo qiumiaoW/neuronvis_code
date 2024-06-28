@@ -20,7 +20,7 @@ else:
     _file_name = inspect.getfile(inspect.currentframe())
 CURRENT_FILE_PATH = os.path.dirname(_file_name)
 class GeometryAdapter:
-	def __init__(self):
+	def __init__(self,species='mouse'):
 		self.geometry = Node.Geometry()
 		self.mirrorToRight=False
 		self.depthIntensity=False
@@ -29,6 +29,11 @@ class GeometryAdapter:
 		self.dendriteColor=None
 		self.width=1
 		self.isLine=True
+		self.species=species
+		self.brainWidth=11400
+		if species=='monkey':
+			self.brainWidth=60000
+
 	def computeCylinderVertexs(self,pt0,  pt1, radius):
 		vts=[]
 		nors=[]
@@ -97,7 +102,7 @@ class GeometryAdapter:
 		meshdata = create_sphere(radius=neuron.somaRadius)
 		rootxyz = neuron.root.xyz.copy()
 		if mirror:
-			rootxyz[2]=11400-rootxyz[2]
+			rootxyz=self.mirrorFun(rootxyz)
 			
 		self.geometry.vertex=(meshdata.get_vertices()+rootxyz)
 		self.geometry.index=meshdata.get_faces()
@@ -158,8 +163,8 @@ class GeometryAdapter:
 					fromPxyz = fromP.xyz.copy()
 					toPxyz = toP.xyz.copy()
 					if mirror:
-						fromPxyz[2]=11400-fromPxyz[2]
-						toPxyz[2]=11400-toPxyz[2]
+						fromPxyz=self.mirrorFun(fromPxyz)
+						toPxyz=self.mirrorFun(toPxyz)
 					vts =self.computeCylinderVertexs(fromPxyz, toPxyz, dendrite.width*4000/256)
 					if pre_vts and len(pre_vts)==len(vts):
 						for i in range(7):
@@ -199,7 +204,7 @@ class GeometryAdapter:
 
 				xyz = point.xyz.copy()
 				if mirror:
-					xyz[2]=11400-xyz[2]
+					xyz=self.mirrorFun(xyz)
 				dendrite.addPoint(xyz)
 				dendrite.addType(point.type)
 				dendrite.addNormal(normal)
@@ -241,8 +246,8 @@ class GeometryAdapter:
 					fromPxyz = fromP.xyz.copy()
 					toPxyz = toP.xyz.copy()
 					if mirror:
-						fromPxyz[2]=11400-fromPxyz[2]
-						toPxyz[2]=11400-toPxyz[2]
+						fromPxyz=self.mirrorFun(fromPxyz)
+						toPxyz=self.mirrorFun(toPxyz)
 					vts =self.computeCylinderVertexs(fromPxyz, toPxyz, axon.width*4000/256)
 					# vts =self.computeCylinderVertexs(fromPxyz, toPxyz, ((fromP.ratio+toP.ratio)/2.0+0.5) *4000/256)
 					if pre_vts and len(pre_vts)==len(vts):
@@ -265,6 +270,13 @@ class GeometryAdapter:
 					axon.addIndex(3+j*2+sum+offset)
 					axon.addIndex(2+j*2+sum+offset)
 		pass
+	def mirrorFun(self,coord):
+		result=coord
+		if self.species=='mouse':
+			result[2]=self.brainWidth-coord[2]
+		else:
+			result[0]=self.brainWidth-coord[0]
+		return result
 	def createAxon(self,axon,neuron,mirror,depthIntensity=False):
 		if neuron.rootAxonEdge is None:
 			return
@@ -287,7 +299,7 @@ class GeometryAdapter:
 					normal=[0,0,1]
 				xyz = point.xyz.copy()
 				if mirror:
-					xyz[2]=11400-xyz[2]
+					xyz=self.mirrorFun(xyz)
 				if depthIntensity:
 					intensity = float(edge.maxDepth)/neuron.rootAxonEdge.maxDepth
 					# axon.addPoint(xyz,color=[intensity,intensity,intensity])

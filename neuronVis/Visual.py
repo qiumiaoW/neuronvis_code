@@ -16,9 +16,9 @@ CURRENT_FILE_PATH = os.path.dirname(_file_name)
 
 
 class neuronVis:
-	def __init__(self,size=(800,600),renderModel=0,near=10000,far=30000):
+	def __init__(self,size=(800,600),renderModel=0,near=10000,far=30000,species='mouse'):
 		if pf.system()=='Windows' or pf.system()=='Linux':
-			self.render = RenderGL(size=size,renderModel=renderModel,near=near,far=far)
+			self.render = RenderGL(size=size,renderModel=renderModel,near=near,far=far,species=species)
 		elif pf.system()=='Darwin':
 			self.render = Render(size=size)
 
@@ -41,7 +41,7 @@ class neuronVis:
 			self.addNeuronByID(neuron['sampleid'],neuron['name'],color0,somaColor,axonColor,dendriteColor,mirrorToRight,somaHide=somaHide,axonHide=axonHide,dendriteHide=dendriteHide,isLine=isLine,highLight=highLight,somaRadius=somaRadius)
 
 	def addNeuronByID(self,sampleid,neuronid,color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True,highLight=False,somaRadius=200):
-		ga = GeometryAdapter()
+		ga = GeometryAdapter(self.render.species)
 		ga.isLine=isLine
 		ga.width = self.neuronWidth
 		ga.axonColor = axonColor
@@ -55,7 +55,8 @@ class neuronVis:
 		self.render.addGeometry(ga.geometry,color,highLight)
 	
 	def addNeuron(self,name='name',color=[1.0,1.0,1.0],somaColor=None,axonColor=None,dendriteColor=None,mirrorToRight=False,somaHide=False,axonHide=False,dendriteHide=False,isLine=True,highLight=False):
-		ga = GeometryAdapter()
+		ga = GeometryAdapter(self.render.species)
+		
 		ga.width = self.neuronWidth
 		ga.isLine=isLine
 		ga.axonColor = axonColor
@@ -140,13 +141,13 @@ if __name__=="__main__":
 	import json
 	import SwcLoader as nt
 	import Scene
-	neuronvis = nv.neuronVis(size=(1700,1000),renderModel=0)
+	neuronvis = nv.neuronVis(size=(1700,1000),renderModel=0,species='monkey')
 
 	neuronvis.render.setBackgroundColor((1.0,1.0,1.,1.0))
 	# neuronvis.addRegion('CLA',[0.5,1.0,0.5])
 	# neuronvis.addRegion( color=[0.5, 1.0, 0.5],regionFileName="D:/neuron-vis/resource/allobj/Layer3.obj")
 	iondata = IONData()
-	neuronlist = iondata.getNeuronListBySampleID('221612')
+	neuronlist = iondata.getNeuronListBySampleID('234197')
 	# f=open('../resource/pfcsubtype60.json', encoding='gbk')
 	# neurons=[]
 	# neurons = json.load(f)

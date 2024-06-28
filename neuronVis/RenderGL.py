@@ -413,9 +413,10 @@ class GeometryGLHandle:
 		
 
 class RenderGL:
-	def __init__(self,size=(800, 600),renderModel=0,near=10000,far=30000):
+	def __init__(self,size=(800, 600),renderModel=0,near=10000,far=30000,species='mouse'):
 		self.near = near
 		self.far=far
+		self.near=near
 		# time.sleep(20)
 		self.isLine=True
 		self.__createWindow = False
@@ -424,21 +425,34 @@ class RenderGL:
 		self.size=size
 		self.pointsize=2
 		self.geometries=[]
+		self.species=species # or 'monkey'
 		iondata = IONData()
-		regionFileName=iondata.getFileFromServer('allobj/997.obj')
-		# regionFileName=['','../resource/allenspinal1.obj']
-		rootmesh = self.loadGeometry(regionFileName[1])
-		rootmesh.uniformColor = [0.8,0.8,0.8]
-		handle = GeometryGLHandle()
-		handle.RenderModel = self.RenderModel
-		handle.setGeometry(rootmesh)
-		self.rootMesh = handle
+		if self.species=='mouse':
+			regionFileName=iondata.getFileFromServer('allobj/997.obj')
+			# regionFileName=['','../resource/allenspinal1.obj']
+			rootmesh = self.loadGeometry(regionFileName[1])
+			rootmesh.uniformColor = [0.8,0.8,0.8]
+			handle = GeometryGLHandle()
+			handle.RenderModel = self.RenderModel
+			handle.setGeometry(rootmesh)
+			self.rootMesh = handle
+		elif self.species=='monkey':
+			regionFileName=iondata.getFileFromServer('macaqueallobj/macaqueModelSimple.obj')
+			# regionFileName=['','../resource/allenspinal1.obj']
+			rootmesh = self.loadGeometry(regionFileName[1])
+			rootmesh.uniformColor = [0.8,0.8,0.8]
+			handle = GeometryGLHandle()
+			handle.RenderModel = self.RenderModel
+			handle.setGeometry(rootmesh)
+			self.rootMesh = handle
 		self.rootMesh.name='root'
 		bounds=self.rootMesh.Geometry.bound
+		boundLength=np.linalg.norm(bounds[0]-bounds[1])
+		self.far = boundLength*10
 		self.center = glm.vec3(bounds[1,0]+bounds[0,0],bounds[1,1]+bounds[0,1],bounds[1,2]+bounds[0,2])/2.0
 		self.originModel = glutils.translate(-self.center[0],-self.center[1],-self.center[2])
 		self.model = glutils.translate(-self.center[0],-self.center[1],-self.center[2])
-		eye=[-10000,-10000,10000]
+		eye=[-boundLength,-boundLength,boundLength]
 		center=[0,0,0]
 		up=[0,-1,0]
 		self.view=  glutils.lookAt(eye,center,up)
@@ -750,17 +764,17 @@ class RenderGL:
 			self.originModel=np.matmul(self.originModel.reshape(4,4),model)
 	def setView(self,type='dorsal'):
 		if type=='dorsal':
-			self.view=glutils.lookAt(glm.vec3(0.,18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,self.far/10,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='vontral':
-			self.view=glutils.lookAt(glm.vec3(0.,-18000,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,-self.far/10,0.0),glm.vec3(0,0,0),glm.vec3(-1.0,0.0,0.0))
 		if type=='left':
-			self.view=glutils.lookAt(glm.vec3(0.,0.0,15000),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,0.0,self.far/10),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 		if type=='right':
-			self.view=glutils.lookAt(glm.vec3(0.,0.0,-15000),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(0.,0.0,-self.far/10),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 		if type=='anterior':
-			self.view=glutils.lookAt(glm.vec3(-15000.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(-self.far/10.,0.0,0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 		if type=='posterior':
-			self.view=glutils.lookAt(glm.vec3(15000.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
+			self.view=glutils.lookAt(glm.vec3(self.far/10.,0.0,-0),glm.vec3(0,0,0),glm.vec3(0.0,-1.0,0.0))
 	def setLookAt(self,eye=(0.,0.0,15000),center=(0,0,0),up=(1,0,0)):
 		self.view=glutils.lookAt(eye,center,up)
 
