@@ -1127,7 +1127,7 @@ def CT_PT(nL_,CT_id=CT_id,PT_id=PT_id,nlID=nlID):
         elif id_[0] in PT_id:
             PT_.append(n)
         else:
-            Other_ = []
+            Other_.append(n)
     return CT_, PT_, Other_
 
 CT_SS2TH, PT_SS2TH, Other_SS2TH = CT_PT(neuronList_SS2TH)

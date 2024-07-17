@@ -56,18 +56,24 @@ x2 = (-1000*float(B2)+5472)
 lim = [[x1,0,0],[x2,8000,11400]] # [[0,0,0],[13200,8000,11400]]
 # In[0]
 side = 'onlyip'
-neuronList = pa.getNeuronList(checkSwc=False,side=side,thresholdNum=thresholdNum,prop_=prop_,somaLim=lim)
+# neuronList = pa.getNeuronList(checkSwc=False,side=side,thresholdNum=thresholdNum,prop_=prop_,somaLim=lim)
 
 # In[0-1]
 # dirName = '../resource/SS_2_VIS/'
-dirName0 = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20240516/'
+dirName0 = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20240621/'
 if not os.path.exists(dirName0):
     os.mkdir(dirName0)
+
+with open(('../resource/ACA_2_ORB_20240516/onlyip_234/neuronList.pkl'), 'rb') as result_file:
+    neuronList = pickle.load(result_file)
+    
 dirName = dirName0+side+'_{:}/'.format(len(neuronList))
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 with open((dirName+'neuronList.pkl'), 'wb') as result_file:
     pickle.dump(neuronList, result_file) 
+
+
 # In[1] somaP, endP
 somaP,_ = pa.getSomaPosition()
 endP = pa.getEndPosition()
@@ -175,5 +181,86 @@ for neuron in neuronList:
     neuronvis.clear(root=False,regions=False,neurons=True)
     ii += 1
 neuronvis.render.closeWindow()
+
+
+# In[6] terminal num analysis
+pa.getParentbr(['ORB'])
+df_ORB = pa.getTargetProperty(neuronList=neuronList,prop_=prop_,somaSide='unknown')
+
+df_ORB.to_csv(dirName+'terminalNum in ORB.csv',sep=',',index=True,header=True)
+
+# In[6] terminal distribution
+thresholdNum_ = 2
+pa.getTargetRegion(neuronList=neuronList,st_level=8,root='root',higherLevel=False)
+df_ = pa.getTargetProperty(neuronList=neuronList,prop_=prop_,somaSide='unknown')
+
+df1_0 = copy.deepcopy(df_)
+df1_0['Parent'] = pa.parentbrIpsi + pa.parentbrContra
+parent_ = df1_0.pop('Parent')
+df1_mean = df1_0.mean(axis=1)
+df1_0[df1_mean<thresholdNum_] = 0
+df1_0_rm0 = df1_0[(df1_0.T != 0).any()]
+df1_0_rm0[df1_0_rm0<thresholdNum_] = 0
+parent__ = parent_[df1_mean>=thresholdNum_]
+
+# In[6-1] heat map
+rgb = sns.color_palette("tab20",2+len(parent__.unique()))
+if len(rgb) > 6:
+    rgb.pop(7)
+    rgb.pop(6)
+lut1 = dict(zip(parent__.unique(),rgb ))
+c_parent = parent__.map(lut1)
+g = sns.clustermap(df1_0_rm0, fmt="d", metric='euclidean', method='ward', cmap='Reds',vmax=100,
+                    xticklabels=False, yticklabels=True, row_cluster=False,row_colors=c_parent)
+species = pd.Series(data = c_parent)
+lut = dict(zip(pd.Series(parent__).unique(), species.unique()))
+handles = [Patch(facecolor=lut[Key]) for Key in lut]
+plt.legend(handles, lut, title='Parent',
+            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
+fig = g.fig
+fig.savefig(dirName+('heatmap_parentLegend_{}neurons.pdf').format(len(neuronList)),format='pdf')
+
+# In[6-2] bar plot
+df__ = pd.DataFrame()
+df__['mean'] = df1_0_rm0.mean(axis=1)
+df__['sem'] = df1_0_rm0.sem(axis=1)
+
+df__ipsi = df__.iloc[0:-4,:]
+df__contra = df__.iloc[-4:,:]
+# df__ipsi = df__.iloc[0:8,:]
+# df__contra = df__.iloc[8:,:]
+# df__ipsi = df__.iloc[0:-6,:]
+# df__contra = df__.iloc[-6:,:]
+
+df__ipsi = df__ipsi.sort_values(by='mean',ascending=True,axis = 0)
+df__contra = df__contra.sort_values(by='mean',ascending=True,axis = 0)
+
+df__1 = pd.concat([df__ipsi,df__contra],axis=0)
+
+dffN = 2 # difference of df__1.shape[0] _____________________________________
+arr = np.zeros([dffN,2])
+df_temp = pd.DataFrame(arr)
+df_temp = df_temp.set_index(pd.Index(['']*dffN))
+df_temp.columns = ['mean','sem']
+df_temp.replace(0,np.nan)
+df__1 = pd.concat([df_temp,df__1],axis=0)
+
+figsize = (3, 6)
+fig1 = plt.figure(figsize=figsize)
+ax1 = fig1.add_subplot(1, 1, 1)  
+bar_width = 0.7
+ytick=np.asarray(range(df__1.shape[0]))
+ax1.barh(y=ytick,width=np.asanyarray(df__1['mean']),height=bar_width,label='',color='dodgerblue')
+ax1.invert_yaxis()
+plt.yticks(ticks=ytick,labels=list(df__1.index))
+# plt.xlabel('Mean axon length ($\mu$m)')
+plt.xlabel('Mean number of terminals')
+plt.xlim([0,110])
+# plt.legend()
+
+plt.errorbar(y=ytick,x=np.asanyarray(df__1['mean']),xerr=np.asanyarray(df__1['sem']),
+             fmt='+',ms=0,ecolor='blue',color='blue',elinewidth=1,capsize=2,capthick=1)
+
+plt.savefig(dirName+'barGraph_terminal_number.pdf',format='pdf')
 
 
