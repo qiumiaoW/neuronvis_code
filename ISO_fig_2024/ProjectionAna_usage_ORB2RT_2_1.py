@@ -1,0 +1,1048 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Aug 23 13:55:07 2022
+
+@author: Xie
+"""
+import sys,os,inspect,copy
+if hasattr(sys.modules[__name__], '__file__'):
+    _file_name = __file__
+else:
+    _file_name = inspect.getfile(inspect.currentframe())
+CURRENT_FILE_PATH = os.path.dirname(_file_name)
+sys.path.append(CURRENT_FILE_PATH+"/../neuronVis")
+import ProjectionAna as PA
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib
+matplotlib.rcParams['pdf.fonttype'] = 42
+from scipy.stats.stats import pearsonr
+import pandas as pd
+import seaborn as sns
+from matplotlib.patches import Patch
+from scipy.cluster import hierarchy
+import Visual as nv
+import json
+pa_0 = PA.ProjectionAna()
+from tqdm import tqdm
+import BrainRegion as BR 
+import RenderEdges
+import IONData
+re = RenderEdges.RenderEdges()
+br = BR.BrainRegion()
+br.praseJson()
+iondata = IONData.IONData()
+import NeuronProcess 
+import pickle
+from skimage import measure,io
+import trimesh
+import NeuronListID as NLID
+nlID = NLID.NeuronListID()
+import math
+import statsmodels.api as sm
+from statsmodels.formula.api import ols
+from statsmodels.stats import multicomp
+import scipy
+import Flatmap
+flatenPara = Flatmap.createSurfaceGraph()
+import cv2
+from scipy.stats import zscore
+import time
+from itertools import compress
+import nrrd
+from sklearn.decomposition import PCA
+import Scene
+
+
+def distance_(p1,p2):
+    return ((p1.x-p2.x)**2+(p1.y-p2.y)**2+(p1.z-p2.z)**2)**0.5
+
+layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
+layerName = ['L1','L2/3','L4','L5','L6']
+
+regionColor_all_vs = [ [[0.8,0.3,0],[1,0.7,0.2]],[[0.0,0.6,0.0],[0.4,1,0.4]]]
+regionNameColor_all = [ ['ORB',[1,0.5,0]],['PL',[0.2,0.8,0.2]]]
+regionNameColor = ['ORB_PL']
+
+thresholdLen = 1000 # in um
+ipsi = True
+occupyRange = 20 # in um
+thresholdNum = 5
+thresholdNum_TH = 2
+prop_ = 'terminal'
+# In[0-0]
+pa = copy.deepcopy(pa_0)
+regionNameColor_s = pa.setSourceRegion('ORB',color = [(1, 0, 1)])
+neuronList_SS = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
+regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
+neuronList_SS2TH = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
+regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
+neuronList_SS2RT = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum_TH,prop_=prop_)
+
+pa = copy.deepcopy(pa_0)
+regionNameColor_s = pa.setSourceRegion('PL',color = [(1, 0, 1)])
+neuronList_VIS = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
+regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
+neuronList_VIS2TH = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
+regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
+neuronList_VIS2RT = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum_TH,prop_=prop_)
+
+# In[0-1]
+# dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230708/'
+dirName = '../resource/2024_Ana_1/ORB_PL_2_RT_202400829/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+with open((dirName+'neuronList_ORB_PL.pkl'), 'wb') as result_file:
+    pickle.dump((neuronList_SS,neuronList_SS2TH,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2TH,neuronList_VIS2RT), result_file) 
+
+# In[7] get occupy volume in RT
+with open(('../resource/2024_Ana_1/ORB_PL_2_RT_202400829/neuronList_ORB_PL.pkl'), 'rb') as result_file:
+    neuronList_SS,neuronList_SS2TH,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2TH,neuronList_VIS2RT = pickle.load(result_file)
+        
+dirName4 = dirName
+# if not os.path.exists(dirName4):
+#     os.mkdir(dirName4)
+    
+dirName5 = dirName4 + 'keepMainBranch/'
+if not os.path.exists(dirName5):
+    os.mkdir(dirName5)
+
+# regionList = pa.parentbrUnique
+regionList = ['RT']
+
+# In[7-1]
+neuronList__ = neuronList_SS2RT + neuronList_VIS2RT
+# regionColor = regionNameColor_t[1]
+occupyVolume_ = []
+axonLength_ = []
+for regionName in tqdm(regionList):
+    br1= br.getRegion(regionName)
+    re.setRegion(regionName,[0.8,0.2,0.8])
+    allBr = re.getRegionMask() # left mask only
+    #In[5-0-0]
+    occupyVolume = []
+    axonLength = []
+    for neuron in tqdm(neuronList__[:]):
+        neuronTree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+        objName = dirName5+regionName+'_occupy_Volume_{}-{}.obj'.format(neuron['sampleid'], neuron['name'])
+        neuronT = neuronTree
+        neuronT.dendriteHide=True
+        # NeuronProcess.CalculateBranchMaxDepth(neuronT)
+        # maxDepthRatio = 0.5 # (0:1)
+        # # deapthThres = neuronT.rootAxonEdge.maxDepth*maxDepthRatio
+        # # deapthThres = 4 # other branch including 4 3,2,1,0
+        # deapthThres = min([100,neuronT.rootAxonEdge.maxDepth*maxDepthRatio])
+        # mainbranch=[]
+        # otherBranch = []
+        # # if neuronT.rootAxonEdge is None:
+        # #     continue
+        # for edge in neuronT.edges:
+        #     if edge.maxDepth>deapthThres or edge.maxLength>neuronT.rootAxonEdge.maxLength*0.1:
+        #         edge.order=0
+        #         mainbranch.append(edge)
+        #     else:
+        #         otherBranch.append(edge)
+        # newneuron=SwcLoader.NeuronTree()
+        # if len(mainbranch):
+        #     newneuron.edges= otherBranch
+        #     newneuron.rootAxonEdge = neuronT.rootAxonEdge
+        #     newneuron.root=neuronT.root
+        #     newneuron.dendriteHide=True
+        # neuronvis = nv.neuronVis((800,600))
+        # neuronvis.addNeuronTree(newneuron,'otherBranch',[(0,1,0)],depthIntensity=False,somaHide=True)
+        # neuronvis.addNeuronTree(neuronT,'neuron',[(1,0,0)],depthIntensity=False)
+        # neuronvis.addRegion(regionName,regionColor)
+        # neuronvis.render.setBackgroundColor([1,1,1])
+        # neuronvis.render.setLineWidth(2)
+        # neuronvis.render.setLookAt(eye=(0,-30000,0),center=(0,0,0),up=(-1,0,0)) # dorsal
+        # neuronvis.render.savepng((dirName+'mainBranch_{}_dorsal.png').format(objName.split('/')[-1]))
+        # neuronvis.render.setLookAt(eye=(0,0,-30000),center=(0,0,0),up=(-1,0,0)) # left
+        # neuronvis.render.savepng((dirName+'mainBranch_{}_left.png').format(objName.split('/')[-1]))
+        # neuronvis.render.setLookAt(eye=(30000,0,0),center=(0,0,0),up=(0,-1,0)) # posterior
+        # neuronvis.render.savepng((dirName+'mainBranch_{}_posterior.png').format(objName.split('/')[-1]))
+        # # neuronvis.render.run()
+        # neuronvis.render.closeWindow()
+        axonInLen_ = 0
+        rootz = int(neuronT.root.z/10)
+        if allBr.shape[2]>rootz:
+            somaSide = 'left'
+        else:
+            somaSide = 'right'
+        for edge in neuronT.edges:
+            pointsin = []
+            axonInLen = 0
+            for point in edge.data:
+                # z=int(point.z/10) # left
+                # z=allBr.shape[2]*2-int(point.z/10) # right
+                if ipsi:
+                    z=int(point.z/10) if allBr.shape[2]>rootz else allBr.shape[2]*2-int(point.z/10) # ipsi
+                else:
+                    z=int(point.z/10) if allBr.shape[2]<rootz else allBr.shape[2]*2-int(point.z/10) # contra
+                if int(point.x/10) >= allBr.shape[0] or int(point.y/10) >= allBr.shape[1] or z >= allBr.shape[2] or point.type == 3:
+                    continue 
+                if allBr[int(point.x/10),int(point.y/10),z]:
+                    if pointsin != []:
+                        axonInLen += distance_(pointsin[-1],point)
+                    pointsin.append(point)
+            axonInLen_ += axonInLen
+        if axonInLen_ > 0*1000:
+            axonLength.append(axonInLen_)
+        else:
+            axonLength.append(0)
+            occupyVolume.append(0)
+            continue
+
+        newNeuron1 = NeuronProcess.UpSampleFromNeuronTree(neuronT,space=10)
+        v,mask = NeuronProcess.getOccupyVolume(newNeuron1,br1,occupyRange=occupyRange,ipsi=ipsi,somaSide=somaSide)
+        occupyVolume.append(v)
+        # # mask[mask==1] = 255
+        # # nrrd.write(dirName+regionName+'_occupy_Volume_{}-{}.nrrd'.format(neuron['sampleid'], neuron['name']),mask)
+        # verts,faces,_,_ = measure.marching_cubes(mask,0,method='lorensen',spacing=(10,10,10))
+        # mesh = trimesh.Trimesh(vertices=verts,faces=faces)
+        # mesh.export(objName)
+        #In[5-0-2]
+    occupyVolume_.append(occupyVolume)
+    axonLength_.append(axonLength)
+with open((dirName5+'occupyVolume_axonLength_regionList.pkl'), 'wb') as result_file:
+    pickle.dump((occupyVolume_,axonLength_,regionList), result_file) 
+# In[7-1]
+with open((dirName5+'occupyVolume_axonLength_regionList.pkl'), 'rb') as result_file:
+    occupyVolume_,axonLength_,regionList = pickle.load(result_file)
+    
+# In[7-2]
+pa.getParentbr(['MB','MY','P'])
+neuronList_ID = []
+cell_type = []
+for n in neuronList__:
+    neuronList_ID.append(n['sampleid']+'-'+n['name'])
+    df = pa.getTargetProperty(neuronList=[n],prop_='project')
+    if np.array(df.sum(axis=0)) > thresholdLen:
+        n['type'] = 'PT'
+        cell_type.append(1)
+    else:
+        n['type'] = 'CT'
+        cell_type.append(0)
+dataframe = pd.DataFrame()
+dataframe['ID'] = neuronList_ID
+# In[7-2-0]
+ii = 0 # in regionList
+occupyVolume = occupyVolume_[ii]
+axonLength = axonLength_[ii]
+axonDensity = np.asarray(axonLength) / np.asarray(occupyVolume)
+axonDensity[np.isinf(axonDensity)] = None
+
+dataframe['Volume'] = occupyVolume
+dataframe['Length'] = axonLength
+dataframe['Density'] = axonDensity
+dataframe.replace(0, np.nan, inplace=True)
+
+data = pd.DataFrame()
+data['Volume'] = dataframe['Volume']*1e-9
+data['Length'] = dataframe['Length']*1e-3 # in 1e3 um
+data['Density'] = dataframe['Density'] # in mm^-2
+
+# In[7-2-1]
+fig1 = plt.figure(figsize=(3,2))
+ax1 = fig1.add_subplot(1, 1, 1)  
+ax1 = sns.kdeplot(data=data[:len(neuronList_SS2RT)],x='Volume',shade='',cumulative=True
+                  ,color=regionNameColor_all[0][1],label=regionNameColor_all[0][0])
+ax1 = sns.kdeplot(data=data[len(neuronList_SS2RT):len(neuronList_SS2RT+neuronList_VIS2RT)],x='Volume',shade='',cumulative=True
+                  ,color=regionNameColor_all[1][1],label=regionNameColor_all[1][0])
+
+# ax1.set_xlabel("Volume ($\mu$m$^3$)")
+ax1.set_xlabel("Volume (mm$^3$)")
+ax1.set_ylabel("Cumulative probability")
+# ax1.set_xlim([0,0.035])
+ax1.set_ylim([0,1.1])
+# ax1.invert_yaxis()    
+ax1.set_title(('{}').format(regionList[ii]))
+plt.legend()
+plt.savefig((dirName5+regionList[ii]+'_occupy_Volume_ORB_PL.pdf'),format='pdf')
+
+# In[7-2-2]
+fig1 = plt.figure(figsize=(3,2))
+ax1 = fig1.add_subplot(1, 1, 1)  
+ax1 = sns.kdeplot(data=data[:len(neuronList_SS2RT)],x='Density',shade='',cumulative=True
+                  ,color=regionNameColor_all[0][1],label=regionNameColor_all[0][0])
+ax1 = sns.kdeplot(data=data[len(neuronList_SS2RT):len(neuronList_SS2RT+neuronList_VIS2RT)],x='Density',shade='',cumulative=True
+                  ,color=regionNameColor_all[1][1],label=regionNameColor_all[1][0])
+
+# ax1.set_xlabel("Volume ($\mu$m$^3$)")
+ax1.set_xlabel("Axon density (mm/mm$^3$)")
+ax1.set_ylabel("Cumulative probability")
+# ax1.set_xlim([0,0.035])
+ax1.set_ylim([0,1.1])
+# ax1.invert_yaxis()    
+ax1.set_title(('{}').format(regionList[ii]))
+plt.legend()
+plt.savefig((dirName5+regionList[ii]+'_axon_density_ORB_PL.pdf'),format='pdf')
+
+# In[7-2-3]
+fig1 = plt.figure(figsize=(3,2))
+ax1 = fig1.add_subplot(1, 1, 1)  
+ax1 = sns.kdeplot(data=data[:len(neuronList_SS2RT)],x='Length',shade='',cumulative=True
+                  ,color=regionNameColor_all[0][1],label=regionNameColor_all[0][0])
+ax1 = sns.kdeplot(data=data[len(neuronList_SS2RT):len(neuronList_SS2RT+neuronList_VIS2RT)],x='Length',shade='',cumulative=True
+                  ,color=regionNameColor_all[1][1],label=regionNameColor_all[1][0])
+
+# ax1.set_xlabel("Volume ($\mu$m$^3$)")
+ax1.set_xlabel("Axon length (mm)")
+ax1.set_ylabel("Cumulative probability")
+# ax1.set_xlim([0,0.035])
+ax1.set_ylim([0,1.1])
+# ax1.invert_yaxis()    
+ax1.set_title(('{}').format(regionList[ii]))
+plt.legend()
+plt.savefig((dirName5+regionList[ii]+'_axon_length_ORB_PL.pdf'),format='pdf')
+
+# In[7-3] cluster
+data = data.set_index(pd.Index(neuronList_ID))
+data = data.dropna(axis=0,how='any')
+dfT = zscore(data)
+cutTree = 18 # 11 for VIS
+Z = hierarchy.linkage(dfT,  method='ward',
+                      metric='euclidean', optimal_ordering=False)
+fig = plt.figure(figsize=(3.5, 1.5), dpi=300)
+ax = fig.add_subplot(1, 1, 1) 
+ax.set_ylabel("Distance") 
+# color_list = ['r','g','b','c','m','y','chocolate','gold','lawngreen','dodgerblue','blueviolet','hotpink','gray']
+color_list = ['darkmagenta','darkgreen','darkcyan','darkred','olive','darkblue','deeppink']
+hierarchy.set_link_color_palette(color_list)
+dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
+                          above_threshold_color='k')
+# fig.savefig(dirName+regionNameColor[0]+'_dendrogram.png')
+fig.savefig((dirName5+regionNameColor[0]+'_dendrogram.pdf'),format='pdf')
+# In[7-3]
+df_c = pd.DataFrame()
+df_c['leaves'] = dn['leaves']
+df_c['leaves_color_list'] = dn['leaves_color_list']
+df_c.index = np.asarray(dfT.index)[dn['leaves']]
+df_c = df_c.sort_values(by='leaves',ascending=True,axis = 0)
+
+color_list_dic = {}
+colormap = []
+ii = 0
+for c in color_list:
+    color_list_dic[c] = ii
+    colormap.append(matplotlib.colors.to_rgb(c))
+    ii += 1
+    
+cluster = []
+for i in df_c['leaves_color_list']:
+    if color_list_dic.get(i) or color_list_dic.get(i) == 0:
+        cluster.append(color_list_dic.get(i)+1) 
+    else:
+        cluster.append(-1)
+cluster_n = []
+for c in cluster:
+    if c < 0:
+        cluster_n.append(np.asarray(cluster).max()+1)
+    else:
+        cluster_n.append(c)
+dfT['Module'] = cluster_n
+clusterTag = sorted(np.unique(cluster_n))
+print(clusterTag)
+cluster_ = dfT.pop("Module")
+
+modality = [0]*len(neuronList_SS2RT)+[1]*(len(neuronList_VIS2RT)-1)
+dfT['Modality'] = modality
+Modality_ = dfT.pop("Modality")
+
+cmap= sns.light_palette([0,0,1],reverse=True,n_colors=10)
+# cmap2=sns.dark_palette('white',reverse=False,n_colors=25)
+# cmap3=sns.dark_palette('white',reverse=True,n_colors=25)
+cmap4=sns.light_palette([1,0,0],reverse=False,n_colors=40)
+# cmap.extend(cmap2)
+# cmap.extend(cmap3)
+cmap.extend(cmap4)
+
+lut2 = dict(zip(sorted(cluster_.unique()),color_list))
+c_cluster = cluster_.map(lut2)
+
+lut3 = dict(zip([0,1,2],['darkorange','limegreen','dodgerblue']))
+c_modality = Modality_.map(lut3)
+
+g = sns.clustermap(dfT.T, fmt="d", metric='euclidean', method='ward', cmap=cmap,
+                   xticklabels=False, yticklabels=True, row_cluster=False, vmin=-1,vmax=4,
+                   col_colors=[c_cluster,c_modality])
+
+species = pd.Series(data = c_cluster)
+lut = dict(sorted(zip(pd.Series(cluster_).unique(), species.unique())))
+handles = [Patch(facecolor=lut[Key]) for Key in lut]
+plt.legend(handles, lut, title='Module',
+            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
+fig = g.fig
+fig.savefig(dirName5+regionNameColor[0]+'_clusterHeatmap_clusterLegend.pdf')
+
+species = pd.Series(data = c_modality)
+lut = dict(sorted(zip(pd.Series(Modality_).unique(), species.unique())))
+handles = [Patch(facecolor=lut[Key]) for Key in lut]
+plt.legend(handles, lut, title='Modality',
+            bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
+fig = g.fig
+fig.savefig(dirName5+regionNameColor[0]+'_clusterHeatmap_modalityLegend.pdf')
+
+# In[7-3-1] resort
+dfT = zscore(data)
+dfT_clustered = g.data2d
+column_ = dfT_clustered.T.index
+dfT['Module'] = cluster_n
+dfT['Modality'] = modality
+# dfT['Type'] = cell_type
+dfT_1 = dfT.T[column_]
+
+dfT_2 = copy.deepcopy(dfT_1)
+dfT_2 = dfT_2.sort_values(by=['Length','Volume','Density'],ascending=False,axis = 1)
+dfT_2 = dfT_2.sort_values(by=['Module','Modality'],ascending=True,axis = 1)
+
+# dfT_1 = dfT_1.sort_values(by=['Module','Modality','Type'],ascending=True,axis = 1)
+dfT_1 = dfT_1.sort_values(by=['Module','Modality'],ascending=True,axis = 1)
+dfT_1T = dfT_1.T
+cluster_ = dfT_1T.pop('Module')
+Modality_ = dfT_1T.pop('Modality')
+# Type_ = dfT_1T.pop('Type')
+
+lut2 = dict(zip(sorted(cluster_.unique()),color_list))
+c_cluster = cluster_.map(lut2)
+lut3 = dict(zip([0,1,2],['darkorange','limegreen','dodgerblue']))
+c_modality = Modality_.map(lut3)
+lut4 = dict(zip([0,1],['k','gray']))
+# c_type = Type_.map(lut4)
+# g = sns.clustermap(dfT_1T.T, fmt="d", metric='euclidean', method='ward', cmap=cmap,
+#                    xticklabels=False, yticklabels=True, row_cluster=False, vmin=-1,vmax=4,
+#                    col_colors=[c_cluster,c_modality,c_type],col_cluster=False)
+g = sns.clustermap(dfT_1T.T, fmt="d", metric='euclidean', method='ward', cmap=cmap,
+                   xticklabels=False, yticklabels=True, row_cluster=False, vmin=-1,vmax=4,
+                   col_colors=[c_cluster,c_modality],col_cluster=False)
+fig = g.fig
+fig.savefig(dirName5+regionNameColor[0]+'_clusterHeatmap_noLegend.pdf')
+
+# In[7-5] relationship with the classification
+with open(('../resource/2024_Ana_1/CT_classification.pkl'), 'rb') as result_file:
+    CT_classi = pickle.load(result_file)
+with open(('../resource/2024_Ana_1/PT_classification.pkl'), 'rb') as result_file:
+    PT_classi = pickle.load(result_file)
+
+# In[7-5-1]
+nL__ = []
+for c_ in tqdm(CT_classi):
+    nID = CT_classi[c_]
+    nL_ = nlID.ID2List(nID,sampleidRange=[0,6],neuronidRange=[6,9])
+    nL_ = nlID.listAddInfo( nL_,neuronType='CT',classi=c_[:3]+'{:0>2d}'.format(eval(c_[3:])) )
+    nL__.extend(nL_)
+for c_ in tqdm(PT_classi):
+    nID = PT_classi[c_]
+    nL_ = nlID.ID2List(nID,sampleidRange=[0,6],neuronidRange=[6,9])
+    nL_ = nlID.listAddInfo( nL_,neuronType='PT',classi=c_[:3]+'{:0>2d}'.format(eval(c_[3:])) )
+    nL__.extend(nL_)
+
+# In[7-5-2]
+nType = []
+classification = []
+scenelist_CT = []
+scenelist_PT = []
+scenelist = []
+nID = dfT_1T.index
+neurons = nlID.ID2List(nID,sampleidRange=[0,6],neuronidRange=[7,10])
+jj = 0
+for n in tqdm(neurons):
+    ii = 0
+    for ns in nL__:
+        if n['sampleid'] == ns['sampleid'] and n['name'] == ns['name']:
+            nType.append(ns['newType'])
+            classification.append(ns['classification'])
+            if cell_type[jj] == 0 and ns['newType'] == 'PT':
+                dic={}
+                dic['sampleid']=n['sampleid']
+                dic['name']=n['name']
+                dic['mirror']=0
+                scenelist_CT.append(dic)
+            elif cell_type[jj] == 1 and ns['newType'] == 'CT':
+                dic={}
+                dic['sampleid']=n['sampleid']
+                dic['name']=n['name']
+                dic['mirror']=0
+                scenelist_PT.append(dic)
+            break
+        ii += 1
+        if ii >= len(nL__):
+            nType.append('')
+            classification.append(0)
+            dic={}
+            dic['sampleid']=n['sampleid']
+            dic['name']=n['name']
+            dic['mirror']=0
+            scenelist.append(dic)
+    jj += 1
+    
+neuronarray = np.array(scenelist_CT)
+Scene.createScene(neuronarray, dirName5+'CT_doubtful_{}.nv'.format(len(scenelist_CT)))
+neuronarray = np.array(scenelist_PT)
+Scene.createScene(neuronarray, dirName5+'PT_doubtful_{}.nv'.format(len(scenelist_PT)))
+neuronarray = np.array(scenelist)
+Scene.createScene(neuronarray, dirName5+'2RT_doubtful_{}.nv'.format(len(scenelist)))
+
+dfT_1T = dfT_1.T
+dfT_1T['nType'] = nType
+dfT_1T['Classification'] = classification
+
+# # In[7-5-3]
+# neurons = neuronList_SS2TH + neuronList_VIS2TH + neuronList_AUD2TH
+# scenelist = []
+# for n in tqdm(neurons):
+#     ii = 0
+#     for ns in nL__:
+#         if n['sampleid'] == ns['sampleid'] and n['name'] == ns['name']:
+#             break
+#         ii += 1
+#         if ii >= len(nL__):
+#             nType.append('')
+#             classification.append(0)
+#             dic={}
+#             dic['sampleid']=n['sampleid']
+#             dic['name']=n['name']
+#             dic['mirror']=0
+#             scenelist.append(dic)
+# neuronarray = np.array(scenelist)
+# Scene.createScene(neuronarray, dirName5+'2TH_doubtful_{}.nv'.format(len(scenelist)))
+
+# In[7-5-4] bar plot
+data_ = copy.deepcopy(dfT_1T)
+data_ = data_.loc[data_['Classification'] != 0]
+data_pct = data_.groupby('Module')['Classification'].value_counts(normalize=True).mul(100).rename('Percent').reset_index()
+data_pct = data_pct.T.sort_values(by=['Classification','Module'],ascending=True,axis = 1).T
+
+fig1 = plt.figure(figsize=(2,3))
+sns.barplot(x='Module', y='Percent', hue='Classification', data=data_pct, palette="hsv")
+plt.ylabel("Percentage (%)")
+fig1.savefig(dirName5+'classi_precentage.pdf')
+
+# In[7-5-5] bar plot
+# data_ = copy.deepcopy(dfT_1T)
+# data_ = data_.loc[data_['Classification'] != 0]
+data_pct = data_.groupby('nType')['Classification'].value_counts(normalize=True).mul(100).rename('Percent').reset_index()
+data_pct = data_pct.T.sort_values(by=['Classification','nType'],ascending=True,axis = 1).T
+
+fig1 = plt.figure(figsize=(2,3))
+sns.barplot(x='nType', y='Percent', hue='Classification', data=data_pct, palette="hsv")
+plt.ylabel("Percentage (%)")
+fig1.savefig(dirName5+'type_precentage.pdf')
+
+
+
+# In[7-3-2] example
+dfT_2T = dfT_2.T
+ii = 0
+modality_all = dfT_2T['Modality']
+nID_ex = [dfT_2T.index[0],dfT_2T.index[1]]
+for nID in dfT_2T.index:
+    modality__ = dfT_2T['Modality'][nID]
+    if ii>0 and modality__ != modality_all[ii-1]:
+        nID_ex.append(nID)
+        print(modality_all[ii-1],modality__)
+    if ii>1 and modality__ == modality_all[ii-1] and modality__ != modality_all[ii-2]:
+        nID_ex.append(nID)
+        print(modality_all[ii-2],modality_all[ii-1],modality__)
+    ii += 1
+
+nL_ex = nlID.ID2List(nID_ex,sampleidRange=[0,6],neuronidRange=[7,10])
+nL_ex = nlID.listAddRegion(nL_ex)
+
+regionName_1 = regionList[0]
+re.setRegion(regionName=regionName_1,regionColor=[0.5,0.5,0.5])
+re.getRegionMask()
+
+# In[7-3-3] show example
+dirName6 = dirName5 + 'example_neuron/'
+if not os.path.exists(dirName6):
+    os.mkdir(dirName6)
+
+neuronvis = nv.neuronVis((1200,900),renderModel=0) 
+neuronvis.addRegion(re.regionName,re.regionColor)
+ii = 0
+for neuron in tqdm(nL_ex):
+    pngName = nID_ex[ii]
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+    if 'ORB' in neuron['region']:
+        color_ = regionNameColor_all[0][1]
+    elif 'PL' in neuron['region']:
+        color_ = regionNameColor_all[1][1]
+    if edges:   
+        re.buildTree(edges,somaHide=True)
+        neuronvis = re.renderTree(lineWidth=3,color=color_,
+                               backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
+                               neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+        # re.render3D()
+        re.save3View(dirName6, pngName)
+        neuronvis.clear(regions=False)
+    ii += 1
+    time.sleep(10)
+neuronvis.render.closeWindow()
+
+# In[7-3-4]
+neuronList___ = [neuronList_SS2RT,neuronList_VIS2RT]
+# regionName_1 = regionList[0]
+# re.setRegion(regionName=regionName_1,regionColor=[0.5,0.5,0.5])
+# re.getRegionMask()
+neuronvis = nv.neuronVis((1200,900),renderModel=0) 
+neuronvis.addRegion(re.regionName,re.regionColor)
+for ii in range(2)[0:]:
+    pngName = '{}_2_'.format(regionNameColor_all[ii][0])+re.regionName    
+    for neuron in tqdm(neuronList___[ii]):
+        # pngName = neuronList_ID[ii]
+        tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+        edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+        if edges:   
+            re.buildTree(edges,somaHide=True)
+            neuronvis = re.renderTree(lineWidth=1,color=regionNameColor_all[ii][1],somaColor=1-np.array(regionNameColor_all[ii][1]),
+                                   backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
+                                   neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+            # re.render3D()
+            # re.save3View(dirName, pngName)
+            # neuronvis.render.closeWindow()        
+    re.save3View(dirName5,pngName,dist=10000)
+    # re.addAxis()
+    # re.render3D()
+    # neuronvis.render.savepng(dirName5+'manual_'+pngName+'.png')
+    neuronvis.clear(regions=False)
+neuronvis.render.closeWindow()
+
+# In[7-3-5]
+neuronvis = nv.neuronVis((1200,900),renderModel=0) 
+neuronvis.addRegion(re.regionName,re.regionColor)
+pngName = '{}_2_'.format(regionNameColor[0])+re.regionName 
+for ii in range(2)[0:]:   
+    for neuron in tqdm(neuronList___[ii]):
+        # pngName = neuronList_ID[ii]
+        tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+        edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+        if edges:   
+            re.buildTree(edges,somaHide=True)
+            neuronvis = re.renderTree(lineWidth=1,color=regionNameColor_all[ii][1],somaColor=1-np.array(regionNameColor_all[ii][1]),
+                                   backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
+                                   neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+            # re.render3D()
+            # re.save3View(dirName, pngName)
+            # neuronvis.render.closeWindow()        
+re.save3View(dirName5,pngName,dist=10000)
+neuronvis.render.closeWindow()
+
+# In[7-4] CT vs PT
+SS_ = data[:len(neuronList_SS2RT)]
+VIS_ = data[len(neuronList_SS2RT):len(neuronList_SS2RT+neuronList_VIS2RT)]
+AUD_ = data[len(neuronList_SS2RT+neuronList_VIS2RT):]
+
+SS_['Type'] = nType[:len(neuronList_SS2RT)]
+VIS_['Type'] = nType[len(neuronList_SS2RT):len(neuronList_SS2RT+neuronList_VIS2RT)]
+AUD_['Type'] = nType[len(neuronList_SS2RT+neuronList_VIS2RT):]
+
+Type_SS = SS_.pop('Type')
+Type_VIS = VIS_.pop('Type')
+Type_AUD = AUD_.pop('Type')
+
+df_all = [SS_, VIS_, AUD_]
+Type_all = [Type_SS, Type_VIS, Type_AUD]
+
+CT_all = [];    PT_all = []
+CT_mean = [];   CT_sem = []
+PT_mean = [];   PT_sem = []
+ii = 0
+for df_ in df_all:
+    CT_ = df_[Type_all[ii]=='CT']
+    PT_ = df_[Type_all[ii]=='PT']
+    
+    CT_all.append(CT_)
+    PT_all.append(PT_)
+    
+    CT_mean.append(CT_.mean(axis=0))
+    CT_sem.append(CT_.std(axis=0)/math.sqrt(CT_.shape[0]))
+    
+    PT_mean.append(PT_.mean(axis=0))
+    PT_sem.append(PT_.std(axis=0)/math.sqrt(PT_.shape[0]))
+    ii += 1
+
+CT_mean_df = pd.DataFrame(CT_mean)
+CT_mean_df = CT_mean_df.set_index(pd.Index(['SS','VIS','AUD']))
+CT_sem_df = pd.DataFrame(CT_sem)
+CT_sem_df = CT_sem_df.set_index(pd.Index(['SS','VIS','AUD']))
+
+PT_mean_df = pd.DataFrame(PT_mean)
+PT_mean_df = PT_mean_df.set_index(pd.Index(['SS','VIS','AUD']))
+PT_sem_df = pd.DataFrame(PT_sem)
+PT_sem_df = PT_sem_df.set_index(pd.Index(['SS','VIS','AUD']))
+
+# In[7-4-1]
+ylabel = ['Volume (mm$^3$)','Length (mm)','Density (mm/mm$^3$)']
+jj = 0
+for prop_axon in ['Volume','Length','Density']:
+    figsize = (3, 2)
+    xLabel = ['SS', 'VIS','AUD']
+    bar_width = 0.4
+    fig1 = plt.figure(figsize=figsize)
+    ax1 = fig1.add_subplot(1, 1, 1)  
+    xtick=np.asarray(range(len(xLabel)))
+    ax1.bar(x=xtick,width=bar_width,height=np.asanyarray(CT_mean_df[prop_axon]),label='CT',color='k')
+    ax1.bar(x=xtick+bar_width,width=bar_width,height=np.asanyarray(PT_mean_df[prop_axon]),label='PT',color='gray')
+    plt.xticks(xtick+bar_width/2, xLabel,rotation=0)
+    # plt.ylim(0,70)
+    plt.ylabel(ylabel[jj])
+    plt.legend()
+    
+    plt.errorbar(x=xtick,y=np.asanyarray(CT_mean_df[prop_axon]),yerr=np.asanyarray(CT_sem_df[prop_axon]),
+                 fmt='+',ms=0,ecolor='k',color='k',elinewidth=1,capsize=2,capthick=1)
+    plt.errorbar(x=xtick+bar_width,y=np.asanyarray(PT_mean_df[prop_axon]),yerr=np.asanyarray(PT_sem_df[prop_axon]),
+                 fmt='+',ms=0,ecolor='gray',color='gray',elinewidth=1,capsize=2,capthick=1)
+    
+    plt.savefig(dirName5+'barGraph_{}_CTvsPT_SS_VIS_AUD_1.pdf'.format(prop_axon),format='pdf')
+    
+    p_anova = []    
+    for ii in range(len(xLabel)):
+        data0 = pd.DataFrame()
+        data0['weight'] = CT_all[ii][prop_axon]
+        data0['group'] = 'CT'
+        data1 = pd.DataFrame()
+        data1['weight'] = PT_all[ii][prop_axon]
+        data1['group'] = 'PT'
+        data = pd.concat([data0,data1],axis=0)
+        model = ols('weight ~ C(group)', data=data).fit()
+        anova_results = sm.stats.anova_lm(model, typ=2)
+        p_anova.append(anova_results.iloc[0,-1])
+            
+    res = pd.DataFrame()
+    res['p_ANOVA'] = p_anova
+    res = res.set_index(pd.Index(xLabel))    
+    res.to_csv(dirName5+'barGraph_{}_CTvsPT_SS_VIS_AUD_pValue_1.csv'.format(prop_axon),sep=',',index=True,header=True)    
+    jj += 1
+
+# In[2] show terminal
+# dirName = '../resource/2024_Ana_1/SS_VIS_AUD_2_RT_20240731/'
+# if not os.path.exists(dirName):
+#     os.mkdir(dirName)
+# dirName_raw = dirName
+# with open(('../resource/2024_Ana_1/SS_VIS_AUD_2_TH_20240422/neuronList_SS_VIS_AUD.pkl'), 'rb') as result_file:
+#     neuronList_SS,neuronList_SS2TH,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2TH,neuronList_VIS2RT,\
+#         neuronList_AUD,neuronList_AUD2TH,neuronList_AUD2RT = pickle.load(result_file)
+
+# In[2-1]
+dirName1 = dirName+'slice/'
+if not os.path.exists(dirName1):
+    os.mkdir(dirName1)
+
+nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
+average_template = nrrdContext[0]
+
+# In[2-2] load mask of brain region 
+pa = copy.deepcopy(pa_0)
+regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
+APList = np.asarray(range(-30,10,2))/10 # in mm
+regi = regionNameColor_t[0]
+br1= br.getRegion(regi)
+br1.annotation()
+regiMask = br1.readdata.astype(np.uint8) # left mask only
+print('Region(left) mask of:',regi)
+
+# In[2-3]
+neuronList_all = [neuronList_SS2RT, neuronList_VIS2RT]
+for kk in range(2)[:]:
+    endP = pa.getEndPosition(neuronList=neuronList_all[kk])
+    
+    # # In[2-4]
+    xyz = []
+    for points in endP:
+        for p in points:
+            xyz.append(list(np.asarray(p.xyz)/10))
+    # fig = plt.figure(figsize=(1.5, 3), dpi=300)
+    ii = 1
+    for AP in APList:
+        x = int( (-1000*AP + 5472)/10 )
+        slice_ = average_template[x,:,:]
+        regiMask_ = regiMask[x,:,:]
+        # regiMask_ = regiMask.sum(1).astype(np.uint8)
+        regiMask_[regiMask_>0] = 255
+            
+        kernel = np.ones((2,2),np.uint8)
+        regiMask_ = cv2.morphologyEx(regiMask_,cv2.MORPH_CLOSE,kernel)
+        regiEdge_ = cv2.Canny(regiMask_,0,255)
+        cv2.imshow('raw', regiMask_)
+        cv2.imshow('Canny', regiEdge_)
+        edgeP = []
+        for ii in range(regiEdge_.shape[0]):
+            for jj in range(regiEdge_.shape[1]):
+                if regiEdge_[ii,jj] == 255:
+                    edgeP.append([ii,jj])
+        edgeP = np.asarray(edgeP)
+        # # In[1-4] show template and edge
+        if edgeP != []:
+            fig = plt.figure()
+            ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
+            plt.scatter(edgeP[:,1],edgeP[:,0],s=0.01,c=[(1,1,1)],zorder=2)
+        else:
+            continue
+        xyz_ = []
+        for p in xyz:
+            if p[0]-10 < x < p[0]+10:
+                # if p[2] < 570:
+                p[2] = 1140 - p[2]
+                xyz_.append(p)
+               
+        if xyz_ != []:
+            plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=regionNameColor_all[kk][1],marker=',',zorder=1)
+            
+        # xyz_ = []
+        # for p in xyz1:
+        #     if p[0]-10 < x < p[0]+10:
+        #         # if p[2] < 570:
+        #         p[2] = 1140 - p[2]
+        #         xyz_.append(p)
+               
+        # if xyz_ != []:
+        #     # plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=regionNameColor_s[1],marker=',',zorder=1)
+        #     plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=[1,1,0],marker=',',zorder=1)
+        plt.box(on=False)
+        plt.xticks(ticks=[])
+        plt.yticks(ticks=[])
+        plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
+        ii += 1
+        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2RT_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
+        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2RT_slice_AP_{:.2f}_mm_2.png'.format(AP))
+
+# In[2-1] soma slice
+dirName1 = dirName+'slice_soma/'
+if not os.path.exists(dirName1):
+    os.mkdir(dirName1)
+
+nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
+average_template = nrrdContext[0]
+
+# In[2-2] load mask of brain region 
+pa = copy.deepcopy(pa_0)
+regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
+APList = np.asarray(range(-30,40,2))/10 # in mm
+
+# In[2-3]
+neuronList_all = [neuronList_SS2RT, neuronList_VIS2RT]
+for kk in range(2)[:]:
+    
+    regi = regionNameColor_all[kk][0]
+    br1= br.getRegion(regi)
+    br1.annotation()
+    regiMask = br1.readdata.astype(np.uint8) # left mask only
+    print('Region(left) mask of:',regi)
+
+    somaP,_ = pa.getSomaPosition(neuronList=neuronList_all[kk])
+    
+    # # In[2-4]
+    xyz = []
+    for p in somaP:
+        xyz.append(list(np.asarray(p.xyz)/10))
+    # fig = plt.figure(figsize=(1.5, 3), dpi=300)
+    ii = 1
+    for AP in APList:
+        x = int( (-1000*AP + 5472)/10 )
+        slice_ = average_template[x,:,:]
+        regiMask_ = regiMask[x,:,:]
+        # regiMask_ = regiMask.sum(1).astype(np.uint8)
+        regiMask_[regiMask_>0] = 255
+            
+        kernel = np.ones((2,2),np.uint8)
+        regiMask_ = cv2.morphologyEx(regiMask_,cv2.MORPH_CLOSE,kernel)
+        regiEdge_ = cv2.Canny(regiMask_,0,255)
+        cv2.imshow('raw', regiMask_)
+        cv2.imshow('Canny', regiEdge_)
+        edgeP = []
+        for ii in range(regiEdge_.shape[0]):
+            for jj in range(regiEdge_.shape[1]):
+                if regiEdge_[ii,jj] == 255:
+                    edgeP.append([ii,jj])
+        edgeP = np.asarray(edgeP)
+        # # In[1-4] show template and edge
+        if edgeP != []:
+            fig = plt.figure()
+            ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
+            plt.scatter(edgeP[:,1],edgeP[:,0],s=0.01,c=[(1,1,1)],zorder=2)
+        else:
+            continue
+        xyz_ = []
+        for p in xyz:
+            if p[0]-10 < x < p[0]+10:
+                if p[2] > 570:
+                    p[2] = 1140 - p[2]
+                xyz_.append(p)
+               
+        if xyz_ != []:
+            plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=regionNameColor_all[kk][1],marker=',',zorder=1)
+            
+        # xyz_ = []
+        # for p in xyz1:
+        #     if p[0]-10 < x < p[0]+10:
+        #         # if p[2] < 570:
+        #         p[2] = 1140 - p[2]
+        #         xyz_.append(p)
+               
+        # if xyz_ != []:
+        #     # plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=regionNameColor_s[1],marker=',',zorder=1)
+        #     plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=[1,1,0],marker=',',zorder=1)
+        plt.box(on=False)
+        plt.xticks(ticks=[])
+        plt.yticks(ticks=[])
+        plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
+        ii += 1
+        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2RT_soma_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
+        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2RT_soma_slice_AP_{:.2f}_mm_2.png'.format(AP))
+# In[3] topology
+# In[3-1] get centroids in RT and soma positions
+pa = copy.deepcopy(pa_0)
+regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
+neuronList_all = [neuronList_SS2RT, neuronList_VIS2RT, neuronList_AUD2RT]
+
+kk = 2
+dirName = copy.deepcopy(dirName_raw)
+regionName_1 = 'RT'
+dirName = dirName+regionNameColor_all[kk][0]+'2'+regionName_1+'/'
+if not os.path.exists(dirName):
+    os.mkdir(dirName)
+dirName_raw1 = dirName
+regionNameColor_s = pa.setSourceRegion(regionNameColor_all[kk][0],regionNameColor_all[kk][1])
+centroidList = pa.getArborCentroid(neuronList=neuronList_all[kk],regionName=regionNameColor_t[0],ipsi=True)
+neuronList = pa.nList_
+somaP = np.asarray(pa.somaP_)
+centroid = np.asarray(pa.centroid)
+somaP[somaP[:,2]<5700,2] = 11400 - somaP[somaP[:,2]<5700,2]
+centroid[centroid[:,2]<5700,2] = 11400 - centroid[centroid[:,2]<5700,2]
+
+# In[3-2] show soma
+temp0 = centroid[:,0]-np.min(centroid[:,0])
+temp1 = centroid[:,1]-np.min(centroid[:,1])
+temp2 = centroid[:,2]-np.min(centroid[:,2])
+colorSet = np.asarray([temp0/np.max(temp0),temp1/np.max(temp1),temp2/np.max(temp2)]).T
+colorSet[:,1][colorSet[:,0]<0.8] = colorSet[:,1][colorSet[:,0]<0.8]*2
+colorSet[:,1][colorSet[:,1]>0.8] = 0.8
+
+# In[3-2-1]
+pngName = regionNameColor_s[0]+'_right_soma_colorCodedByRT_{:0>3d}cells'.format(colorSet.shape[0])
+neuronvis = nv.neuronVis((800,600))
+neuronvis.addRegion(regionNameColor_s[0]+'p',[(0.5,0.5,0.5)])
+neuronvis.addRegion(regionNameColor_s[0],[(0.5,0.5,0.5)])
+ii = 0
+for neuron in tqdm(neuronList[:]):
+    neuronvis.addNeuronByID(neuron['sampleid'], neuron['name'],somaColor=colorSet[ii],axonColor=colorSet[ii],
+                            somaHide=False,mirrorToRight=True,axonHide=True,dendriteHide=True)
+    ii += 1
+neuronvis.render.setBackgroundColor([1,1,1])        
+neuronvis.clear(root=True,neurons=False,regions=False)
+neuronvis.render.setClip(enable=True,clipplane=[0,0,1,-5700.0])
+re.save3View(dirName,pngName,15000,neuronvis)
+# neuronvis.render.run()
+# neuronvis.render.savepng(dirName+pngName+'_manual.png')
+neuronvis.render.closeWindow()
+
+# # In[3-3] show axon in RT
+pngName = regionNameColor_s[0]+'_right_colorCodedByRT_{:0>3d}cells'.format(colorSet.shape[0])
+re.setRegion(regionName=regionName_1,regionColor=[0.8,0.8,0.8])
+re.getRegionMask()
+ii = 0
+for neuron in tqdm(neuronList[:]):
+    # pngName = neuronList_ID[ii]
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+    if edges:   
+        re.buildTree(edges,somaHide=True)
+        if ii == 0:
+            neuronvis = re.renderTree(lineWidth=2,color=colorSet[ii],somaColor=[1,1,1],
+                                   backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[])
+        else:
+            neuronvis = re.renderTree(lineWidth=1,color=colorSet[ii],somaColor=[1,1,1],
+                                   backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
+        # re.render3D()
+        # re.save3View(dirName, pngName)
+        # neuronvis.render.closeWindow()
+    ii += 1
+neuronvis.render.setClip(enable=True,clipplane=[0,0,1,-5700.0])
+re.save3View(dirName,pngName)
+# re.render3D()
+# neuronvis.render.savepng(dirName+pngName+'_manual.png')
+neuronvis.render.closeWindow()
+
+# In[3-4] PCA
+compS = 1 # PC2
+compC = 1 # PC1
+model_=PCA(n_components=2)
+somaP_1 = model_.fit_transform(somaP)
+centroid_1 = model_.fit_transform(centroid)
+
+fig = plt.figure()
+ax = fig.add_subplot(1, 1, 1)  
+ax.set_xlabel("PC{} of soma position".format(compS))
+ax.set_ylabel("PC{} of axon centroid".format(compC))
+for ii in range(somaP_1.shape[0]):
+    ax.scatter(somaP_1[ii][compS-1],centroid_1[ii][compC-1],c=colorSet[ii])
+r_value, p_value = pearsonr(somaP_1[:,compS-1].reshape(somaP_1.shape[0]), centroid_1[:,compC-1].reshape(centroid_1.shape[0]))
+ax.set_title(('r = {:.2f}, p = {:.4f}').format(r_value, p_value))
+fig.savefig((dirName+'somaP_C{}_vs_centroid_C{}_{:d}neuronds.pdf').format(compS,compC,len(somaP)),format='pdf')
+
+# In[3-5] topology (regionName_1) VP/PO/VAL/PF vs RT  LD/LP/LGv/LGd  LAT/PIL/PoT/MG
+for regionName_1 in ['LGv','LGd']:
+    dirName = copy.deepcopy(dirName_raw1)
+    dirName = dirName+regionName_1+'/'
+    if not os.path.exists(dirName):
+        os.mkdir(dirName)
+        
+    regionNameColor_t1 = pa.setTargetRegion(regionName_1,color = [(1, 1, 0)])
+    neuronList1 = pa.getNeuronList(neuronList=neuronList,checkSwc=False,side='onlyipsi',thresholdNum=thresholdNum_TH,prop_=prop_)
+    colorSet1 = [];     centroid1 = []
+    ii = 0
+    for n in neuronList:
+        if n in neuronList1:
+            colorSet1.append(colorSet[ii])
+            centroid1.append(centroid[ii])
+        ii += 1
+    
+    # # In[5-1] show axon in regionName_1
+    re.setRegion(regionName=regionName_1,regionColor=[0.8,0.8,0.8])
+    pngName = re.regionName+'_right_colorCodedByRT_{:0>3d}cells'.format(colorSet.shape[0])
+    re.getRegionMask()
+    ii = 0
+    for neuron in tqdm(neuronList1[:]):
+        # pngName = neuronList_ID[ii]
+        tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+        edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+        if edges:   
+            re.buildTree(edges,somaHide=True)
+            if ii == 0:
+                neuronvis = re.renderTree(lineWidth=2,color=colorSet1[ii],somaColor=[1,1,1],
+                                       backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[])
+            else:
+                neuronvis = re.renderTree(lineWidth=1,color=colorSet1[ii],somaColor=[1,1,1],
+                                       backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
+            # re.render3D()
+            # re.save3View(dirName, pngName)
+            # neuronvis.render.closeWindow()
+        ii += 1
+    neuronvis.render.setClip(enable=True,clipplane=[0,0,1,-5700.0])
+    re.save3View(dirName,pngName)
+    # re.render3D()
+    # neuronvis.render.savepng(dirName+pngName+'_manual.png')
+    neuronvis.render.closeWindow()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

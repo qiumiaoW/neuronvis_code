@@ -63,7 +63,7 @@ class NeuronListID:
                     break
         return neuronList_
     
-    def listAddInfo(self,neuronList,neuronType=None): # the same as listAddRegion
+    def listAddInfo(self,neuronList,neuronType=None,classi=None): # the same as listAddRegion
         neuronList_ = []
         for n in tqdm(neuronList):
             url='http://'+self.ip+'/neuronbrowser/api/user/selectNeurons?id='+n['sampleid']
@@ -94,6 +94,8 @@ class NeuronListID:
                     ns_['projectid'] = info[0]['project_id']
                     if neuronType:
                         ns_['newType'] = neuronType
+                    if classi:
+                        ns_['classification'] = classi
             # property_ = self.iondata.getNeuronPropertyByID(n['sampleid'],n['name'])
             # n['region'] = property_['somaregion']
                     neuronList_.append(ns_)
