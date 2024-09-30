@@ -25,15 +25,22 @@ br.praseJson()
 iondata = IONData.IONData()
 import cv2
 import matplotlib.pyplot as plt
+import Scene
+import Visual as nv
+import NeuronProcess 
+import RenderEdges
+re = RenderEdges.RenderEdges()
+import pickle
+
 
 thresholdLen = 1000 # in um
 ipsi = True
 occupyRange = 20 # in um
-thresholdNum = 5
+thresholdNum = 2
 prop_ = 'terminal'
 thresholdCellNum = 5
 
-dirName0 = '../resource/2024_Ana_1/projectingToPL_20240913/'
+dirName0 = '../resource/2024_Ana_1/projectingToPF_20240927/'
 if not os.path.exists(dirName0):
     os.mkdir(dirName0)
 
@@ -43,15 +50,18 @@ average_template = nrrdContext[0]
 APList = np.asarray(range(-40,50,2))/10 # in mm
 
 # In[0-0]
-targetRegion = 'PL'
+targetRegion = 'PF'
 br2= br.getRegion(targetRegion)
 br2.annotation()
 regiMask2 = br2.readdata.astype(np.uint8) # left mask only
 print('Region(left) mask of:',targetRegion)
 
-sourceRegion_all = ['VISam', 'VISpm', 'VISp', 'PTLp', 'ACA', 'MOs', 'ORB']
+sourceRegion_all = ['SSs', 'SSp', 'PL', 'ACA', 'MOs', 'ORB']
+colorSet = [ [0.7,0.7,0],[0.3,1,1],[0.3,0.3,1],[0.3,1,0.3],[1,0.3,0.3],[1,0.3,1] ]
 
-for sourceRegion in sourceRegion_all:
+# In[1-0]
+kk = 0
+for sourceRegion in sourceRegion_all[kk:]:
 #     # In[0-1]
     pa = copy.deepcopy(pa_0)
     regionNameColor_s = pa.setSourceRegion(sourceRegion,color = [(1, 0, 1)])
@@ -66,14 +76,96 @@ for sourceRegion in sourceRegion_all:
         regiMask1 = br1.readdata.astype(np.uint8) # left mask only
         print('Region(left) mask of:',sourceRegion)
     
-        dirName = dirName0+sourceRegion+'2PL/'
+        dirName = dirName0+sourceRegion+'_2_'+targetRegion+'_'+str(len(neuronList_))+'/'
         if not os.path.exists(dirName):
             os.mkdir(dirName)
+        
+        scenelist=[]
+        ii = 0
+        jj = 0
+        for file_ in neuronList_:
+            dic={}
+            dic['sampleid']=file_['sampleid']
+            dic['name']=file_['name']
+            dic['mirror']=0
+            scenelist.append(dic)
+            if ii >= 49:
+                neuronarray = np.array(scenelist)
+                Scene.createScene(neuronarray, dirName+'nList_{}.nv'.format(jj))
+                scenelist=[]
+                ii = -1
+                jj += 1
+            ii += 1
+        neuronarray = np.array(scenelist)
+        Scene.createScene(neuronarray, dirName+'nList_{}.nv'.format(jj))
+        
+        with open((dirName+'neuronList_.pkl'), 'wb') as result_file:
+            pickle.dump(neuronList_,result_file)
+        
+        re1 = copy.deepcopy(re)
+        re1.setRegion(regionName=targetRegion,regionColor=[0.5,0.5,0.5])
+        re1.getRegionMask()
+        ii = 0
+        pngName = sourceRegion+'_2_'+targetRegion+'_'+str(len(neuronList_))+'neurons'
+        for neuron in tqdm(neuronList_):
+            # pngName = neuronList_ID[ii]
+            tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+            edges = re1.tree2edges(tree,side='right',mirrorSomaTo='right')
+            if edges:   
+                re1.buildTree(edges,somaHide=True)
+                if ii == 0:
+                    neuronvis = re1.renderTree(lineWidth=1,color=colorSet[kk],somaColor=[1,1,1],
+                                           backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=[])
+                else:
+                    neuronvis = re1.renderTree(lineWidth=1,color=colorSet[kk],somaColor=[1,1,1],
+                                           backgroundColor=[1,1,1],clearRoot=True,axis_=False,neuronvis=neuronvis)
+                # re1.render3D()
+                # re1.save3View(dirName, pngName)
+                # neuronvis.render.closeWindow()
+            ii += 1
+        neuronvis.render.setClip(enable=True,clipplane=[0,0,1,-5700.0])
+        re1.save3View(dirName,pngName)
+        neuronvis.render.closeWindow()
+        
+        # dirName1 = dirName+'all_neurons/'
+        # if not os.path.exists(dirName1):
+        #     os.mkdir(dirName1)        
+        # dist = 15000
+        # regionList = []
+        # regionList.extend([targetRegion])
+        # colormap = [regionNameColor_t[1]]
+        # re0 = copy.deepcopy(re)
+        # re0.setRegion(regionList[0],colormap[0])
+        # _ = re0.getRegionMask(dilateRadius=[])
+        # re_all = [re0]
+        # neuronvis = nv.neuronVis((800,600))
+        # neuronvis.addRegion(targetRegion,[(1,1,1)])
+        # neuronvis.addRegion(sourceRegion,[(0.5,0.5,0.5)])
+        # for n in neuronList_:
+        #     tree = iondata.getNeuronTreeByID(n['sampleid'], n['name'])
+        #     newNeuron1 = NeuronProcess.UpSampleFromNeuronTree(tree,space=5)
+        #     for ii in range(len(regionList)-1,-1,-1):
+        #         re_ = re_all[ii]
+        #         edges = re_.tree2edges(newNeuron1)
+        #         clip_ = []
+        #         if edges:   
+        #             re_.buildTree(edges,somaHide=True)
+        #             neuronvis = re_.renderTree(lineWidth=3,color=colorSet[kk],somaColor=[1,1,1],
+        #                                             backgroundColor=[1,1,1],clearRoot=False,axis_=False,
+        #                                             neuronvis=neuronvis,clip=clip_)
             
+        #     neuronvis.addNeuronByID(n['sampleid'], n['name'],somaColor=regionNameColor_s[1]
+        #                             ,axonColor=[0,0,0],somaHide=False,mirrorToRight=True
+        #                             ,axonHide=False,dendriteHide=True)
+        #     pngN = n['sampleid'] + '-' + n['name']+'.png'
+        #     re_.save3View(dirName1, pngName=pngN, dist=dist, neuronvis=neuronvis)
+        #     neuronvis.clear(root=False,neurons=True,regions=False)
+        # neuronvis.render.closeWindow()
+
         somaP,_ = pa.getSomaPosition(neuronList=neuronList_)
         endP = pa.getEndPosition(neuronList=neuronList_)
         
-#         # In[1-0]
+#         # In[1-1]
         xyzS = []
         for p in somaP:
             xyzS.append(list(np.asarray(p.xyz)/10))
@@ -83,7 +175,6 @@ for sourceRegion in sourceRegion_all:
             for p in points:
                 xyzE.append(list(np.asarray(p.xyz)/10))
         
-        kk = 0
         for AP in APList:
             x = int( (-1000*AP + 5472)/10 )
             slice_ = average_template[x,:,:]
@@ -146,11 +237,12 @@ for sourceRegion in sourceRegion_all:
             plt.xticks(ticks=[])
             plt.yticks(ticks=[])
             plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
-            kk += 1
-            fig.savefig(dirName+regionNameColor_s[0]+'2PL_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
-            fig.savefig(dirName+regionNameColor_s[0]+'2PL_slice_AP_{:.2f}_mm_2.png'.format(AP))
+            
+            fig.savefig(dirName+regionNameColor_s[0]+'2'+targetRegion+'_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
+            fig.savefig(dirName+regionNameColor_s[0]+'2'+targetRegion+'_slice_AP_{:.2f}_mm_2.png'.format(AP))
             
         plt.close('all')
+    kk += 1
 
 
 

@@ -31,6 +31,8 @@ re = RenderEdges.RenderEdges()
 from tqdm import tqdm
 from sklearn.decomposition import PCA
 import pickle
+import NeuronListID as NLID
+nlID = NLID.NeuronListID()
 
 
 layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
@@ -59,6 +61,7 @@ if not os.path.exists(dirName):
 #     pickle.dump(neuronList, f) 
 with open((dirName[:-9]+'20240408/neuronList.pkl'), 'rb') as f:
     neuronList = pickle.load(f)
+
 # In[2] cluster
 # pa.getTargetRegion(neuronList=neuronList, st_level=11,root='MO',higherLevel=True)
 # df = pa.getTargetProperty(neuronList=neuronList, prop_=prop_)  

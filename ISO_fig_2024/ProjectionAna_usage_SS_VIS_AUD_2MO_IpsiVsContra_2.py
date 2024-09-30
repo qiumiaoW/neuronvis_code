@@ -67,7 +67,7 @@ prop_ = 'terminal'
 pa = copy.deepcopy(pa_0)
 
 # In[0-0]
-dirName = '../resource/2024_Ana_1/'+'SS_VIS_AUD_2_'+regionNameColor_t[0]+'_IpsiVsContra_20240605/'
+dirName = '../resource/2024_Ana_1/'+'SS_VIS_AUD_2_'+regionNameColor_t[0]+'_IpsiVsContra_20240926/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[0-1] get ipsi/contra terminal num
@@ -93,6 +93,138 @@ if not os.path.exists(dirName):
 
 with open((dirName[:-9]+'20240411/neuronList_terminalNum.pkl'), 'rb') as f:
     nList_all,df_all,ipsi_mean,contra_mean = pickle.load(f)
+
+# In[7-5] relationship with the classification
+with open(('../resource/2024_Ana_1/IT_classification.pkl'), 'rb') as result_file:
+    IT_classi = pickle.load(result_file)
+with open(('../resource/2024_Ana_1/PT_classification.pkl'), 'rb') as result_file:
+    PT_classi = pickle.load(result_file)
+with open(('../resource/2024_Ana_1/CT_classification.pkl'), 'rb') as result_file:
+    CT_classi = pickle.load(result_file)
+    
+# In[7-5-1]
+nL__ = []
+for c_ in tqdm(IT_classi):
+    nID = IT_classi[c_]
+    nL_ = nlID.ID2List(nID,sampleidRange=[0,6],neuronidRange=[6,9])
+    nL_ = nlID.listAddInfo( nL_,neuronType='IT',classi=c_[:3]+'{:0>2d}'.format(eval(c_[3:])) )
+    nL__.extend(nL_)
+for c_ in tqdm(PT_classi):
+    nID = PT_classi[c_]
+    nL_ = nlID.ID2List(nID,sampleidRange=[0,6],neuronidRange=[6,9])
+    nL_ = nlID.listAddInfo( nL_,neuronType='PT',classi=c_[:3]+'{:0>2d}'.format(eval(c_[3:])) )
+    nL__.extend(nL_)
+for c_ in tqdm(CT_classi):
+    nID = CT_classi[c_]
+    nL_ = nlID.ID2List(nID,sampleidRange=[0,6],neuronidRange=[6,9])
+    nL_ = nlID.listAddInfo( nL_,neuronType='CT',classi=c_[:3]+'{:0>2d}'.format(eval(c_[3:])) )
+    nL__.extend(nL_)
+
+with open((dirName[:-17]+'all_neuron_classification.pkl'), 'wb') as f:
+    pickle.dump(nL__, f) 
+
+# In[7-5-2]
+nType = []
+classification = []
+neurons = [item for sublist in nList_all for item in sublist]
+jj = 0
+for n in tqdm(neurons):
+    ii = 0
+    for ns in nL__:
+        if n['sampleid'] == ns['sampleid'] and n['name'] == ns['name']:
+            nType.append(ns['newType'])
+            classification.append(ns['classification'])
+            break
+        ii += 1
+        if ii >= len(nL__):
+            nType.append('')
+            classification.append(0)
+    jj += 1
+
+modality = [0]*len(nList_all[0])+[1]*len(nList_all[1])+[2]*len(nList_all[2])
+
+df = pd.DataFrame(neurons)
+df['nType'] = nType
+df['Classification'] = classification
+df['Modality'] = modality
+
+# In[7-5-4] bar plot
+colors_ = sns.color_palette("hsv",85)
+colors = []
+jj = 0
+for c in colors_:
+    if jj%3 == 0:
+        colors.append(c)
+    jj += 1
+jj = 0
+for c in colors_:
+    if jj%3 == 1:
+        colors.append(c)
+    jj += 1
+jj = 0
+for c in colors_:
+    if jj%3 == 2:
+        colors.append(c)
+    jj += 1
+
+data_ = copy.deepcopy(df)
+data_ = data_.loc[data_['Classification'] != 0]
+data_pct = data_.groupby('Modality')['Classification'].value_counts(normalize=True).mul(100).rename('Percent').reset_index()
+data_pct = data_pct.T.sort_values(by=['Classification','Modality'],ascending=True,axis = 1).T
+
+fig1 = plt.figure(figsize=(2,3))
+# sns.barplot(x='Module', y='Percent', hue='Classification', data=data_pct, palette="hsv")
+# plt.ylabel("Percentage (%)")
+# fig1.savefig(dirName5+'classi_precentage.pdf')
+df_ = data_pct.T.sort_values(by=['Modality','Classification'],ascending=True,axis = 1).T
+bottom = np.zeros(3)
+for ii in df_.index:
+    ser_ = df_.loc[ii]
+    if 'IT' in ser_['Classification']:
+        colorInd = int(ser_['Classification'][-2:])-1
+    elif 'CT' in ser_['Classification']:
+        colorInd = int(ser_['Classification'][-2:])+69-1
+    else:
+        colorInd = int(ser_['Classification'][-2:])+71-1
+    plt.bar(ser_['Modality'],ser_['Percent'],bottom=bottom[int(ser_['Modality'])],color=colors[colorInd],label=ser_['Classification'])
+    bottom[int(ser_['Modality'])] += ser_['Percent']
+    
+plt.legend(title='Classification')
+plt.ylabel("Percentage (%)")
+plt.xticks(ticks=[0,1,2],labels=["SS","VIS","AUD"])
+fig1.savefig(dirName+'classi_precentage_1.pdf')
+
+# In[7-5-5] bar plot
+# data_ = copy.deepcopy(dfT_1T)
+# data_ = data_.loc[data_['Classification'] != 0]
+data_pct = data_.groupby('nType')['Classification'].value_counts(normalize=True).mul(100).rename('Percent').reset_index()
+data_pct = data_pct.T.sort_values(by=['Classification','nType'],ascending=True,axis = 1).T
+
+fig1 = plt.figure(figsize=(2,3))
+# sns.barplot(x='nType', y='Percent', hue='Classification', data=data_pct, palette="hsv")
+# plt.ylabel("Percentage (%)")
+# fig1.savefig(dirName5+'type_precentage.pdf')
+df_ = data_pct.T.sort_values(by=['nType','Classification'],ascending=True,axis = 1).T
+bottom = np.zeros(3)
+for ii in df_.index:
+    ser_ = df_.loc[ii]
+    if 'IT' in ser_['Classification']:
+        colorInd = int(ser_['Classification'][-2:])-1
+        xTick = 2
+    elif 'CT' in ser_['Classification']:
+        colorInd = int(ser_['Classification'][-2:])+69-1
+        xTick = 1
+    else:
+        colorInd = int(ser_['Classification'][-2:])+71-1
+        xTick = 3
+    plt.bar(xTick,ser_['Percent'],bottom=bottom[int(xTick)-1],color=colors[colorInd],label=ser_['Classification'])
+    bottom[xTick-1] += ser_['Percent']
+    
+plt.legend(title='Classification')
+plt.ylabel("Percentage (%)")
+plt.xticks(ticks=[1,2,3],labels=["CT","IT","PT"])
+fig1.savefig(dirName+'type_precentage_1.pdf')
+
 # In[1] bar plot
 fig1 = plt.figure(figsize=(6,3))
 ax1 = fig1.add_subplot(1, 1, 1)  
