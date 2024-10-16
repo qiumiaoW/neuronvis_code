@@ -87,16 +87,18 @@ def FastTrilinearInterpolant(image,point):
     #print([i, j, k])
     # fill the coefficients
     coefs=[0,0,0,0,0,0,0,0]
-    coefs[0] = image[ i  , j  , k   ]
-    coefs[1] = image[ i  , j  , k+1 ]
-    coefs[2] = image[ i  , j+1, k   ]
-    coefs[3] = image[ i  , j+1, k+1 ]
+    if i < 659 and j < 399:
+        coefs[0] = image[ i  , j  , k   ]
+        coefs[1] = image[ i  , j  , k+1 ]
+        coefs[2] = image[ i  , j+1, k   ]
+        coefs[3] = image[ i  , j+1, k+1 ]
     #print(image[659, 1, 1])
     #print([i+1, j, k])
-    coefs[4] = image[ i+1, j  , k   ]
-    coefs[5] = image[ i+1, j  , k+1 ]
-    coefs[6] = image[ i+1, j+1, k   ]
-    coefs[7] = image[ i+1, j+1, k+1 ]
+
+        coefs[4] = image[ i+1, j  , k   ]
+        coefs[5] = image[ i+1, j  , k+1 ]
+        coefs[6] = image[ i+1, j+1, k   ]
+        coefs[7] = image[ i+1, j+1, k+1 ]
 
     u=point[0]-i
     v=point[1]-j
