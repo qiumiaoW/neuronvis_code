@@ -26,6 +26,7 @@ class KDEFlatmap:
         self.VIS_label = [1074,281,421,593,750,805,312782592,312782624] #['VISal', 'VISam', 'VISl', 'VISp', 'VISpl', 'VISpm', 'VISli', 'VISpor']
         self.AUD_label = [527,735,696,959] #['AUDd', 'AUDp', 'AUDpo', 'AUDv']
         self.PTLp_label = [3000]
+        self.ACA_label = [588,935]
         
         self.img0 = io.imread('../resource/flatmapedge2.png')
         self.img1 = copy.deepcopy(self.img0)
@@ -44,14 +45,16 @@ class KDEFlatmap:
         self.d2 = ((p1[0]-p2[0])**2+(p1[1]-p2[1])**2)**0.5
         return self.d2
     
-    def kde_flatmap(self,flattened_position,flattened_position_total,mask_all,name,dirName,cmap=['darkorange','limegreen','dodgerblue'],r_=10,kdeThresh=0.0005):
-        if len(flattened_position) != len(cmap):
+    def kde_flatmap(self,flattened_position,flattened_position_total,mask_all,name,dirName,fileName=[],cmap=['darkorange','limegreen','dodgerblue'],r_=10,kdeThresh=0.0005):
+        print('\n!!!!!!!!!!!! min(screen resolution) > 800 !!!!!!!!!!!!!!\n')
+        if len(flattened_position) > len(cmap):
             flattened_position = [flattened_position]
         
         img3_all = 0
         for ii in range(len(flattened_position))[:]:                    
             P_ = np.array(flattened_position[ii])
-            plt.figure(figsize=(7.5,7.5),dpi=100,tight_layout=True)
+            plt.figure(figsize=(7.5,7.5),dpi=100,constrained_layout=False)
+            plt.subplots_adjust(left=0,bottom=0,right=1,top=1,wspace=1,hspace=1)
             plt.imshow(self.img1,zorder=1)
             if flattened_position_total:
                 weights = []
@@ -75,7 +78,7 @@ class KDEFlatmap:
                             common_norm=True,thresh=kdeThresh,cumulative=False,zorder=2)
             plt.box(on=False)
             plt.xticks(ticks=[])
-            plt.yticks(ticks=[])
+            plt.yticks(ticks=[])            
             plt.savefig(dirName+name[ii]+'_soma_density_kedplot_flatmap.png')
             img2 = io.imread(dirName+name[ii]+'_soma_density_kedplot_flatmap.png')
             img3 = cv2.resize(img2[:,:,:3],[1500,1500])
@@ -87,7 +90,7 @@ class KDEFlatmap:
             img3_all += img3
         img4 = copy.deepcopy(img3_all)
         mask_sum = 0
-        for jj in range(len(mask_all)):
+        for jj in range(len(flattened_position)):
             mask_sum += mask_all[jj]
         mask_sum[mask_sum>1] = 1
         mask_ = copy.deepcopy(self.img0)
@@ -96,4 +99,4 @@ class KDEFlatmap:
         img4 = img4 + self.img0*(1-mask_)
         img4[self.img0 == 0] = 0
         self.imgOut = img4
-        io.imsave(dirName+'_soma_density_kedplot_flatmap.png',img4)
+        io.imsave(dirName+fileName+'_soma_density_kedplot_flatmap.png',img4)

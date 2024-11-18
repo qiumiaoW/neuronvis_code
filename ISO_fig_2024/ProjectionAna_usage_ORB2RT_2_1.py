@@ -61,7 +61,7 @@ layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVi
 layerName = ['L1','L2/3','L4','L5','L6']
 
 regionColor_all_vs = [ [[0.8,0.3,0],[1,0.7,0.2]],[[0.0,0.6,0.0],[0.4,1,0.4]]]
-regionNameColor_all = [ ['ORB',[1,0.5,0]],['PL',[0.2,0.8,0.2]]]
+regionNameColor_all = [ ['ORB',[(1,0.5,0)]],['PL',[(0.2,0.8,0.2)]]]
 regionNameColor = ['ORB_PL']
 
 thresholdLen = 1000 # in um
@@ -70,34 +70,36 @@ occupyRange = 20 # in um
 thresholdNum = 5
 thresholdNum_TH = 2
 prop_ = 'terminal'
+target_ = 'GPe'
+
 # In[0-0]
 pa = copy.deepcopy(pa_0)
 regionNameColor_s = pa.setSourceRegion('ORB',color = [(1, 0, 1)])
 neuronList_SS = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
-regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
-neuronList_SS2TH = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
-regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
-neuronList_SS2RT = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum_TH,prop_=prop_)
+# regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
+# neuronList_SS2TH = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
+regionNameColor_t = pa.setTargetRegion(target_,color = [(0, 1, 0)])
+neuronList_SS2RT = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
 
 pa = copy.deepcopy(pa_0)
 regionNameColor_s = pa.setSourceRegion('PL',color = [(1, 0, 1)])
 neuronList_VIS = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
-regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
-neuronList_VIS2TH = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
-regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
-neuronList_VIS2RT = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum_TH,prop_=prop_)
+# regionNameColor_t = pa.setTargetRegion('TH',color = [(0, 1, 0)])
+# neuronList_VIS2TH = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
+regionNameColor_t = pa.setTargetRegion(target_,color = [(0, 1, 0)])
+neuronList_VIS2RT = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
 
 # In[0-1]
 # dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230708/'
-dirName = '../resource/2024_Ana_1/ORB_PL_2_RT_202400829/'
+dirName = '../resource/2024_Ana_1/ORB_PL_2_{}_20241103/'.format(target_)
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 with open((dirName+'neuronList_ORB_PL.pkl'), 'wb') as result_file:
-    pickle.dump((neuronList_SS,neuronList_SS2TH,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2TH,neuronList_VIS2RT), result_file) 
+    pickle.dump((neuronList_SS,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2RT), result_file) 
 
 # In[7] get occupy volume in RT
 with open(('../resource/2024_Ana_1/ORB_PL_2_RT_202400829/neuronList_ORB_PL.pkl'), 'rb') as result_file:
-    neuronList_SS,neuronList_SS2TH,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2TH,neuronList_VIS2RT = pickle.load(result_file)
+    neuronList_SS,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2RT = pickle.load(result_file)
         
 dirName4 = dirName
 # if not os.path.exists(dirName4):
@@ -108,7 +110,7 @@ if not os.path.exists(dirName5):
     os.mkdir(dirName5)
 
 # regionList = pa.parentbrUnique
-regionList = ['RT']
+regionList = [target_]
 
 # In[7-1]
 neuronList__ = neuronList_SS2RT + neuronList_VIS2RT
@@ -725,7 +727,7 @@ for prop_axon in ['Volume','Length','Density']:
 #         neuronList_AUD,neuronList_AUD2TH,neuronList_AUD2RT = pickle.load(result_file)
 
 # In[2-1]
-dirName1 = dirName+'slice/'
+dirName1 = dirName+'slice_terminal/'
 if not os.path.exists(dirName1):
     os.mkdir(dirName1)
 
@@ -734,7 +736,7 @@ average_template = nrrdContext[0]
 
 # In[2-2] load mask of brain region 
 pa = copy.deepcopy(pa_0)
-regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
+regionNameColor_t = pa.setTargetRegion(target_,color = [(0, 1, 0)])
 APList = np.asarray(range(-30,10,2))/10 # in mm
 regi = regionNameColor_t[0]
 br1= br.getRegion(regi)
@@ -804,8 +806,8 @@ for kk in range(2)[:]:
         plt.yticks(ticks=[])
         plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
         ii += 1
-        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2RT_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
-        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2RT_slice_AP_{:.2f}_mm_2.png'.format(AP))
+        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2{}_slice_AP_{:.2f}_mm_{}neurons.pdf'.format(target_,AP,len(neuronList_all[kk])))
+        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2{}_slice_AP_{:.2f}_mm_{}neurons.png'.format(target_,AP,len(neuronList_all[kk])))
 
 # In[2-1] soma slice
 dirName1 = dirName+'slice_soma/'
@@ -817,7 +819,7 @@ average_template = nrrdContext[0]
 
 # In[2-2] load mask of brain region 
 pa = copy.deepcopy(pa_0)
-regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
+regionNameColor_t = pa.setTargetRegion(target_,color = [(0, 1, 0)])
 APList = np.asarray(range(-30,40,2))/10 # in mm
 
 # In[2-3]
@@ -888,8 +890,12 @@ for kk in range(2)[:]:
         plt.yticks(ticks=[])
         plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
         ii += 1
-        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2RT_soma_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
-        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2RT_soma_slice_AP_{:.2f}_mm_2.png'.format(AP))
+        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2{}_soma_slice_AP_{:.2f}_mm_{}neurons.pdf'.format(target_,AP,len(neuronList_all[kk])))
+        fig.savefig(dirName1+regionNameColor_all[kk][0]+'2{}_soma_slice_AP_{:.2f}_mm_{}neurons.png'.format(target_,AP,len(neuronList_all[kk])))
+        
+        
+        
+        
 # In[3] topology
 # In[3-1] get centroids in RT and soma positions
 pa = copy.deepcopy(pa_0)

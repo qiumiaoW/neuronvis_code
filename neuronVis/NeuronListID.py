@@ -27,19 +27,31 @@ class NeuronListID:
     def list2ID(self,neuronList,index=False):
         neuronListID = []
         for n in neuronList:
+            # if len(str(n['sampleid'])) != 6 or len(str(n['name'])) != 7:
+            #     print (n)
+            #     continue
             if index:
-                neuronListID.append(n['sampleid']+'-'+n['name']+'.swc')
+                neuronListID.append(n['sampleid']+'-'+n['name'][:-4])
             else:
                 neuronListID.append(n['sampleid']+n['name'])            
         return neuronListID
     
     def ID2List(self,neuronListID,sampleidRange=[0,6],neuronidRange=[6,9]):
         neuronList = []
-        for n in neuronListID:
-            neuronid = {}
-            neuronid['sampleid'] = n[sampleidRange[0]:sampleidRange[1]]
-            neuronid['name'] = n[neuronidRange[0]:neuronidRange[1]]+'.swc'
-            neuronList.append(neuronid)
+        for n in neuronListID:            
+            try:
+                n[neuronidRange[1]+3]
+                neuron = {}
+                neuron['sampleid'] = n[sampleidRange[0]:sampleidRange[1]]
+                neuron['name'] = n[neuronidRange[0]:neuronidRange[1]]+'.swc'
+                neuronList.append(neuron)
+            except : # case: len(sampleid) = 5
+                neuron = {}
+                neuron['sampleid'] = n[sampleidRange[0]:sampleidRange[1]-1]
+                neuron['name'] = n[neuronidRange[0]-1:neuronidRange[1]-1]+'.swc'
+                print(neuron)
+                neuronList.append(neuron)
+                
         return neuronList
     
     def listAddRegion(self,neuronList):

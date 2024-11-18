@@ -431,6 +431,107 @@ g = sns.clustermap(dfT_1T.T, fmt="d", metric='euclidean', method='ward', cmap=cm
 fig = g.fig
 # fig.savefig(dirName5+regionNameColor[0]+'_clusterHeatmap_noLegend.pdf')
 
+# In[7-3-2] example
+dfT_2T = dfT_2.T
+ii = 0
+modality_all = dfT_2T['Modality']
+nID_ex = [dfT_2T.index[0],dfT_2T.index[1]]
+for nID in dfT_2T.index:
+    modality__ = dfT_2T['Modality'][nID]
+    if ii>0 and modality__ != modality_all[ii-1]:
+        nID_ex.append(nID)
+        print(modality_all[ii-1],modality__)
+    if ii>1 and modality__ == modality_all[ii-1] and modality__ != modality_all[ii-2]:
+        nID_ex.append(nID)
+        print(modality_all[ii-2],modality_all[ii-1],modality__)
+    ii += 1
+
+nL_ex = nlID.ID2List(nID_ex,sampleidRange=[0,6],neuronidRange=[7,10])
+nL_ex = nlID.listAddInfo(nL_ex)
+
+regionName_1 = regionList[0]
+re.setRegion(regionName=regionName_1,regionColor=[0.5,0.5,0.5])
+re.getRegionMask()
+
+# In[7-3-3] show example
+dirName6 = dirName5 + 'example_neuron/'
+if not os.path.exists(dirName6):
+    os.mkdir(dirName6)
+
+neuronvis = nv.neuronVis((1200,900),renderModel=0) 
+neuronvis.addRegion(re.regionName,re.regionColor)
+ii = 0
+for neuron in tqdm(nL_ex):
+    pngName = nID_ex[ii]
+    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+    edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+    if 'SS' in neuron['region']:
+        color_ = regionNameColor_all[0][1]
+    elif 'VIS' in neuron['region']:
+        color_ = regionNameColor_all[1][1]
+    else:
+        color_ = regionNameColor_all[2][1]
+    if edges:   
+        re.buildTree(edges,somaHide=True)
+        neuronvis = re.renderTree(lineWidth=3,color=color_,
+                               backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
+                               neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+        # re.render3D()
+        re.save3View(dirName6, pngName)
+        neuronvis.clear(regions=False)
+    ii += 1
+    time.sleep(10)
+neuronvis.render.closeWindow()
+
+# In[7-3-4]
+neuronList___ = [neuronList_SS2RT,neuronList_VIS2RT,neuronList_AUD2RT]
+# regionName_1 = regionList[0]
+# re.setRegion(regionName=regionName_1,regionColor=[0.5,0.5,0.5])
+# re.getRegionMask()
+neuronvis = nv.neuronVis((1200,900),renderModel=0) 
+neuronvis.addRegion(re.regionName,re.regionColor)
+for ii in range(3)[0:]:
+    pngName = '{}_2_'.format(regionNameColor_all[ii][0])+re.regionName    
+    for neuron in tqdm(neuronList___[ii]):
+        # pngName = neuronList_ID[ii]
+        tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+        edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+        if edges:   
+            re.buildTree(edges,somaHide=True)
+            neuronvis = re.renderTree(lineWidth=1,color=regionNameColor_all[ii][1],somaColor=1-np.array(regionNameColor_all[ii][1]),
+                                   backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
+                                   neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+            # re.render3D()
+            # re.save3View(dirName, pngName)
+            # neuronvis.render.closeWindow()        
+    re.save3View(dirName5,pngName,dist=10000)
+    # re.addAxis()
+    # re.render3D()
+    # neuronvis.render.savepng(dirName5+'manual_'+pngName+'.png')
+    neuronvis.clear(regions=False)
+neuronvis.render.closeWindow()
+
+# In[7-3-5]
+neuronvis = nv.neuronVis((1200,900),renderModel=0) 
+neuronvis.addRegion(re.regionName,re.regionColor)
+pngName = '{}_2_'.format(regionNameColor[0])+re.regionName 
+for ii in range(3)[0:]:   
+    for neuron in tqdm(neuronList___[ii]):
+        # pngName = neuronList_ID[ii]
+        tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
+        edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
+        if edges:   
+            re.buildTree(edges,somaHide=True)
+            neuronvis = re.renderTree(lineWidth=1,color=regionNameColor_all[ii][1],somaColor=1-np.array(regionNameColor_all[ii][1]),
+                                   backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
+                                   neuronvis=neuronvis,clip=[0,0,1,-5700.0])
+            # re.render3D()
+            # re.save3View(dirName, pngName)
+            # neuronvis.render.closeWindow()        
+re.save3View(dirName5,pngName,dist=10000)
+neuronvis.render.closeWindow()
+
+
 # In[7-5] relationship with the classification
 with open(('../resource/2024_Ana_1/CT_classification.pkl'), 'rb') as result_file:
     CT_classi = pickle.load(result_file)
@@ -637,109 +738,6 @@ for nID_ in data_.index[0:]:
     pngN = 'cluster'+str(ser_['Module'])+'_'+ser_['Classification']+'_'+'dorsal_'+nID_+'.png'
     re.save3View(dirName6, pngName=pngN, dist=dist, neuronvis=neuronvis)
     neuronvis.clear(root=False,neurons=True,regions=False)
-neuronvis.render.closeWindow()
-
-
-
-
-# In[7-3-2] example
-dfT_2T = dfT_2.T
-ii = 0
-modality_all = dfT_2T['Modality']
-nID_ex = [dfT_2T.index[0],dfT_2T.index[1]]
-for nID in dfT_2T.index:
-    modality__ = dfT_2T['Modality'][nID]
-    if ii>0 and modality__ != modality_all[ii-1]:
-        nID_ex.append(nID)
-        print(modality_all[ii-1],modality__)
-    if ii>1 and modality__ == modality_all[ii-1] and modality__ != modality_all[ii-2]:
-        nID_ex.append(nID)
-        print(modality_all[ii-2],modality_all[ii-1],modality__)
-    ii += 1
-
-nL_ex = nlID.ID2List(nID_ex,sampleidRange=[0,6],neuronidRange=[7,10])
-nL_ex = nlID.listAddInfo(nL_ex)
-
-regionName_1 = regionList[0]
-re.setRegion(regionName=regionName_1,regionColor=[0.5,0.5,0.5])
-re.getRegionMask()
-
-# In[7-3-3] show example
-dirName6 = dirName5 + 'example_neuron/'
-if not os.path.exists(dirName6):
-    os.mkdir(dirName6)
-
-neuronvis = nv.neuronVis((1200,900),renderModel=0) 
-neuronvis.addRegion(re.regionName,re.regionColor)
-ii = 0
-for neuron in tqdm(nL_ex):
-    pngName = nID_ex[ii]
-    tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-    edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
-    if 'SS' in neuron['region']:
-        color_ = regionNameColor_all[0][1]
-    elif 'VIS' in neuron['region']:
-        color_ = regionNameColor_all[1][1]
-    else:
-        color_ = regionNameColor_all[2][1]
-    if edges:   
-        re.buildTree(edges,somaHide=True)
-        neuronvis = re.renderTree(lineWidth=3,color=color_,
-                               backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
-                               neuronvis=neuronvis,clip=[0,0,1,-5700.0])
-        # re.render3D()
-        re.save3View(dirName6, pngName)
-        neuronvis.clear(regions=False)
-    ii += 1
-    time.sleep(10)
-neuronvis.render.closeWindow()
-
-# In[7-3-4]
-neuronList___ = [neuronList_SS2RT,neuronList_VIS2RT,neuronList_AUD2RT]
-# regionName_1 = regionList[0]
-# re.setRegion(regionName=regionName_1,regionColor=[0.5,0.5,0.5])
-# re.getRegionMask()
-neuronvis = nv.neuronVis((1200,900),renderModel=0) 
-neuronvis.addRegion(re.regionName,re.regionColor)
-for ii in range(3)[0:]:
-    pngName = '{}_2_'.format(regionNameColor_all[ii][0])+re.regionName    
-    for neuron in tqdm(neuronList___[ii]):
-        # pngName = neuronList_ID[ii]
-        tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-        edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
-        if edges:   
-            re.buildTree(edges,somaHide=True)
-            neuronvis = re.renderTree(lineWidth=1,color=regionNameColor_all[ii][1],somaColor=1-np.array(regionNameColor_all[ii][1]),
-                                   backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
-                                   neuronvis=neuronvis,clip=[0,0,1,-5700.0])
-            # re.render3D()
-            # re.save3View(dirName, pngName)
-            # neuronvis.render.closeWindow()        
-    re.save3View(dirName5,pngName,dist=10000)
-    # re.addAxis()
-    # re.render3D()
-    # neuronvis.render.savepng(dirName5+'manual_'+pngName+'.png')
-    neuronvis.clear(regions=False)
-neuronvis.render.closeWindow()
-
-# In[7-3-5]
-neuronvis = nv.neuronVis((1200,900),renderModel=0) 
-neuronvis.addRegion(re.regionName,re.regionColor)
-pngName = '{}_2_'.format(regionNameColor[0])+re.regionName 
-for ii in range(3)[0:]:   
-    for neuron in tqdm(neuronList___[ii]):
-        # pngName = neuronList_ID[ii]
-        tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
-        edges = re.tree2edges(tree,side='right',mirrorSomaTo='right')
-        if edges:   
-            re.buildTree(edges,somaHide=True)
-            neuronvis = re.renderTree(lineWidth=1,color=regionNameColor_all[ii][1],somaColor=1-np.array(regionNameColor_all[ii][1]),
-                                   backgroundColor=[1,1,1],clearRoot=True,clearRegion=False,axis_=False,
-                                   neuronvis=neuronvis,clip=[0,0,1,-5700.0])
-            # re.render3D()
-            # re.save3View(dirName, pngName)
-            # neuronvis.render.closeWindow()        
-re.save3View(dirName5,pngName,dist=10000)
 neuronvis.render.closeWindow()
 
 # In[7-4] CT vs PT

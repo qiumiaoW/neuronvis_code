@@ -233,7 +233,7 @@ class ProjectionAna:
         print('Number of neurons:',len(self.nList))
         return self.nList
     
-    def getTargetRegion(self,neuronList=[],st_level=6,root='root',higherLevel=False):
+    def getTargetRegion(self,neuronList=[],add_br=[],st_level=6,root='root',higherLevel=False):
         if not neuronList:
             neuronList = self.nList
         subbr = []
@@ -246,7 +246,7 @@ class ProjectionAna:
             # pdb.set_trace()
             subbr.extend(list(property_['projectregion'].keys()))
         subbrUnique = sorted(set(subbr))
-        subbr_ =[]
+        subbr_ = add_br
         for sub in subbrUnique:
             if self.br.getRegion(sub) is None:
                 continue
@@ -393,6 +393,12 @@ class ProjectionAna:
             if 'endDepth' in dir(self):    
                 endDepth_ = [i for num,i in enumerate(self.endDepth) if num not in popId]  
                 self.endDepth = endDepth_
+            if 'pointOut20' in dir(self):    
+                pointOut20_ = [i for num,i in enumerate(self.pointOut20) if num not in popId]  
+                self.pointOut20 = pointOut20_
+            if 'pointIn20' in dir(self):    
+                pointIn20_ = [i for num,i in enumerate(self.pointIn20) if num not in popId]  
+                self.pointIn20 = pointIn20_
         print('Neuron number:', len(self.nList))
     
     def getSomaDepth(self,somaPosition=[], neuronList=[]):
