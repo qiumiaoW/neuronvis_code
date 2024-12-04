@@ -31,7 +31,8 @@ class NeuronListID:
             #     print (n)
             #     continue
             if index:
-                neuronListID.append(n['sampleid']+'-'+n['name'][:-4])
+                # neuronListID.append(n['sampleid']+'-'+n['name'][:-4])
+                neuronListID.append(n['sampleid']+'-'+n['name'])
             else:
                 neuronListID.append(n['sampleid']+n['name'])            
         return neuronListID

@@ -967,6 +967,15 @@ for file_ in files:
 with open((dirName4+'nList2RT_all_more.pkl'), 'wb') as result_file:
     pickle.dump(nList2RT_all_more, result_file) 
 
+n__ = []
+for file_ in files:
+    dic={}
+    dic['sampleid']=file_[-18:-12]
+    dic['name']=file_[-11:-4]
+    n__.append(dic)
+with open(('../resource/2024_Ana_1/SS_VIS_AUD_2_TH_20240522/2RT/SS_VIS_AUD_2THnot2RT_doubtful.pkl'), 'wb') as result_file:
+    pickle.dump(n__, result_file) 
+
 # In[5-0-4]
 directory = '../resource/2024_Ana_1/SS_VIS_AUD_2_TH_20240522/2RT/eachNeuronInRT_2THnot2RT/'
 files = os.listdir(directory)
