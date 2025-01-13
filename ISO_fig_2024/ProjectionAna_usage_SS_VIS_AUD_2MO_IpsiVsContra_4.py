@@ -75,7 +75,7 @@ prop_ = 'terminal'
 pa = copy.deepcopy(pa_0)
 
 # In[0-0]
-dirName = '../resource/2024_Ana_1/'+'SS_VIS_AUD_2_'+regionNameColor_t[0]+'_IpsiVsContra_20241022/'
+dirName = '../resource/2024_Ana_1/'+'SS_VIS_AUD_2_'+regionNameColor_t[0]+'_IpsiVsContra_20241211/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # In[0-1] get ipsi/contra terminal num
@@ -492,7 +492,7 @@ for ii in range(3)[0:3]:
     # with open(dirName+'flattened_somaP_{}.pkl'.format(regionNameColor_all[ii][0]), 'wb') as f:
     #     pickle.dump((flattened_position_total,flattened_position), f) 
     
-    with open(dirName+'flattened_somaP_{}.pkl'.format(regionNameColor_all[ii][0]), 'rb') as f:
+    with open(dirName[:-9]+'20240605/flattened_somaP_{}.pkl'.format(regionNameColor_all[ii][0]), 'rb') as f:
         flattened_position_total,flattened_position = pickle.load(f)
         
     a = np.array(flattened_position).astype(int)
@@ -591,7 +591,7 @@ img1[:] = 255
 
 img3_all = 0
 for ii in range(3)[0:3]:
-    with open(dirName+'flattened_somaP_{}.pkl'.format(regionNameColor_all[ii][0]), 'rb') as f:
+    with open(dirName[:-9]+'20240605/flattened_somaP_{}.pkl'.format(regionNameColor_all[ii][0]), 'rb') as f:
         flattened_position_total,flattened_position = pickle.load(f)
     
     weights = []
@@ -609,7 +609,8 @@ for ii in range(3)[0:3]:
         else:
             weights.append(0)
     P_ = np.array(flattened_position)
-    fig1 = plt.figure(figsize=(7.5,7.5),dpi=100,tight_layout=True)
+    fig1 = plt.figure(figsize=(7.5,7.5),dpi=100,constrained_layout=False)
+    plt.subplots_adjust(left=0,bottom=0,right=1,top=1,wspace=1,hspace=1)
     plt.imshow(img1,zorder=1)
     g = sns.kdeplot(P_[:,0],P_[:,1],weights=weights,fill=True,color=cmap[ii],
                 common_norm=True,thresh=0.0005,cumulative=False,zorder=2)

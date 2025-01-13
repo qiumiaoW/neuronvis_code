@@ -51,6 +51,7 @@ from scipy.stats import zscore
 import Scene
 
 
+clusterTag = [1,2,3]
 # layer = [120, 400, 570, 850, 1200] # in micron, SS results employing ../neuronVis/LayerThickness.py
 # layerName = ['L1','L2/3','L4','L5','L6']
 
@@ -514,6 +515,87 @@ img4 = img4 + img0*(1-mask__)
 img4[img0 == 0] = 0
 io.imsave(dirName1+'soma_flatmap_2.png',img4)
 
+# In[5-1] AP ked
+fig = plt.figure(figsize=(6, 2))
+ax1 = fig.add_subplot(1, 1, 1)
+for ii in list(range(len(clusterTag)))[::-1]:
+    with open((dirName1+'cluster{}_somaP_flattened.pkl').format(ii+1), 'rb') as f:
+        somaP_, somaP_flattened, somaDepth, nList_, somaRegion, somaOut = pickle.load(f)
+    data = pd.DataFrame((5472-np.array(somaP_)[:,0]), columns=['Depth'])
+    ax1 = sns.kdeplot( data=data,x='Depth',shade=None,color=colormap[ii]
+                      ,label=('Cluster {} ({} neurons)').format(ii+1,len(somaP_)) )
+    # plt.hist(data['Depth'],bins=30)
+ax1.set_xlabel("A-P ($\mu$m)")  
+ax1.set_xlim([-500,2500])
+ax1.invert_xaxis()    
+# ax1.set_xlim([-0.001,0.008])
+# ax1.set_title(regionNameColor_all[ii][0]+' projecting to '+regionNameColor_t[0])
+ax1.legend()
+fig.savefig(dirName1+'kdeplot_soma_AP_1.pdf',format='pdf')
+
+# In[6] terminal in ACA_contra
+dirName3 = dirName+'ACA_contra_terminal_analysis/'
+if not os.path.exists(dirName3):
+    os.mkdir(dirName3)
+pa = copy.deepcopy(pa_0)
+
+data = pd.DataFrame()
+for ii in list(range(len(clusterTag)))[::-1]:
+    with open((dirName1+'cluster{}_somaP_flattened.pkl').format(ii+1), 'rb') as f:
+        somaP_, somaP_flattened, somaDepth, nList_, somaRegion, somaOut = pickle.load(f)
+    endPosition = pa.getEndPosition(regionName='ACA',neuronList=nList_,side='contralateral',thresholdNum=0,mirrorToRight=True)
+    end_layer = [];     layer_all = []
+    for positions in endPosition:
+        _, layer_ = pa.getRegionNameLayer(positions,st_level=[])
+        end_layer.append(layer_)
+        layer_all.extend(layer_)
+    data_ = pd.DataFrame()
+    data_['Layer'] = layer_all
+    data_['Cluster'] = int(ii + 1)
+    data = pd.concat([data,data_])
+
+# In[6-1]
+# colors_ = sns.color_palette("hsv",15)
+# colors = []
+# jj = 0
+# for c in colors_:
+#     if jj%3 == 0:
+#         colors.append(c)
+#     jj += 1
+# jj = 0
+# for c in colors_:
+#     if jj%3 == 1:
+#         colors.append(c)
+#     jj += 1
+# jj = 0
+# for c in colors_:
+#     if jj%3 == 2:
+#         colors.append(c)
+#     jj += 1
+
+data_pct = data.groupby('Cluster')['Layer'].value_counts(normalize=True).mul(100).rename('Percent').reset_index()
+data_pct = data_pct.T.sort_values(by=['Cluster','Layer'],ascending=True,axis = 1).T
+
+layer__ = sorted(set(list(data_pct['Layer'])))
+nomber = []
+for L in layer__:
+    nomber.append(eval(L[-1]))
+
+colors = sns.color_palette("hsv",len(nomber))
+fig1 = plt.figure(figsize=(2,3))
+bottom = np.zeros(3)
+for ii in data_pct.index:
+    ser_ = data_pct.loc[ii]
+    colorInd = nomber.index( eval(ser_['Layer'][-1]) )
+    plt.bar(ser_['Cluster']-1,ser_['Percent'],bottom=bottom[int(ser_['Cluster'])-1],color=colors[colorInd],label=ser_['Layer'])
+    bottom[int(ser_['Cluster'])-1] += ser_['Percent']
+    
+plt.legend(title='Layer')
+plt.ylabel("Percentage (%)")
+plt.xticks(ticks=[0,1,2],labels=["Cluster 1","Cluster 2","Cluster 3"])
+fig1.savefig(dirName3+'Cluster_layer_precentage_1.pdf',format='pdf')
+
+
 # In[2-1] soma slice
 nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
 average_template = nrrdContext[0]
@@ -770,3 +852,131 @@ for AP in APList:
                 format(regionNameColor_t1[0],regionNameColor_t2[0],AP,len(nList_)))
     fig.savefig(dirName2+regionNameColor_s[0]+'2{}_{}_soma_terminal_slice_AP_{:.2f}_mm_{}neurons.png'.\
                 format(regionNameColor_t1[0],regionNameColor_t2[0],AP,len(nList_)))
+
+# In[8] load mask of brain region 
+nrrdContext = nrrd.read('../resource/edge_annotation_10_2017.nrrd')
+edge_template = np.transpose( nrrdContext[0],axes=[2,1,0] )
+
+pa = copy.deepcopy(pa_0)
+APList = np.asarray(range(-60,40,2))/10 # in mm
+
+regi = regionNameColor_s[0]
+br1= br.getRegion(regi)
+br1.annotation()
+regiMask0 = br1.readdata.astype(np.uint8) # left mask only
+print('Region(left) mask of:',regi)
+
+regi1 = 'MBmot' # for cluster 1
+br1= br.getRegion(regi1)
+br1.annotation()
+regiMask1 = br1.readdata.astype(np.uint8) # left mask only
+print('Region(left) mask of:',regi1)
+
+regi2 = 'VIS' # for cluster 3
+br1= br.getRegion(regi2)
+br1.annotation()
+regiMask2 = br1.readdata.astype(np.uint8) # left mask only
+print('Region(left) mask of:',regi2)
+
+# In[8-1]
+kk = 0 # cluster kk+1 #_____________________________
+regiMask_all = [regiMask0, regiMask1] #_____________________________
+dirName2 = dirName+'edge_soma_terminalIn{}_cluster{}/'.format(regi1,kk+1) #_____________________________
+
+if not os.path.exists(dirName2):
+    os.mkdir(dirName2)
+
+with open((dirName1+'cluster{}_somaP_flattened.pkl').format(kk+1), 'rb') as f:
+    somaP_, somaP_flattened, somaDepth, nList_, somaRegion, somaOut = pickle.load(f)
+    
+# endP = pa.getEndPosition(regionName=[regi1],neuronList=nList_) #_____________________________
+
+# xyz = []
+# for p in somaP_:
+#     if p[2] > 5700:
+#         p[2] = 11400 - p[2]
+#     xyz.append(list(np.asarray(p)/10))
+# endP_ = []
+# for points in endP:
+#     endP__ = []
+#     for p in points:
+#         endP__.append(p.xyz)
+#         p.xyz_ = copy.deepcopy(p.xyz)
+#         p.xyz_[2] = 11400 - p.xyz_[2]
+#         xyz.append(list(np.asarray(p.xyz_)/10))
+#     endP_.append(endP__)
+    
+# with open((dirName2+'cluster{}_endP.pkl').format(kk+1), 'wb') as f:
+#     pickle.dump(endP_, f)
+with open((dirName2+'cluster{}_endP.pkl').format(kk+1), 'rb') as f:
+    endP_ = pickle.load(f)
+
+xyz = []
+for p in somaP_:
+    if p[2] > 5700:
+        p[2] = 11400 - p[2]
+    xyz.append(list(np.asarray(p)/10))    
+for points in endP_:
+    endP__ = []
+    for p in points:
+        p[2] = 11400 - p[2]
+        xyz.append(list(np.asarray(p)/10))
+
+# # In[6-2]
+for AP in APList:
+    x = int( (-1000*AP + 5472)/10 )
+    slice_ = edge_template[x,:,:]
+    slice_ = 255 - slice_
+    edgeP_all = []
+    c_list = [(0.5,0.5,1),(1,0.5,1),(0.5,1,0.5)]
+    r_index = 0
+    for regiMask in regiMask_all:
+        regiMask_ = regiMask[x,:,:]
+        # regiMask_ = regiMask.sum(1).astype(np.uint8)
+        regiMask_[regiMask_>0] = 255
+            
+        kernel = np.ones((2,2),np.uint8)
+        regiMask_ = cv2.morphologyEx(regiMask_,cv2.MORPH_CLOSE,kernel)
+        regiEdge_ = cv2.Canny(regiMask_,0,255)
+        cv2.imshow('raw', regiMask_)
+        cv2.imshow('Canny', regiEdge_)
+        edgeP = []
+        for ii in range(regiEdge_.shape[0]):
+            for jj in range(regiEdge_.shape[1]):
+                if regiEdge_[ii,jj] == 255:
+                    edgeP.append([ii,jj])
+        edgeP = np.asarray(edgeP)
+        # # In[1-4] show template and edge
+        if edgeP != []:
+            if not edgeP_all:
+                fig = plt.figure()
+                ax = plt.imshow(slice_,cmap='gray',vmin=0,vmax=255,zorder=0)
+            plt.scatter(edgeP[:,1],edgeP[:,0],s=0.01,c=c_list[r_index],zorder=2+r_index)
+            edgeP_all.append(edgeP)
+        # else:
+        #     continue
+        r_index += 1
+    
+    if not edgeP_all:
+        continue
+        
+    xyz_ = []
+    for p in xyz:
+        if p[0]-10 < x < p[0]+10:
+            # if p[2] > 570:
+            #     p[2] = 1140 - p[2]
+            xyz_.append(p)
+           
+    if xyz_ != []:
+        plt.scatter(np.asarray(xyz_)[:,2],np.asarray(xyz_)[:,1],s=2,c=color_list[kk],marker=',',zorder=1)
+        
+    plt.box(on=False)
+    plt.xticks(ticks=[])
+    plt.yticks(ticks=[])
+    plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)        
+    fig.savefig(dirName2+regionNameColor_s[0]+'2{}_{}_soma_terminal_slice_AP_{:.2f}_mm_{}neurons.pdf'.\
+                format(regionNameColor_t1[0],regionNameColor_t2[0],AP,len(nList_)))
+    fig.savefig(dirName2+regionNameColor_s[0]+'2{}_{}_soma_terminal_slice_AP_{:.2f}_mm_{}neurons.png'.\
+                format(regionNameColor_t1[0],regionNameColor_t2[0],AP,len(nList_)))
+
+

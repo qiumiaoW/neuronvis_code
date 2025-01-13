@@ -295,7 +295,7 @@ class ProjectionAna:
         print(self.subbrUnique_); print(self.parentbrUnique)
         return self.subbrUnique_, self.parentbrUnique 
 
-    def getParentbr(self,subbrUnique_=[]):
+    def getParentbr(self,subbrUnique_=[],sort_br=True):
         if not subbrUnique_:
             subbrUnique_ = self.subbrUnique_
         self.subbrUnique_ = subbrUnique_
@@ -306,9 +306,10 @@ class ProjectionAna:
         df = pd.DataFrame()
         df['p'] = parentbr
         df['s'] = regionList
-        ndf = df.sort_values(by=['p','s'],ascending=True,axis = 0)
-        parentbr = list(ndf.pop('p'))
-        regionList = list(ndf.pop('s'))  
+        if sort_br:
+            df = df.sort_values(by=['p','s'],ascending=True,axis = 0)
+        parentbr = list(df.pop('p'))
+        regionList = list(df.pop('s'))  
         self.subbrUnique_  = regionList
         self.parentbrUnique = list(set(parentbr))
         self.parentbrUnique.sort(key=parentbr.index)   
@@ -351,6 +352,67 @@ class ProjectionAna:
         self.parent_ = df.pop('Parent')
         return df
     
+    def getProjectionPercentage(self,neuronList=[],brainRegion=[],st_level=8,root='root',higherLevel=True,prop_='terminal',thresholdNum_=2,thresholdNum = 5,sort_br=False):
+        if not neuronList:
+            self.dataSum_i = []
+            self.dataSum_c = []
+            self.df1 = []
+            return [], [], brainRegion
+        if brainRegion:
+            self.getParentbr(brainRegion,sort_br=sort_br)
+        else:
+            self.getTargetRegion(neuronList,st_level=st_level,root=root,higherLevel=higherLevel)
+        df1 = self.getTargetProperty(neuronList, prop_=prop_)
+        
+        df1_i = copy.deepcopy(df1.iloc[0:int(df1.shape[0]/2)])
+        df1_c = copy.deepcopy(df1.iloc[int(df1.shape[0]/2):])
+        if not brainRegion:
+            br__ = []
+            for df1_0 in [df1_i, df1_c]:
+                df1_mean = df1_0.mean(axis=1)
+                df1_0[df1_mean<thresholdNum_] = 0
+                df1_0_rm0 = df1_0[(df1_0.T != 0).any()]
+                df1_0_rm0[df1_0_rm0<thresholdNum_] = 0
+                
+                df1_0_rm0[df1_0_rm0>=thresholdNum_] = 1
+                num_ser = df1_0_rm0.T.sum()
+                num_ser = num_ser/df1_0_rm0.shape[1]*100
+                dataSum = pd.DataFrame(num_ser)
+                dataSumT = dataSum.T
+                dataSumT.set_index(pd.Index(['Percentage (%)']),inplace=True)
+                dataSum = dataSumT.T
+                dataSum['Brain area'] = dataSum.index
+                dataSum = dataSum[dataSum['Percentage (%)'] >= 10]
+                br_ = dataSum['Brain area']    
+                for br in br_:
+                    br__.append(br[:br.index('-')])
+            br__ = list(set(br__))
+            self.getParentbr(br__)
+        
+        df1_i_ = df1_i.T[self.regionListIpsi].T
+        df1_c_ = df1_c.T[self.regionListContra].T
+        dataSum_i_c = []
+        for df1_0_rm0 in [df1_i_, df1_c_]:
+            df1_0_rm0[df1_0_rm0<=thresholdNum] = 0
+            df1_0_rm0[df1_0_rm0>thresholdNum] = 1
+            num_ser = df1_0_rm0.T.sum()
+            num_ser = num_ser/df1_0_rm0.shape[1]*100
+            dataSum = pd.DataFrame(num_ser)
+            dataSumT = dataSum.T
+            dataSumT.set_index(pd.Index(['Percentage (%)']),inplace=True)
+            dataSum = dataSumT.T
+            dataSum['Parent area'] = self.parentbr_
+            dataSum['Brain area'] = self.regionList_
+            # dataSum['Soma area'] = regionNameColor_all[ii][0]
+            dataSum_i_c.append(dataSum)
+            
+        self.dataSum_i = dataSum_i_c[0]
+        self.dataSum_c = dataSum_i_c[1]
+        self.df1 = df1
+        print(self.dataSum_i)
+        print(self.dataSum_c)
+        return self.dataSum_i['Percentage (%)'], self.dataSum_c['Percentage (%)'], dataSum['Brain area']
+    
     def getSomaPosition(self,neuronList=[], st_level=9):
         if not neuronList:
             neuronList = self.nList
@@ -372,6 +434,39 @@ class ProjectionAna:
         # print('Soma point in:',self.sourceRegion)
         return self.somaPosition, self.somaRegion
         
+    def getRegionNameLayer(self,positions,st_level=9):
+        self.region = []
+        self.layer = [] # st_level=11
+        br = copy.deepcopy(self.br)
+        for p in positions:
+            try:
+                regionID = self.annotation[int(p.x/10),int(p.y/10),int(p.z/10)]
+            except:
+                regionID = self.annotation[int(p[0]/10),int(p[1]/10),int(p[2]/10)]
+            brainRegion = br.getRegion(id=regionID)
+            
+            # while brainRegion.st_level > 11:
+            #     br = copy.deepcopy(self.br)
+            #     brainRegion = br.getRegion(id=brainRegion.parentID)
+            if '1' in brainRegion.name:
+                self.layer.append('L1')
+            elif '2' in brainRegion.name:
+                self.layer.append('L2/3')
+            elif '4' in brainRegion.name:
+                self.layer.append('L4')
+            elif '5' in brainRegion.name:
+                self.layer.append('L5')
+            elif '6' in brainRegion.name:
+                self.layer.append('L6')
+                
+            if st_level:
+                while brainRegion.st_level > st_level:
+                    br = copy.deepcopy(self.br)
+                    brainRegion = br.getRegion(id=brainRegion.parentID)            
+                self.region.append(brainRegion.name)
+                                
+        return self.region, self.layer
+                
     def popNeuron(self,popId=[]):        
         print('Remove neuron Id:',popId)
         if popId:

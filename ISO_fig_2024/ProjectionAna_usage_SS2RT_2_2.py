@@ -100,12 +100,13 @@ regionNameColor_t = pa.setTargetRegion('RT',color = [(0, 1, 0)])
 neuronList_AUD2RT = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum_TH,prop_=prop_)
 # In[0-1]
 # dirName = '../resource/'+regionNameColor_s[0]+'_2_'+regionNameColor_t[0]+'_20230708/'
-dirName = '../resource/2024_Ana_1/SS_VIS_AUD_2_TH_20241024/'
+dirName = '../resource/2024_Ana_1/SS_VIS_AUD_2_TH_20241211/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 # with open((dirName+'neuronList_SS_VIS_AUD.pkl'), 'wb') as result_file:
 #     pickle.dump((neuronList_SS,neuronList_SS2TH,neuronList_SS2RT,neuronList_VIS,neuronList_VIS2TH,neuronList_VIS2RT,
 #                   neuronList_AUD,neuronList_AUD2TH,neuronList_AUD2RT), result_file) 
+pa = copy.deepcopy(pa_0)
 
 # In[7] get occupy volume in RT
 with open(('../resource/2024_Ana_1/SS_VIS_AUD_2_TH_20240422/neuronList_SS_VIS_AUD.pkl'), 'rb') as result_file:
@@ -680,6 +681,86 @@ plt.ylabel("Percentage (%)")
 plt.xticks(ticks=cluster_.unique(),labels=["Cluster 1","Cluster 2","Cluster 3","Cluster 4"],rotation=45)
 fig1.savefig(dirName5+'level_precentage_in_each_cluster.pdf')
 
+# In[9-0] co-projection analysis
+with open((dirName5+'dfT_2T.pkl'), 'rb') as result_file:
+    dfT_2T,neuronList__n = pickle.load(result_file)
+
+cluster_all = dfT_2T['Module']
+cluster_id = np.array(sorted(cluster_all.unique())).astype(np.uint8)
+modality_all = dfT_2T['Modality']
+modality_id = np.array(sorted(modality_all.unique())).astype(np.uint8)
+
+nL_m_cluster = []
+for m_ in modality_id:
+    nL_c = []
+    for c_ in cluster_id:
+        nL_m = []
+        ind_ = 0
+        for n in neuronList__n:
+            if dfT_2T['Modality'][ind_]==m_:
+                if dfT_2T['Module'][ind_]==c_:
+                    nL_m.append(n)
+            ind_ +=1        
+        nL_c.append(nL_m)
+    nL_m_cluster.append(nL_c)
+    
+
+# In[9-1] get brain areas
+ii = 1
+nL_ = nL_m_cluster[ii]
+nL__ = sum(nL_,[])
+# _ = pa.getProjectionPercentage(neuronList=nL__,brainRegion=[],st_level=8,root='TH',higherLevel=True,prop_='terminal',thresholdNum_=0.5,thresholdNum=thresholdNum_TH)
+# brainRegion = ['RT','PF','PO','VAL','VP','VM','PoT','MG','LD','CL','Eth','LP'] # for SS
+# brainRegion = ['RT','LD','LP','LGv','LGd','VAL','VP','MG','AV','CL','PO','POL','SGN'] # for VIS
+brainRegion = ['RT','PIL','POL','SGN','MG','PoT','PP','LGd','VP','LP'] # for AUD
+perc_i = [];    perc_c = []
+df1_all = []
+for nL in nL_:
+    p_i,p_c,br_ = pa.getProjectionPercentage(neuronList=nL,brainRegion=brainRegion,prop_='terminal',thresholdNum_=1,thresholdNum=thresholdNum_TH,sort_br=False)
+    perc_i.append(p_i)
+    perc_c.append(p_c)
+    df1_all.append(pa.df1)
+    
+with open((dirName5+regionNameColor_all[ii][0]+'_2_RT_cluster_projection_percentage_df1.pkl'), 'wb') as f:
+    pickle.dump((perc_i,perc_c,br_,pa.parentbr_,df1_all), f)
+    
+# In[9-2] dot_bar plot
+color_list = ['darkmagenta','darkgreen','darkcyan','darkred','magenta','limegreen','cyan','red']
+for ii in range(3):
+    with open((dirName5+regionNameColor_all[ii][0]+'_2_RT_cluster_projection_percentage_df1.pkl'), 'rb') as f:
+        perc_i,perc_c,br_,parentbr_,df1_all = pickle.load(f)
+    
+    xTicks = [0,1,2,3]
+    arr_ = np.ones(len(br_))
+    xLabel = ['Cluster 1','Cluster 2','Cluster 3','Cluster 4']
+    yTicks = list(range(len(br_)))
+    
+    fig = plt.figure(figsize=(3, 3))
+    ax = fig.add_subplot(1, 1, 1) 
+    for kk in range(len(xTicks)):
+        if len(perc_i[kk]) > 0:
+            scatter_ = plt.scatter((xTicks[kk]-0.3)*arr_, yTicks, s=perc_i[kk]*1, c=color_list[kk])
+            # plt.scatter((xTicks[kk]+0.3)*arr_, yTicks, s=perc_c[kk]*1, c=color_list[kk])
+            for jj in range(len(br_)):
+                # scatter_ = plt.scatter(xTicks[kk]-0.3, yTicks[jj], s=perc_i[kk][jj]*1, c=regionColor_all_vs[ii][kk])
+                # plt.scatter(xTicks[kk]+0.3, yTicks[jj], s=perc_c[kk][jj]*1, c=regionColor_all_vs[ii][kk])
+                if perc_i[kk][jj] != 0:
+                    plt.hlines(yTicks[jj], xTicks[kk]-0.3, xTicks[kk], linestyles='solid', linewidth=perc_i[kk][jj]*0.05, color=color_list[kk])
+                
+                # if perc_c[kk][jj] != 0:
+                #     plt.hlines(yTicks[jj], xTicks[kk], xTicks[kk]+0.3, linestyles='solid', linewidth=perc_c[kk][jj]*0.05, color=color_list[kk])
+                plt.text(-0.5,yTicks[jj], br_[jj], ha='right', va='center', fontsize=10)
+        plt.vlines(xTicks[kk], -0.5, len(br_)-0.5, color=color_list[kk], linestyles='-', zorder=0, linewidth=2.0)
+        plt.text(xTicks[kk],-0.5, xLabel[kk], ha='center', va='bottom', fontsize=10)
+    plt.xlim([xTicks[0]-0.5, xTicks[-1]+0.5])
+    plt.ylim([-0.5, 13.5])
+    ax.invert_yaxis()
+    plt.xticks([])
+    plt.yticks([])
+    plt.box(False)
+    # plt.legend(*scatter_.legend_elements("sizes",2), loc="best", title="Percentage (%)")
+    plt.savefig((dirName5+regionNameColor_all[ii][0]+'_2_RT_cluster_projection_percentage.pdf'),format='pdf' )
+
 # In[8] co-projection analysis
 st_ = 8
 higherLevel = True
@@ -1090,6 +1171,7 @@ dfT_2T['Area'] = r__
 
 data_pct = dfT_2T.groupby('Module')['Area'].value_counts(normalize=True).mul(100).rename('Percent').reset_index()
 data_pct = data_pct.T.sort_values(by=['Module','Area'],ascending=True,axis = 1).T
+data_pct.to_csv(dirName5_3+'somaPropotionOfEachSubArea_clusters.csv')
 
 # In[8-4-4-1] soma region bar
 areas = data_pct['Area']
@@ -1212,6 +1294,9 @@ with open((dirName5+'dfT_1T.pkl'), 'wb') as result_file:
     pickle.dump(dfT_1T, result_file) 
     
 # In[7-5-4] bar plot
+with open((dirName5+'dfT_1T.pkl'), 'rb') as result_file:
+    dfT_1T = pickle.load(result_file) 
+
 colors = ["#8B4513", "#A0522D", "#D2691E", "#8B4513", "#A52A2A",
         "#FF0000", "#DC143C", "#B22222", "#FF6347",
         "#FFA500", "#FF8C00", "#FF4500", "#FF7F50", "#FF6F00", "#FF6700", "#FFA07A",
@@ -1231,6 +1316,8 @@ fig1 = plt.figure(figsize=(2,3))
 # plt.ylabel("Percentage (%)")
 # fig1.savefig(dirName5+'classi_precentage.pdf')
 df_ = data_pct.T.sort_values(by=['Module','Classification'],ascending=True,axis = 1).T
+df_.to_csv(dirName5+'relationshipWithTheClassification_clusters.csv')
+
 bottom = np.zeros(len(cluster_.unique()))
 for ii in df_.index:
     ser_ = df_.loc[ii]
@@ -1257,6 +1344,8 @@ fig1 = plt.figure(figsize=(2,3))
 # plt.ylabel("Percentage (%)")
 # fig1.savefig(dirName5+'type_precentage.pdf')
 df_ = data_pct.T.sort_values(by=['nType','Classification'],ascending=True,axis = 1).T
+df_.to_csv(dirName5+'relationshipWithTheClassification_CT_PT.csv')
+
 bottom = np.zeros(2)
 for ii in df_.index:
     ser_ = df_.loc[ii]

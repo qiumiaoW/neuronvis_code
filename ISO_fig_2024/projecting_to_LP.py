@@ -43,12 +43,12 @@ thresholdCellNum = 5
 nrrdContext = nrrd.read('../resource/average_template_10_8bit.nrrd')
 average_template = nrrdContext[0]
 
-APList = np.asarray(range(-40,50,2))/10 # in mm
+APList = np.asarray(range(-70,40,2))/10 # in mm
 
 # In[0-0]
-targetRegion = 'LD'
+targetRegion = 'SCs'
 
-dirName0 = '../resource/2024_Ana_1/projectingTo{}_20240929/'.format(targetRegion)
+dirName0 = '../resource/2024_Ana_1/projectingTo{}_20241224/'.format(targetRegion)
 if not os.path.exists(dirName0):
     os.mkdir(dirName0)
     
@@ -57,27 +57,38 @@ br2.annotation()
 regiMask2 = br2.readdata.astype(np.uint8) # left mask only
 print('Region(left) mask of:',targetRegion)
 
-sourceRegion_all = ['VISam', 'VISpm', 'VISp', 'PTLp', 'ACA', 'MOs', 'ORB']
-colorSet = [ [1,0.5,0],[0.7,0.7,0],[0.3,1,1],[0.3,0.3,1],[0.3,1,0.3],[1,0.3,0.3],[1,0.3,1] ]
+# sourceRegion_all = ['VISam', 'VISpm', 'VISp', 'PTLp', 'ACA', 'MOs', 'ORB']
+# colorSet = [ [1,0.5,0],[0.7,0.7,0],[0.3,1,1],[0.3,0.3,1],[0.3,1,0.3],[1,0.3,0.3],[1,0.3,1] ]
+
+sourceRegion_all = [['VISal', 'VISam', 'VISpm'], ['VISl', 'VISpl', 'VISli', 'VISpor']]
+colorSet = [ [1,0.5,0],[0,1,1]]
+sourceRegion_name = ['VIS_dorsal','VIS_ventral']
 
 # In[0-0]
 kk = 0
-for sourceRegion in sourceRegion_all[kk:]:
+for sourceRegions in sourceRegion_all[kk:]:
 #     # In[0-1]
-    pa = copy.deepcopy(pa_0)
-    regionNameColor_s = pa.setSourceRegion(sourceRegion,color = [(1, 0, 1)])
-    regionNameColor_t = pa.setTargetRegion(targetRegion,color = [(0, 1, 0)])
-    neuronList_ = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
-    print(sourceRegion,len(neuronList_))
+    neuronList_ = []
+    for sourceRegion in sourceRegions:
+        pa = copy.deepcopy(pa_0)
+        regionNameColor_s = pa.setSourceRegion(sourceRegion,color = [(1, 0, 1)])
+        regionNameColor_t = pa.setTargetRegion(targetRegion,color = [(0, 1, 0)])
+        neuronList__ = pa.getNeuronList(checkSwc=False,side='bi',thresholdNum=thresholdNum,prop_=prop_)
+        print(sourceRegion,len(neuronList__))
+        neuronList_.extend(neuronList__)
     
 #     # In[1-0]
     if len(neuronList_) > thresholdCellNum:
-        br1= br.getRegion(sourceRegion)
-        br1.annotation()
-        regiMask1 = br1.readdata.astype(np.uint8) # left mask only
-        print('Region(left) mask of:',sourceRegion)
-    
-        dirName = dirName0+sourceRegion+'_2_'+targetRegion+'_'+str(len(neuronList_))+'/'
+        regiMask1 = np.zeros(regiMask2.shape)
+        for sourceRegion in sourceRegions:
+            br1= br.getRegion(sourceRegion)
+            br1.annotation()
+            regiMask1_ = br1.readdata.astype(np.uint8) # left mask only
+            print('Region(left) mask of:',sourceRegion)
+            regiMask1 += regiMask1_
+        regiMask1 = regiMask1.astype(np.uint8)
+        
+        dirName = dirName0+sourceRegion_name[kk]+'_2_'+targetRegion+'_'+str(len(neuronList_))+'neurons/'
         if not os.path.exists(dirName):
             os.mkdir(dirName)
         
@@ -107,7 +118,7 @@ for sourceRegion in sourceRegion_all[kk:]:
         re1.setRegion(regionName=targetRegion,regionColor=[0.5,0.5,0.5])
         re1.getRegionMask()
         ii = 0
-        pngName = sourceRegion+'_2_'+targetRegion+'_'+str(len(neuronList_))+'neurons'
+        pngName = sourceRegion_name[kk]+'_2_'+targetRegion+'_'+str(len(neuronList_))+'neurons'
         for neuron in tqdm(neuronList_):
             # pngName = neuronList_ID[ii]
             tree = iondata.getNeuronTreeByID(neuron['sampleid'], neuron['name'])
@@ -175,7 +186,7 @@ for sourceRegion in sourceRegion_all[kk:]:
         for points in endP:
             for p in points:
                 xyzE.append(list(np.asarray(p.xyz)/10))
-        
+
         for AP in APList:
             x = int( (-1000*AP + 5472)/10 )
             slice_ = average_template[x,:,:]
@@ -238,8 +249,8 @@ for sourceRegion in sourceRegion_all[kk:]:
             plt.xticks(ticks=[])
             plt.yticks(ticks=[])
             plt.title('Bregma {:.2f} mm'.format(AP),fontsize=20)
-            fig.savefig(dirName+regionNameColor_s[0]+'2'+targetRegion+'_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
-            fig.savefig(dirName+regionNameColor_s[0]+'2'+targetRegion+'_slice_AP_{:.2f}_mm_2.png'.format(AP))
+            fig.savefig(dirName+sourceRegion_name[kk]+'2'+targetRegion+'_slice_AP_{:.2f}_mm_2.pdf'.format(AP))
+            fig.savefig(dirName+sourceRegion_name[kk]+'2'+targetRegion+'_slice_AP_{:.2f}_mm_2.png'.format(AP))
             
         plt.close('all')
     kk += 1

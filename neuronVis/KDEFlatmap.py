@@ -45,7 +45,7 @@ class KDEFlatmap:
         self.d2 = ((p1[0]-p2[0])**2+(p1[1]-p2[1])**2)**0.5
         return self.d2
     
-    def kde_flatmap(self,flattened_position,flattened_position_total,mask_all,name,dirName,fileName=[],cmap=['darkorange','limegreen','dodgerblue'],r_=10,kdeThresh=0.0005):
+    def kde_flatmap(self,flattened_position,flattened_position_total,mask_all,name,dirName,fileName='',cmap=['darkorange','limegreen','dodgerblue'],r_=10,kdeThresh=0.0005):
         print('\n!!!!!!!!!!!! min(screen resolution) > 800 !!!!!!!!!!!!!!\n')
         if len(flattened_position) > len(cmap):
             flattened_position = [flattened_position]
