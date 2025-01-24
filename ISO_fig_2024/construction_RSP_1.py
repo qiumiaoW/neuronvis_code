@@ -47,6 +47,7 @@ import cv2
 from skimage import draw, io, filters
 import KDEFlatmap as KF
 from scipy.stats import zscore
+import NeuronProcess
 
 
 pieceNum = 50
@@ -71,7 +72,8 @@ thresholdNum = 5
 prop_ = 'terminal'
 pa = copy.deepcopy(pa_0)
 # In[0] Load brain region mask and isocortex boundary
-dirName = '../resource/2024_Ana_1/'+regionNameColor[0]+'_construction_20240906/'
+# dirName = '../resource/2024_Ana_1/'+regionNameColor[0]+'_construction_20240906/'
+dirName = '../resource/2024_Ana_1/'+regionNameColor[0]+'_construction_20250122/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
 
@@ -379,6 +381,9 @@ maskBr20 = maskBr[0::2,0::2,0::2]
 maskCluster__ = maskCluster__ * maskBr20
 
 nrrd.write((dirName+regionNameColor[0]+'_{:0>3d}pieces_maskCluster__.nrrd').format(pieceNum),maskCluster__)
+# nrrd.write((dirName+regionNameColor[0]+'_{:0>3d}pieces_maskCluster__1.nrrd').format(pieceNum),maskCluster__*4)
+
+maskCluster__ = nrrd.read((dirName+regionNameColor[0]+'_{:0>3d}pieces_maskCluster__.nrrd').format(pieceNum))[0]
 
 # mask_all = np.zeros(maskCluster.shape).astype(np.uint8)
 # for c in tqdm(range(pieceNum)):
@@ -407,8 +412,8 @@ for xyz__ in [xyz0,xyz1,xyz2]:
             else:
                 df_1.iloc[-1,ii] += 1
         ii += 1
-    df_1 = df_1.drop(8) # _________________________________________________________
-    df_1 = df_1.drop(15) # _________________________________________________________
+    # df_1 = df_1.drop(8) # _________________________________________________________
+    # df_1 = df_1.drop(15) # _________________________________________________________
     df_1_all.append(df_1)
     df_1 = df_1.mean(axis=1)
     df_1_ = pd.concat([df_1_,df_1],axis=1)
@@ -595,36 +600,39 @@ res.to_csv(dirName1+'barGraph_terminal_density_in_each_module_pValue.csv',sep=',
 
 df_1 = df_1_all[0]
 df_1 = df_1.drop(pieceNum)
-for mod in sorted(cluster_.unique())[1:]:
+for mod in sorted(cluster_.unique())[0:]:
     module_mask = np.zeros(maskCluster__.shape).astype(np.uint8)
     for c_ in list(df__[cluster_ == mod].index):
         module_mask[maskCluster__ == c_+1] = 1
                 
     # # In[3-1] save nrrd and obj
+    module_mask1 = np.zeros([maskCluster__.shape[0],maskCluster__.shape[1],maskCluster__.shape[2]+1]).astype(np.uint8)
+    module_mask1[:,:,:-1] = module_mask
     moduleName = 'module_{}'.format(mod)
     nrrd.write((dirName1+regionNameColor[0]+'_{}.nrrd').format(moduleName),module_mask)
     # module_mask = nrrd.read(dirName1+'PTLp_module_0.nrrd')[0] # 20 um
     
     # module_mask = module_mask.repeat(2, axis = 0).repeat(2, axis = 1).repeat(2, axis = 2) # 10 um
-    verts,faces,_,_ = measure.marching_cubes(module_mask,0,method='lorensen',spacing=(10,10,10))
+    verts,faces,_,_ = measure.marching_cubes(module_mask1,0,method='lorensen',spacing=(10,10,10))
+    # verts,faces,_,_ = measure.marching_cubes(module_mask,0,method='lorensen',spacing=(10,10,10))
     mesh = trimesh.Trimesh(vertices=verts*2,faces=faces) # *2: up sample
     mesh.export((dirName1+regionNameColor[0]+'_{}.obj').format(moduleName)) # 10 um
     
-    # # In[3-2] show obj in neuronvis
-    neuronvis = nv.neuronVis((1200,900))
-    # neuronvis.addRegion('VISa1',[0,0,0])
-    # neuronvis.addRegion('VISa2/3',[0,0,0])
-    # neuronvis.addRegion('VISa5',[0,0,0])
-    neuronvis.addRegion(regionNameColor[0],[0,0,0])
-    # neuronvis.addRegion('VISrl',[0,0,0])
-    neuronvis.addRegion(regionFileName=(dirName1+'RSP_{}.obj').format(moduleName),color=matplotlib.colors.to_rgb(color_list[mod]))
-    neuronvis.render.setBackgroundColor([1,1,1])        
-    neuronvis.clear(root=True,neurons=False,regions=False)
-    neuronvis.render.setClip(enable=True,clipplane=[0,0,-1,5700.0])
-    re.save3View(dirName1, moduleName,dist=15000,neuronvis=neuronvis)
-    neuronvis.render.run()
-    neuronvis.render.savepng(dirName1+'manual_'+moduleName+'.png')
-    neuronvis.render.closeWindow()
+    # # # In[3-2] show obj in neuronvis
+    # neuronvis = nv.neuronVis((1200,900))
+    # # neuronvis.addRegion('VISa1',[0,0,0])
+    # # neuronvis.addRegion('VISa2/3',[0,0,0])
+    # # neuronvis.addRegion('VISa5',[0,0,0])
+    # neuronvis.addRegion(regionNameColor[0],[0,0,0])
+    # # neuronvis.addRegion('VISrl',[0,0,0])
+    # neuronvis.addRegion(regionFileName=(dirName1+'RSP_{}.obj').format(moduleName),color=matplotlib.colors.to_rgb(color_list[mod]))
+    # neuronvis.render.setBackgroundColor([1,1,1])        
+    # neuronvis.clear(root=True,neurons=False,regions=False)
+    # neuronvis.render.setClip(enable=True,clipplane=[0,0,-1,5700.0])
+    # re.save3View(dirName1, moduleName,dist=15000,neuronvis=neuronvis)
+    # neuronvis.render.run()
+    # neuronvis.render.savepng(dirName1+'manual_'+moduleName+'.png')
+    # neuronvis.render.closeWindow()
     
 # In[8-1] show obj in neuronvis
 neuronvis = nv.neuronVis((1200,900),renderModel=0)
@@ -785,5 +793,37 @@ for mod in sorted(cluster_.unique())[:]:
     ax1.legend()
     fig.savefig(dirName1+'kdeplot_terminal_module_{}.pdf'.format(mod),format='pdf')
 
+# In[11] overlap
+dirName2 = dirName1 + 'overlapAna/'
+if not os.path.exists(dirName2):
+    os.mkdir(dirName2)
 
+with open(dirName+'cluster_.pkl', 'rb') as f:
+    cluster_ = pickle.load(f)
+df__ = pd.DataFrame(cluster_)
+
+# In[11_1]
+overlap_ = []
+density_all = []
+for mod in tqdm( sorted(cluster_.unique())[:] ):
+    density_ = []
+    for xyz__ in [xyz0,xyz1,xyz2]:
+        mod_xyz = []
+        for xyz_ in xyz__:
+            for xyz in xyz_:
+                x=int(xyz[0]/brMicron)
+                y=int(xyz[1]/brMicron)
+                z=int(xyz[2]/brMicron)
+                c = maskCluster__[x,y,z] - 1
+                if c >= 0:
+                    for c_ in list(df__[cluster_ == mod].index):
+                        if c == c_:
+                            mod_xyz.append(xyz)
+        density_.append( NeuronProcess.densityEstimation3D(np.array(mod_xyz),offset=[5000,-2000,2000],step=75,size=(80,80,80)) )
+        
+    density_all.append(density_)
+    overlap_.append( NeuronProcess.getOverlap3(density_[0],density_[1],density_[2]) )
+
+with open(dirName2+'overlap_.pkl', 'wb') as f:
+    pickle.dump((overlap_,density_all), f)
 

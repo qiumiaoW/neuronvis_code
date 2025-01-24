@@ -47,6 +47,8 @@ import cv2
 from skimage import draw, io, filters
 import KDEFlatmap as KF
 from scipy.stats import zscore
+import NeuronProcess
+from scipy.stats import mannwhitneyu
 
 
 pieceNum = 20
@@ -371,7 +373,7 @@ for ii in tqdm( range(1,maskCluster_.shape[0]-1) ):
 maskBr20 = maskBr[0::2,0::2,0::2]
 maskCluster__ = maskCluster__ * maskBr20
 
-nrrd.write((dirName+regionNameColor[0]+'_{:0>3d}pieces_maskCluster__.nrrd').format(pieceNum),maskCluster__)
+# nrrd.write((dirName+regionNameColor[0]+'_{:0>3d}pieces_maskCluster__.nrrd').format(pieceNum),maskCluster__)
 
 # mask_all = np.zeros(maskCluster.shape).astype(np.uint8)
 # for c in tqdm(range(pieceNum)):
@@ -428,7 +430,7 @@ color_list = ['darkmagenta','darkgreen','darkcyan','darkred','olive','darkblue',
 hierarchy.set_link_color_palette(color_list)
 dn = hierarchy.dendrogram(Z, labels=['']*(Z.shape[0]+1),color_threshold=cutTree,
                           above_threshold_color='k')
-fig.savefig((dirName1+regionNameColor[0]+'_dendrogram.pdf'),format='pdf')
+# fig.savefig((dirName1+regionNameColor[0]+'_dendrogram.pdf'),format='pdf')
 
 # In[6-2]
 df_c = pd.DataFrame()
@@ -482,10 +484,10 @@ handles = [Patch(facecolor=lut[Key]) for Key in lut]
 plt.legend(handles, lut, title='Module',
             bbox_to_anchor=(1, 1), bbox_transform=plt.gcf().transFigure, loc='best')
 fig = g.fig
-fig.savefig(dirName1+regionNameColor[0]+'_clusterHeatmap_clusterLegend.pdf',format='pdf')
+# fig.savefig(dirName1+regionNameColor[0]+'_clusterHeatmap_clusterLegend.pdf',format='pdf')
 
-with open(dirName+'cluster_.pkl', 'wb') as f:
-    pickle.dump(cluster_, f)
+# with open(dirName+'cluster_.pkl', 'wb') as f:
+#     pickle.dump(cluster_, f)
 
 # In[7] Quantification of terminal density of each neuron in each module 
 df__ = pd.DataFrame(cluster_)
@@ -776,5 +778,76 @@ for mod in sorted(cluster_.unique())[:]:
     ax1.legend()
     fig.savefig(dirName1+'kdeplot_terminal_module_{}.pdf'.format(mod),format='pdf')
 
+# In[11] overlap
+dirName2 = dirName1 + 'overlapAna/'
+if not os.path.exists(dirName2):
+    os.mkdir(dirName2)
+    
+# In[11_1]
+overlap_ = []
+density_all = []
+for mod in tqdm( sorted(cluster_.unique())[:] ):
+    density_ = []
+    for xyz__ in [xyz0,xyz1,xyz2]:
+        mod_xyz = []
+        for xyz_ in xyz__:
+            for xyz in xyz_:
+                x=int(xyz[0]/brMicron)
+                y=int(xyz[1]/brMicron)
+                z=int(xyz[2]/brMicron)
+                c = maskCluster__[x,y,z] - 1
+                if c >= 0:
+                    for c_ in list(df__[cluster_ == mod].index):
+                        if c == c_:
+                            mod_xyz.append(xyz)
+        density_.append( NeuronProcess.densityEstimation3D(np.array(mod_xyz),offset=[5000,-1000,1500],step=75,size=(60,60,60)) )
+        
+    density_all.append(density_)
+    overlap_.append( NeuronProcess.getOverlap3(density_[0],density_[1],density_[2]) )
 
+with open(dirName2+'overlap_.pkl', 'wb') as f:
+    pickle.dump((overlap_,density_all), f)
 
+# # In[11_2]
+# f_ = []
+# f_.append('../resource/2024_Ana_1/RSP_construction_20240906/endXYZ0_1_2.pkl')
+# f_.append('../resource/2024_Ana_1/TEa_construction_20240816/endXYZ0_1_2.pkl')
+
+# overlap_c = []
+# # density_all = []
+# for f in f_:
+#     with open(f, 'rb') as f:
+#         xyz0,xyz1,xyz2 = pickle.load(f)
+#     density_ = []
+#     for xyz__ in [xyz0,xyz1,xyz2]:
+#         mod_xyz = []
+#         for xyz_ in xyz__:
+#             for xyz in xyz_:
+#                 mod_xyz.append(xyz)
+#         density_.append( NeuronProcess.densityEstimation3D(np.array(mod_xyz),offset=[5000,-1000,1500],step=75,size=(60,60,60)) )
+        
+#     # density_all.append(density_)
+#     overlap_c.append( NeuronProcess.getOverlap3(density_[0],density_[1],density_[2]) )
+
+# In[11_3] RSP as contral
+with open('../resource/2024_Ana_1/PTLp_construction_20240617/moduleAna/overlapAna/overlap_.pkl', 'rb') as f:
+    overlap_0,_ = pickle.load(f)
+with open('../resource/2024_Ana_1/RSP_construction_20250122/moduleAna/overlapAna/overlap_.pkl', 'rb') as f:
+    overlap_1,_ = pickle.load(f)
+
+df = pd.DataFrame([overlap_0,overlap_1]).T
+df.columns = ['PTLp','RSP']
+
+fig = plt.figure(figsize=(1.5,1.5))
+ax = fig.add_subplot(1, 1, 1)
+sns.boxplot(data=df*100, palette=None)
+sns.stripplot(data=df*100, color='red', alpha=0.5,size=3)
+plt.ylabel('Percentage of overlap (%)')
+plt.yticks([0,20,40,60])
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+
+stat, p = mannwhitneyu(overlap_0, overlap_1, alternative='two-sided')
+plt.text(0.5, 2, f'Mann-Whitney U test\nU={stat}, p={p:.3f}', ha='center', va='center', fontsize=12, color='red')
+
+fig.savefig(dirName2+'boxplot_overlap_PTLp_vs_RSP.pdf',format='pdf')

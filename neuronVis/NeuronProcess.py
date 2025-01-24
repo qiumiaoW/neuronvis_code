@@ -237,7 +237,13 @@ def densityEstimation3D(points,offset=[2000,2000,3000],step=75,size=(60,60,60)):
 	p = np.exp(kde.score_samples(tp)).reshape(size[0],size[1],size[2], order="C")
 	p = p / np.sum(p)
 	
-	if False:
+	if True:
+		fig, ax = plt.subplots(1,1, figsize=(7,7))
+		ax.imshow(np.transpose(np.max(p, axis=0)), origin='lower', cmap='Reds', alpha=0.75, aspect='equal')
+		plt.show()
+		fig, ax = plt.subplots(1,1, figsize=(7,7))
+		ax.imshow(np.transpose(np.max(p, axis=1)), origin='lower', cmap='Reds', alpha=0.75, aspect='equal')
+		plt.show()
 		fig, ax = plt.subplots(1,1, figsize=(7,7))
 		ax.imshow(np.transpose(np.max(p, axis=2)), origin='lower', cmap='Reds', alpha=0.75, aspect='equal')
 		plt.show()
@@ -251,6 +257,21 @@ def getOverlap(neuronDensity1,neuronDensity2):
 	lab = np.where(neuronDensity1<neuronDensity2)
 	res[lab] = neuronDensity1[lab]
 	return np.sum(res)
+
+def getOverlap3(neuronDensity1,neuronDensity2,neuronDensity3):
+	res = np.zeros(neuronDensity1.shape)
+	res1 = np.zeros(neuronDensity1.shape)
+	# Calculate the frequency under curve
+	lab = np.where(neuronDensity1>=neuronDensity2)
+	res[lab] = neuronDensity2[lab]
+	lab = np.where(neuronDensity1<neuronDensity2)
+	res[lab] = neuronDensity1[lab]
+
+	lab = np.where(neuronDensity3>=res)
+	res1[lab] = res[lab]
+	lab = np.where(neuronDensity3<res)
+	res1[lab] = neuronDensity3[lab]
+	return np.sum(res1)
 
 if __name__ == "__main__":
 	import IONData
