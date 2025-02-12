@@ -80,6 +80,8 @@ def createSurfaceGraph():
     else:
         flatenPara = joblib.load('../resource/flatenPara.pkl')
     return flatenPara
+
+#10um point
 def map2FlatmapIndex(flatenPara,point,outpx=None,outpy=None):
     if point[0]==0 and point[1]==0 and point[2]==0:
         return [0,0]
@@ -91,7 +93,8 @@ def map2FlatmapIndex(flatenPara,point,outpx=None,outpy=None):
     y = outpy[int(point[0]/2+0.5),int(point[1]/2+0.5),int(point[2]/2+0.5)]
     p2d=[x,y]
     return p2d
-    
+
+# 10um point
 def map2Flatmap(flatenPara,point,findNearest=False):
     if point[0]==0 and point[1]==0 and point[2]==0:
         return [0,0]
@@ -256,8 +259,11 @@ if __name__=="__main__":
 
 #In[4] compute streamlines
     point=[]
-    point.append( [6532.05/20,4240.84/20,(9684.73)/20])
+    point.append( [142,196,184])
     point.append( [6532.05/20,4240.84/20,(11400-9684.73)/20])
+    neuronTree = iondata.getNeuronTreeByID(sampleid='220196',neuronid='336.swc')
+    
+    point.append([neuronTree.root.x/20,neuronTree.root.y/20,neuronTree.root.z/20])
     # point
     out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,dv2,point)
     index=0
@@ -265,10 +271,22 @@ if __name__=="__main__":
 
     for p in out:
         p2d = map2Flatmap(flatenPara,np.array(p[1])*2,True)
-        print("point:",index,p2d)
+        print("point:",p,p2d)
         pointjson[index]['flatmap']=p2d
         index+=1
     with open("../resource/injectout.json","w") as f:
         json.dump(pointjson,f)
     print("test")
     
+#%%
+    outpx,outpxHeader = nrrd.read("../resource/outpx.nrrd",index_order='F')
+    outpy,outpyHeader = nrrd.read("../resource/outpy.nrrd",index_order='F')
+# %%
+
+    for p in point:
+        # p2d = map2Flatmap(flatenPara,np.array(p[1])*2,True)
+        p2d= map2FlatmapIndex(flatenPara,np.array(p)*2,outpx,outpy)
+        print("point",p2d)
+# %%
+
+# %%

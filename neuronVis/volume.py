@@ -412,7 +412,7 @@ if __name__ == '__main__':
     # cube.setMouseCoord(6016.28,3820.16,6315.23) # th
     cube.setMouseCoord(3316.73,4630.76,5811.05) # th
     cube.radiu=1
-
+    volume =cube.getVolume()
     # cube.setMouseCoord(3459.95,1743.75,6370.94) #mean=137
     
     render = VolumeRender()
