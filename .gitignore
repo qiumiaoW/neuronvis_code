@@ -28,3 +28,10 @@
 *.json
 *.zip
 *.obj
+figures/zw/VTA_projection_heatmap.png
+figures/zw/VTA_Tacr3_projection_heatmap.png
+figures/zw/分开字符.xlsx
+figures/zw/violin plot.ipynb
+figures/zw/check_swc
+figures/zw/data_analyze.ipynb
+figures/zw/fisher_test.ipynb
