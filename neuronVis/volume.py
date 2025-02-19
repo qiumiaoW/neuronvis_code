@@ -13,10 +13,24 @@ from vispy import gloo
 
 ll = ctypes.cdll.LoadLibrary
 current_path = os.path.dirname(__file__)
-dllpath = os.path.join(current_path, "./plugins/fnt_libpy.dll")
+import os
+ 
+if os.name == 'nt':
+    print("Windows")
+    dllpath = os.path.join(current_path, "./plugins/fnt_libpy.dll")
+    print(dllpath)
+    imageLoader = ctypes.WinDLL(dllpath)
+elif os.name == 'posix':
+    print("Linux")
+    dllpath = os.path.join(current_path, "./plugins/libfnt_libpy.so")
 
-print(dllpath)
-imageLoader = ctypes.WinDLL(dllpath)
+    print(dllpath)
+    imageLoader = ll(dllpath)
+else:
+    print("Unknown OS")
+
+
+
 imageLoader.create.restype = ctypes.POINTER(ctypes.c_int)
 class FNTCube:
 
@@ -39,9 +53,10 @@ class FNTCube:
         response=urllib.request.urlopen(url)
         buf=response.read()
         
-        with tempfile.TemporaryFile(suffix  = '.hevc',delete = False) as fp:
+        with tempfile.NamedTemporaryFile(suffix = '.hevc',delete=False) as fp:
             fp.write(buf)
             fp.close()
+            print(fp.name)
             handler = imageLoader.create(bytes(fp.name, encoding = "utf8"))
     
             # print(handler)
@@ -63,6 +78,7 @@ class FNTCube:
             tag = imageLoader.readData(handler,ptr,x0,y0,z0,ystride,zstride)
             tmp = np.frombuffer(ptr, dtype=np.uint16)
             self.volume = tmp.reshape(d.value,w.value,h.value)
+            #fp.close()
             os.remove(fp.name)
             return self.volume
     def getVolume(self):
