@@ -19,20 +19,20 @@ cube.setSampleID('210726')
     # cube.setMouseCoord(6016.28,3820.16,6315.23) # th
 cube.setMouseCoord(3316.73,4630.76,5811.05) # th
 cube.radiu=2
-
+vol1 =cube.getVolume()
     # cube.setMouseCoord(3459.95,1743.75,6370.94) #mean=137
 
-tree = iondata.getRawNeuronTreeByID('210726','004.swc')
-render = volume.VolumeRender()
-render.setFNTCube(cube)
-segments=[]
-for edge in tree.edges[:]:
-    p=[]
-    for point in edge.data:
-        p.append(point.xyz)
-    segments.append(p)
-render.drawSegments(segments)
-render.volume1.clim=(20,1000)
-volume.app.run()
+# tree = iondata.getRawNeuronTreeByID('210726','004.swc')
+# render = volume.VolumeRender()
+# render.setFNTCube(cube)
+# segments=[]
+# for edge in tree.edges[:]:
+#     p=[]
+#     for point in edge.data:
+#         p.append(point.xyz)
+#     segments.append(p)
+# render.drawSegments(segments)
+# render.volume1.clim=(20,1000)
+# volume.app.run()
 # %%
 print('help')
