@@ -24,6 +24,8 @@ def createScene(neuronlist,filename,color=None):
     neurons=[]
     for neuron in neuronlist:
         neu={}
+        for key,value in neuron.items():
+            neu[key]=str(value)
         if color is None and 'color' not in neuron.keys():
             neu["color"]={"r":str(random.randint(0, 255)),"g":str(random.randint(0, 255)),"b":str(random.randint(0, 255))}
         elif 'color' in neuron.keys():
@@ -38,8 +40,11 @@ def createScene(neuronlist,filename,color=None):
             neu['mirror']=neuron['mirror'] # 0 or 1 
         neu["name"]=neuron['name']
         neu["sampleid"]=neuron['sampleid']
+
         if 'soma' in neuron.keys():
             neu["soma"]=neuron['soma']
+
+
         neurons.append(neu)
     test["Neurons"]=neurons
     with open (filename,'w') as f:
