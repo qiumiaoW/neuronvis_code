@@ -1661,9 +1661,9 @@ plt.xticks([])
 plt.yticks([])
 plt.box(False)
 # plt.legend(*scatter_.legend_elements("sizes",2), loc="right", title="Percentage (%)")
-plt.savefig((dirName3+regionNameColor_all[ii][0]+'_PT_2_MO_projection_percentage.pdf'),format='pdf' )
+# plt.savefig((dirName3+regionNameColor_all[ii][0]+'_PT_2_MO_projection_percentage.pdf'),format='pdf' )
 plt.legend(*scatter_.legend_elements("sizes",2), loc="right", title="Percentage (%)")
-plt.savefig((dirName3+regionNameColor_all[ii][0]+'_PT_2_MO_projection_percentage_sizeLegend.pdf'),format='pdf' )
+# plt.savefig((dirName3+regionNameColor_all[ii][0]+'_PT_2_MO_projection_percentage_sizeLegend.pdf'),format='pdf' )
 
 
 # In[7-1] heat map
@@ -1672,9 +1672,9 @@ for ii in range(3)[0:1]:
     CT_, PT_, IT_ = CT_PT(nList)
     if PT_:
         subbrUnique,parentbrUnique = pa.getTargetRegion(neuronList=PT_,st_level=st_level,root='root',higherLevel=higherLevel)
-        df2 = pa.getTargetProperty(neuronList=PT_, prop_=prop_)  
-        # with open((dirName3+'{}_df2_dataSum.pkl').format(regionNameColor_all[ii][0]), 'rb') as f:
-        #     df2,dataSum = pickle.load(f)
+        # df2 = pa.getTargetProperty(neuronList=PT_, prop_=prop_)  
+        with open((dirName3_1+'{}_df2_dataSum.pkl').format(regionNameColor_all[ii][0]), 'rb') as f:
+            df2,dataSum = pickle.load(f)
         df2_0 = copy.deepcopy(df2)
         df2_0['Parent'] = pa.parentbrIpsi + pa.parentbrContra
         parent_ = df2_0.pop('Parent')
@@ -1684,6 +1684,8 @@ for ii in range(3)[0:1]:
         df2_0_rm0[df2_0_rm0<thresholdNum_] = 0
         parent__ = parent_[df2_mean>=thresholdNum_]
         df2_0_rm0['Parent'] = parent__
+        df2_0_rm0 = df2_0_rm0.drop('fibertracts-ipsi')
+        parent__ = df2_0_rm0['Parent']
         
         rmSub = []
         for parent in parent__:
@@ -1732,8 +1734,8 @@ for ii in range(3)[0:1]:
                    orient="vertical",position="bottom")
         pic.render(dirName3_1+regionNameColor_all[ii][0]+'_projection_percentage_sankey.html')
         
-        with open((dirName3_1+'{}_df2_dataSum.pkl').format(regionNameColor_all[ii][0]), 'wb') as f:
-            pickle.dump((df2,dataSum), f)
+        # with open((dirName3_1+'{}_df2_dataSum.pkl').format(regionNameColor_all[ii][0]), 'wb') as f:
+        #     pickle.dump((df2,dataSum), f)
 
 # In[7-2] show neurons
 for ii in range(3)[0:]:

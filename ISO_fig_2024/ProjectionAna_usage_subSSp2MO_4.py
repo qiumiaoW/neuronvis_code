@@ -36,6 +36,7 @@ flatenPara = Flatmap.createSurfaceGraph()
 from skimage import draw, io, filters
 import RenderEdges
 re = RenderEdges.RenderEdges()
+import scipy
 
 
 def centroid(points):
@@ -63,7 +64,7 @@ thresholdNum = 5
 pa = copy.deepcopy(pa_0)
 regionNameColor = ['SSp',[1,0.5,0]]
 # In[0]
-dirName = '../resource/2024_Ana_1/SSp_subRegion_2_MO_20241022/'
+dirName = '../resource/2024_Ana_1/SSp_subRegion_2_MO_20250313/'
 # dirName = '../resource/2024_Ana_1/SSs_subRegion_2_MO_20240611/'
 if not os.path.exists(dirName):
     os.mkdir(dirName)
@@ -324,7 +325,7 @@ for regionName in subbrList:
     ii += 1
     
 # In[7-1-6] pie ipsilateral vs bilateral
-figsize = (3, 1.5)
+figsize = (2, 1.3)
 xLabel = subbrList
 bar_width = 0.7
 fig1 = plt.figure(figsize=figsize)
@@ -352,15 +353,21 @@ for regionName in subbrList:
     # plt.axis('equal')
     # fig.savefig(dirName+'pieGraph_{}_2_MO_bi_percentage.pdf'.format(regionName),format='pdf')
     perc_ = 100*bi_/(bi_+ipsi_)
-    ax1.bar(x=xtick[ii],width=bar_width,height=perc_,label='Bilateral',color=np.asanyarray(c_set[ii])/2)
-    ax1.bar(x=xtick[ii],width=bar_width,height=100-perc_,bottom=perc_,label='Ipsilateral',color=c_set[ii])
+    # ax1.bar(x=xtick[ii],width=bar_width,height=perc_,label='Bilateral',color=np.asanyarray(c_set[ii])/2)
+    # ax1.bar(x=xtick[ii],width=bar_width,height=100-perc_,bottom=perc_,label='Ipsilateral',color=c_set[ii])
+    ax1.bar(x=xtick[ii],width=bar_width,height=-perc_,label='Bilateral',color=np.asanyarray(c_set[ii])/2)
+    ax1.bar(x=xtick[ii],width=bar_width,height=100-perc_,bottom=0,label='Ipsilateral',color=c_set[ii])
+    # difference = ipsi_ - bi_
+    # p_value = scipy.stats.binomtest(abs(difference),n=1,p=0.5)
+    
     ii += 1
 
 plt.xticks(xtick, xLabel,rotation=45)
-# plt.ylim(0,70)
+plt.ylim(-50,110)
+plt.yticks([-50,0,50,100])
 plt.ylabel('Percentage of neurons (%)')
-plt.legend()
-# plt.savefig(dirName+'sub_SSp_to_MO_bi_ipsi_percentage.pdf',format='pdf')
+# plt.legend()
+plt.savefig(dirName+'sub_SSp_to_MO_bi_ipsi_percentage.pdf',format='pdf')
 
 # In[7-1-7] show bilateral projecting neuron
 neuronvis = nv.neuronVis((800,600))
@@ -484,7 +491,7 @@ for regionName in subbrList:
     ii += 1
     
 # In[7-1-5_1] symmetry analysis, only bilateral， bar plot
-figsize = (3, 1.5)
+figsize = (2, 1.3)
 xLabel = subbrList
 bar_width = 0.7
 fig1 = plt.figure(figsize=figsize)
@@ -493,13 +500,16 @@ xtick=np.asarray(range(len(xLabel)))
 ii = 0
 for regionName in subbrList:
     symm_perc = 100*symm_all[ii]/(symm_all[ii]+asymm_all[ii])
-    ax1.bar(x=xtick[ii],width=bar_width,height=symm_perc,label='Symmetric',color=np.asanyarray(c_set[ii])/2)
-    ax1.bar(x=xtick[ii],width=bar_width,height=100-symm_perc,bottom=symm_perc,label='Asymmetric',color=c_set[ii])
+    # ax1.bar(x=xtick[ii],width=bar_width,height=symm_perc,label='Symmetric',color=np.asanyarray(c_set[ii])/2)
+    # ax1.bar(x=xtick[ii],width=bar_width,height=100-symm_perc,bottom=symm_perc,label='Asymmetric',color=c_set[ii])
+    ax1.bar(x=xtick[ii],width=bar_width,height=-symm_perc,label='Symmetric',color=np.asanyarray(c_set[ii])/2)
+    ax1.bar(x=xtick[ii],width=bar_width,height=100-symm_perc,bottom=0,label='Asymmetric',color=c_set[ii])
     ii += 1
 plt.xticks(xtick, xLabel,rotation=45)
-# plt.ylim(0,70)
+plt.ylim(-105,55)
+plt.yticks([-100,-50,0,50])
 plt.ylabel('Percentage of neurons (%)')
-plt.legend()
+# plt.legend()
 plt.savefig(dirName1+'sub_SSp_to_MO_symm_asymm_percentage.pdf',format='pdf')
 
 # In[1]

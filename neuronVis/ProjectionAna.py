@@ -352,7 +352,8 @@ class ProjectionAna:
         self.parent_ = df.pop('Parent')
         return df
     
-    def getProjectionPercentage(self,neuronList=[],brainRegion=[],st_level=8,root='root',higherLevel=True,prop_='terminal',thresholdNum_=2,thresholdNum = 5,sort_br=False):
+    def getProjectionPercentage(self,neuronList=[],brainRegion=[],st_level=8,root='root',higherLevel=True,
+                                prop_='terminal',thresholdNum_=2,thresholdNum = 5,sort_br=False):
         if not neuronList:
             self.dataSum_i = []
             self.dataSum_c = []
