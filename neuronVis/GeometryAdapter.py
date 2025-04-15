@@ -33,7 +33,9 @@ class GeometryAdapter:
 		self.brainWidth=11400
 		if species=='monkey':
 			self.brainWidth=60000
-
+		self.colors =[[1,0,0] ,[1,170/255.0,0],[191/255.0,62/255.0,1.0],
+				[0,1.0,0],[0,170/255.0,0],[0,170/255.0,1],
+				[170/255.0,1.0,0],[170/255.0,0,1.0],[1,0,0],[1,85/255.0,1.0],[0,0,1]]
 	def computeCylinderVertexs(self,pt0,  pt1, radius):
 		vts=[]
 		nors=[]
@@ -256,7 +258,8 @@ class GeometryAdapter:
 					fromP=toP
 					for j in range(len(vts)):
 						v.append(vts[j])
-						axon.addPoint((vts[j][0],vts[j][1],vts[j][2]))
+						color = self.colors[point.type-12] if point.type>12 else axon.uniformColor
+						axon.addPoint((vts[j][0],vts[j][1],vts[j][2]),color=color)
 					pre_vts=vts
 			offset = len(axon.vertex) -len(v)
 			r=6
