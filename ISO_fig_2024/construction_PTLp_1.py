@@ -829,7 +829,7 @@ with open(dirName2+'overlap_.pkl', 'wb') as f:
 #     # density_all.append(density_)
 #     overlap_c.append( NeuronProcess.getOverlap3(density_[0],density_[1],density_[2]) )
 
-# In[11_3] RSP as control
+
 with open('../resource/2024_Ana_1/PTLp_construction_20240617/moduleAna/overlapAna/overlap_.pkl', 'rb') as f:
     overlap_0,_ = pickle.load(f)
 with open('../resource/2024_Ana_1/RSP_construction_20250122/moduleAna/overlapAna/overlap_.pkl', 'rb') as f:
