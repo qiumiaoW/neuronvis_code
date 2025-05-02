@@ -222,7 +222,7 @@ def getOccupyVolume(newNeuronTree,brainRegion=None,occupyRange=20,ipsi=True,soma
 # 	mask = mask*brainRegion.readdata
 	return np.sum(mask[:])*1000, mask
 	
-def densityEstimation3D(points,offset=[2000,2000,3000],step=75,size=(60,60,60)):
+def densityEstimation3D(points,offset=[2000,2000,3000],step=75,size=(60,60,60),plot_=False):
 # 	points = np.array(neuronTree.xyz)
 # 	print(points)
 	kde = KernelDensity(bandwidth=50)
@@ -237,7 +237,7 @@ def densityEstimation3D(points,offset=[2000,2000,3000],step=75,size=(60,60,60)):
 	p = np.exp(kde.score_samples(tp)).reshape(size[0],size[1],size[2], order="C")
 	p = p / np.sum(p)
 	
-	if True:
+	if plot_:
 		fig, ax = plt.subplots(1,1, figsize=(7,7))
 		ax.imshow(np.transpose(np.max(p, axis=0)), origin='lower', cmap='Reds', alpha=0.75, aspect='equal')
 		plt.show()
