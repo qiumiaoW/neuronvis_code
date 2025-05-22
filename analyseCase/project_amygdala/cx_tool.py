@@ -235,7 +235,7 @@ def plot_connection_density(info,r = 200,s = 125,transition_color = np.array([[2
     plt.ylim(flatten_map_r[2],flatten_map_r[3])
     plt.axis('off')
     fig.colorbar(_,extend='both')
-    plt.suptitle('Connection density')
+    plt.suptitle('Projection density')
     plt.rcParams['pdf.fonttype'] = 42
     plt.rcParams['ps.fonttype'] = 42
     plt.savefig(save_path,format='pdf',bbox_inches='tight',dpi=500)
