@@ -25,3 +25,8 @@
 *.json
 *.zip
 *.obj
+/analyseCase/project_cortex_to_brainstem_v4/__pycache__/
+
+analyseCase/project_amygdala/__pycache__/cx_tool.cpython-313.pyc
+analyseCase/project_ai/world_simulation/__pycache__/cx_tool.cpython-313.pyc
+analyseCase/resource/
