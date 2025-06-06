@@ -592,7 +592,7 @@ class ProjectionAna:
         print('End depth in:',brName)
         return self.endDepth
     
-    def getArborLength(self,neuronList=[],regionName=[],somaSide='unknown'):
+    def getArborLength(self,neuronList=[],regionName=[],somaSide='unknown',prop_='project'):
         if not neuronList:
             neuronList = self.nList
         if regionName:
@@ -601,7 +601,7 @@ class ProjectionAna:
             brName = self.targetRegion
         self.arborIpsi = []; self.arborContra = []
         for neuron in neuronList:
-            self.setProperty(neuron, prop_ = 'project')
+            self.setProperty(neuron,prop_=prop_)
             ipsi, contra = self.getPropertyBiRegion(brName,somaSide=somaSide)
             self.arborIpsi.append(ipsi)
             self.arborContra.append(contra)
