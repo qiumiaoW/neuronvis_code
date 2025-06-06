@@ -517,7 +517,7 @@ def compute_depth(x):
     else:
         for i in x:
             a = np.round(np.array(i)/20).astype(int)
-            y.append(depth20[a[0],a[1],a[2]])
+            y.append(depth20[a[0],a[1],a[2]]/20/20)
     return y
 def compute_flatten_position_and_depth(x):
     y = []
@@ -528,8 +528,11 @@ def compute_flatten_position_and_depth(x):
             y.append([tmp2[0],tmp2[1],tmp2[2],tmp_3])
     else:
         for i in x:
-            a = np.round(np.array(i)/20).astype(int)
-            y.append([depth20[a[0],a[1],a[2]],[outp1[a[0],a[1],a[2]],outp2[a[0],a[1],a[2]],outp3[a[0],a[1],a[2]]],[inp1[a[0],a[1],a[2]],inp2[a[0],a[1],a[2]],inp3[a[0],a[1],a[2]]],[outpx[a[0],a[1],a[2]],outpy[a[0],a[1],a[2]]]])
+            a = np.array(i)
+            if a[-1]>5700:
+                a[-1] = 11400-a[-1]
+            a = np.round(a/20).astype(int)
+            y.append([depth20[a[0],a[1],a[2]]/20/20,[outp1[a[0],a[1],a[2]],outp2[a[0],a[1],a[2]],outp3[a[0],a[1],a[2]]],[inp1[a[0],a[1],a[2]],inp2[a[0],a[1],a[2]],inp3[a[0],a[1],a[2]]],[outpx[a[0],a[1],a[2]],outpy[a[0],a[1],a[2]]]])
     return y
 '''Visualization sectors'''
 def set_view(neuronvis,view):
