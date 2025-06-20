@@ -17,6 +17,7 @@ class BrainRegion:
 		self.resulation=10
 		self.parentID=''
 		self.name=''
+		self.fullname=''
 		self.property=0
 		self.readdata=None
 		self.jsonobj=None
@@ -29,6 +30,7 @@ class BrainRegion:
 				self.ID=self.json[0]['id']
 				self.parentID=self.json[0]['parent_structure_id']
 				self.name=self.json[0]['acronym']
+				self.fullname=self.json[0]['name']
 				self.childrenjson=self.json[0]['children']
 				self.st_level=self.json[0]['st_level']
 			self.parse(self.childrenjson)
@@ -40,6 +42,7 @@ class BrainRegion:
 			self.ID=jsonobj['id']
 			self.parentID=jsonobj['parent_structure_id']
 			self.name=jsonobj['acronym']
+			self.fullname=jsonobj['name']
 			if jsonobj['acronym']=='fiber tracts':
 				self.name = 'fibertracts'
 			self.childrenjson=jsonobj['children']
@@ -113,21 +116,22 @@ class BrainRegion:
 
 	def getList(self,res):
 		for child in self.children:
-			res.append([child.name,child.ID])
+			res.append([child.name,child.fullname,child.ID])
 			child.getList(res)
 
 	def getRegionList(self,name=None,id=None):
 		if name is not None:
 			br = self.getRegion(name)
 			res=[]
-			res.append([br.name,br.ID])
+			res.append([br.name,br.fullname,br.ID])
 			br.getList(res)
 			return res
 		elif id is not None:
 			br = self.getRegion(name=None,id=id)
 			res=[]
-			res.append([br.name,br.ID])
+			res.append([br.name,br.fullname,br.ID])
 			br.getList(res)
+			return res
 
 	def getPropertyList(self,res):
 		for child in self.children:
@@ -214,6 +218,11 @@ if __name__=="__main__":
 	br.resulation=25
 	br.praseJson()
 	subbr= br.getRegion(id=997)
+	subbrlist=br.getRegionList(id=997)
+	with open('../resource/region2.txt','w') as f:
+	# 读取文件内容
+		json.dump(subbrlist,f)
+
 	subbr.annotation()
 	subbr.readdata=subbr.readdata* int(dict_temp[subbr.name])
 	subregion=['TH','Isocortex','STR','STRd','STRv','VPL','PO']

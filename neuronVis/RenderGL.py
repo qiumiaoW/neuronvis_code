@@ -785,7 +785,7 @@ if __name__ == '__main__':
 	import sys
 	import glfw
 	import OpenGL.GL as gl
-	render = RenderGL(renderModel=0)
+	render = RenderGL(renderModel=0,species='monkey')
 	# render.setBackgroundColor([1,1,1])
 	# render.setLineWidth(4.0)
 	ga = GeometryAdapter.GeometryAdapter()
