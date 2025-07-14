@@ -458,10 +458,9 @@ class RenderGL:
         if self.species == "worm":
             regionFileName = iondata.getFileFromServer("wormallobj/wormModelSimple.obj")
         elif self.species == "drosophila":
-            # regionFileName = iondata.getFileFromServer(
-            #    "drosophilaallobj/drosophilaModelSimple.obj"
-            # )
-            regionFileName = [1, "drosophilaallobj/drosophilaModelSimple.obj"]
+            regionFileName = iondata.getFileFromServer(
+               "drosophilaallobj/drosophilaModelSimple.obj"
+            )
         elif self.species == "zebrafish":
             regionFileName = iondata.getFileFromServer(
                 "zebrafishallobj/zebrafishModelSimple.obj"
