@@ -25,3 +25,5 @@
 *.json
 *.zip
 *.obj
+/analyseCase/resource
+/analyseCase/project_evolution
