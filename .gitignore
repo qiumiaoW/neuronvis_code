@@ -25,3 +25,6 @@
 *.json
 *.zip
 *.obj
+/analyseCase/project_evolution
+/analyseCase/resource/animation
+/analyseCase/resource/image
