@@ -25,6 +25,15 @@
 *.json
 *.zip
 *.obj
+<<<<<<< HEAD
 /analyseCase/project_evolution
 /analyseCase/resource/animation
 /analyseCase/resource/image
+=======
+/analyseCase/project_cortex_to_brainstem_v4/__pycache__/
+
+analyseCase/project_amygdala/__pycache__/cx_tool.cpython-313.pyc
+analyseCase/project_ai/world_simulation/__pycache__/cx_tool.cpython-313.pyc
+analyseCase/resource/
+analyseCase/project_evolution
+>>>>>>> master
