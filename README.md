@@ -9,7 +9,7 @@
 | = | = |
 | ---- | ---- |
 | Contact | xfwang@ion.ac.cn|
-| Date | 27 April 2022 |
+| Date | 22 April 2025 |
 | Copyright |  `GFDLv1.2+ <http://www.gnu.org/licenses/fdl.html>` |
 | Version | 1.0 |
 
@@ -79,7 +79,34 @@ neuronVis is a tool for mouse neuron analyse .
     iondata =IONData()
     neuron = SwcLoader.NeuronTree()
     neuron.readSWC(iondata.getNeuronByID('192106', '001.swc'))
+
+## Read local data
+
+### Read local swc
+    import SwcLoader
+    tree = SwcLoader.NeuronTree()
+    tree.readFile("../resource/swc/18715/025.swc")
+
+### Calculate projection length of neuron
+    import Project
+    import SwcLoader
+    import BrainRegion
+	
+    iondata = IONData.IONData()
+    neurontree = iondata.getNeuronTreeByID('192106','007.swc')
+    project = Project.Project()
+    project.CalculateRegion(neurontree)
+    project.projection
     
+    br = BrainRegion.BrainRegion()
+    br.resulation=25
+    br.praseJson()
+    brproperty=BrainRegion.RegionProperty(copy.deepcopy(br))
+    brproperty.setProperty(project.projection)
+    brproperty.print()
+
+## Render example
+
 ### Render region and swc and savepng
 
     import neuronVis as nv
