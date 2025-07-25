@@ -273,13 +273,10 @@ if __name__ == "__main__":
 
     tree = NeuronTree()
     # tree.readFile("../resource/swc/17109/17109_1701_x8048_y22277.semi_r.swc")
-<<<<<<< HEAD
+
     tree.readFile(CURRENT_FILE_PATH + "/../resource/swc/18715/025.swc")
     tree.plotMPR()
-=======
-    tree.readFile(CURRENT_FILE_PATH+"/../resource/242521-097-merge.swc")
-    # tree.plotMPR()
->>>>>>> master
+
     print(len(tree.edges))
     # for edge in tree.edges:
     #     print(len(edge.data))
