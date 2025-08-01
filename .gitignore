@@ -33,7 +33,7 @@ analyseCase/resource/
 analyseCase/project_evolution/1/*
 analyseCase/project_evolution/ADAL.cell.nml
 analyseCase/project_evolution/3.5
-analyseCase/project_evolution/__pycache__/cx_tool.cpython-38.pyc
+analyseCase/project_evolution/__pycache__/*
 analyseCase/project_evolution/neuron_model.ipynb
 analyseCase/project_evolution/neuron_model.py
 analyseCase/project_evolution/version_1.ipynb
