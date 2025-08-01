@@ -440,7 +440,12 @@ class GeometryGLHandle:
 
 class RenderGL:
     def __init__(
-        self, size=(800, 600), renderModel=0, near=10000, far=30000, species="mouse"
+        self,
+        size=(800, 600),
+        renderModel=0,
+        near=10000,
+        far=30000,
+        species="mouse",
     ):
         self.near = near
         self.far = far
@@ -455,37 +460,33 @@ class RenderGL:
         self.geometries = []
         self.species = species  # or 'monkey'
         iondata = IONData()
-        if self.species == "mouse":
-            regionFileName = iondata.getFileFromServer("allobj/997.obj")
-            # regionFileName=['','../resource/allenspinal1.obj']
-            rootmesh = self.loadGeometry(regionFileName[1])
-            rootmesh.uniformColor = [0.8, 0.8, 0.8]
-            handle = GeometryGLHandle()
-            handle.RenderModel = self.RenderModel
-            handle.setGeometry(rootmesh)
-            self.rootMesh = handle
-        elif self.species == "monkey":
-            regionFileName = iondata.getFileFromServer(
-                "macaqueallobj/macaqueModelSimple.obj"
-            )
-            # regionFileName=['','../resource/allenspinal1.obj']
-            rootmesh = self.loadGeometry(regionFileName[1])
-            rootmesh.uniformColor = [0.8, 0.8, 0.8]
-            handle = GeometryGLHandle()
-            handle.RenderModel = self.RenderModel
-            handle.setGeometry(rootmesh)
-            self.rootMesh = handle
-        elif self.species == "monkey":
-            regionFileName = iondata.getFileFromServer(
-                "macaqueallobj/macaqueModelSimple.obj"
-            )
-            # regionFileName=['','../resource/allenspinal1.obj']
-            rootmesh = self.loadGeometry(regionFileName[1])
-            rootmesh.uniformColor = [0.8, 0.8, 0.8]
-            handle = GeometryGLHandle()
-            handle.RenderModel = self.RenderModel
-            handle.setGeometry(rootmesh)
-            self.rootMesh = handle
+        if species[:4] == "!cx_":
+            regionFileName = ["", species[4:]]
+        else:
+            if self.species == "worm":
+                regionFileName = iondata.getFileFromServer(
+                    "wormallobj/wormModelSimple.obj"
+                )
+            elif self.species == "drosophila":
+                regionFileName = iondata.getFileFromServer(
+                    "drosophilaallobj/drosophilaModelSimple.obj"
+                )
+            elif self.species == "zebrafish":
+                regionFileName = iondata.getFileFromServer(
+                    "zebrafishallobj/zebrafishModelSimple.obj"
+                )
+            elif self.species == "mouse":
+                regionFileName = iondata.getFileFromServer("allobj/997.obj")
+            elif self.species == "monkey":
+                regionFileName = iondata.getFileFromServer(
+                    "macaqueallobj/macaqueModelSimple.obj"
+                )
+        rootmesh = self.loadGeometry(regionFileName[1])
+        rootmesh.uniformColor = [0.8, 0.8, 0.8]
+        handle = GeometryGLHandle()
+        handle.RenderModel = self.RenderModel
+        handle.setGeometry(rootmesh)
+        self.rootMesh = handle
         self.rootMesh.name = "root"
         bounds = self.rootMesh.Geometry.bound
         boundLength = np.linalg.norm(bounds[0] - bounds[1])
