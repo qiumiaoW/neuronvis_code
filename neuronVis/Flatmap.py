@@ -10,6 +10,15 @@ import joblib
 
 def createSurfaceGraph():
     flatenPara=[]
+    current_file_path = os.path.realpath(__file__)
+ 
+    # 获取当前脚本所在的目录
+    current_dir = os.path.dirname(current_file_path)
+ 
+    # 改变工作目录
+    os.chdir(current_dir)
+    ws = os.getcwd()
+    print(ws)
     if not os.path.exists('../resource/flatenPara.pkl'):
         print('step1: Get the mask, boundary, annotation file from server')
 
