@@ -177,7 +177,7 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
                 prePoint =p2d
     print(4)
 
-    # io.imshow(img)
+    io.imshow(img)
     # for edge in neurontree.edges:
     #     points=[]
     #     for point in edge.data:
