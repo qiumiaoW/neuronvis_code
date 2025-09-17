@@ -85,16 +85,18 @@ sizer = np.array(sizer)
 colors = np.array(colors)
 colorsl = np.array(colorsl)
 colorsr = np.array(colorsr)
-normmax=1#size.max()
+normmax=size.max()
 size=size/normmax*1
 sizel=sizel/normmax*1
 sizer=sizer/normmax*1
-size[size<10]=0
-sizel[sizel<10]=0
-sizer[sizer<10]=0
-colors =colors/colors.max()
-colorsl =colorsl/colorsl.max()
-colorsr =colorsr/colorsr.max()
+# size[size<10]=0
+# sizel[sizel<10]=0
+# sizer[sizer<10]=0
+normmax=colors.max()
+
+colors =colors/normmax
+colorsl =colorsl/normmax
+colorsr =colorsr/normmax
 print(size)
 print(sizel)
 print(sizer)
@@ -107,18 +109,21 @@ s5= plt.scatter(4,1,s=100,zorder=2,c='black')
 fig,ax=plt.subplots(figsize=(4,15))
 cmap = plt.cm.Blues
 
-plt.scatter(x, y,s=size,c=colors,cmap=cmap)
+plt.scatter(x, y,s=size*100,c=colors,cmap=cmap)
+plt.clim(0,1)
 plt.colorbar()
+
 plt.yticks(range(len(regions)),list(reversed(regions)))
 plt.xticks(range(0,4),list(credf.keys()),rotation=45)
 ax.set_title('Total')
 
 plt.legend((s1,s2,s3,s4,s5),('1','2','3','4','5') ,loc = 'best')
-plt.savefig('../resource/svg/dyntotle.pdf',format='pdf')
+plt.savefig('../resource/svg/dyntotal.pdf',format='pdf')
 plt.show()
 
 fig,ax=plt.subplots(figsize=(4,15))
-plt.scatter(x, y,s=sizel,c=colorsl,cmap=cmap)
+plt.scatter(x, y,s=sizel*100,c=colorsl,cmap=cmap)
+plt.clim(0,1)
 plt.colorbar()
 plt.yticks(range(len(regions)),list(reversed(regions)))
 plt.xticks(range(0,4),list(credf.keys()),rotation=45)
@@ -129,7 +134,8 @@ plt.savefig('../resource/svg/dynleft.pdf',format='pdf')
 plt.show()
 
 fig,ax=plt.subplots(figsize=(4,15))
-plt.scatter(x, y,s=sizer,c=colorsr,cmap=cmap)
+plt.scatter(x, y,s=sizer*100,c=colorsr,cmap=cmap)
+plt.clim(0,1)
 plt.colorbar()
 plt.yticks(range(len(regions)),list(reversed(regions)))
 plt.xticks(range(0,4),list(credf.keys()),rotation=45)

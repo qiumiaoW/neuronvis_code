@@ -1,3 +1,4 @@
+#%%
 import sys,copy,os,inspect
 if hasattr(sys.modules[__name__], '__file__'):
     _file_name = __file__
