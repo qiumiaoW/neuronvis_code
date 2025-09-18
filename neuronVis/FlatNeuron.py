@@ -54,6 +54,40 @@ def getStreamLine():
     inp3,header = nrrd.read(inP3path)
     return grid,dv0,dv1,dv2,flatenPara,depth20/500.0,outp1/100.0,outp2/100.0,outp3/100.0,inp1/100.0,inp2/100.0,inp3/100.0
 
+def flatNeuronDepth(neurontree,grid,dv0,dv1,dv2):
+    fig = plt.figure()
+    ax = fig.add_subplot(1, 2, 1)  
+    index=0
+    for edge in neurontree.edges:
+        # print(index)
+        index+=1
+        points=[]
+        for point in edge.data[0:-1:5]:
+            points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
+        point=edge.data[-1]
+        points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
+        out=BoundLaplace.ComputeStreamlines(grid,dv0,dv1,
+                                        dv2,copy.deepcopy(points))
+        newPoint = []
+        
+        ii = 0
+        for p in out:
+            depth = p[0]
+            if depth != 0:
+                newPoint.append([points[ii][0],depth,points[ii][2]])
+            ii += 1
+        if len(newPoint):
+          ax.plot(np.array(newPoint)[:,0],np.array(newPoint)[:,1],ls='-',c='k',zorder=0)   
+
+
+    ax = fig.add_subplot(1, 2, 2)  
+    for edge in neurontree.edges:
+        points=[]
+        for point in edge.data:
+            points.append([point.xyz[0]/20,point.xyz[1]/20,point.xyz[2]/20])
+        ax.plot(np.array(points)[:,0],np.array(points)[:,1],ls='-',c='k',zorder=0)   
+    plt.show()
+
 def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerlabel=False,depth0=None,outp1=None,outp2=None,outp3=None,inp1=None,inp2=None,inp3=None):
 
     index=0
@@ -143,7 +177,7 @@ def flatneuron(neurontree,grid,dv0,dv1,dv2,flatenPara,img=None,sum=False,layerla
                 prePoint =p2d
     print(4)
 
-    # io.imshow(img)
+    io.imshow(img)
     # for edge in neurontree.edges:
     #     points=[]
     #     for point in edge.data:
